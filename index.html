@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="聊聊">
+<meta name="theme-color" content="#f7f7f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>聊聊</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--bar:light-dark(rgba(249,249,249,.86),rgba(22,22,24,.86));
+--ink:light-dark(#000,#fff);--mute:light-dark(#8e8e93,#8e8e93);--sep:light-dark(rgba(60,60,67,.18),rgba(84,84,88,.6));
+--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));--brand:#f25c05;--mine:#f25c05;--other:light-dark(#e9e9eb,#26252a);
+--chat:light-dark(#fff,#000);--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* screens */
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+.push{transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:5;box-shadow:-8px 0 24px rgba(0,0,0,.12)}
+.push.in{transform:none}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.nav{position:sticky;top:0;z-index:3;padding-top:var(--sat);background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep)}
+.navrow{height:44px;display:flex;align-items:center;padding:0 8px;gap:4px}
+.navrow h2{flex:1;text-align:center;font-size:17px;font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb{color:var(--brand);font-size:17px;min-width:44px;height:44px;padding:0 8px;display:flex;align-items:center;gap:2px}
+.nb svg{width:22px;height:22px}
+.big{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:0;padding:2px 16px 8px}
+.search{margin:0 16px 10px;display:flex;align-items:center;gap:6px;background:var(--fill);border-radius:10px;height:36px;padding:0 8px;color:var(--mute)}
+.search input{flex:1;border:0;background:none;outline:0;font-size:17px;color:var(--ink)}
+.group{background:var(--card);border-radius:12px;margin:0 16px 20px;overflow:hidden}
+.ghead{font-size:13px;color:var(--mute);text-transform:none;padding:6px 32px}
+.cell{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:0 16px;min-height:44px;position:relative}
+.cell:active{background:var(--fill)}
+.cell+.cell::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.cell .t{flex:1;padding:11px 0}
+.cell .v{color:var(--mute)}
+.chev{color:var(--mute);opacity:.6;font-size:20px}
+</style>
+</head>
+<body>
+
+<!-- ============ setup / onboarding ============ -->
+<style>
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;padding-top:calc(24px + var(--sat));padding-bottom:calc(24px + var(--sab));text-align:center;gap:14px}
+.center h1{font-size:30px;margin:4px 0 0;font-weight:700}
+.center p{color:var(--mute);margin:0;max-width:340px}
+.appicon{width:96px;height:96px;border-radius:22px;box-shadow:0 8px 24px rgba(242,92,5,.35)}
+.field{width:min(340px,100%);height:50px;border-radius:12px;border:0;background:var(--card);padding:0 16px;font-size:17px;outline:0}
+.btn{width:min(340px,100%);height:50px;border-radius:14px;background:var(--brand);color:#fff;font-weight:600;font-size:17px}
+.btn:disabled{opacity:.4}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.sw{width:36px;height:36px;border-radius:50%;border:3px solid transparent}
+.sw.on{border-color:var(--ink)}
+</style>
+<section class="screen hide" id="sSetup"><div class="center"><img class="appicon" src="icon-180.png" alt=""><h1>還差一步</h1><p>這個 App 還沒有連上 Firebase。請把 Firebase 的設定碼貼進 index.html 最下方的 firebaseConfig，再重新發佈。</p></div></section>
+<section class="screen hide" id="sLoad"><div class="center"><img class="appicon" src="icon-180.png" alt=""><p id="loadMsg">連線中…</p></div></section>
+<section class="screen hide" id="sOnboard"><div class="center">
+  <img class="appicon" src="icon-180.png" alt=""><h1>歡迎來到聊聊</h1><p>取一個朋友認得出的暱稱吧</p>
+  <input class="field" id="obName" maxlength="20" placeholder="你的暱稱" autocomplete="nickname">
+  <div class="swatches" id="obColors"></div>
+  <button class="btn" id="obGo" disabled>開始聊天</button>
+</div></section>
+
+<!-- ============ tab: rooms ============ -->
+<style>
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);padding-bottom:var(--sab)}
+.tabbar button{flex:1;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;color:var(--mute);font-weight:500}
+.tabbar button.on{color:var(--brand)}
+.tabbar svg{width:26px;height:26px}
+.pad{height:calc(70px + var(--sab))}
+.av{flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:20px}
+.av.s{width:30px;height:30px;font-size:13px}
+.rc{display:flex;gap:12px;align-items:center;width:100%;text-align:start;padding:9px 16px;position:relative}
+.rc:active{background:var(--fill)}
+.rc .b{flex:1;overflow:hidden;align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-bottom:.5px solid var(--sep);padding-bottom:9px;margin-bottom:-9px}
+.rc:last-child .b{border-bottom:0}
+.rc .l1{display:flex;gap:8px;align-items:baseline}
+.rc .l1 b{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc .l1 span{font-size:15px;color:var(--mute);white-space:nowrap}
+.rc .l2{color:var(--mute);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emptyst{padding:40px 24px;text-align:center;color:var(--mute)}
+.emptyst svg{width:120px;height:120px}
+.emptyst .btn{margin-top:14px}
+</style>
+<section class="screen hide" id="sRooms">
+  <div class="scroll" id="roomsScroll">
+    <div class="nav" style="border-bottom:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none"><div class="navrow"><span style="flex:1"></span><button class="nb" id="newRoom" aria-label="新增聊天室"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button></div></div>
+    <h1 class="big">聊天</h1>
+    <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="搜尋" type="search"></label>
+    <div id="roomList" style="background:var(--card)"></div>
+    <div class="pad"></div>
+  </div>
+</section>
+
+<!-- ============ tab: me ============ -->
+<section class="screen hide" id="sMe">
+  <div class="scroll">
+    <div style="height:calc(44px + var(--sat))"></div>
+    <h1 class="big">我的</h1>
+    <div class="group"><div class="rc" style="padding:14px 16px"><span id="meAv"></span><div class="b" style="border:0;margin:0;padding:0"><b id="meName" style="font-size:20px;font-weight:600"></b><span class="l2">點下方「修改暱稱」可以更改</span></div></div></div>
+    <div class="group">
+      <button class="cell" id="editName"><span class="t">修改暱稱</span><span class="chev">›</span></button>
+      <button class="cell" id="shareApp"><span class="t">邀請朋友（分享 App 連結）</span><span class="chev">›</span></button>
+      <button class="cell" id="howInstall"><span class="t">加入主畫面的方法</span><span class="chev">›</span></button>
+    </div>
+    <div class="ghead">對話、記事本、相簿都會即時存到雲端，所有朋友同步更新。</div>
+    <div class="pad"></div>
+  </div>
+</section>
+
+<nav class="tabbar hide" id="tabbar">
+  <button data-go="sRooms" class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.6 1.4 4.9 3.6 6.5L5 21.5l4-2.1c.9.2 1.9.3 3 .3 5.5 0 10-3.8 10-8.5S17.5 3 12 3z"/></svg>聊天</button>
+  <button data-go="sMe"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.5"/><path d="M3 21c0-4.4 4-7.5 9-7.5s9 3.1 9 7.5z"/></svg>我的</button>
+</nav>
+
+<!-- ============ room (pushed) ============ -->
+<style>
+.seg{display:flex;margin:0 16px 8px;background:var(--fill);border-radius:9px;padding:2px}
+.seg button{flex:1;height:30px;border-radius:7px;font-size:13px;font-weight:600}
+.seg button.on{background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+#sRoom{background:var(--chat)}
+.pane{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.msgs{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:2px;-webkit-overflow-scrolling:touch}
+.day{align-self:center;font-size:12px;color:var(--mute);font-weight:600;margin:14px 0 6px}
+.m{display:flex;gap:6px;align-items:flex-end;max-width:78%;margin-top:6px}
+.m.cont{margin-top:0}
+.m.me{align-self:flex-end;flex-direction:row-reverse}
+.m .col{display:flex;flex-direction:column;align-items:flex-start}
+.m.me .col{align-items:flex-end}
+.who{font-size:12px;color:var(--mute);padding:0 12px 2px}
+.bub{background:var(--other);padding:8px 13px;border-radius:19px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;line-height:1.3}
+.m.me .bub{background:var(--mine);color:#fff}
+.bub.stk,.bub.pic{background:none!important;padding:0}
+.bub.stk svg{width:132px;height:132px;display:block}
+.bub.pic img{display:block;max-width:min(250px,64vw);max-height:330px;border-radius:16px}
+.tm{font-size:11px;color:var(--mute);white-space:nowrap;padding-bottom:3px}
+.avsp{width:30px;flex:none}
+.comp{background:var(--bar);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:.5px solid var(--sep);padding:7px 8px calc(7px + var(--sab));display:flex;gap:4px;align-items:flex-end}
+.comp textarea{flex:1;resize:none;border:.5px solid var(--sep);background:var(--card);border-radius:18px;padding:7px 14px;font-size:17px;max-height:120px;height:36px;outline:0;line-height:1.3}
+.ib{width:36px;height:36px;display:grid;place-items:center;color:var(--mute);flex:none;border-radius:50%}
+.ib svg{width:26px;height:26px}
+.sendb{width:36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;flex:none}
+.sendb:disabled{background:var(--fill);color:var(--mute)}
+.stks{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:8px 8px calc(8px + var(--sab));background:var(--bar);max-height:290px;overflow-y:auto}
+.stks button{padding:4px;border-radius:12px}.stks button:active{background:var(--fill)}
+.stks svg{width:100%;aspect-ratio:1;display:block}
+.menu{position:fixed;z-index:8;background:var(--card);border-radius:13px;box-shadow:0 10px 40px rgba(0,0,0,.25);overflow:hidden;min-width:180px}
+.menu button{display:block;width:100%;text-align:start;padding:12px 16px;font-size:17px}
+.menu button+button{border-top:.5px solid var(--sep)}
+.menu .red{color:#ff3b30}
+.bar2{display:flex;align-items:center;padding:10px 16px;gap:10px}
+.bar2 p{flex:1;margin:0;color:var(--mute);font-size:13px}
+.pillb{background:var(--brand);color:#fff;font-weight:600;border-radius:99px;height:34px;padding:0 14px;font-size:15px}
+.notes{flex:1;overflow-y:auto;padding:0 16px calc(20px + var(--sab))}
+.nc{display:block;width:100%;text-align:start;background:var(--bg);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.nc h4{margin:0 0 4px;font-size:17px}
+.nc p{margin:0;color:var(--mute);font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+.nc small{display:block;margin-top:8px;color:var(--mute);font-size:12px}
+.album{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;align-content:start;padding-bottom:var(--sab)}
+@media(min-width:600px){.album{grid-template-columns:repeat(5,1fr)}}
+.album button{aspect-ratio:1;overflow:hidden;background:var(--fill)}
+.album img{width:100%;height:100%;object-fit:cover;display:block}
+</style>
+<section class="screen push hide" id="sRoom">
+  <div class="nav">
+    <div class="navrow"><button class="nb" id="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg>聊天</button><h2 id="roomTitle"></h2><button class="nb" id="roomMore" aria-label="聊天室設定"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
+    <div class="seg" id="seg"><button data-p="chat" class="on">聊天</button><button data-p="notes">記事本</button><button data-p="album">相簿</button></div>
+  </div>
+  <div class="pane" id="pChat">
+    <div class="msgs" id="msgs"></div>
+    <form class="comp" id="comp">
+      <button class="ib" type="button" id="picBtn" aria-label="傳送照片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></svg></button>
+      <button class="ib" type="button" id="stkBtn" aria-label="貼圖"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 14.5q3.5 3 7 0" stroke-linecap="round"/></svg></button>
+      <input type="file" id="picIn" accept="image/*" multiple class="hide">
+      <textarea id="txt" rows="1" placeholder="訊息"></textarea>
+      <button class="sendb" id="sendB" type="submit" disabled aria-label="傳送"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button>
+    </form>
+    <div class="stks hide" id="stks"></div>
+  </div>
+  <div class="pane hide" id="pNotes"><div class="bar2"><p>聚會時間、地址、待辦都記在這</p><button class="pillb" id="newNote">＋ 新增</button></div><div class="notes" id="notes"></div></div>
+  <div class="pane hide" id="pAlbum"><div class="bar2"><p>聊天裡的照片會自動收進相簿</p><button class="pillb" id="addPhoto">＋ 上傳</button><input type="file" id="albumIn" accept="image/*" multiple class="hide"></div><div class="album" id="album"></div></div>
+</section>
+
+<!-- ============ sheets / viewer / toast ============ -->
+<style>
+.ov{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;opacity:0;transition:opacity .25s}
+.ov.in{opacity:1}
+.sheet{width:100%;background:var(--bg);border-radius:14px 14px 0 0;max-height:94dvh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);padding-bottom:var(--sab)}
+.ov.in .sheet{transform:none}
+.sheet .navrow{border-bottom:.5px solid var(--sep);height:52px}
+.sheet .body{padding:16px;overflow-y:auto;display:grid;gap:12px}
+.sheet input,.sheet textarea{width:100%;border:0;background:var(--card);border-radius:12px;padding:12px 14px;font-size:17px;outline:0}
+.sheet textarea{min-height:42dvh;resize:none;line-height:1.45}
+.sheet .del{color:#ff3b30;background:var(--card);border-radius:12px;height:48px;font-size:17px}
+.sheet p{margin:0;color:var(--ink);line-height:1.5}
+.sheet ol{margin:0;padding-left:22px;line-height:1.7}
+.viewer{position:fixed;inset:0;z-index:10;background:#000;display:flex;flex-direction:column;color:#fff}
+.viewer .navrow{padding-top:var(--sat);height:calc(44px + var(--sat))}
+.viewer .nb{color:#fff}
+.viewer img{flex:1;min-height:0;width:100%;object-fit:contain}
+.viewer .foot{display:flex;justify-content:space-between;align-items:center;padding:10px 16px calc(10px + var(--sab))}
+.viewer .foot span{font-size:13px;opacity:.8}
+.toast{position:fixed;left:50%;top:calc(var(--sat) + 10px);transform:translateX(-50%);z-index:12;background:var(--card);color:var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.2);padding:10px 18px;border-radius:99px;font-size:15px;max-width:90vw;text-align:center}
+</style>
+<div class="ov hide" id="ov"><div class="sheet" id="sheet"></div></div>
+<div class="viewer hide" id="viewer"><div class="navrow"><button class="nb" id="vClose">完成</button><h2 id="vInfo" style="font-size:15px;font-weight:500"></h2><button class="nb" id="vDel" style="color:#ff453a">刪除</button></div><img id="vImg" alt=""><div class="foot"><button class="nb" id="vPrev">‹ 上一張</button><span id="vCount"></span><button class="nb" id="vNext">下一張 ›</button></div></div>
+<div class="toast hide" id="toast"></div>
+
+<script type="module">
+/* ====== 在這裡貼上你的 Firebase 設定（Firebase 主控台 > 專案設定 > 你的應用程式） ====== */
+const firebaseConfig = {
+  apiKey: "AIzaSyC5VmsbF4hMf4bE04bZBdix9oElKQLYWsM",
+  authDomain: "liaoliao-chat.firebaseapp.com",
+  projectId: "liaoliao-chat",
+  storageBucket: "liaoliao-chat.firebasestorage.app",
+  messagingSenderId: "1077108843990",
+  appId: "1:1077108843990:web:7b14c45e3b786768db7077"
+};
+/* ================================================================================== */
+
+const V='10.12.2', CDN=`https://www.gstatic.com/firebasejs/${V}/`;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={uid:null,me:null,users:{},rooms:[],room:null,pane:'chat',msgs:[],photos:[],notes:[],subs:[],vi:-1,q:''};
+let F,fs;
+
+/* ---------- original 小丸 stickers ---------- */
+const ST=[['ok','OK','#ffcf4a','smile'],['thx','謝謝','#ff9db5','love'],['haha','哈哈','#ffb347','laugh'],['cry','哭哭','#8fd3ff','cry'],['mad','生氣','#ff6b5b','angry'],['wow','真的？','#c7a6ff','wow'],['gn','晚安','#9fb3ff','sleep'],['go','加油','#ffd36b','wink'],['got','收到','#ffc98a','smile'],['bye','掰掰','#ffc1a1','wink'],['love','愛你','#ff8fa3','love'],['sorry','抱歉','#d9c2ff','cry']];
+const K='#2b1838';
+const heart=(x,y)=>`<path d="M${x} ${y+5}C${x-8} ${y-1} ${x-4} ${y-8} ${x} ${y-3}C${x+4} ${y-8} ${x+8} ${y-1} ${x} ${y+5}Z" fill="#e8335a"/>`;
+const ln=d=>`<path d="${d}" stroke="${K}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+function face(f){
+  const dots=`<circle cx="47" cy="66" r="4.5" fill="${K}"/><circle cx="73" cy="66" r="4.5" fill="${K}"/>`,smile=ln('M53 78q7 7 14 0');
+  return {smile:dots+smile,
+    laugh:ln('M41 67q6-7 12 0')+ln('M67 67q6-7 12 0')+`<path d="M51 76q9 14 18 0z" fill="${K}"/>`,
+    cry:ln('M41 64q6 6 12 0')+ln('M67 64q6 6 12 0')+`<ellipse cx="44" cy="78" rx="4" ry="7" fill="#4aa8ff"/><ellipse cx="76" cy="78" rx="4" ry="7" fill="#4aa8ff"/>`+ln('M53 84q7-6 14 0'),
+    angry:ln('M40 56l13 6')+ln('M80 56l-13 6')+dots+ln('M52 84q8-7 16 0'),
+    love:heart(47,66)+heart(73,66)+smile,
+    wow:`<circle cx="47" cy="65" r="7" fill="#fff"/><circle cx="73" cy="65" r="7" fill="#fff"/><circle cx="48" cy="66" r="3.5" fill="${K}"/><circle cx="74" cy="66" r="3.5" fill="${K}"/><ellipse cx="60" cy="82" rx="5" ry="6" fill="${K}"/>`,
+    sleep:ln('M41 67h12')+ln('M67 67h12')+ln('M55 80q5 3 10 0')+`<text x="88" y="46" font-size="16" font-weight="900" fill="${K}">z</text><text x="98" y="34" font-size="12" font-weight="900" fill="${K}">z</text>`,
+    wink:`<circle cx="47" cy="66" r="4.5" fill="${K}"/>`+ln('M67 67q6-6 12 0')+smile}[f];
+}
+function stk(key){
+  const s=ST.find(x=>x[0]===key);if(!s)return '';
+  const [,label,c,f]=s,w=label.length*16+22;
+  return `<svg viewBox="0 0 120 120" role="img" aria-label="${label}"><ellipse cx="60" cy="110" rx="34" ry="6" fill="rgba(0,0,0,.13)"/><circle cx="33" cy="42" r="10" fill="${c}"/><circle cx="87" cy="42" r="10" fill="${c}"/><ellipse cx="60" cy="70" rx="41" ry="37" fill="${c}"/><ellipse cx="60" cy="92" rx="30" ry="12" fill="rgba(0,0,0,.06)"/><ellipse cx="45" cy="50" rx="13" ry="7" fill="#fff" opacity=".55"/><ellipse cx="38" cy="78" rx="6" ry="4" fill="#ff7b9c" opacity=".55"/><ellipse cx="82" cy="78" rx="6" ry="4" fill="#ff7b9c" opacity=".55"/>${face(f)}<rect x="${60-w/2}" y="3" width="${w}" height="26" rx="13" fill="#fff" stroke="${K}" stroke-width="2.5"/><text x="60" y="21.5" text-anchor="middle" font-size="15" font-weight="800" fill="${K}" font-family="-apple-system,PingFang TC,sans-serif">${label}</text></svg>`;
+}
+$('#stks').innerHTML=ST.map(s=>`<button type="button" data-stk="${s[0]}" aria-label="${s[1]}">${stk(s[0])}</button>`).join('');
+
+/* ---------- helpers ---------- */
+const COLORS=['#f25c05','#ff2d55','#af52de','#007aff','#34aadc','#ff9500','#5856d6','#a2845e'];
+const okColor=c=>COLORS.includes(c)?c:'#8e8e93';
+const hashColor=id=>{let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))|0;return COLORS[Math.abs(h)%COLORS.length]};
+const uName=id=>id===S.uid?(S.me?.name||'我'):(S.users[id]?.name||'朋友');
+const uColor=id=>S.users[id]?okColor(S.users[id].color):hashColor(id);
+const av=(id,cls='')=>`<span class="av ${cls}" style="background:${uColor(id)}">${esc(uName(id).slice(0,1))}</span>`;
+const roomAv=r=>`<span class="av" style="background:${hashColor(r.id)}">${esc((r.name||'聊').slice(0,1))}</span>`;
+const pad=n=>String(n).padStart(2,'0');
+const hm=t=>{const d=new Date(t);const h=d.getHours();return `${h<12?'上午':'下午'}${h%12||12}:${pad(d.getMinutes())}`};
+const dk=t=>{const d=new Date(t);return d.getFullYear()+'/'+d.getMonth()+'/'+d.getDate()};
+const dl=t=>{const n=Date.now();if(dk(t)===dk(n))return '今天';if(dk(t)===dk(n-864e5))return '昨天';const d=new Date(t);return `${d.getMonth()+1}月${d.getDate()}日 星期${'日一二三四五六'[d.getDay()]}`};
+const st=t=>!t?'':dk(t)===dk(Date.now())?hm(t):dk(t)===dk(Date.now()-864e5)?'昨天':`${new Date(t).getMonth()+1}/${new Date(t).getDate()}`;
+const safeSrc=s=>typeof s==='string'&&s.length<1100000&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s)?s:'';
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),2600)}
+const fail=e=>{console.error(e);toast(e?.code==='permission-denied'?'沒有權限，請重新開啟 App':e?.code==='resource-exhausted'?'今天的免費額度用完了，明天會恢復':'暫時無法連線，請稍後再試')};
+function show(id){['sSetup','sLoad','sOnboard','sRooms','sMe'].forEach(s=>$('#'+s).classList.toggle('hide',s!==id));$('#tabbar').classList.toggle('hide',!['sRooms','sMe'].includes(id));document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.go===id))}
+
+/* ---------- sheets ---------- */
+let sheetSave=null;
+function openSheet({title,left='取消',right='',body,onRight}){
+  $('#sheet').innerHTML=`<div class="navrow"><button class="nb" data-x>${esc(left)}</button><h2>${esc(title)}</h2>${right?`<button class="nb" data-ok style="font-weight:600">${esc(right)}</button>`:'<span style="min-width:60px"></span>'}</div><div class="body">${body}</div>`;
+  sheetSave=onRight;const o=$('#ov');o.classList.remove('hide');requestAnimationFrame(()=>o.classList.add('in'));
+}
+function closeSheet(){const o=$('#ov');o.classList.remove('in');setTimeout(()=>o.classList.add('hide'),300);sheetSave=null}
+$('#ov').addEventListener('click',async e=>{if(e.target.id==='ov'||e.target.closest('[data-x]'))return closeSheet();const ok=e.target.closest('[data-ok]');if(ok&&sheetSave){ok.disabled=true;try{if(await sheetSave()!==false)closeSheet()}finally{ok.disabled=false}}});
+
+/* ---------- rooms list ---------- */
+function renderRooms(){
+  const list=S.rooms.filter(r=>!S.q||(r.name||'').toLowerCase().includes(S.q));
+  const el=$('#roomList');
+  if(!S.rooms.length){el.innerHTML=`<div class="emptyst">${stk('wow')}<p>還沒有聊天室</p><button class="btn" data-act="new">建立第一個聊天室</button></div>`;return}
+  el.innerHTML=list.map(r=>`<button class="rc" data-room="${esc(r.id)}">${roomAv(r)}<span class="b"><span class="l1"><b>${esc(r.name||'聊天室')}</b><span>${esc(st(r.lastTs))}</span></span><span class="l2">${esc(r.lastText||'')}</span></span></button>`).join('')||'<div class="emptyst">找不到聊天室</div>';
+}
+$('#q').addEventListener('input',e=>{S.q=e.target.value.trim().toLowerCase();renderRooms()});
+$('#roomList').addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(b)openRoom(b.dataset.room);else if(e.target.closest('[data-act=new]'))roomSheet()});
+$('#newRoom').onclick=()=>roomSheet();
+function roomSheet(r){
+  openSheet({title:r?'聊天室名稱':'新增聊天室',right:r?'儲存':'建立',body:`<input id="rn" maxlength="40" placeholder="例如：週末出遊小組" value="${esc(r?.name||'')}">${r?'':'<p style="color:var(--mute);font-size:15px">建立後，所有使用這個 App 的朋友都看得到這個聊天室。</p>'}`,onRight:async()=>{
+    const name=$('#rn').value.trim();if(!name){toast('請輸入名稱');return false}
+    try{if(r)await F.updateDoc(F.doc(fs,'rooms',r.id),{name});else{const ts=Date.now();const ref=await F.addDoc(F.collection(fs,'rooms'),{name,createdBy:S.uid,ts,lastTs:ts,lastText:'聊天室已建立'});setTimeout(()=>openRoom(ref.id),350)}}catch(e){fail(e);return false}
+  }});
+  setTimeout(()=>$('#rn')?.focus(),350);
+}
+
+/* ---------- room ---------- */
+const msgsEl=$('#msgs');
+const nearBottom=()=>msgsEl.scrollHeight-msgsEl.scrollTop-msgsEl.clientHeight<140;
+const toBottom=()=>requestAnimationFrame(()=>msgsEl.scrollTop=msgsEl.scrollHeight);
+function openRoom(id){
+  S.subs.forEach(u=>u());S.subs=[];S.room=id;S.msgs=[];S.photos=[];S.notes=[];
+  setPane('chat');renderChat();renderNotes();renderAlbum();
+  const r=$('#sRoom');r.classList.remove('hide');requestAnimationFrame(()=>requestAnimationFrame(()=>r.classList.add('in')));
+  const base=['rooms',id];
+  S.subs.push(F.onSnapshot(F.query(F.collection(fs,...base,'msgs'),F.orderBy('ts','desc'),F.limit(400)),s=>{const nb=nearBottom()||!S.msgs.length;S.msgs=s.docs.map(d=>({id:d.id,...d.data()})).reverse();renderChat();if(nb)toBottom()},fail));
+  S.subs.push(F.onSnapshot(F.query(F.collection(fs,...base,'photos'),F.orderBy('ts','desc'),F.limit(400)),s=>{S.photos=s.docs.map(d=>({id:d.id,...d.data()}));renderAlbum();const nb=nearBottom();renderChat();if(nb)toBottom()},fail));
+  S.subs.push(F.onSnapshot(F.query(F.collection(fs,...base,'notes'),F.orderBy('ts','desc'),F.limit(200)),s=>{S.notes=s.docs.map(d=>({id:d.id,...d.data()}));renderNotes()},fail));
+}
+function closeRoom(){const r=$('#sRoom');r.classList.remove('in');$('#stks').classList.add('hide');setTimeout(()=>{r.classList.add('hide');S.subs.forEach(u=>u());S.subs=[];S.room=null},350)}
+$('#back').onclick=closeRoom;
+let sx=null;$('#sRoom').addEventListener('touchstart',e=>{const x=e.touches[0].clientX;sx=x<24?x:null},{passive:true});
+$('#sRoom').addEventListener('touchend',e=>{if(sx!==null&&e.changedTouches[0].clientX-sx>90)closeRoom();sx=null});
+const curRoom=()=>S.rooms.find(r=>r.id===S.room);
+$('#roomMore').onclick=()=>{const r=curRoom();if(r)roomSheet(r)};
+function setPane(p){S.pane=p;document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$('#pChat').classList.toggle('hide',p!=='chat');$('#pNotes').classList.toggle('hide',p!=='notes');$('#pAlbum').classList.toggle('hide',p!=='album');if(p==='chat')toBottom()}
+$('#seg').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)setPane(b.dataset.p)});
+let touchQ=Promise.resolve();
+const touchRoom=(text,ts)=>{const id=S.room;touchQ=touchQ.then(()=>F.updateDoc(F.doc(fs,'rooms',id),{lastText:text,lastTs:ts})).catch(()=>{})};
+
+function renderChat(){
+  const r=curRoom();$('#roomTitle').textContent=r?.name||'聊天室';
+  if(!S.msgs.length){msgsEl.innerHTML=`<div class="emptyst" style="margin:auto">${stk('bye')}<p>傳個貼圖打招呼吧！</p></div>`;return}
+  const pm=new Map(S.photos.map(p=>[p.id,p]));let out='',lastDay='',prev=null;
+  for(const m of S.msgs){
+    const t=m.ts||0,day=dk(t);if(day!==lastDay){out+=`<div class="day">${esc(dl(t))}</div>`;lastDay=day;prev=null}
+    const mine=m.uid===S.uid,cont=prev&&prev.uid===m.uid&&t-prev.ts<180000;prev=m;
+    let body;
+    if(m.type==='sticker')body=`<div class="bub stk">${stk(m.stk)}</div>`;
+    else if(m.type==='image'){const p=pm.get(m.pid),src=p&&safeSrc(p.src);body=src?`<div class="bub pic"><img src="${src}" alt="照片" data-pid="${esc(m.pid)}"></div>`:`<div class="bub">（照片已刪除）</div>`}
+    else body=`<div class="bub">${esc(m.text)}</div>`;
+    out+=`<div class="m${mine?' me':''}${cont?' cont':''}" data-mid="${esc(m.id)}">${mine?'':cont?'<span class="avsp"></span>':av(m.uid,'s')}<div class="col">${!mine&&!cont?`<span class="who">${esc(uName(m.uid))}</span>`:''}${body}</div><span class="tm">${esc(hm(t))}</span></div>`;
+  }
+  msgsEl.innerHTML=out;
+}
+async function send(fields,preview){
+  if(!S.room)return;const ts=Date.now();
+  try{await F.addDoc(F.collection(fs,'rooms',S.room,'msgs'),{uid:S.uid,ts,...fields});touchRoom(preview,ts);toBottom()}catch(e){fail(e)}
+}
+const txt=$('#txt');
+const grow=()=>{txt.style.height='36px';txt.style.height=Math.min(txt.scrollHeight,120)+'px';$('#sendB').disabled=!txt.value.trim()};
+txt.addEventListener('input',grow);
+txt.addEventListener('focus',()=>{$('#stks').classList.add('hide');setTimeout(toBottom,300)});
+$('#comp').addEventListener('submit',e=>{e.preventDefault();const t=txt.value.trim();if(!t)return;txt.value='';grow();send({type:'text',text:t.slice(0,4000)},t.slice(0,60))});
+$('#stkBtn').onclick=()=>{txt.blur();$('#stks').classList.toggle('hide');toBottom()};
+$('#stks').addEventListener('click',e=>{const b=e.target.closest('[data-stk]');if(!b)return;const s=ST.find(x=>x[0]===b.dataset.stk);send({type:'sticker',stk:s[0]},'傳送了貼圖「'+s[1]+'」')});
+
+/* long-press / tap menu on messages */
+let menuEl=null;
+function closeMenu(){menuEl?.remove();menuEl=null}
+function msgMenu(m,x,y){
+  closeMenu();const mine=m.uid===S.uid;const items=[];
+  if(m.type==='text')items.push(['copy','複製']);
+  if(mine)items.push(['unsend','收回','red']);
+  if(!items.length)return;
+  menuEl=document.createElement('div');menuEl.className='menu';
+  menuEl.innerHTML=items.map(i=>`<button data-a="${i[0]}" class="${i[2]||''}">${i[1]}</button>`).join('');
+  document.body.appendChild(menuEl);
+  const w=menuEl.offsetWidth,h=menuEl.offsetHeight;
+  menuEl.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';menuEl.style.top=Math.max(8,Math.min(innerHeight-h-8,y-h-12))+'px';
+  menuEl.onclick=async e=>{const a=e.target.closest('[data-a]')?.dataset.a;closeMenu();
+    if(a==='copy'){try{await navigator.clipboard.writeText(m.text||'');toast('已複製')}catch{toast('無法複製')}}
+    if(a==='unsend'){try{await F.deleteDoc(F.doc(fs,'rooms',S.room,'msgs',m.id));toast('已收回')}catch(er){fail(er)}}};
+}
+document.addEventListener('pointerdown',e=>{if(menuEl&&!menuEl.contains(e.target))closeMenu()},true);
+let lp=null;
+msgsEl.addEventListener('pointerdown',e=>{const b=e.target.closest('.bub');if(!b)return;const id=b.closest('.m').dataset.mid;const {clientX:x,clientY:y}=e;lp=setTimeout(()=>{lp=null;const m=S.msgs.find(z=>z.id===id);if(m){navigator.vibrate?.(10);msgMenu(m,x,y)}},450)});
+['pointerup','pointercancel','pointermove'].forEach(ev=>msgsEl.addEventListener(ev,e=>{if(lp&&(ev!=='pointermove'||Math.abs(e.movementY)>4)){clearTimeout(lp);lp=null}}));
+msgsEl.addEventListener('contextmenu',e=>{if(e.target.closest('.bub'))e.preventDefault()});
+msgsEl.addEventListener('click',e=>{if(menuEl)return;const img=e.target.closest('img[data-pid]');if(img)openViewer(S.photos.findIndex(p=>p.id===img.dataset.pid))});
+
+/* ---------- images ---------- */
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+    let max=1600,q=.85,out='';
+    for(let k=0;k<9;k++){const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*sc));c.height=Math.max(1,Math.round(img.naturalHeight*sc));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<700000)break;max*=.82;q=Math.max(.5,q-.07)}
+    return out;
+  }finally{URL.revokeObjectURL(url)}
+}
+async function upload(files,toChat){
+  if(!S.room)return;
+  const list=[...files].filter(f=>f.type.startsWith('image/')||/\.(heic|heif|jpe?g|png|webp|gif)$/i.test(f.name)).slice(0,10);
+  for(const [i,f] of list.entries()){
+    toast(`上傳中 ${i+1}/${list.length}…`);
+    try{const src=await shrink(f);const ts=Date.now();const ref=await F.addDoc(F.collection(fs,'rooms',S.room,'photos'),{uid:S.uid,ts,src});if(toChat)await send({type:'image',pid:ref.id},'傳送了照片');else touchRoom('在相簿新增了照片',ts)}
+    catch(e){e?.code?fail(e):toast('這張照片無法讀取')}
+  }
+  if(list.length)toast('照片已上傳');
+}
+$('#picBtn').onclick=()=>$('#picIn').click();
+$('#picIn').onchange=e=>{upload(e.target.files,true);e.target.value=''};
+$('#addPhoto').onclick=()=>$('#albumIn').click();
+$('#albumIn').onchange=e=>{upload(e.target.files,false);e.target.value=''};
+
+/* ---------- album + viewer ---------- */
+function renderAlbum(){
+  const el=$('#album');
+  if(!S.photos.length){el.innerHTML=`<div class="emptyst" style="grid-column:1/-1">${stk('wow')}<p>相簿還是空的</p></div>`;return}
+  el.innerHTML=S.photos.map((p,i)=>{const s=safeSrc(p.src);return s?`<button data-i="${i}" aria-label="照片"><img src="${s}" alt="" loading="lazy"></button>`:''}).join('');
+}
+$('#album').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)openViewer(+b.dataset.i)});
+function openViewer(i){const p=S.photos[i];if(!p)return;S.vi=i;$('#vImg').src=safeSrc(p.src);$('#vInfo').textContent=`${uName(p.uid)}・${dl(p.ts||0)}`;$('#vCount').textContent=`${i+1} / ${S.photos.length}`;$('#vDel').style.visibility=p.uid===S.uid?'visible':'hidden';$('#viewer').classList.remove('hide')}
+$('#vClose').onclick=()=>{$('#viewer').classList.add('hide');S.vi=-1};
+$('#vPrev').onclick=()=>openViewer((S.vi-1+S.photos.length)%S.photos.length);
+$('#vNext').onclick=()=>openViewer((S.vi+1)%S.photos.length);
+let vx=null;$('#vImg').addEventListener('touchstart',e=>vx=e.touches[0].clientX,{passive:true});
+$('#vImg').addEventListener('touchend',e=>{if(vx===null)return;const d=e.changedTouches[0].clientX-vx;if(d>60)$('#vPrev').click();if(d<-60)$('#vNext').click();vx=null});
+$('#vDel').onclick=()=>{const p=S.photos[S.vi];if(!p)return;openSheet({title:'刪除照片',body:'<p>確定要刪除這張照片嗎？聊天中的這張照片也會一起消失。</p><button class="del" data-ok>刪除照片</button>',onRight:async()=>{try{await F.deleteDoc(F.doc(fs,'rooms',S.room,'photos',p.id));$('#vClose').click();toast('已刪除')}catch(e){fail(e);return false}}})};
+
+/* ---------- notes ---------- */
+function renderNotes(){
+  const el=$('#notes');
+  if(!S.notes.length){el.innerHTML=`<div class="emptyst">${stk('got')}<p>還沒有記事</p></div>`;return}
+  el.innerHTML=S.notes.map(n=>`<button class="nc" data-n="${esc(n.id)}"><h4>${esc(n.title||'（無標題）')}</h4><p>${esc(n.body||'')}</p><small>${esc(uName(n.editBy||n.uid))}・${esc(dl(n.ts||0))} ${esc(hm(n.ts||0))}</small></button>`).join('');
+}
+$('#notes').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)noteSheet(S.notes.find(n=>n.id===b.dataset.n))});
+$('#newNote').onclick=()=>noteSheet(null);
+function noteSheet(n){
+  openSheet({title:n?'記事':'新增記事',right:'完成',body:`<input id="nt" maxlength="80" placeholder="標題"><textarea id="nb" maxlength="20000" placeholder="寫點什麼…"></textarea>${n&&n.uid===S.uid?'<button class="del" id="ndel" type="button">刪除這則記事</button>':''}`,onRight:async()=>{
+    const title=$('#nt').value.trim(),body=$('#nb').value;if(!title&&!body.trim())return;
+    if(n&&title===(n.title||'')&&body===(n.body||''))return;
+    const ts=Date.now();
+    try{if(n)await F.updateDoc(F.doc(fs,'rooms',S.room,'notes',n.id),{title,body,ts,editBy:S.uid});else{await F.addDoc(F.collection(fs,'rooms',S.room,'notes'),{uid:S.uid,title,body,ts});touchRoom('新增了記事「'+(title||'記事')+'」',ts)}toast('已儲存')}catch(e){fail(e);return false}
+  }});
+  $('#nt').value=n?.title||'';$('#nb').value=n?.body||'';
+  $('#ndel')?.addEventListener('click',async()=>{try{await F.deleteDoc(F.doc(fs,'rooms',S.room,'notes',n.id));closeSheet();toast('已刪除')}catch(e){fail(e)}});
+}
+
+/* ---------- me ---------- */
+function renderMe(){$('#meAv').innerHTML=av(S.uid);$('#meName').textContent=S.me?.name||''}
+document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>{show(b.dataset.go);if(b.dataset.go==='sMe')renderMe()});
+$('#editName').onclick=()=>{openSheet({title:'修改暱稱',right:'儲存',body:`<input id="en" maxlength="20" value="${esc(S.me?.name||'')}"><div class="swatches" id="ec">${COLORS.map(c=>`<button class="sw${c===S.me?.color?' on':''}" data-c="${c}" style="background:${c}" aria-label="顏色"></button>`).join('')}</div>`,onRight:async()=>{const name=$('#en').value.trim();if(!name){toast('請輸入暱稱');return false}const color=$('#ec .on')?.dataset.c||S.me.color;try{await saveMe(name,color);renderMe();renderRooms()}catch(e){fail(e);return false}}});$('#ec').onclick=e=>{const b=e.target.closest('[data-c]');if(b){$('#ec').querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s===b))}}};
+$('#shareApp').onclick=async()=>{const url=location.origin+location.pathname;try{if(navigator.share){await navigator.share({title:'聊聊',text:'一起用「聊聊」聊天吧！',url});return}await navigator.clipboard.writeText(url);toast('連結已複製，貼到 LINE 給朋友吧')}catch{}};
+$('#howInstall').onclick=()=>openSheet({title:'加入主畫面',left:'關閉',body:`<ol><li>如果是從 LINE 點開的，按右下角「⋯」或分享鍵，選擇<b>「用 Safari 開啟」</b>。</li><li>在 Safari 按下方的<b>分享</b>按鈕（方框加箭頭）。</li><li>往下滑，點<b>「加入主畫面」</b>，再按「新增」。</li><li>之後從主畫面的「聊聊」圖示打開，就會像一般 App 一樣全螢幕。</li></ol><p style="color:var(--mute);font-size:15px">加入主畫面後第一次開啟，需要再輸入一次暱稱。</p>`});
+
+/* ---------- onboarding ---------- */
+let obColor=COLORS[Math.floor(Math.random()*COLORS.length)];
+$('#obColors').innerHTML=COLORS.map(c=>`<button class="sw${c===obColor?' on':''}" data-c="${c}" style="background:${c}" aria-label="顏色"></button>`).join('');
+$('#obColors').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;obColor=b.dataset.c;$('#obColors').querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s===b))};
+$('#obName').oninput=()=>$('#obGo').disabled=!$('#obName').value.trim();
+$('#obName').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#obGo').click()};
+$('#obGo').onclick=async()=>{const n=$('#obName').value.trim();if(!n)return;$('#obGo').disabled=true;try{await saveMe(n,obColor);enterApp()}catch(e){fail(e);$('#obGo').disabled=false}};
+async function saveMe(name,color){S.me={name,color};await F.setDoc(F.doc(fs,'users',S.uid),{name,color,ts:Date.now()})}
+
+/* ---------- boot ---------- */
+let started=false;
+function enterApp(){
+  if(started)return;started=true;show('sRooms');
+  F.onSnapshot(F.query(F.collection(fs,'rooms'),F.orderBy('lastTs','desc'),F.limit(200)),s=>{S.rooms=s.docs.map(d=>({id:d.id,...d.data()}));renderRooms();if(S.room)$('#roomTitle').textContent=curRoom()?.name||''},fail);
+  F.onSnapshot(F.query(F.collection(fs,'users'),F.limit(1000)),s=>{S.users={};s.docs.forEach(d=>S.users[d.id]=d.data());if(S.users[S.uid])S.me=S.users[S.uid];if(S.room){renderChat();renderNotes()}},fail);
+}
+(async()=>{
+  if(!firebaseConfig.apiKey){show('sSetup');return}
+  show('sLoad');
+  const slow=setTimeout(()=>$('#loadMsg').textContent='連線比較慢，請確認網路…',10000);
+  try{
+    const [app,store]=await Promise.all([import(CDN+'firebase-app.js'),import(CDN+'firebase-firestore.js')]);
+    F={...store};
+    const a=app.initializeApp(firebaseConfig);
+    try{fs=store.initializeFirestore(a,{localCache:store.persistentLocalCache()})}catch{fs=store.getFirestore(a)}
+    /* 每支手機一個固定的身分代碼，存在這台裝置上 */
+    let id=null;
+    try{id=localStorage.getItem('liaoliao-uid');if(!id){id='u'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'');localStorage.setItem('liaoliao-uid',id)}}catch{}
+    S.uid=id||('t'+Date.now().toString(36)+Math.random().toString(36).slice(2));
+    try{const d=await store.getDoc(store.doc(fs,'users',S.uid));clearTimeout(slow);if(d.exists()){S.me=d.data();enterApp()}else show('sOnboard')}
+    catch(e){clearTimeout(slow);console.error(e);$('#loadMsg').textContent='無法讀取資料，請檢查網路後重新開啟。'}
+  }catch(e){clearTimeout(slow);console.error(e);$('#loadMsg').textContent='無法載入，請檢查網路後重新開啟。'}
+})();
+</script>
+</body>
+</html>
