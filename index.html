@@ -125,6 +125,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
     <div class="group">
       <button class="cell" id="editAv"><span class="t">更換頭像</span><span class="chev">›</span></button>
       <button class="cell" id="editName"><span class="t">修改暱稱</span><span class="chev">›</span></button>
+      <button class="cell" id="ntCell"><span class="t">訊息通知</span><span class="v" id="ntState">未開啟</span><span class="chev">›</span></button>
       <button class="cell" id="pwCell"><span class="t">App 密碼</span><span class="v" id="pwState">未設定</span><span class="chev">›</span></button>
       <button class="cell" id="shareApp"><span class="t">邀請另一半（分享 App 連結）</span><span class="chev">›</span></button>
       <button class="cell" id="howInstall"><span class="t">加入主畫面的方法</span><span class="chev">›</span></button>
@@ -135,7 +136,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 </section>
 
 <nav class="tabbar hide" id="tabbar">
-  <button data-go="sRooms" class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.6 1.4 4.9 3.6 6.5L5 21.5l4-2.1c.9.2 1.9.3 3 .3 5.5 0 10-3.8 10-8.5S17.5 3 12 3z"/></svg>聊天</button>
+  <button data-go="sRooms" class="on" style="position:relative"><span class="hb tabhb hide" id="tabBadge"><svg viewBox="0 0 24 22"><path d="M12 21.3S.6 14.4.6 7.1A5.9 5.9 0 0 1 12 4.5a5.9 5.9 0 0 1 11.4 2.6c0 7.3-11.4 14.2-11.4 14.2z"/></svg><i></i></span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.6 1.4 4.9 3.6 6.5L5 21.5l4-2.1c.9.2 1.9.3 3 .3 5.5 0 10-3.8 10-8.5S17.5 3 12 3z"/></svg>聊天</button>
   <button data-go="sMe"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.5"/><path d="M3 21c0-4.4 4-7.5 9-7.5s9 3.1 9 7.5z"/></svg>我的</button>
 </nav>
 
@@ -198,17 +199,27 @@ button{border:0;background:none;padding:0;cursor:pointer}
 </style>
 <section class="screen push hide" id="sRoom">
   <div class="nav">
-    <div class="navrow"><button class="nb" id="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg>聊天</button><h2 id="roomTitle"></h2><button class="nb" id="roomMore" aria-label="聊天室設定"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
+    <div class="navrow"><button class="nb" id="back" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="roomTitle"></h2>
+      <button class="nb" id="roomSearch" aria-label="搜尋"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+      <button class="nb" id="callA" aria-label="語音通話"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button>
+      <button class="nb" id="callV" aria-label="視訊通話"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M16.5 10.5 22 7v10l-5.5-3.5z"/></svg></button><button class="nb" id="roomMore" aria-label="聊天室設定"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
     <div class="seg" id="seg"><button data-p="chat" class="on">聊天</button><button data-p="notes">記事本</button><button data-p="album">相簿</button></div>
   </div>
   <div class="pane" id="pChat">
+    <div class="sbar hide" id="sbar"><label class="search" style="margin:0;flex:1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="sq" placeholder="搜尋對話內容" type="search"></label><button class="nb" id="sClose">取消</button></div>
+    <div class="sres hide" id="sres"></div>
+    <button class="pinbar hide" id="pinbar" type="button"></button>
     <div class="msgs" id="msgs"></div>
+    <div class="replybar hide" id="replybar"><div class="rbt"><b id="rbWho"></b><span id="rbText"></span></div><button type="button" id="rbX" aria-label="取消">✕</button></div>
+    <div class="rec hide" id="rec"><span class="rdot"></span><b id="recT">0:00</b><span id="recHint">放開傳送・往上滑取消</span></div>
     <form class="comp" id="comp">
+      <button class="ib" type="button" id="moreBtn" aria-label="更多"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
       <button class="ib" type="button" id="picBtn" aria-label="傳送照片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></svg></button>
       <button class="ib" type="button" id="stkBtn" aria-label="貼圖"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 14.5q3.5 3 7 0" stroke-linecap="round"/></svg></button>
       <input type="file" id="picIn" accept="image/*" multiple class="hide">
       <textarea id="txt" rows="1" placeholder="訊息"></textarea>
-      <button class="sendb" id="sendB" type="submit" disabled aria-label="傳送"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button>
+      <button class="ib mic" type="button" id="micB" aria-label="按住錄音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button class="sendb hide" id="sendB" type="submit" disabled aria-label="傳送"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button>
     </form>
     <div class="stkw hide" id="stks"><div class="stabs" id="stabs"><button data-set="y" class="on" aria-label="圓圓小人">●</button><button data-set="m" aria-label="小丸">♥</button></div><div class="stks" id="stkGrid"></div></div>
   </div>
@@ -261,6 +272,85 @@ button{border:0;background:none;padding:0;cursor:pointer}
   <div class="dots" id="lkDots"></div>
   <div class="pad" id="lkPad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="nk" id="lkCancel">取消</button><button data-k="0">0</button><button class="nk" data-k="del">刪除</button></div>
 </div></section>
+<style>
+.nb.icon{min-width:40px}
+#sRoom .navrow .nb{min-width:38px;padding:0 6px}
+.hb{position:relative;display:inline-grid;place-items:center;width:26px;height:24px;flex:none}
+.hb svg{position:absolute;inset:0;width:100%;height:100%;fill:#ff2d55}
+.hb i{position:relative;font-style:normal;color:#fff;font-size:11px;font-weight:700;margin-top:-2px}
+.tabhb{position:absolute;top:2px;left:calc(50% + 6px);transform:scale(.9)}
+.rc .hb{margin-left:6px}
+.sbar{display:flex;gap:6px;align-items:center;padding:8px 10px;background:var(--bar);border-bottom:.5px solid var(--sep)}
+.sres{max-height:45dvh;overflow-y:auto;background:var(--card);border-bottom:.5px solid var(--sep)}
+.sres button{display:block;width:100%;text-align:start;padding:10px 16px;border-bottom:.5px solid var(--sep)}
+.sres small{display:block;color:var(--mute);font-size:12px}
+.sres mark{background:#ffd43b;color:#000;border-radius:3px}
+.pinbar{display:flex;align-items:center;gap:8px;width:100%;text-align:start;padding:9px 14px;background:var(--card);border-bottom:.5px solid var(--sep);font-size:15px}
+.pinbar .pt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pinbar .px{color:var(--mute);width:28px;height:28px}
+.q{font-size:13px;background:var(--fill);border-left:3px solid var(--brand);border-radius:10px;padding:5px 10px;margin:0 2px 3px;max-width:240px;cursor:pointer}
+.q b{display:block;font-size:12px;color:var(--brand)}
+.q span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+.rx{display:flex;gap:4px;margin-top:3px}
+.rx span{background:var(--card);border:.5px solid var(--sep);border-radius:99px;font-size:13px;padding:1px 7px}
+.rx span.on{border-color:var(--brand)}
+.ed,.sch{font-style:normal;font-size:10px;color:var(--mute)}
+.sch{color:var(--brand);font-weight:600}
+.m.pend .bub{opacity:.55;border:1.5px dashed var(--brand)}
+.m.flash .bub{animation:fl 1.2s}
+@keyframes fl{0%,60%{box-shadow:0 0 0 4px #ffd43b}100%{box-shadow:none}}
+.m{transition:transform .15s}
+.bub.voice{display:flex;align-items:center;gap:8px;min-width:150px}
+.play{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.3);display:grid;place-items:center;flex:none}
+.m:not(.me) .play{background:var(--brand);color:#fff}
+.wave{flex:1;height:14px;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px);opacity:.45;border-radius:3px}
+.bub.loc{display:block;padding:0;overflow:hidden;width:230px;background:var(--card)!important;color:var(--ink)!important;text-decoration:none;border:.5px solid var(--sep)}
+.map{position:relative;height:130px;overflow:hidden;background:#e8e4dc}
+.map img{position:absolute;width:256px;height:256px;max-width:none}
+.map .pin{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-22px 0 0 -11px;background:#ff2d55;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.map small{position:absolute;right:4px;bottom:2px;font-size:9px;background:rgba(255,255,255,.7);color:#333;padding:0 3px}
+.loc .lt{display:block;padding:8px 12px;font-size:15px}
+.callmsg{display:flex;align-items:center;gap:6px}
+.menu .rxbar{display:flex;justify-content:space-around;padding:8px 6px;border-bottom:.5px solid var(--sep)}
+.menu .rxbar button{width:40px;height:40px;font-size:24px;border-radius:50%;padding:0;text-align:center}
+.menu .rxbar button.on{background:var(--fill)}
+.replybar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bar);border-top:.5px solid var(--sep)}
+.rbt{flex:1;border-left:3px solid var(--brand);padding-left:8px;font-size:13px;overflow:hidden}
+.rbt b{display:block;color:var(--brand);font-size:12px}
+.rbt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+#rbX{width:32px;height:32px;color:var(--mute)}
+.rec{white-space:nowrap;position:absolute;left:50%;bottom:calc(90px + var(--sab));transform:translateX(-50%);z-index:6;background:var(--card);box-shadow:0 8px 30px rgba(0,0,0,.2);border-radius:20px;padding:14px 20px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.rec b{color:var(--ink);font-size:20px;font-variant-numeric:tabular-nums}
+.rec.cancel{color:#ff3b30}
+.rdot{width:12px;height:12px;border-radius:50%;background:#ff3b30;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.2}}
+#pChat{position:relative}
+.mic.on{background:var(--brand);color:#fff}
+.banner{position:fixed;left:10px;right:10px;top:calc(var(--sat) + 8px);z-index:45;background:var(--card);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.2);display:flex;gap:10px;align-items:center;padding:10px 12px;text-align:start;transform:translateY(-140%);transition:transform .3s}
+.banner.in{transform:none}
+.banner b{display:block;font-size:15px}.banner span{display:block;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sCall{z-index:35;background:#1a0d14;color:#fff;align-items:center;justify-content:space-between;padding:calc(30px + var(--sat)) 20px calc(30px + var(--sab))}
+#vRemote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#vLocal{position:absolute;right:14px;top:calc(14px + var(--sat));width:100px;height:140px;object-fit:cover;border-radius:12px;z-index:2;background:#333;transform:scaleX(-1)}
+.callinfo{position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:40px}
+.callinfo .av{width:110px;height:110px;font-size:44px}
+.callinfo h2{margin:6px 0 0;font-size:28px}.callinfo p{margin:0;opacity:.8}
+.callbtns{position:relative;z-index:2;display:flex;gap:28px}
+.callbtns button{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.2)}
+.callbtns button svg{width:30px;height:30px}
+.callbtns .red{background:#ff3b30}.callbtns .green{background:#34c759}.callbtns .off{background:#fff;color:#000}
+</style>
+<section class="screen hide" id="sCall">
+  <video id="vRemote" autoplay playsinline class="hide"></video><video id="vLocal" autoplay playsinline muted class="hide"></video>
+  <div class="callinfo"><span id="callAv"></span><h2 id="callName"></h2><p id="callState"></p></div>
+  <div class="callbtns">
+    <button id="cMute" class="hide" aria-label="靜音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button id="cCam" class="hide" aria-label="關閉鏡頭"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M16.5 10.5 22 7v10l-5.5-3.5z"/></svg></button>
+    <button id="cEnd" class="red" aria-label="掛斷"><svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(135deg)"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button>
+    <button id="cAcc" class="green hide" aria-label="接聽"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button>
+  </div>
+</section>
+<button class="banner" id="banner" type="button"></button>
 <div class="ov hide" id="ov"><div class="sheet" id="sheet"></div></div>
 <div class="viewer hide" id="viewer"><div class="navrow"><button class="nb" id="vClose">完成</button><h2 id="vInfo" style="font-size:15px;font-weight:500"></h2><button class="nb" id="vDel" style="color:#ff453a">刪除</button></div><img id="vImg" alt=""><div class="foot"><button class="nb" id="vPrev">‹ 上一張</button><span id="vCount"></span><button class="nb" id="vNext">下一張 ›</button></div></div>
 <div class="toast hide" id="toast"></div>
@@ -280,7 +370,7 @@ const firebaseConfig = {
 const V='10.12.2', CDN=`https://www.gstatic.com/firebasejs/${V}/`;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S={uid:null,me:null,users:{},rooms:[],room:null,pane:'chat',msgs:[],photos:[],notes:[],subs:[],vi:-1,q:''};
+const S={voices:new Map(),mode:null,playing:null,recent:{},uid:null,me:null,users:{},rooms:[],room:null,pane:'chat',msgs:[],photos:[],notes:[],subs:[],vi:-1,q:''};
 let F,fs;
 
 /* ---------- original 小丸 stickers ---------- */
@@ -380,7 +470,7 @@ function renderRooms(){
   const list=S.rooms.filter(r=>!S.q||(r.name||'').toLowerCase().includes(S.q));
   const el=$('#roomList');
   if(!S.rooms.length){el.innerHTML=`<div class="emptyst">${stk('wow')}<p>還沒有聊天室</p><button class="btn" data-act="new">建立第一個聊天室</button></div>`;return}
-  el.innerHTML=list.map(r=>`<button class="rc" data-room="${esc(r.id)}">${roomAv(r)}<span class="b"><span class="l1"><b>${esc(r.name||'聊天室')}</b><span>${esc(st(r.lastTs))}</span></span><span class="l2">${esc(r.lastText||'')}</span></span></button>`).join('')||'<div class="emptyst">找不到聊天室</div>';
+  el.innerHTML=list.map(r=>`<button class="rc" data-room="${esc(r.id)}">${roomAv(r)}<span class="b"><span class="l1"><b>${esc(r.name||'聊天室')}</b><span>${esc(st(r.lastTs))}</span></span><span class="l1"><span class="l2" style="flex:1">${esc(r.lastText||'')}</span>${heartBadge(unreadOf(r.id))}</span></span></button>`).join('')||'<div class="emptyst">找不到聊天室</div>';
 }
 $('#q').addEventListener('input',e=>{S.q=e.target.value.trim().toLowerCase();renderRooms()});
 $('#roomList').addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(b)openRoom(b.dataset.room);else if(e.target.closest('[data-act=new]'))roomSheet()});
@@ -398,12 +488,13 @@ const msgsEl=$('#msgs');
 const nearBottom=()=>msgsEl.scrollHeight-msgsEl.scrollTop-msgsEl.clientHeight<140;
 const toBottom=()=>requestAnimationFrame(()=>msgsEl.scrollTop=msgsEl.scrollHeight);
 function openRoom(id){
-  S.subs.forEach(u=>u());S.subs=[];S.room=id;S.msgs=[];S.photos=[];S.notes=[];
+  S.subs.forEach(u=>u());S.subs=[];S.room=id;S.msgs=[];S.photos=[];S.notes=[];S.voices=new Map();S.mode=null;$('#replybar').classList.add('hide');$('#sbar').classList.add('hide');$('#sres').classList.add('hide');
   setPane('chat');renderChat();renderNotes();renderAlbum();
   const r=$('#sRoom');r.classList.remove('hide');requestAnimationFrame(()=>requestAnimationFrame(()=>r.classList.add('in')));
   const base=['rooms',id];
   S.subs.push(F.onSnapshot(F.query(F.collection(fs,...base,'msgs'),F.orderBy('ts','desc'),F.limit(400)),s=>{const nb=nearBottom()||!S.msgs.length;S.msgs=s.docs.map(d=>({id:d.id,...d.data()})).reverse();renderChat();if(nb)toBottom();markRead()},fail));
   S.subs.push(F.onSnapshot(F.query(F.collection(fs,...base,'photos'),F.orderBy('ts','desc'),F.limit(400)),s=>{S.photos=s.docs.map(d=>({id:d.id,...d.data()}));renderAlbum();const nb=nearBottom();renderChat();if(nb)toBottom()},fail));
+  S.subs.push(F.onSnapshot(F.query(F.collection(fs,...base,'voices'),F.orderBy('ts','desc'),F.limit(150)),s=>{S.voices=new Map(s.docs.map(d=>[d.id,d.data()]))},()=>{}));
   S.subs.push(F.onSnapshot(F.query(F.collection(fs,...base,'notes'),F.orderBy('ts','desc'),F.limit(200)),s=>{S.notes=s.docs.map(d=>({id:d.id,...d.data()}));renderNotes()},fail));
 }
 function closeRoom(){const r=$('#sRoom');r.classList.remove('in');$('#stks').classList.add('hide');setTimeout(()=>{r.classList.add('hide');S.subs.forEach(u=>u());S.subs=[];S.room=null},350)}
@@ -417,7 +508,7 @@ function setPane(p){S.pane=p;document.querySelectorAll('#seg button').forEach(b=
 let readQ=Promise.resolve();const lastMarked={};
 function markRead(){
   if(!S.room||S.pane!=='chat'||document.hidden||!$('#sLock').classList.contains('hide'))return;
-  const last=S.msgs.length?(S.msgs[S.msgs.length-1].ts||0):0;if(!last)return;
+  const vis=visibleMsgs().filter(m=>!isPending(m)),last=vis.length?(vis[vis.length-1].ts||0):0;if(!last)return;
   const id=S.room,cur=Math.max(curRoom()?.reads?.[S.uid]||0,lastMarked[id]||0);
   if(last<=cur)return;lastMarked[id]=last;
   readQ=readQ.then(()=>F.updateDoc(F.doc(fs,'rooms',id),{['reads.'+S.uid]:last})).catch(()=>{});
@@ -426,57 +517,188 @@ $('#seg').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b
 let touchQ=Promise.resolve();
 const touchRoom=(text,ts)=>{const id=S.room;touchQ=touchQ.then(()=>F.updateDoc(F.doc(fs,'rooms',id),{lastText:text,lastTs:ts})).catch(()=>{})};
 
+/* ---------- chat ---------- */
+const REACTS=['❤️','😂','😮','😢','👍'];
+const isPending=m=>m.sched&&m.ts>Date.now();
+const visibleMsgs=()=>S.msgs.filter(m=>!(isPending(m)&&m.uid!==S.uid));
+const fmtDur=s=>{s=Math.max(0,Math.round(+s||0));return Math.floor(s/60)+':'+pad(s%60)};
+const fmtWhen=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+function previewOf(m){if(!m)return '';switch(m.type){case 'sticker':return '［貼圖］';case 'image':return '［照片］';case 'voice':return '［語音訊息］';case 'loc':return '［位置］';case 'call':return m.missed?'［未接來電］':(m.video?'［視訊通話］':'［語音通話］');default:return String(m.text||'').slice(0,60)}}
+function mapHtml(lat,lng){
+  const z=16,n=2**z,x=(lng+180)/360*n,r=lat*Math.PI/180,y=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n;
+  const tx=Math.floor(x),ty=Math.floor(y),fx=(x-tx)*256,fy=(y-ty)*256;let imgs='';
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const X=((tx+dx)%n+n)%n,Y=ty+dy;if(Y<0||Y>=n)continue;
+    imgs+=`<img alt="" loading="lazy" onerror="this.remove()" src="https://tile.openstreetmap.org/${z}/${X}/${Y}.png" style="left:calc(50% + ${Math.round(dx*256-fx)}px);top:calc(50% + ${Math.round(dy*256-fy)}px)">`}
+  return `<div class="map">${imgs}<span class="pin"></span><small>© OpenStreetMap</small></div>`;
+}
+function bodyOf(m,pm){
+  if(m.type==='sticker')return `<div class="bub stk">${stk(m.stk)}</div>`;
+  if(m.type==='image'){const p=pm.get(m.pid),src=p&&safeSrc(p.src);return src?`<div class="bub pic"><img src="${src}" alt="照片" data-pid="${esc(m.pid)}"></div>`:`<div class="bub">（照片已刪除）</div>`}
+  if(m.type==='voice')return `<div class="bub voice"><button class="play" type="button" data-play="${esc(m.vid)}" aria-label="播放">${S.playing===m.vid?'❚❚':'▶'}</button><span class="wave"></span><span>${fmtDur(m.dur)}</span></div>`;
+  if(m.type==='loc'){const lat=+m.lat,lng=+m.lng;if(!isFinite(lat)||!isFinite(lng)||Math.abs(lat)>85)return `<div class="bub">［位置］</div>`;
+    return `<a class="bub loc" href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noopener">${mapHtml(lat,lng)}<span class="lt">📍 ${esc(uName(m.uid))}的位置</span></a>`}
+  if(m.type==='call')return `<div class="bub callmsg">${m.video?'🎥':'📞'} ${m.missed?'未接來電':(m.video?'視訊通話 ':'語音通話 ')+fmtDur(m.dur)}</div>`;
+  return `<div class="bub">${esc(m.text)}</div>`;
+}
+function renderPin(){
+  const p=curRoom()?.pin,b=$('#pinbar');
+  if(!p||!p.mid){b.classList.add('hide');return}
+  b.innerHTML=`<span>📌</span><span class="pt">${esc(p.prev||'')}</span><span class="px" data-unpin aria-label="取消公告">✕</span>`;b.classList.remove('hide');
+}
+$('#pinbar').onclick=async e=>{const p=curRoom()?.pin;if(!p)return;
+  if(e.target.closest('[data-unpin]')){try{await F.updateDoc(F.doc(fs,'rooms',S.room),{pin:null});toast('已取消公告')}catch(er){fail(er)}return}
+  jumpTo(p.mid)};
+function jumpTo(mid){const el=msgsEl.querySelector(`[data-mid="${CSS.escape(mid)}"]`);if(!el){toast('找不到這則訊息（可能已收回或太舊）');return}
+  el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
 function renderChat(){
-  const r=curRoom();$('#roomTitle').textContent=r?.name||'聊天室';
-  if(!S.msgs.length){msgsEl.innerHTML=`<div class="emptyst" style="margin:auto">${stk('bye')}<p>傳個貼圖打招呼吧！</p></div>`;return}
+  const r=curRoom();$('#roomTitle').textContent=r?.name||'聊天室';renderPin();
+  const list=visibleMsgs();
+  if(!list.length){msgsEl.innerHTML=`<div class="emptyst" style="margin:auto">${stk('y_hi')}<p>傳個貼圖打招呼吧！</p></div>`;return}
   const pm=new Map(S.photos.map(p=>[p.id,p]));let out='',lastDay='',prev=null;
   let otherRead=0;for(const [k,v] of Object.entries(r?.reads||{}))if(k!==S.uid&&typeof v==='number'&&v>otherRead)otherRead=v;
-  for(const m of S.msgs){
-    const t=m.ts||0,day=dk(t);if(day!==lastDay){out+=`<div class="day">${esc(dl(t))}</div>`;lastDay=day;prev=null}
-    const mine=m.uid===S.uid,cont=prev&&prev.uid===m.uid&&t-prev.ts<180000;prev=m;
-    let body;
-    if(m.type==='sticker')body=`<div class="bub stk">${stk(m.stk)}</div>`;
-    else if(m.type==='image'){const p=pm.get(m.pid),src=p&&safeSrc(p.src);body=src?`<div class="bub pic"><img src="${src}" alt="照片" data-pid="${esc(m.pid)}"></div>`:`<div class="bub">（照片已刪除）</div>`}
-    else body=`<div class="bub">${esc(m.text)}</div>`;
-    out+=`<div class="m${mine?' me':''}${cont?' cont':''}" data-mid="${esc(m.id)}">${mine?'':cont?'<span class="avsp"></span>':av(m.uid,'s')}<div class="col">${!mine&&!cont?`<span class="who">${esc(uName(m.uid))}</span>`:''}${body}</div><span class="tm">${mine&&t&&t<=otherRead?'<b class="rd">愛你唷</b>':''}${esc(hm(t))}</span></div>`;
+  for(const m of list){
+    const t=m.ts||0,day=dk(t),pend=isPending(m);if(day!==lastDay){out+=`<div class="day">${esc(dl(t))}</div>`;lastDay=day;prev=null}
+    const mine=m.uid===S.uid,cont=prev&&prev.uid===m.uid&&t-prev.ts<180000&&!m.reply;prev=m;
+    const q=m.reply&&m.reply.mid?`<div class="q" data-jump="${esc(m.reply.mid)}"><b>${esc(uName(m.reply.uid))}</b><span>${esc(m.reply.prev||'')}</span></div>`:'';
+    const g={};for(const [u,e] of Object.entries(m.reacts||{}))if(REACTS.includes(e)){(g[e]=g[e]||{c:0,me:false}).c++;if(u===S.uid)g[e].me=true}
+    const rx=Object.keys(g).length?`<div class="rx">${Object.entries(g).map(([e,v])=>`<span class="${v.me?'on':''}">${e}${v.c>1?v.c:''}</span>`).join('')}</div>`:'';
+    const meta=pend?`<b class="sch">預約 ${esc(fmtWhen(t))}</b>`:(mine&&t&&t<=otherRead?'<b class="rd">愛你唷</b>':'')+(m.edited?'<i class="ed">已編輯</i>':'')+esc(hm(t));
+    out+=`<div class="m${mine?' me':''}${cont?' cont':''}${pend?' pend':''}" data-mid="${esc(m.id)}">${mine?'':cont?'<span class="avsp"></span>':av(m.uid,'s')}<div class="col">${!mine&&!cont?`<span class="who">${esc(uName(m.uid))}</span>`:''}${q}${bodyOf(m,pm)}${rx}</div><span class="tm">${meta}</span></div>`;
   }
   msgsEl.innerHTML=out;
 }
-async function send(fields,preview){
-  if(!S.room)return;const ts=Date.now();
-  try{await F.addDoc(F.collection(fs,'rooms',S.room,'msgs'),{uid:S.uid,ts,...fields});touchRoom(preview,ts);toBottom()}catch(e){fail(e)}
+async function send(fields,preview,at){
+  if(!S.room)return;const ts=at||Date.now();
+  if(S.mode?.type==='reply'&&!at){const rm=S.mode.m;fields.reply={mid:rm.id,uid:rm.uid,prev:previewOf(rm)};clearMode()}
+  try{await F.addDoc(F.collection(fs,'rooms',S.room,'msgs'),{uid:S.uid,ts,...fields});if(!at){touchRoom(preview,ts);toBottom()}}catch(e){fail(e)}
 }
+/* 回覆 / 編輯 模式 */
+function setMode(type,m){S.mode={type,m};$('#rbWho').textContent=type==='edit'?'編輯訊息':'回覆 '+uName(m.uid);$('#rbText').textContent=previewOf(m);$('#replybar').classList.remove('hide');
+  if(type==='edit'){txt.value=m.text||'';grow()}txt.focus()}
+function clearMode(){if(S.mode?.type==='edit'){txt.value='';grow()}S.mode=null;$('#replybar').classList.add('hide')}
+$('#rbX').onclick=clearMode;
 const txt=$('#txt');
-const grow=()=>{txt.style.height='36px';txt.style.height=Math.min(txt.scrollHeight,120)+'px';$('#sendB').disabled=!txt.value.trim()};
+const grow=()=>{txt.style.height='36px';txt.style.height=Math.min(txt.scrollHeight,120)+'px';const has=!!txt.value.trim();$('#sendB').disabled=!has;$('#sendB').classList.toggle('hide',!has);$('#micB').classList.toggle('hide',has)};
 txt.addEventListener('input',grow);
 txt.addEventListener('focus',()=>{$('#stks').classList.add('hide');setTimeout(toBottom,300)});
-$('#comp').addEventListener('submit',e=>{e.preventDefault();const t=txt.value.trim();if(!t)return;txt.value='';grow();send({type:'text',text:t.slice(0,4000)},t.slice(0,60))});
+$('#comp').addEventListener('submit',async e=>{e.preventDefault();const t=txt.value.trim();if(!t)return;
+  if(S.mode?.type==='edit'){const m=S.mode.m;S.mode=null;$('#replybar').classList.add('hide');txt.value='';grow();
+    if(t!==m.text){try{await F.updateDoc(F.doc(fs,'rooms',S.room,'msgs',m.id),{text:t.slice(0,4000),edited:true});toast('已編輯')}catch(er){fail(er)}}return}
+  txt.value='';grow();send({type:'text',text:t.slice(0,4000)},t.slice(0,60))});
 $('#stkBtn').onclick=()=>{txt.blur();$('#stks').classList.toggle('hide');toBottom()};
 $('#stkGrid').addEventListener('click',e=>{const b=e.target.closest('[data-stk]');if(!b)return;const k=b.dataset.stk;if(!stk(k))return;send({type:'sticker',stk:k},'傳送了一張貼圖')});
 
-/* long-press / tap menu on messages */
+/* 長按選單：表情回應、回覆、編輯、公告、記事本、收回 */
 let menuEl=null;
 function closeMenu(){menuEl?.remove();menuEl=null}
 function msgMenu(m,x,y){
-  closeMenu();const mine=m.uid===S.uid;const items=[];
+  closeMenu();const mine=m.uid===S.uid,pend=isPending(m),items=[];
+  if(!pend)items.push(['reply','回覆']);
   if(m.type==='text')items.push(['copy','複製']);
-  if(mine)items.push(['unsend','收回','red']);
-  if(!items.length)return;
+  if(mine&&m.type==='text'&&!pend)items.push(['edit','編輯']);
+  if(!pend)items.push(['pin','設為公告']);
+  if(['text','image','loc'].includes(m.type))items.push(['note','加入記事本']);
+  if(mine)items.push(['unsend',pend?'取消預約':'收回','red']);
   menuEl=document.createElement('div');menuEl.className='menu';
-  menuEl.innerHTML=items.map(i=>`<button data-a="${i[0]}" class="${i[2]||''}">${i[1]}</button>`).join('');
+  menuEl.innerHTML=(pend?'':`<div class="rxbar">${REACTS.map(e=>`<button data-r="${e}" class="${m.reacts?.[S.uid]===e?'on':''}">${e}</button>`).join('')}</div>`)+items.map(i=>`<button data-a="${i[0]}" class="${i[2]||''}">${i[1]}</button>`).join('');
   document.body.appendChild(menuEl);
   const w=menuEl.offsetWidth,h=menuEl.offsetHeight;
   menuEl.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';menuEl.style.top=Math.max(8,Math.min(innerHeight-h-8,y-h-12))+'px';
-  menuEl.onclick=async e=>{const a=e.target.closest('[data-a]')?.dataset.a;closeMenu();
-    if(a==='copy'){try{await navigator.clipboard.writeText(m.text||'');toast('已複製')}catch{toast('無法複製')}}
-    if(a==='unsend'){try{await F.deleteDoc(F.doc(fs,'rooms',S.room,'msgs',m.id));toast('已收回')}catch(er){fail(er)}}};
+  menuEl.onclick=async e=>{const r=e.target.closest('[data-r]')?.dataset.r,a=e.target.closest('[data-a]')?.dataset.a;if(!r&&!a)return;closeMenu();
+    const ref=F.doc(fs,'rooms',S.room,'msgs',m.id);
+    try{
+      if(r){await F.updateDoc(ref,{['reacts.'+S.uid]:m.reacts?.[S.uid]===r?null:r});return}
+      if(a==='reply')setMode('reply',m);
+      if(a==='edit')setMode('edit',m);
+      if(a==='copy'){try{await navigator.clipboard.writeText(m.text||'');toast('已複製')}catch{toast('無法複製')}}
+      if(a==='pin'){await F.updateDoc(F.doc(fs,'rooms',S.room),{pin:{mid:m.id,prev:previewOf(m),uid:S.uid,ts:Date.now()}});toast('已設為公告')}
+      if(a==='note'){const n={uid:S.uid,ts:Date.now(),title:m.type==='text'?String(m.text).split('\n')[0].slice(0,30):(m.type==='image'?'照片':'位置'),body:m.type==='text'?m.text:(m.type==='loc'?`📍 https://maps.google.com/?q=${+m.lat},${+m.lng}`:'')};if(m.type==='image')n.pid=m.pid;
+        await F.addDoc(F.collection(fs,'rooms',S.room,'notes'),n);toast('已加入記事本')}
+      if(a==='unsend'){await F.deleteDoc(ref);if(m.type==='voice'&&m.vid)F.deleteDoc(F.doc(fs,'rooms',S.room,'voices',m.vid)).catch(()=>{});toast(pend?'已取消預約':'已收回')}
+    }catch(er){fail(er)}};
 }
 document.addEventListener('pointerdown',e=>{if(menuEl&&!menuEl.contains(e.target))closeMenu()},true);
 let lp=null;
-msgsEl.addEventListener('pointerdown',e=>{const b=e.target.closest('.bub');if(!b)return;const id=b.closest('.m').dataset.mid;const {clientX:x,clientY:y}=e;lp=setTimeout(()=>{lp=null;const m=S.msgs.find(z=>z.id===id);if(m){navigator.vibrate?.(10);msgMenu(m,x,y)}},450)});
-['pointerup','pointercancel','pointermove'].forEach(ev=>msgsEl.addEventListener(ev,e=>{if(lp&&(ev!=='pointermove'||Math.abs(e.movementY)>4)){clearTimeout(lp);lp=null}}));
+msgsEl.addEventListener('pointerdown',e=>{const b=e.target.closest('.bub');if(!b||e.target.closest('[data-play]'))return;const id=b.closest('.m').dataset.mid;const {clientX:x,clientY:y}=e;lp=setTimeout(()=>{lp=null;const m=S.msgs.find(z=>z.id===id);if(m){navigator.vibrate?.(10);msgMenu(m,x,y)}},450)});
+['pointerup','pointercancel','pointermove'].forEach(ev=>msgsEl.addEventListener(ev,e=>{if(lp&&(ev!=='pointermove'||Math.abs(e.movementY)>4||Math.abs(e.movementX)>4)){clearTimeout(lp);lp=null}}));
 msgsEl.addEventListener('contextmenu',e=>{if(e.target.closest('.bub'))e.preventDefault()});
-msgsEl.addEventListener('click',e=>{if(menuEl)return;const img=e.target.closest('img[data-pid]');if(img)openViewer(S.photos.findIndex(p=>p.id===img.dataset.pid))});
+msgsEl.addEventListener('click',e=>{if(menuEl)return;
+  const pl=e.target.closest('[data-play]');if(pl){playVoice(pl.dataset.play);return}
+  const j=e.target.closest('[data-jump]');if(j){jumpTo(j.dataset.jump);return}
+  const img=e.target.closest('img[data-pid]');if(img)openViewer(S.photos.findIndex(p=>p.id===img.dataset.pid))});
+/* 往左滑回覆 */
+let sw=null;
+msgsEl.addEventListener('touchstart',e=>{const row=e.target.closest('.m');if(!row||e.touches.length>1)return;sw={row,x:e.touches[0].clientX,y:e.touches[0].clientY,dx:0,on:false}},{passive:true});
+msgsEl.addEventListener('touchmove',e=>{if(!sw)return;const dx=e.touches[0].clientX-sw.x,dy=e.touches[0].clientY-sw.y;
+  if(!sw.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){sw=null;return}if(dx<-10&&Math.abs(dx)>Math.abs(dy))sw.on=true}
+  if(sw.on){sw.dx=Math.max(-80,Math.min(0,dx));sw.row.style.transform=`translateX(${sw.dx}px)`;if(lp){clearTimeout(lp);lp=null}}},{passive:true});
+msgsEl.addEventListener('touchend',()=>{if(!sw)return;const {row,dx,on}=sw;sw=null;row.style.transform='';
+  if(on&&dx<=-55){const m=S.msgs.find(z=>z.id===row.dataset.mid);if(m&&!isPending(m)){navigator.vibrate?.(10);setMode('reply',m)}}});
+
+/* 搜尋 */
+$('#roomSearch').onclick=()=>{setPane('chat');$('#sbar').classList.remove('hide');$('#sq').value='';$('#sres').classList.add('hide');$('#sq').focus()};
+$('#sClose').onclick=()=>{$('#sbar').classList.add('hide');$('#sres').classList.add('hide')};
+$('#sq').addEventListener('input',()=>{const q=$('#sq').value.trim().toLowerCase(),box=$('#sres');if(!q){box.classList.add('hide');return}
+  const hits=visibleMsgs().filter(m=>m.type==='text'&&String(m.text).toLowerCase().includes(q)).reverse().slice(0,60);
+  const re=new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+  box.innerHTML=hits.length?hits.map(m=>`<button type="button" data-hit="${esc(m.id)}"><small>${esc(uName(m.uid))}・${esc(fmtWhen(m.ts))}</small>${esc(String(m.text).slice(0,120)).replace(re,x=>`<mark>${x}</mark>`)}</button>`).join(''):'<div class="emptyst" style="padding:18px">找不到符合的訊息</div>';
+  box.classList.remove('hide')});
+$('#sres').addEventListener('click',e=>{const b=e.target.closest('[data-hit]');if(!b)return;$('#sClose').click();setTimeout(()=>jumpTo(b.dataset.hit),50)});
+
+/* 語音訊息：按住錄音 */
+let rec=null,pressing=false,curAudio=null;
+function playVoice(vid){
+  const v=S.voices.get(vid);if(!v||!/^data:audio\//.test(v.src||'')){toast('語音載入中…');return}
+  if(curAudio){curAudio.pause();const was=S.playing;curAudio=null;S.playing=null;renderChat();if(was===vid)return}
+  fetch(v.src).then(r=>r.blob()).then(b=>{const a=new Audio(URL.createObjectURL(b));curAudio=a;S.playing=vid;renderChat();
+    a.onended=a.onerror=()=>{if(curAudio===a){curAudio=null;S.playing=null;renderChat()}};return a.play()}).catch(()=>{toast('無法播放');S.playing=null;renderChat()});
+}
+async function recStart(){
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('這台裝置不支援錄音');return}
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch{toast('請允許 App 使用麥克風');return}
+  const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported?.(t))||'';
+  let mr;try{mr=new MediaRecorder(st,mime?{mimeType:mime,audioBitsPerSecond:32000}:undefined)}catch{mr=new MediaRecorder(st)}
+  const chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec={st,mr,chunks,t0:Date.now(),cancel:false};
+  rec.timer=setInterval(()=>{const s=(Date.now()-rec.t0)/1000;$('#recT').textContent=fmtDur(s);if(s>=60)recStop()},200);
+  mr.onstop=()=>recFinish(rec);mr.start();
+  $('#rec').classList.remove('hide','cancel');$('#recHint').textContent='放開傳送・往上滑取消';$('#recT').textContent='0:00';$('#micB').classList.add('on');
+  if(!pressing)recStop();
+}
+function recStop(){if(rec&&rec.mr.state!=='inactive')rec.mr.stop()}
+async function recFinish(r){
+  clearInterval(r.timer);r.st.getTracks().forEach(t=>t.stop());rec=null;$('#rec').classList.add('hide');$('#micB').classList.remove('on');
+  const dur=(Date.now()-r.t0)/1000;if(r.cancel)return toast('已取消錄音');if(dur<0.8)return toast('按住麥克風久一點才會錄到聲音');
+  const blob=new Blob(r.chunks,{type:r.mr.mimeType||'audio/mp4'});if(blob.size>720000)return toast('錄音太長了，請分段傳送');
+  const src=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(blob)});
+  try{const ref=await F.addDoc(F.collection(fs,'rooms',S.room,'voices'),{uid:S.uid,ts:Date.now(),src});await send({type:'voice',vid:ref.id,dur:Math.round(dur)},'［語音訊息］')}catch(e){fail(e)}
+}
+let micY=0;
+$('#micB').addEventListener('pointerdown',e=>{e.preventDefault();pressing=true;micY=e.clientY;try{$('#micB').setPointerCapture(e.pointerId)}catch{}recStart()});
+$('#micB').addEventListener('pointermove',e=>{if(!rec)return;const c=micY-e.clientY>70;rec.cancel=c;$('#rec').classList.toggle('cancel',c);$('#recHint').textContent=c?'放開取消':'放開傳送・往上滑取消'});
+['pointerup','pointercancel'].forEach(ev=>$('#micB').addEventListener(ev,()=>{pressing=false;recStop()}));
+$('#micB').addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ＋選單：位置、預約訊息 */
+$('#moreBtn').onclick=()=>{txt.blur();openSheet({title:'更多',left:'關閉',body:`<button class="del" style="color:var(--ink)" id="mLoc" type="button">📍 傳送我的位置</button><button class="del" style="color:var(--ink)" id="mSch" type="button">⏰ 預約訊息</button>`});
+  $('#mLoc').onclick=()=>{closeSheet();sendLoc()};$('#mSch').onclick=()=>{closeSheet();setTimeout(schedSheet,330)}};
+function sendLoc(){
+  if(!navigator.geolocation)return toast('這台裝置不支援定位');toast('正在取得位置…');
+  navigator.geolocation.getCurrentPosition(p=>send({type:'loc',lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy||0)},'［位置］'),
+    er=>toast(er.code===1?'請允許 App 取得你的位置':'目前無法取得位置，請稍後再試'),{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+}
+function localInput(t){const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`}
+function schedSheet(){
+  const def=new Date();def.setHours(def.getHours()+1,0,0,0);
+  openSheet({title:'預約訊息',right:'預約',body:`<textarea id="scT" maxlength="2000" placeholder="想在什麼時候說什麼呢？" style="min-height:22dvh"></textarea><input id="scW" type="datetime-local" value="${localInput(def)}"><p style="color:var(--mute);font-size:14px">時間到了，訊息才會出現在對方的聊天室。預約中的訊息只有你看得到，長按可以取消預約。</p>`,
+    onRight:async()=>{const t=$('#scT').value.trim(),w=new Date($('#scW').value).getTime();if(!t){toast('請輸入訊息內容');return false}
+      if(!isFinite(w)||w<Date.now()+30000){toast('請選擇未來的時間');return false}
+      await send({type:'text',text:t.slice(0,2000),sched:true},null,w);toast('已預約 '+fmtWhen(w))}});
+}
+/* 預約訊息到時間時重新整理畫面 */
+setInterval(()=>{if(!S.room)return;const due=S.msgs.some(m=>m.sched&&m.ts<=Date.now()&&!m._shown);if(!due)return;
+  S.msgs.forEach(m=>{if(m.sched&&m.ts<=Date.now())m._shown=true});const nb=nearBottom();renderChat();if(nb)toBottom();markRead();
+  const last=visibleMsgs().slice(-1)[0],r=curRoom();if(last&&r&&(r.lastTs||0)<last.ts)touchRoom(previewOf(last),last.ts)},15000);
 
 /* ---------- images ---------- */
 async function shrink(file){
@@ -522,7 +744,7 @@ $('#vDel').onclick=()=>{const p=S.photos[S.vi];if(!p)return;openSheet({title:'�
 function renderNotes(){
   const el=$('#notes');
   if(!S.notes.length){el.innerHTML=`<div class="emptyst">${stk('got')}<p>還沒有記事</p></div>`;return}
-  el.innerHTML=S.notes.map(n=>`<button class="nc" data-n="${esc(n.id)}"><h4>${esc(n.title||'（無標題）')}</h4><p>${esc(n.body||'')}</p><small>${esc(uName(n.editBy||n.uid))}・${esc(dl(n.ts||0))} ${esc(hm(n.ts||0))}</small></button>`).join('');
+  const pm=new Map(S.photos.map(p=>[p.id,p]));el.innerHTML=S.notes.map(n=>`<button class="nc" data-n="${esc(n.id)}">${n.pid&&safeSrc(pm.get(n.pid)?.src)?`<img src="${safeSrc(pm.get(n.pid).src)}" alt="" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:8px">`:''}<h4>${esc(n.title||'（無標題）')}</h4><p>${esc(n.body||'')}</p><small>${esc(uName(n.editBy||n.uid))}・${esc(dl(n.ts||0))} ${esc(hm(n.ts||0))}</small></button>`).join('');
 }
 $('#notes').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)noteSheet(S.notes.find(n=>n.id===b.dataset.n))});
 $('#newNote').onclick=()=>noteSheet(null);
@@ -538,7 +760,7 @@ function noteSheet(n){
 }
 
 /* ---------- me ---------- */
-function renderMe(){$('#meAv').innerHTML=av(S.uid);$('#meName').textContent=S.me?.name||'';$('#pwState').textContent=lockHash?'已開啟':'未設定'}
+function renderMe(){ntState();$('#meAv').innerHTML=av(S.uid);$('#meName').textContent=S.me?.name||'';$('#pwState').textContent=lockHash?'已開啟':'未設定'}
 document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>{show(b.dataset.go);if(b.dataset.go==='sMe')renderMe()});
 $('#editName').onclick=()=>{openSheet({title:'修改暱稱',right:'儲存',body:`<input id="en" maxlength="20" value="${esc(S.me?.name||'')}">`,onRight:async()=>{const name=$('#en').value.trim();if(!name){toast('請輸入暱稱');return false}try{await saveMe({name});renderMe();renderRooms()}catch(e){fail(e);return false}}})};
 const meAvIn=document.createElement('input');meAvIn.type='file';meAvIn.accept='image/*';
@@ -621,15 +843,138 @@ function saveUid(id){try{localStorage.setItem('liaoliao-uid',id)}catch{}try{docu
 function loadUid(){let id=null;try{id=localStorage.getItem('liaoliao-uid')}catch{}if(!id){const m=document.cookie.match(/(?:^|; )liaoliao-uid=([A-Za-z0-9]+)/);if(m){id=m[1];saveUid(id)}}return id}
 async function saveMe(fields){S.me={...(S.me||{}),...fields};await F.setDoc(F.doc(fs,'users',S.uid),{...fields,ts:Date.now()},{merge:true})}
 
+/* ---------- 未讀數字（愛心外框）與新訊息通知 ---------- */
+const HEART='<svg viewBox="0 0 24 22"><path d="M12 21.3S.6 14.4.6 7.1A5.9 5.9 0 0 1 12 4.5a5.9 5.9 0 0 1 11.4 2.6c0 7.3-11.4 14.2-11.4 14.2z"/></svg>';
+const heartBadge=n=>n>0?`<span class="hb">${HEART}<i>${n>99?'99+':n}</i></span>`:'';
+const W={},CW={};
+function unreadOf(id){const r=S.rooms.find(x=>x.id===id),rd=r?.reads?.[S.uid]||0,now=Date.now();return (S.recent[id]||[]).filter(m=>m.uid!==S.uid&&(m.ts||0)>rd&&(m.ts||0)<=now).length}
+function updateBadges(){
+  let total=0;for(const r of S.rooms)total+=unreadOf(r.id);
+  const tb=$('#tabBadge');tb.classList.toggle('hide',!total);tb.querySelector('i').textContent=total>99?'99+':total;
+  try{if(total)navigator.setAppBadge?.(total);else navigator.clearAppBadge?.()}catch{}
+}
+function syncWatch(){
+  const ids=S.rooms.slice(0,10).map(r=>r.id);
+  for(const id of Object.keys(W))if(!ids.includes(id)){W[id]();CW[id]();delete W[id];delete CW[id]}
+  for(const id of ids){
+    if(!W[id])W[id]=F.onSnapshot(F.query(F.collection(fs,'rooms',id,'msgs'),F.orderBy('ts','desc'),F.limit(60)),s=>{
+      const before=S.recent[id];S.recent[id]=s.docs.map(d=>({id:d.id,...d.data()}));
+      if(before){const old=new Set(before.map(m=>m.id));S.recent[id].filter(m=>!old.has(m.id)&&m.uid!==S.uid&&!isPending(m)&&Date.now()-(m.ts||0)<120000).slice(0,1).forEach(m=>notifyNew(id,m))}
+      renderRooms();updateBadges()},()=>{});
+    if(!CW[id])CW[id]=F.onSnapshot(F.query(F.collection(fs,'rooms',id,'calls'),F.orderBy('ts','desc'),F.limit(3)),s=>{
+      s.docs.forEach(d=>{const c=d.data();if(c.status==='ringing'&&c.from!==S.uid&&Date.now()-(c.ts||0)<45000&&!call&&!S.declined?.has(d.id))incoming(id,d.id,c)})},()=>{});
+  }
+}
+setInterval(()=>{if(S.rooms.length)updateBadges()},30000);
+let bt;
+function notifyNew(roomId,m){
+  const viewing=!document.hidden&&S.room===roomId&&S.pane==='chat';if(viewing)return;
+  const r=S.rooms.find(x=>x.id===roomId),title=uName(m.uid)+(r&&S.rooms.length>1?'（'+(r.name||'')+'）':''),body=previewOf(m);
+  if(document.hidden){
+    if('Notification' in window&&Notification.permission==='granted')navigator.serviceWorker?.ready.then(reg=>reg.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',tag:roomId})).catch(()=>{});
+    return;
+  }
+  const b=$('#banner');b.innerHTML=`${av(m.uid,'s')}<div style="flex:1;min-width:0"><b>${esc(title)}</b><span>${esc(body)}</span></div>`;b.dataset.room=roomId;
+  b.classList.add('in');clearTimeout(bt);bt=setTimeout(()=>b.classList.remove('in'),4000);navigator.vibrate?.(30);
+}
+$('#banner').onclick=()=>{const id=$('#banner').dataset.room;$('#banner').classList.remove('in');if(id){show('sRooms');openRoom(id)}};
+function ntState(){const t=!('Notification' in window)?'不支援':Notification.permission==='granted'?'已開啟':Notification.permission==='denied'?'已封鎖':'未開啟';$('#ntState').textContent=t}
+$('#ntCell').onclick=()=>{ntState();
+  openSheet({title:'訊息通知',left:'關閉',body:`<p>App 開著時，收到新訊息會在上方跳出提示，主畫面的 App 圖示和「聊天」分頁也會顯示未讀數字。</p><p style="color:var(--mute);font-size:15px">提醒：iPhone 會在 App 關掉一陣子後暫停它，這時就收不到即時通知。要在 App 完全關閉時也收到推播，需要額外的伺服器，目前的免費設定做不到。</p>${'Notification' in window&&Notification.permission!=='granted'?'<button class="del" style="color:var(--brand)" id="ntOn" type="button">開啟通知權限</button>':''}`});
+  $('#ntOn')?.addEventListener('click',async()=>{try{const p=await Notification.requestPermission();ntState();toast(p==='granted'?'通知已開啟':'沒有開啟通知');closeSheet()}catch{toast('請先把 App 加入主畫面，再從主畫面打開')}});
+};
+
+/* ---------- 語音／視訊通話（WebRTC） ---------- */
+const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302']}]};
+let call=null;S.declined=new Set();
+const callSvc=()=>window.RTCPeerConnection&&navigator.mediaDevices?.getUserMedia;
+function callUI(state){const c=call;if(!c)return;
+  $('#sCall').classList.remove('hide');$('#callAv').innerHTML=av(c.peer||'');$('#callName').textContent=c.peer?uName(c.peer):(curRoom()?.name||'');$('#callState').textContent=state;
+  const live=state==='live';$('#cAcc').classList.toggle('hide',c.role!=='callee'||c.answered);$('#cMute').classList.toggle('hide',!c.ls);$('#cCam').classList.toggle('hide',!(c.ls&&c.video));
+  $('#vRemote').classList.toggle('hide',!(c.video&&live));$('#vLocal').classList.toggle('hide',!(c.video&&c.ls));
+  $('.callinfo').style.visibility=c.video&&live?'hidden':'visible';
+  if(live){clearInterval(c.tick);c.tick=setInterval(()=>{if(call)$('#callState').textContent=fmtDur((Date.now()-call.t0)/1000)},500);$('#callState').textContent='0:00'}
+}
+async function getMedia(video){return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:video?{facingMode:'user',width:{ideal:640},height:{ideal:480}}:false})}
+function wirePC(c){
+  const pc=new RTCPeerConnection(ICE);c.pc=pc;
+  c.ls.getTracks().forEach(t=>pc.addTrack(t,c.ls));
+  pc.ontrack=e=>{const v=$('#vRemote');if(v.srcObject!==e.streams[0]){v.srcObject=e.streams[0];v.play?.().catch(()=>{})}};
+  pc.onconnectionstatechange=()=>{const st=pc.connectionState;
+    if(st==='connected'&&!c.t0){c.t0=Date.now();callUI('live')}
+    if(st==='failed'){toast('連線失敗：可能是網路環境不支援，建議兩邊都連 Wi-Fi 再試一次');endCall(true)}};
+  $('#vLocal').srcObject=c.ls;
+  return pc;
+}
+async function startCall(video){
+  if(call||!S.room)return;if(!callSvc())return toast('這台裝置不支援通話');
+  const room=S.room,others=Object.keys(S.users).filter(u=>u!==S.uid);
+  call={room,video,role:'caller',unsub:[],peer:others.length===1?others[0]:null};callUI('正在撥號…');
+  try{call.ls=await getMedia(video)}catch{toast('請允許 App 使用麥克風'+(video?'和相機':''));call.unsub=[];endCall(false,true);return}
+  if(!call)return;const c=call,ref=F.doc(F.collection(fs,'rooms',room,'calls'));c.id=ref.id;c.ref=ref;
+  const pc=wirePC(c);
+  pc.onicecandidate=e=>{if(e.candidate)F.addDoc(F.collection(fs,'rooms',room,'calls',c.id,'a'),e.candidate.toJSON()).catch(()=>{})};
+  const off=await pc.createOffer();await pc.setLocalDescription(off);
+  await F.setDoc(ref,{from:S.uid,video,status:'ringing',ts:Date.now(),offer:{type:off.type,sdp:off.sdp}});
+  callUI('等待對方接聽…');
+  c.unsub.push(F.onSnapshot(ref,async s=>{const d=s.data?.();if(!call||call!==c)return;
+    if(!d){endCall(false,true);return}
+    if(d.answer&&!c.gotAnswer){c.gotAnswer=true;try{await pc.setRemoteDescription(d.answer);callUI('連線中…')}catch{}}
+    if(d.status==='declined'){toast('對方現在不方便接聽');endCall(false,true)}
+    if(d.status==='ended')endCall(false,true)},()=>{}));
+  c.unsub.push(F.onSnapshot(F.collection(fs,'rooms',room,'calls',c.id,'b'),s=>s.docChanges().forEach(ch=>{if(ch.type==='added')pc.addIceCandidate(ch.doc.data()).catch(()=>{})}),()=>{}));
+  c.ring=setTimeout(()=>{if(call===c&&!c.t0){toast('對方沒有接聽');endCall(true)}},45000);
+}
+function incoming(room,id,d){
+  call={room,id,ref:F.doc(fs,'rooms',room,'calls',id),video:!!d.video,role:'callee',peer:d.from,offer:d.offer,unsub:[]};
+  callUI((d.video?'視訊':'語音')+'來電…');navigator.vibrate?.([300,200,300,200,300]);
+  const c=call;
+  c.unsub.push(F.onSnapshot(c.ref,s=>{const x=s.data?.();if(call!==c)return;if(!x||x.status==='ended'||x.status==='missed'){if(!c.t0)toast('對方已掛斷');endCall(false,true)}},()=>{}));
+  c.ring=setTimeout(()=>{if(call===c&&!c.answered)endCall(false,true)},45000);
+}
+async function acceptCall(){
+  const c=call;if(!c||c.role!=='callee'||c.answered)return;c.answered=true;callUI('連線中…');
+  try{c.ls=await getMedia(c.video)}catch{toast('請允許 App 使用麥克風'+(c.video?'和相機':''));declineCall();return}
+  const pc=wirePC(c);
+  pc.onicecandidate=e=>{if(e.candidate)F.addDoc(F.collection(fs,'rooms',c.room,'calls',c.id,'b'),e.candidate.toJSON()).catch(()=>{})};
+  try{await pc.setRemoteDescription(c.offer);const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
+    await F.updateDoc(c.ref,{answer:{type:ans.type,sdp:ans.sdp},status:'active'})}catch(e){fail(e);endCall(true);return}
+  c.unsub.push(F.onSnapshot(F.collection(fs,'rooms',c.room,'calls',c.id,'a'),s=>s.docChanges().forEach(ch=>{if(ch.type==='added')pc.addIceCandidate(ch.doc.data()).catch(()=>{})}),()=>{}));
+  callUI('連線中…');
+}
+function declineCall(){const c=call;if(!c)return;S.declined.add(c.id);F.updateDoc(c.ref,{status:'declined'}).catch(()=>{});endCall(false,true)}
+async function endCall(tellOther,remote){
+  const c=call;if(!c)return;call=null;
+  clearTimeout(c.ring);clearInterval(c.tick);c.unsub.forEach(u=>{try{u()}catch{}});
+  try{c.pc?.close()}catch{}c.ls?.getTracks().forEach(t=>t.stop());
+  $('#vRemote').srcObject=null;$('#vLocal').srcObject=null;$('#sCall').classList.add('hide');
+  if(c.role==='callee'&&!c.answered)S.declined.add(c.id);
+  if(c.ref&&tellOther&&!remote)await F.updateDoc(c.ref,{status:c.t0?'ended':'missed'}).catch(()=>{});
+  if(c.ref&&c.role==='caller'){
+    const dur=c.t0?Math.round((Date.now()-c.t0)/1000):0,ts=Date.now();
+    F.addDoc(F.collection(fs,'rooms',c.room,'msgs'),{uid:S.uid,ts,type:'call',video:c.video,dur,missed:!c.t0}).catch(()=>{});
+    F.updateDoc(F.doc(fs,'rooms',c.room),{lastText:c.t0?(c.video?'［視訊通話］':'［語音通話］'):'［未接來電］',lastTs:ts}).catch(()=>{});
+    if(remote||tellOther)setTimeout(()=>F.deleteDoc(c.ref).catch(()=>{}),4000);
+  }
+}
+$('#callA').onclick=()=>startCall(false);
+$('#callV').onclick=()=>startCall(true);
+$('#cAcc').onclick=acceptCall;
+$('#cEnd').onclick=()=>{if(call?.role==='callee'&&!call.answered)declineCall();else endCall(true)};
+$('#cMute').onclick=()=>{const t=call?.ls?.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;$('#cMute').classList.toggle('off',!t.enabled);toast(t.enabled?'已取消靜音':'已靜音')};
+$('#cCam').onclick=()=>{const t=call?.ls?.getVideoTracks()[0];if(!t)return;t.enabled=!t.enabled;$('#cCam').classList.toggle('off',!t.enabled)};
+window.addEventListener('pagehide',()=>{if(call)endCall(true)});
+
 /* ---------- boot ---------- */
 let started=false;
 function enterApp(){
   if(started)return;started=true;show('sRooms');
-  F.onSnapshot(F.query(F.collection(fs,'rooms'),F.orderBy('lastTs','desc'),F.limit(200)),s=>{S.rooms=s.docs.map(d=>({id:d.id,...d.data()}));renderRooms();if(S.room){const nb=nearBottom();renderChat();if(nb)toBottom()}},fail);
+  F.onSnapshot(F.query(F.collection(fs,'rooms'),F.orderBy('lastTs','desc'),F.limit(200)),s=>{S.rooms=s.docs.map(d=>({id:d.id,...d.data()}));renderRooms();syncWatch();updateBadges();if(S.room){const nb=nearBottom();renderChat();if(nb)toBottom()}},fail);
   F.onSnapshot(F.query(F.collection(fs,'users'),F.limit(1000)),s=>{S.users={};let lk=null;s.docs.forEach(d=>{if(d.id===LOCK_ID)lk=d.data().hash||null;else if(!d.id.startsWith('__'))S.users[d.id]=d.data()});lockHash=lk;if(!$('#sMe').classList.contains('hide'))renderMe();if(S.users[S.uid])S.me=S.users[S.uid];if(S.room){renderChat();renderNotes()}},fail);
 }
 (async()=>{
   if(!firebaseConfig.apiKey){show('sSetup');return}
+  try{navigator.serviceWorker?.register('sw.js').catch(()=>{})}catch{}
   show('sLoad');
   const slow=setTimeout(()=>$('#loadMsg').textContent='連線比較慢，請確認網路…',10000);
   try{
