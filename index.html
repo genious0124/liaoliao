@@ -1291,10 +1291,14 @@ async function startCall(video){
   const off=await pc.createOffer();await pc.setLocalDescription(off);
   await F.setDoc(ref,{from:S.uid,video,status:'ringing',ts:Date.now(),offer:{type:off.type,sdp:off.sdp}});
   callUI('等待對方接聽…');ringStart('out');
-  pushSend(subsFor({force:true}),{title:`📞 ${S.me?.name||'另一半'}${video?'視訊':'語音'}來電`,body:'點這裡打開愛情小窩接聽',tag:'call-'+room,url:'./?room='+encodeURIComponent(room),urgent:true});
+  const cTitle=`📞 ${S.me?.name||'另一半'}${video?'視訊':'語音'}來電`;
+  pushSend(subsFor({force:true}),{title:cTitle,body:'點這裡打開愛情小窩接聽',tag:'call-'+room,url:'./?room='+encodeURIComponent(room),urgent:true});
+  /* 連續來電通知：還沒接通前每 8 秒再推一次（最多 45 秒），讓鎖著的手機像電話一樣一直響、一直震 */
+  let rep=0;c.rep=setInterval(()=>{if(call!==c||c.gotAnswer||c.t0||++rep>5){clearInterval(c.rep);return}
+    const subs=subsFor();if(subs.length)pushSend(subs,{title:cTitle,body:`點這裡接聽（第 ${rep+1} 次響鈴）`,tag:'call-'+room+'-'+rep,url:'./?room='+encodeURIComponent(room),urgent:true})},8000);
   c.unsub.push(F.onSnapshot(ref,async s=>{const d=s.data?.();if(!call||call!==c)return;
     if(!d){endCall(false,true);return}
-    if(d.answer&&!c.gotAnswer){c.gotAnswer=true;ringStop();try{await pc.setRemoteDescription(d.answer);callUI('連線中…')}catch{}}
+    if(d.answer&&!c.gotAnswer){c.gotAnswer=true;ringStop();clearInterval(c.rep);try{await pc.setRemoteDescription(d.answer);callUI('連線中…')}catch{}}
     if(d.status==='declined'){toast('對方現在不方便接聽');endCall(false,true)}
     if(d.status==='ended')endCall(false,true)},()=>{}));
   c.unsub.push(F.onSnapshot(F.collection(fs,'rooms',room,'calls',c.id,'b'),s=>s.docChanges().forEach(ch=>{if(ch.type==='added')pc.addIceCandidate(ch.doc.data()).catch(()=>{})}),()=>{}));
@@ -1332,7 +1336,7 @@ async function acceptCall(){
 }
 function declineCall(){const c=call;if(!c)return;S.declined.add(c.id);F.updateDoc(c.ref,{status:'declined'}).catch(()=>{});endCall(false,true)}
 async function endCall(tellOther,remote){
-  ringStop();const c=call;if(!c)return;call=null;
+  ringStop();const c=call;if(!c)return;call=null;clearInterval(c.rep);
   clearTimeout(c.ring);clearInterval(c.tick);c.unsub.forEach(u=>{try{u()}catch{}});
   try{c.pc?.close()}catch{}c.ls?.getTracks().forEach(t=>t.stop());
   $('#vRemote').srcObject=null;$('#vRemote').muted=false;$('#aRemote').srcObject=null;$('#vLocal').srcObject=null;$('#pVid').srcObject=null;$('#sCall').classList.add('hide');$('#cPill').classList.add('hide');
@@ -2341,6 +2345,8 @@ function beat(on){if(!started||!S.uid)return;F.setDoc(F.doc(fs,'users',S.uid),{a
 setInterval(()=>{if(!document.hidden)beat(true)},30000);
 document.addEventListener('visibilitychange',()=>beat(!document.hidden));
 addEventListener('pagehide',()=>beat(false));
+function clearCallNotes(){navigator.serviceWorker?.ready.then(r=>r.getNotifications?.()).then(ns=>(ns||[]).forEach(n=>{if(String(n.tag||'').startsWith('call-'))n.close()})).catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(clearCallNotes,1500)});setTimeout(clearCallNotes,3000);
 navigator.serviceWorker?.addEventListener('message',e=>{const u=e.data?.open;if(u)openFromUrl(u)});
 function openFromUrl(u){try{const id=new URL(u,location.href).searchParams.get('room');if(id&&S.rooms.some(r=>r.id===id)){show('sRooms');if(S.room!==id)openRoom(id)}}catch{}}
 function photoSheet(){
@@ -2349,8 +2355,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案，也<b>不能傳影片</b>。免費空間 1GB，大約可以存 1,500 張。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.08n';
+const APP_VER='2026.12.08o';
 const CHANGES=[
+  ['2026.12.08o',['📳 連續來電通知：對方手機鎖著或 App 在背景時，還沒接起來前每 8 秒會再響一次、震一次（最多 45 秒），像真的電話一樣，畫面上只會留一則來電通知']],
   ['2026.12.08n',['🔔 來電鈴聲：App 開著時會響鈴，頭像會搖晃、接聽鍵會閃；打的一方會聽到等待接通的嘟聲','📳 App 關著或在背景時，來電會跳推播通知，iPhone 會照系統設定響鈴和震動；沒接到會再通知「未接來電」']],
   ['2026.12.08m',['🧭 即時位置改成卡通地圖：顏色更鮮豔、有飄動的雲朵，位置標記變成一個在跑步的小人，會面向移動的方向']],
   ['2026.12.08l',['🗗 通話縮小後的小視窗可以用手指拖到任何位置，下次縮小會停在同一個地方']],
@@ -2380,7 +2387,7 @@ const HELP=[
   ['➕','更多功能（輸入框左邊的 ＋）',`<ul><li><b>📷 照片／影片：</b>一次最多 10 個（傳影片要先開啟照片儲存空間）。</li><li><b>📸 拍照：</b>直接開相機拍了就傳。</li><li><b>💗 傳送想你、📍 我的位置</b></li><li><b>⏰ 預約訊息：</b>寫好訊息、選時間，時間到才會出現在對方的聊天室；長按可以取消預約。</li><li><b>🤖 問小窩 AI、🔎 搜尋對話、💬 每日一問、📆 行事曆</b></li><li><b>🧭 即時位置：</b>選 15 分鐘～1 小時，對方會在卡通地圖上看到一個跑步的小人代表你，會面向移動的方向（App 開著時才會更新位置）。</li><li><b>🖌️ 塗鴉照片：</b>選一張照片，畫畫、加字再傳。相簿裡的照片也可以按「✏️ 塗鴉」。</li><li><b>⏰ 預約訊息</b>到時間會推播給對方（需要開啟預約推播，見「行事曆」說明）。</li></ul>`],
   ['👆','訊息操作',`<ul><li><b>回覆：</b>把訊息<b>往左滑</b>。</li><li><b>長按訊息：</b>第一層是表情回應、回覆、複製、編輯、收回；按「<b>更多…</b>」還有設為公告、加入記事本、記到記事本（AI 整理）、📆 加到行事曆、翻譯、AI 建議回覆、☑️ 多選、收回（自己的）。</li><li><b>☑️ 多選：</b>長按 →「多選」，再點其他訊息，下方可以一次<b>轉傳</b>（到其他聊天室或 LINE 等 App）、加入記事本、收回自己的訊息。</li><li><b>公告：</b>設為公告的訊息會固定在聊天室最上面。</li></ul>`],
   ['🔎','搜尋',`<ul><li>聊天室右上的放大鏡，或「＋ → 搜尋對話」。</li><li>會搜尋<b>全部的聊天紀錄</b>，比較早的訊息點了會顯示前後的對話。</li><li>想不起關鍵字時，按最上面的「🤖 問 AI」，用一句話問，例如「上次說要去哪家餐廳？」</li></ul>`],
-  ['📞','語音／視訊通話',`<ul><li>聊天室右上的「通話」或「視訊」。按視訊會先問一次，避免不小心開鏡頭。兩個人都要打開 App，對方會看到來電畫面。</li><li><b>來電：</b>App 開著時會響鈴（iPhone 要先在 App 裡點過一下畫面才能出聲，解鎖時點一下就算）；App 關著或在背景時會跳推播通知，iPhone 照系統設定響鈴、震動。iPhone 的網頁 App 不能自己控制震動，震動是由推播通知帶出來的。</li><li><b>通話中：</b>可以 🔊 擴音／聽筒切換、靜音、關鏡頭、🔄 切換前後鏡頭。iPhone 規定通話一開始一定是擴音，按一下「擴音」按鈕就會切到聽筒（按鈕出現紅色 ✕），需要 iOS 18.4 以上。</li><li><b>⌄ 縮小：</b>左上角「縮小」可以一邊通話一邊用 App（傳訊息、看照片），小視窗可以<b>用手指拖到任何位置</b>，點一下就回到通話畫面。</li><li><b>沒有相機：</b>一樣可以接視訊，只會傳聲音，你還是看得到對方的畫面。</li><li><b>⚠️ 切到其他 App：</b>iPhone 對網頁 App 的限制是，離開愛情小窩後通話的麥克風和聲音會被系統暫停，回到愛情小窩才會恢復。要一邊用其他 App 一邊長時間通話，請用「改用 FaceTime」（兩個人都要先到「我的 → FaceTime 帳號」填好電話或 Apple ID）。</li><li><b>通話紀錄：</b>聊天室右上 ⋯ →「📞 通話紀錄」，也可以從這裡回撥。</li><li><b>4G 接不通？</b>到 Cloudflare 開啟 TURN 轉接（免費）：<ol><li>Cloudflare 左邊選單找「Realtime」（或 Calls）→「TURN Server」→ 建立，名稱填 love-call。</li><li>畫面會顯示 <b>Turn Token ID</b> 和 <b>API Token</b>（API Token 只顯示一次，先複製起來）。</li><li>到 Workers & Pages → love-ai → 設定 → 變數和密碼 → 新增，類型選「密碼」：名稱 <b>TURN_KEY_ID</b> 貼 Token ID；再新增一個 <b>TURN_KEY_TOKEN</b> 貼 API Token → 部署。</li><li>打開 love-ai 網址加上 <b>?diag=1</b>，看到「✅ TURN 連線憑證」就完成了。</li></ol></li></ul>`],
+  ['📞','語音／視訊通話',`<ul><li>聊天室右上的「通話」或「視訊」。按視訊會先問一次，避免不小心開鏡頭。兩個人都要打開 App，對方會看到來電畫面。</li><li><b>來電：</b>App 開著時會響鈴（iPhone 要先在 App 裡點過一下畫面才能出聲，解鎖時點一下就算）；App 關著或在背景時會跳推播通知，而且還沒接起來前<b>每 8 秒會再響、再震一次</b>（最多 45 秒），iPhone 照系統設定響鈴、震動。iPhone 的網頁 App 不能自己控制震動，震動是由推播通知帶出來的。</li><li><b>通話中：</b>可以 🔊 擴音／聽筒切換、靜音、關鏡頭、🔄 切換前後鏡頭。iPhone 規定通話一開始一定是擴音，按一下「擴音」按鈕就會切到聽筒（按鈕出現紅色 ✕），需要 iOS 18.4 以上。</li><li><b>⌄ 縮小：</b>左上角「縮小」可以一邊通話一邊用 App（傳訊息、看照片），小視窗可以<b>用手指拖到任何位置</b>，點一下就回到通話畫面。</li><li><b>沒有相機：</b>一樣可以接視訊，只會傳聲音，你還是看得到對方的畫面。</li><li><b>⚠️ 切到其他 App：</b>iPhone 對網頁 App 的限制是，離開愛情小窩後通話的麥克風和聲音會被系統暫停，回到愛情小窩才會恢復。要一邊用其他 App 一邊長時間通話，請用「改用 FaceTime」（兩個人都要先到「我的 → FaceTime 帳號」填好電話或 Apple ID）。</li><li><b>通話紀錄：</b>聊天室右上 ⋯ →「📞 通話紀錄」，也可以從這裡回撥。</li><li><b>4G 接不通？</b>到 Cloudflare 開啟 TURN 轉接（免費）：<ol><li>Cloudflare 左邊選單找「Realtime」（或 Calls）→「TURN Server」→ 建立，名稱填 love-call。</li><li>畫面會顯示 <b>Turn Token ID</b> 和 <b>API Token</b>（API Token 只顯示一次，先複製起來）。</li><li>到 Workers & Pages → love-ai → 設定 → 變數和密碼 → 新增，類型選「密碼」：名稱 <b>TURN_KEY_ID</b> 貼 Token ID；再新增一個 <b>TURN_KEY_TOKEN</b> 貼 API Token → 部署。</li><li>打開 love-ai 網址加上 <b>?diag=1</b>，看到「✅ TURN 連線憑證」就完成了。</li></ol></li></ul>`],
   ['🖼️','照片與影片',`<ul><li>一般模式：照片會壓縮後存在資料庫（免費 1GB，約 1,500 張），不能傳影片。</li><li><b>開啟照片儲存空間（Cloudflare R2）</b>後：照片保留原圖、可以傳影片、免費 10GB。<b>開啟 R2 時 Cloudflare 會要求綁定信用卡，10GB 以內不收費。</b><ol><li>Cloudflare 左邊選單「R2 物件儲存」→ 依畫面開啟。</li><li>按「建立值區」，名稱填 love-photos → 建立。</li><li>Workers & Pages → love-ai → 設定 → 繫結 → 新增 →「R2 值區」，變數名稱填 <b>PHOTOS</b>，選 love-photos → 部署。</li><li>打開 love-ai 網址加 <b>?diag=1</b>，看到「照片 R2：有」就完成了。</li></ol></li><li>狀態可以在「我的 → 照片儲存空間」查看。</li></ul>`],
   ['⚙️','聊天室設定（右上 ⋯）',`<ul><li>修改聊天室名稱、更換聊天背景（也可以恢復預設）、傳送「想你」、📞 通話紀錄。</li><li><b>💾 匯出聊天紀錄：</b>把全部對話（可含照片）存成一個網頁檔，存到「檔案」或 iCloud 當備份。</li><li>🤖 AI 整理最近 50 則對話。</li></ul>`],
   ['📒','記事本與相簿',`<ul><li>聊天室上方可以切換「聊天／記事本／相簿」。</li><li><b>記事本：</b>按「＋ 新增」，或長按訊息「加入記事本」。</li><li><b>自動記事：</b>訊息裡有時間、日期、「記得」這類字時，下面會出現「📒 記到記事本」，點一下 AI 會整理成一筆記事。</li><li><b>相簿：</b>聊天裡的照片、影片會自動收進來，也可以按「＋ 上傳」。</li></ul>`],
