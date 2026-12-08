@@ -1,7 +1,20 @@
-// 愛情小窩：只用來顯示通知，不會快取任何檔案（所以更新 App 會立刻生效）
+// 愛情小窩：負責推播通知，不會快取任何檔案（所以更新 App 會立刻生效）
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : '' }; }
+  const title = d.title || '愛情小窩';
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(title, { body: d.body || '你有一則新訊息', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || 'msg', renotify: true, data: { url: d.url || './' } }),
+    d.badge && self.navigator && self.navigator.setAppBadge ? self.navigator.setAppBadge(d.badge).catch(() => {}) : Promise.resolve(),
+  ]));
+});
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => cs.length ? cs[0].focus() : self.clients.openWindow('./')));
+  const url = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    if (cs.length) { cs[0].postMessage({ open: url }); return cs[0].focus(); }
+    return self.clients.openWindow(url);
+  }));
 });
