@@ -397,6 +397,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
 body.fxshake{animation:fsh .7s}@keyframes fsh{10%,50%,90%{transform:translateX(-8px)}30%,70%{transform:translateX(8px)}}
 body.fxwobble{animation:fwb 1.2s}@keyframes fwb{25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
 .mhead{display:flex;align-items:baseline;gap:8px;font-weight:600;font-size:15px;margin:0 2px 6px}.mhead small{color:var(--mute);font-weight:400;font-size:12px}
+.mone{display:block;width:100%;aspect-ratio:16/10;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.1)}.mone img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.mbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.mbtns button{background:var(--card);border-radius:12px;padding:11px 6px;font-size:14px;font-weight:600;color:var(--brand)}.mbtns button:active{opacity:.6}
 .mrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mrow button{border-radius:14px;overflow:hidden;aspect-ratio:1;box-shadow:0 4px 14px rgba(0,0,0,.1)}
 .mrow img{width:100%;height:100%;object-fit:cover;display:block}
@@ -1312,72 +1314,114 @@ $('#roomMore').onclick=()=>{const r=curRoom();if(!r)return;
 /* ---------- 每日早安圖（由 AI 依照你們的喜好畫，每天兩張） ---------- */
 function mdayNo(t=Date.now()){const d=new Date(t);return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
 const mId=(day,k)=>`__m${day}_${k}`;
-S.morning={day:null,imgs:[null,null],prompts:['',''],state:'idle',err:''};
-async function loadMorning(){
-  const day=mdayNo();if(S.morning.day!==day){S.morning={day,imgs:[null,null],prompts:['',''],state:'idle',err:''}}
-  try{for(const k of [0,1]){if(S.morning.imgs[k])continue;const d=await F.getDoc(F.doc(fs,'users',mId(day,k)));const src=d.exists()?safeSrc(d.data().src):'';if(src){S.morning.imgs[k]=src;S.morning.prompts[k]=String(d.data().prompt||'')}}}catch(e){console.warn(e)}
-  renderMorning();maybeGenMorning();
+/* 早安圖：每天一張。可以用 ChatGPT 畫好再上傳，或讓免費 AI 自動畫一張當底 */
+S.morning={day:null,img:null,prompt:'',by:'',state:'idle',err:''};let mUnsub=null;
+function loadMorning(){
+  const day=mdayNo();if(S.morning.day===day&&mUnsub){renderMorning();maybeGenMorning();return}
+  S.morning={day,img:null,prompt:'',by:'',state:'idle',err:''};if(mUnsub){mUnsub();mUnsub=null}
+  let first=true;
+  mUnsub=F.onSnapshot(F.doc(fs,'users',mId(day,0)),d=>{
+    const v=d.exists()?d.data():null,src=v?safeSrc(v.src):'';
+    if(S.morning.day!==day)return;S.morning.img=src||null;S.morning.prompt=String(v?.prompt||'');
+    renderMorning();if(first){first=false;maybeGenMorning()}
+  },()=>{renderMorning()});
+  renderMorning();
 }
 async function maybeGenMorning(){
-  if(!aiOn()||S.morning.state==='busy'||new Date().getHours()<5)return;
-  const day=mdayNo(),need=[0,1].filter(k=>!S.morning.imgs[k]);if(!need.length)return;
+  if(!aiOn()||S.morning.state==='busy'||S.morning.img||new Date().getHours()<5)return;
+  const day=mdayNo();
   /* 避免兩支手機同時畫：先登記「我在畫」，2 分鐘內別人就不會重複畫 */
   try{const c=await F.getDoc(F.doc(fs,'users','__mclaim'));const v=c.exists()?c.data():null;
-    if(v&&v.day===day&&v.by!==S.uid&&Date.now()-(v.ts||0)<120000){S.morning.state='other';renderMorning();setTimeout(loadMorning,30000);return}
+    if(v&&v.day===day&&v.by!==S.uid&&Date.now()-(v.ts||0)<120000){S.morning.state='other';renderMorning();setTimeout(()=>{if(S.morning.state==='other'){S.morning.state='idle';maybeGenMorning()}},60000);return}
     await F.setDoc(F.doc(fs,'users','__mclaim'),{day,by:S.uid,ts:Date.now()})}catch{}
-  for(const k of need)await genMorning(k);
+  if(!S.morning.img)await genMorning();
   for(let d=day-7;d>day-21;d--)for(const k of [0,1])F.deleteDoc(F.doc(fs,'users',mId(d,k))).catch(()=>{});
 }
 function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
-async function composeMorning(b64,line){
-  const mime=b64.startsWith('/9j/')?'image/jpeg':b64.startsWith('iVBOR')?'image/png':'image/jpeg';
-  const img=await loadImg(`data:${mime};base64,${b64}`),S2=1024,cv=document.createElement('canvas');cv.width=cv.height=S2;const c=cv.getContext('2d');
+async function composeMorning(src,line,text=true){
+  if(!src.startsWith('data:')&&!src.startsWith('blob:'))src=`data:${src.startsWith('iVBOR')?'image/png':'image/jpeg'};base64,${src}`;
+  const img=await loadImg(src),S2=1024,cv=document.createElement('canvas');cv.width=cv.height=S2;const c=cv.getContext('2d');
   const sc=Math.max(S2/img.naturalWidth,S2/img.naturalHeight);c.drawImage(img,(S2-img.naturalWidth*sc)/2,(S2-img.naturalHeight*sc)/2,img.naturalWidth*sc,img.naturalHeight*sc);
-  const g=c.createLinearGradient(0,0,0,420);g.addColorStop(0,'rgba(30,10,25,.55)');g.addColorStop(1,'rgba(30,10,25,0)');c.fillStyle=g;c.fillRect(0,0,S2,420);
-  const d=new Date(),ds=`${d.getMonth()+1}月${d.getDate()}日 星期${'日一二三四五六'[d.getDay()]}`;
-  c.textAlign='center';c.fillStyle='#fff';c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=18;
-  c.font='bold 128px "PingFang TC","Noto Sans TC",sans-serif';c.fillText('早安',S2/2,150);
-  c.font='600 36px "PingFang TC","Noto Sans TC",sans-serif';c.fillText(ds,S2/2,205);
-  if(line){c.font='600 46px "PingFang TC","Noto Sans TC",sans-serif';const lines=[];let cur='';for(const ch of line){if(c.measureText(cur+ch).width>S2-180){lines.push(cur);cur=''}cur+=ch}if(cur)lines.push(cur);lines.slice(0,2).forEach((l,i)=>c.fillText(l,S2/2,275+i*58))}
+  if(text){
+    const g=c.createLinearGradient(0,0,0,420);g.addColorStop(0,'rgba(30,10,25,.55)');g.addColorStop(1,'rgba(30,10,25,0)');c.fillStyle=g;c.fillRect(0,0,S2,420);
+    const d=new Date(),ds=`${d.getMonth()+1}月${d.getDate()}日 星期${'日一二三四五六'[d.getDay()]}`;
+    c.textAlign='center';c.fillStyle='#fff';c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=18;
+    c.font='bold 128px "PingFang TC","Noto Sans TC",sans-serif';c.fillText('早安',S2/2,150);
+    c.font='600 36px "PingFang TC","Noto Sans TC",sans-serif';c.fillText(ds,S2/2,205);
+    if(line){c.font='600 46px "PingFang TC","Noto Sans TC",sans-serif';const lines=[];let cur='';for(const ch of line){if(c.measureText(cur+ch).width>S2-180){lines.push(cur);cur=''}cur+=ch}if(cur)lines.push(cur);lines.slice(0,2).forEach((l,i)=>c.fillText(l,S2/2,275+i*58))}
+  }
   let q=.86,out=cv.toDataURL('image/jpeg',q);while(out.length>760000&&q>.5){q-=.08;out=cv.toDataURL('image/jpeg',q)}return out;
 }
-async function genMorning(k,custom,change){
+async function saveMorning(src,line,prompt){
+  const day=mdayNo();await F.setDoc(F.doc(fs,'users',mId(day,0)),{day,k:0,src,line:line||'',prompt:String(prompt||'').slice(0,1200),by:S.uid,ts:Date.now()});
+  if(S.morning.day===day){S.morning.img=src;S.morning.prompt=String(prompt||'')}
+}
+async function genMorning(custom){
   S.morning.state='busy';S.morning.err='';renderMorning();
   try{
     const body={task:'image',text:new Date().toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'long'}),history:custom||S.couple.mpref||''};
-    if(change&&S.morning.prompts[k]){body.base=S.morning.prompts[k];body.change=change}
     const r=await fetch(aiUrl(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.image)throw new Error(j.error||('畫圖失敗（'+r.status+'）'));
-    const src=await composeMorning(j.image,j.line||'');const day=mdayNo();
-    await F.setDoc(F.doc(fs,'users',mId(day,k)),{day,k,src,line:j.line||'',prompt:String(j.prompt||'').slice(0,1200),by:S.uid,ts:Date.now()});
-    if(S.morning.day===day){S.morning.imgs[k]=src;S.morning.prompts[k]=String(j.prompt||'')}
+    await saveMorning(await composeMorning(j.image,j.line||''),j.line||'',j.prompt);
   }catch(e){S.morning.err=e.message||'畫圖失敗';console.warn(e)}
   S.morning.state='idle';renderMorning();
 }
+const M_LINES=['新的一天，也想第一個跟你說早安','醒來想到你，今天就很值得','願你今天順順利利，晚上見','今天也要好好吃早餐喔','有你在的早晨，特別溫暖','把今天的好心情，先分你一半'];
+async function morningLine(){if(aiOn()){try{const a=pickArr(await ai('morning',new Date().toLocaleDateString('zh-TW')));if(a[0])return String(a[0]).slice(0,30)}catch{}}return M_LINES[Math.floor(Math.random()*M_LINES.length)]}
+function pickArr(t){const m=String(t||'').match(/\[[\s\S]*\]/);try{return m?JSON.parse(m[0]):[]}catch{return []}}
 function renderMorning(){
   const el=$('#morning');if(!el)return;
-  if(!aiOn()){el.innerHTML=`<div class="mhead">☀️ 每日早安圖</div><button class="mempty" type="button" data-mset>開啟 AI 後，每天早上會依照你們的喜好畫兩張專屬早安圖 →</button>`;return}
-  const busy=S.morning.state==='busy',other=S.morning.state==='other';
-  el.innerHTML=`<div class="mhead">☀️ 今日早安圖<small>${busy?'AI 正在畫…':other?'另一半正在畫…':'AI 專屬繪製'}</small><button type="button" data-mpref class="mpref">🎨 喜好</button></div>
-  <div class="mrow">${[0,1].map(k=>S.morning.imgs[k]?`<button type="button" data-mi="${k}"><img src="${S.morning.imgs[k]}" alt="早安圖 ${k+1}"></button>`:`<div class="mph">${busy||other?'<span class="spin"></span>畫圖中':'<span>尚未產生</span>'}</div>`).join('')}</div>
+  const busy=S.morning.state==='busy',other=S.morning.state==='other',img=S.morning.img;
+  el.innerHTML=`<div class="mhead">☀️ 今日早安圖<small>${busy?'AI 正在畫…':other?'另一半正在畫…':''}</small><button type="button" data-mpref class="mpref">🎨 喜好</button></div>
+  ${img?`<button type="button" class="mone" data-mi><img src="${img}" alt="今日早安圖"></button>`:`<div class="mph mone">${busy||other?'<span class="spin"></span>畫圖中':'<span>今天還沒有早安圖</span>'}</div>`}
+  <div class="mbtns"><button type="button" data-mgpt>🎨 用 ChatGPT 畫</button><button type="button" data-mup>📷 上傳早安圖</button></div>
   ${S.morning.err?`<p class="merr">${esc(S.morning.err)}</p>`:''}`;
 }
-function mprefSheet(){openSheet({title:'早安圖喜好',right:'儲存',body:`<p>描述你們喜歡的畫面、風格或主題，例如：「水彩風、海邊、貓咪、溫暖的晨光、日系插畫」。儲存後會<b>立刻重畫今天的兩張</b>，之後每天也照這個方向畫。</p><textarea id="mpT" maxlength="200" style="min-height:22dvh" placeholder="水彩風、海邊、貓咪…">${esc(S.couple.mpref||'')}</textarea>`,
-  onRight:async()=>{try{await saveCouple({mpref:$('#mpT').value.trim()});toast('已儲存，正在用新喜好重畫今天的早安圖…');S.morning.imgs=[null,null];(async()=>{await genMorning(0);await genMorning(1)})()}catch(e){fail(e);return false}}})}
+function gptPrompt(desc){return `請幫我畫一張正方形的早安圖。畫面內容：${desc}。風格溫暖、療癒，畫面上方留一些乾淨的空間，圖片裡不要出現任何文字或字母。`}
+function gptSheet(){
+  openSheet({title:'用 ChatGPT 畫早安圖',body:`<p>寫下今天想要的畫面，按下面的按鈕會<b>自動複製</b>畫圖指令並打開 ChatGPT。</p>
+  <textarea id="gpT" maxlength="300" style="min-height:18dvh" placeholder="例如：兩隻小貓在窗邊曬太陽，旁邊有咖啡和花">${esc(S.couple.mpref||'')}</textarea>
+  <button class="btn" id="gpGo" type="button">複製並打開 ChatGPT</button>
+  <ol style="color:var(--mute);font-size:13px;line-height:1.7;padding-left:20px;margin:0"><li>到了 ChatGPT，如果輸入框是空的，長按「貼上」再送出</li><li>畫好後，長按圖片 →「儲存到照片」</li><li>回到愛情小窩，按「📷 上傳早安圖」選這張</li></ol>`});
+  $('#gpGo').onclick=async()=>{
+    const desc=$('#gpT').value.trim();if(!desc){toast('請先寫下想要的畫面');return}
+    const p=gptPrompt(desc);let copied=false;try{await navigator.clipboard.writeText(p);copied=true}catch{}
+    toast(copied?'已複製畫圖指令，正在打開 ChatGPT…':'正在打開 ChatGPT…');
+    const a=document.createElement('a');a.href='https://chatgpt.com/?q='+encodeURIComponent(p);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+  };
+}
+$('#mornIn')?.remove();
+const mornIn=document.createElement('input');mornIn.type='file';mornIn.accept='image/*';mornIn.id='mornIn';mornIn.className='hide';document.body.appendChild(mornIn);
+let mUpText=true;
+function upSheet(){
+  openSheet({title:'上傳早安圖',body:`<p>選一張相簿裡的圖（例如 ChatGPT 畫好的），會變成兩個人今天的早安圖。</p>
+  <label style="display:flex;align-items:center;gap:10px;font-size:15px"><input type="checkbox" id="upTx" ${mUpText?'checked':''} style="width:22px;height:22px"> 自動加上「早安＋日期＋問候語」</label>
+  <button class="btn" id="upGo" type="button">從相簿選圖</button>`});
+  $('#upGo').onclick=()=>{mUpText=$('#upTx').checked;closeSheet();mornIn.value='';mornIn.click()};
+}
+mornIn.addEventListener('change',async()=>{
+  const f=mornIn.files?.[0];if(!f)return;S.morning.state='busy';S.morning.err='';renderMorning();
+  try{const url=URL.createObjectURL(f);let src;
+    try{const line=mUpText?await morningLine():'';src=await composeMorning(url,line,mUpText);await saveMorning(src,line,'')}finally{URL.revokeObjectURL(url)}
+    toast('已換成今天的早安圖 ☀️')}
+  catch(e){S.morning.err='圖片讀取失敗，請換一張試試';console.warn(e)}
+  S.morning.state='idle';renderMorning();
+});
+function mprefSheet(){openSheet({title:'早安圖喜好',right:'儲存',body:`<p>描述你們喜歡的畫面、風格或主題，例如：「水彩風、海邊、貓咪、溫暖的晨光」。用 ChatGPT 畫的時候會自動帶入，免費 AI 每天自動畫的那張也會照這個方向。</p><textarea id="mpT" maxlength="200" style="min-height:22dvh" placeholder="水彩風、海邊、貓咪…">${esc(S.couple.mpref||'')}</textarea>`,
+  onRight:async()=>{try{await saveCouple({mpref:$('#mpT').value.trim()});toast('已儲存喜好')}catch(e){fail(e);return false}}})}
 $('#morning').addEventListener('click',e=>{
-  if(e.target.closest('[data-mset]'))return aiSheet();
   if(e.target.closest('[data-mpref]'))return mprefSheet();
-  const b=e.target.closest('[data-mi]');if(!b)return;const k=+b.dataset.mi,src=S.morning.imgs[k];
+  if(e.target.closest('[data-mgpt]'))return gptSheet();
+  if(e.target.closest('[data-mup]'))return upSheet();
+  const b=e.target.closest('[data-mi]');if(!b)return;const src=S.morning.img;if(!src)return;
   openSheet({title:'早安圖',left:'關閉',body:`<img src="${src}" alt="" style="width:100%;border-radius:14px"><button class="del" style="color:var(--brand)" id="mSend" type="button">💌 傳給對方</button><button class="del" style="color:var(--ink)" id="mSave" type="button">📥 存到手機</button>
-    <button class="del" style="color:var(--ink)" id="mEdit" type="button">✏️ 修改這張（告訴 AI 要改哪裡）</button><button class="del" style="color:var(--ink)" id="mRe" type="button">🔄 同樣喜好，重畫一張</button><button class="del" style="color:var(--ink)" id="mCus" type="button">🎨 換一個全新主題</button><p style="color:var(--mute);font-size:13px;text-align:center">也可以長按圖片直接儲存</p>`});
+    <button class="del" style="color:var(--ink)" id="mGpt" type="button">🎨 用 ChatGPT 畫一張新的</button><button class="del" style="color:var(--ink)" id="mUp" type="button">📷 換成相簿裡的圖</button>${aiOn()?'<button class="del" style="color:var(--ink)" id="mRe" type="button">🔄 免費 AI 重畫一張</button>':''}<p style="color:var(--mute);font-size:13px;text-align:center">也可以長按圖片直接儲存</p>`});
   $('#mSend').onclick=async()=>{const id=S.room||S.rooms[0]?.id;if(!id)return toast('先建立一個聊天室吧');closeSheet();const prev=S.room;S.room=id;
     try{const ref=await F.addDoc(F.collection(fs,'rooms',id,'photos'),{uid:S.uid,ts:Date.now(),src});await send({type:'image',pid:ref.id},'☀️ 早安')}catch(er){fail(er)}finally{S.room=prev}toast('已傳送早安圖 ☀️')};
   $('#mSave').onclick=async()=>{try{const blob=await (await fetch(src)).blob(),file=new File([blob],'早安.jpg',{type:'image/jpeg'});if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return}}catch(er){if(er?.name==='AbortError')return}toast('請長按圖片，選「加入照片」')};
-  $('#mRe').onclick=()=>{closeSheet();S.morning.imgs[k]=null;genMorning(k)};
-  $('#mEdit').onclick=()=>{closeSheet();setTimeout(()=>openSheet({title:'修改這張早安圖',right:'開始修改',body:`<img src="${src}" alt="" style="width:46%;border-radius:12px;align-self:center">${S.morning.prompts[k]?'':'<p style="color:var(--mute);font-size:13px">這張是舊版畫的，AI 會依你的要求重新設計。</p>'}<textarea id="meT" maxlength="200" style="min-height:18dvh" placeholder="例如：背景改成海邊、加上兩隻貓、顏色再溫暖一點、改成水彩風"></textarea><p style="color:var(--mute);font-size:13px">Gemini 會照你的要求改寫畫面，再重新畫，大約 20～40 秒</p>`,
-    onRight:()=>{const t=$('#meT').value.trim();if(!t){toast('請寫下想怎麼改');return false}S.morning.imgs[k]=null;genMorning(k,null,t)}}),330)};
-  $('#mCus').onclick=()=>{closeSheet();setTimeout(()=>openSheet({title:'描述這張早安圖',right:'開始畫',body:`<textarea id="mcT" maxlength="200" style="min-height:22dvh" placeholder="例如：兩隻小貓在窗邊曬太陽，旁邊有咖啡和花，溫暖色調"></textarea><p style="color:var(--mute);font-size:13px">大約 10～20 秒會畫好</p>`,
-    onRight:()=>{const t=$('#mcT').value.trim();if(!t){toast('請描述想要的畫面');return false}S.morning.imgs[k]=null;genMorning(k,t)}}),330)};
+  $('#mGpt').onclick=()=>{closeSheet();setTimeout(gptSheet,330)};
+  $('#mUp').onclick=()=>{closeSheet();setTimeout(upSheet,330)};
+  if($('#mRe'))$('#mRe').onclick=()=>{closeSheet();genMorning()};
 });
 
 /* ---------- AI：中英對照、發音、單字本、@AI 小助手、回覆建議、AI 早安語 ---------- */
