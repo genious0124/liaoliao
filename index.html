@@ -409,6 +409,22 @@ div.bub.voice{display:block}.vrow{display:flex;align-items:center;gap:8px}.sttb{
 .bub.loc{display:block;padding:0;overflow:hidden;width:230px;background:var(--card)!important;color:var(--ink)!important;text-decoration:none;border:.5px solid var(--sep)}
 .map{position:relative;height:130px;overflow:hidden;background:#e8e4dc}
 .map img{position:absolute;width:256px;height:256px;max-width:none}
+.bub.loc.live{width:250px}.map.toon{height:160px;background:#bfe6ff}
+.map.toon img{filter:saturate(1.9) contrast(1.12) brightness(1.06) hue-rotate(-8deg)}
+.map.toon::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,transparent 35%,rgba(255,200,230,.35) 100%);box-shadow:inset 0 0 0 4px rgba(255,255,255,.7);border-radius:inherit;pointer-events:none}
+.tcloud{position:absolute;font-size:22px;opacity:.85;z-index:2;animation:tcl 14s linear infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}.tcloud.c1{top:8px;left:-30px}.tcloud.c2{top:34px;left:-30px;font-size:16px;animation-duration:20s;animation-delay:-9s}
+@keyframes tcl{to{transform:translateX(300px)}}
+.runner{position:absolute;left:50%;top:50%;z-index:3;transform:translate(-50%,-80%)}
+.runner::before{content:'';position:absolute;left:50%;bottom:-6px;width:26px;height:8px;margin-left:-13px;border-radius:50%;background:rgba(0,0,0,.25);animation:rsh .36s ease-in-out infinite alternate}
+.runner i{display:block;font-style:normal;font-size:36px;line-height:1;animation:rb .36s ease-in-out infinite alternate;filter:drop-shadow(0 3px 0 #fff) drop-shadow(0 0 2px #fff)}
+.runner.east i{transform:scaleX(-1)}.runner.east i{animation-name:rbe}
+.runner .dust{position:absolute;bottom:0;left:26px;display:flex;gap:2px}.runner.east .dust{left:auto;right:26px;flex-direction:row-reverse}
+.runner .dust em{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(0,0,0,.08);animation:rd .72s ease-out infinite}.runner .dust em:nth-child(2){animation-delay:.24s}.runner .dust em:nth-child(3){animation-delay:.48s}
+@keyframes rb{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-7px) rotate(4deg)}}
+@keyframes rbe{from{transform:scaleX(-1) translateY(0) rotate(-6deg)}to{transform:scaleX(-1) translateY(-7px) rotate(4deg)}}
+@keyframes rsh{from{transform:scaleX(1);opacity:.3}to{transform:scaleX(.7);opacity:.18}}
+@keyframes rd{0%{transform:scale(.4) translateX(0);opacity:.9}100%{transform:scale(1.3) translateX(14px) translateY(-6px);opacity:0}}
+.runner.east .dust em{animation-name:rde}@keyframes rde{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.3) translateX(-14px) translateY(-6px);opacity:0}}
 .map .pin{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-22px 0 0 -11px;background:#ff2d55;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .map small{position:absolute;right:4px;bottom:2px;font-size:9px;background:rgba(255,255,255,.7);color:#333;padding:0 3px}
 .loc .lt{display:block;padding:8px 12px;font-size:15px}
@@ -715,11 +731,13 @@ const visibleMsgs=()=>S.msgs.filter(m=>!(isPending(m)&&m.uid!==S.uid));
 const fmtDur=s=>{s=Math.max(0,Math.round(+s||0));return Math.floor(s/60)+':'+pad(s%60)};
 const fmtWhen=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 function previewOf(m){if(!m)return '';switch(m.type){case 'sticker':return '［貼圖］';case 'image':return '［照片］';case 'voice':return '［語音訊息］';case 'loc':return '［位置］';case 'live':return '［即時位置］';case 'miss':return '💗 想你了';case 'call':return m.missed?'［未接來電］':(m.video?'［視訊通話］':'［語音通話］');default:return String(m.text||'').slice(0,60)}}
-function mapHtml(lat,lng){
-  const z=16,n=2**z,x=(lng+180)/360*n,r=lat*Math.PI/180,y=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n;
+function mapHtml(lat,lng,toon){
+  const z=toon?17:16,n=2**z,x=(lng+180)/360*n,r=lat*Math.PI/180,y=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n;
   const tx=Math.floor(x),ty=Math.floor(y),fx=(x-tx)*256,fy=(y-ty)*256;let imgs='';
   for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const X=((tx+dx)%n+n)%n,Y=ty+dy;if(Y<0||Y>=n)continue;
-    imgs+=`<img alt="" loading="lazy" onerror="this.remove()" src="https://tile.openstreetmap.org/${z}/${X}/${Y}.png" style="left:calc(50% + ${Math.round(dx*256-fx)}px);top:calc(50% + ${Math.round(dy*256-fy)}px)">`}
+    const src=toon?`https://${'abcd'[(X+Y)%4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${X}/${Y}.png`:`https://tile.openstreetmap.org/${z}/${X}/${Y}.png`;
+    imgs+=`<img alt="" loading="lazy" onerror="this.remove()" src="${src}" style="left:calc(50% + ${Math.round(dx*256-fx)}px);top:calc(50% + ${Math.round(dy*256-fy)}px)">`}
+  if(toon)return `<div class="map toon">${imgs}<span class="tcloud c1">☁️</span><span class="tcloud c2">☁️</span><span class="runner${toon==='r'?' east':''}"><i>🏃</i><b class="dust"><em></em><em></em><em></em></b></span><small>© OpenStreetMap © CARTO</small></div>`;
   return `<div class="map">${imgs}<span class="pin"></span><small>© OpenStreetMap</small></div>`;
 }
 function bodyOf(m,pm){
@@ -1883,14 +1901,15 @@ function liveSheet(){openSheet({title:'🧭 即時位置分享',left:'取消',bo
 async function liveStart(min){if(!navigator.geolocation)return toast('這台裝置不支援定位');const until=Date.now()+min*60000;
   navigator.geolocation.getCurrentPosition(async p=>{await liveSave(p,until);await send({type:'live',until},'🧭 即時位置');liveWatchOn(until);toast(`開始分享 ${min} 分鐘 🧭`)},
     er=>toast(er.code===1?'請允許 App 取得你的位置':'目前無法取得位置'),{enableHighAccuracy:true,timeout:15000})}
-function liveSave(p,until){liveLast=Date.now();return saveMe({live:{lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy||0),ts:Date.now(),until}}).catch(()=>{})}
+let liveDir='l',livePrev=null;
+function liveSave(p,until){liveLast=Date.now();const lat=+p.coords.latitude.toFixed(6),lng=+p.coords.longitude.toFixed(6);if(livePrev&&Math.abs(lng-livePrev.lng)>0.00002)liveDir=lng>livePrev.lng?'r':'l';livePrev={lat,lng};return saveMe({live:{lat,lng,acc:Math.round(p.coords.accuracy||0),ts:Date.now(),until,dir:liveDir}}).catch(()=>{})}
 function liveWatchOn(until){liveStop(true);liveWatch=navigator.geolocation.watchPosition(p=>{if(Date.now()>until)return liveStop();if(Date.now()-liveLast>12000)liveSave(p,until)},()=>{},{enableHighAccuracy:true,maximumAge:10000});
   liveTimer=setTimeout(()=>liveStop(),until-Date.now())}
 function liveStop(keep){if(liveWatch!==null){navigator.geolocation.clearWatch(liveWatch);liveWatch=null}clearTimeout(liveTimer);if(!keep)saveMe({live:null}).catch(()=>{})}
 function liveBubble(m){const L=uObj(m.uid)?.live,now=Date.now(),on=L&&L.until>now&&(m.until||0)>now&&Math.abs((L.until||0)-(m.until||0))<5000;
   if(!on)return `<div class="bub">🧭 即時位置分享已結束</div>`;
   const ago=Math.max(0,Math.round((now-(L.ts||now))/60000)),left=Math.max(1,Math.round((L.until-now)/60000));
-  return `<a class="bub loc live" href="https://maps.google.com/?q=${+L.lat},${+L.lng}" target="_blank" rel="noopener">${mapHtml(+L.lat,+L.lng)}<span class="lt">🧭 ${esc(uName(m.uid))}的即時位置・${ago?ago+' 分鐘前更新':'剛剛更新'}・還剩 ${left} 分鐘</span></a>${m.uid===S.uid?'<button type="button" class="sttb" data-livestop style="margin-top:4px">停止分享</button>':''}`}
+  return `<a class="bub loc live" href="https://maps.google.com/?q=${+L.lat},${+L.lng}" target="_blank" rel="noopener">${mapHtml(+L.lat,+L.lng,L.dir==='r'?'r':'l')}<span class="lt">🧭 ${esc(uName(m.uid))}的即時位置・${ago?ago+' 分鐘前更新':'剛剛更新'}・還剩 ${left} 分鐘</span></a>${m.uid===S.uid?'<button type="button" class="sttb" data-livestop style="margin-top:4px">停止分享</button>':''}`}
 /* 照片塗鴉 */
 const DRAW_COLORS=['#ff4f8b','#ffffff','#111111','#ffcc00','#34c759','#0a84ff'];
 function drawEditor(src){const ov=document.createElement('div');ov.className='drw';
@@ -2312,8 +2331,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案，也<b>不能傳影片</b>。免費空間 1GB，大約可以存 1,500 張。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.08l';
+const APP_VER='2026.12.08m';
 const CHANGES=[
+  ['2026.12.08m',['🧭 即時位置改成卡通地圖：顏色更鮮豔、有飄動的雲朵，位置標記變成一個在跑步的小人，會面向移動的方向']],
   ['2026.12.08l',['🗗 通話縮小後的小視窗可以用手指拖到任何位置，下次縮小會停在同一個地方']],
   ['2026.12.08k',['📱 聽筒改用 iPhone 新的方式切換：通話一開始是擴音，按一下「擴音」按鈕就切到聽筒（需要 iOS 18.4 以上）','📆 行事曆備註可以換行，儲存後也照原本的換行顯示']],
   ['2026.12.08j',['📱 關掉擴音時改用聽筒播放（語音通話預設聽筒）','🌐 翻譯更乾淨：拿掉 AI 多加的表情符號和說明文字，只有表情符號的訊息不再翻譯','❌ 通話中靜音、關掉擴音、關掉鏡頭時，按鈕上會出現紅色立體 X','🗗 通話「縮小」按鈕改成圖示']],
@@ -2338,7 +2358,7 @@ const HELP=[
   ['🔐','資料加密（小窩鑰匙）',`<ul><li><b>三個鎖：</b>小窩鑰匙＝家門鑰匙（每支手機輸入一次，要記住）；App 密碼＝房門鎖（每次打開用）；Face ID＝刷臉開房門。詳細請看「我的 → 安全 → 三個鎖有什麼不同？」</li><li><b>為什麼要開：</b>開啟後，訊息、記事、照片、語音會在手機上加密才上傳，雲端只存亂碼；而且只有輸入過「小窩鑰匙」的手機能讀寫資料，別人就算拿到網址或冒用暱稱也進不來。</li><li><b>事前準備（只做一次）：</b><ol><li>Firebase 主控台 → Authentication（驗證）→ 開始使用 → 登入方式 → <b>匿名</b> → 啟用 → 儲存。</li><li>Firebase → Firestore Database → 規則，貼上新的安全規則 → 發布。</li></ol></li><li><b>開啟：</b>我的 → 🔐 資料加密 → 設定小窩鑰匙（至少 8 個字，可以按「幫我產生一組」）→ 開啟加密。舊資料會自動加密。</li><li><b>另一半的手機：</b>下次打開 App 會要求輸入小窩鑰匙，輸入一次就好。</li><li>⚠️ <b>小窩鑰匙一定要記下來</b>（例如兩個人的備忘錄）。忘記的話，換手機後就讀不到加密內容，沒有人救得回來。</li></ul>`],
   ['🔔','推播通知',`<ul><li><b>開啟：</b>我的 → 訊息通知 →「開啟推播通知」→ 允許。<b>兩支手機都要各自開啟。</b></li><li>開啟後，就算 App 完全關掉，另一半傳訊息、回答每日一問時都會跳通知。</li><li>正在看 App 的時候不會重複推播，改成畫面上方的提示。</li><li><b>隱藏內容：</b>訊息通知裡取消「通知顯示訊息內容」，鎖定畫面只會顯示「傳了一則新訊息」。</li><li><b>🌙 勿擾時段：</b>訊息通知裡設定時間，這段時間不推播（「想你」除外）。</li><li>可以按「傳一則測試通知給自己」確認有沒有成功。</li><li>需要 iOS 16.4 以上，而且要從主畫面的圖示打開 App。</li></ul>`],
   ['💬','聊天',`<ul><li>輸入框左邊是 <b>＋（更多功能）</b>、<b>照片</b> 和 <b>笑臉（貼圖）</b>。</li><li><b>首頁小卡片：</b>聊天室上方的早安圖、行事曆、每日一問、回憶可以<b>左右滑</b>，點一下打開。</li><li><b>語音：</b>沒打字時右邊是麥克風，<b>按住</b>說話、放開傳送、往上滑取消。</li><li><b>已讀：</b>對方看到訊息時，會即時顯示「愛你唷」。</li><li><b>未讀：</b>聊天列表和主畫面圖示上的愛心數字，是還沒看的訊息數。</li><li><b>更早的訊息：</b>聊天室滑到最上面，按「⬆ 載入更早的訊息」。</li><li><b>正在輸入：</b>對方打字時，輸入框上方會出現「正在輸入…」。</li><li><b>傳送狀態：</b>自己的訊息旁邊顯示「傳送中…」或「⏳ 等待網路」，連上網路會自動補傳。</li><li><b>網址：</b>訊息裡的網址可以直接點，並自動產生標題和圖片的預覽卡。</li><li><b>語音：</b>播放時旁邊的「1x」可以切換 1.5、2 倍速；連續幾則語音會自動接著播。</li><li><b>字體大小：</b>我的 → 外觀 → 字體大小，整個 App 一起放大。</li></ul>`],
-  ['➕','更多功能（輸入框左邊的 ＋）',`<ul><li><b>📷 照片／影片：</b>一次最多 10 個（傳影片要先開啟照片儲存空間）。</li><li><b>📸 拍照：</b>直接開相機拍了就傳。</li><li><b>💗 傳送想你、📍 我的位置</b></li><li><b>⏰ 預約訊息：</b>寫好訊息、選時間，時間到才會出現在對方的聊天室；長按可以取消預約。</li><li><b>🤖 問小窩 AI、🔎 搜尋對話、💬 每日一問、📆 行事曆</b></li><li><b>🧭 即時位置：</b>選 15 分鐘～1 小時，對方可以在地圖上看到你在哪裡（App 開著時才會更新位置）。</li><li><b>🖌️ 塗鴉照片：</b>選一張照片，畫畫、加字再傳。相簿裡的照片也可以按「✏️ 塗鴉」。</li><li><b>⏰ 預約訊息</b>到時間會推播給對方（需要開啟預約推播，見「行事曆」說明）。</li></ul>`],
+  ['➕','更多功能（輸入框左邊的 ＋）',`<ul><li><b>📷 照片／影片：</b>一次最多 10 個（傳影片要先開啟照片儲存空間）。</li><li><b>📸 拍照：</b>直接開相機拍了就傳。</li><li><b>💗 傳送想你、📍 我的位置</b></li><li><b>⏰ 預約訊息：</b>寫好訊息、選時間，時間到才會出現在對方的聊天室；長按可以取消預約。</li><li><b>🤖 問小窩 AI、🔎 搜尋對話、💬 每日一問、📆 行事曆</b></li><li><b>🧭 即時位置：</b>選 15 分鐘～1 小時，對方會在卡通地圖上看到一個跑步的小人代表你，會面向移動的方向（App 開著時才會更新位置）。</li><li><b>🖌️ 塗鴉照片：</b>選一張照片，畫畫、加字再傳。相簿裡的照片也可以按「✏️ 塗鴉」。</li><li><b>⏰ 預約訊息</b>到時間會推播給對方（需要開啟預約推播，見「行事曆」說明）。</li></ul>`],
   ['👆','訊息操作',`<ul><li><b>回覆：</b>把訊息<b>往左滑</b>。</li><li><b>長按訊息：</b>第一層是表情回應、回覆、複製、編輯、收回；按「<b>更多…</b>」還有設為公告、加入記事本、記到記事本（AI 整理）、📆 加到行事曆、翻譯、AI 建議回覆、☑️ 多選、收回（自己的）。</li><li><b>☑️ 多選：</b>長按 →「多選」，再點其他訊息，下方可以一次<b>轉傳</b>（到其他聊天室或 LINE 等 App）、加入記事本、收回自己的訊息。</li><li><b>公告：</b>設為公告的訊息會固定在聊天室最上面。</li></ul>`],
   ['🔎','搜尋',`<ul><li>聊天室右上的放大鏡，或「＋ → 搜尋對話」。</li><li>會搜尋<b>全部的聊天紀錄</b>，比較早的訊息點了會顯示前後的對話。</li><li>想不起關鍵字時，按最上面的「🤖 問 AI」，用一句話問，例如「上次說要去哪家餐廳？」</li></ul>`],
   ['📞','語音／視訊通話',`<ul><li>聊天室右上的「通話」或「視訊」。按視訊會先問一次，避免不小心開鏡頭。兩個人都要打開 App，對方會看到來電畫面。</li><li><b>通話中：</b>可以 🔊 擴音／聽筒切換、靜音、關鏡頭、🔄 切換前後鏡頭。iPhone 規定通話一開始一定是擴音，按一下「擴音」按鈕就會切到聽筒（按鈕出現紅色 ✕），需要 iOS 18.4 以上。</li><li><b>⌄ 縮小：</b>左上角「縮小」可以一邊通話一邊用 App（傳訊息、看照片），小視窗可以<b>用手指拖到任何位置</b>，點一下就回到通話畫面。</li><li><b>沒有相機：</b>一樣可以接視訊，只會傳聲音，你還是看得到對方的畫面。</li><li><b>⚠️ 切到其他 App：</b>iPhone 對網頁 App 的限制是，離開愛情小窩後通話的麥克風和聲音會被系統暫停，回到愛情小窩才會恢復。要一邊用其他 App 一邊長時間通話，請用「改用 FaceTime」（兩個人都要先到「我的 → FaceTime 帳號」填好電話或 Apple ID）。</li><li><b>通話紀錄：</b>聊天室右上 ⋯ →「📞 通話紀錄」，也可以從這裡回撥。</li><li><b>4G 接不通？</b>到 Cloudflare 開啟 TURN 轉接（免費）：<ol><li>Cloudflare 左邊選單找「Realtime」（或 Calls）→「TURN Server」→ 建立，名稱填 love-call。</li><li>畫面會顯示 <b>Turn Token ID</b> 和 <b>API Token</b>（API Token 只顯示一次，先複製起來）。</li><li>到 Workers & Pages → love-ai → 設定 → 變數和密碼 → 新增，類型選「密碼」：名稱 <b>TURN_KEY_ID</b> 貼 Token ID；再新增一個 <b>TURN_KEY_TOKEN</b> 貼 API Token → 部署。</li><li>打開 love-ai 網址加上 <b>?diag=1</b>，看到「✅ TURN 連線憑證」就完成了。</li></ol></li></ul>`],
