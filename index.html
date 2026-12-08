@@ -117,10 +117,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
     <div class="nav" style="border-bottom:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none"><div class="navrow"><span style="flex:1"></span><button class="nb" id="newRoom" aria-label="新增聊天室"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button></div></div>
     <h1 class="big">聊天 <svg width="26" height="26" viewBox="0 0 24 24" style="vertical-align:-2px" fill="#ff4f8b"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.3 4.5 6 4.5c2.2 0 3.6 1.3 4.3 2.5h3.4C14.4 5.8 15.8 4.5 18 4.5c3.7 0 5.6 3.9 4 7.2C19.5 16.4 12 21 12 21z"/></svg></h1>
     <div class="cpcard" id="coupleCard"></div>
-    <div class="morning" id="morning"></div>
-    <div class="homex" id="evCard"></div>
-    <div class="homex" id="dqCard"></div>
-    <div class="homex" id="memCard"></div>
+    <div class="hstrip" id="hstrip"><div class="morning hcard" id="morning"></div><div class="homex hcard" id="evCard"></div><div class="homex hcard" id="dqCard"></div><div class="homex hcard" id="memCard"></div></div>
     <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="搜尋" type="search"></label>
     <div id="roomList" style="background:var(--card)"></div>
     <div class="pad"></div>
@@ -201,7 +198,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .stks button{padding:4px;border-radius:12px}.stks button:active{background:var(--fill)}
 .stks svg{width:100%;aspect-ratio:1;display:block}
 .menu{position:fixed;z-index:8;background:var(--card);border-radius:13px;box-shadow:0 10px 40px rgba(0,0,0,.25);overflow:hidden;min-width:180px}
-.menu button{display:block;width:100%;text-align:start;padding:12px 16px;font-size:17px}
+.menu button{display:block;width:100%;text-align:start;padding:12px 16px;font-size:17px}.menu .back{color:var(--mute);font-size:15px;padding:10px 16px}.menu .more{color:var(--brand)}
 .menu button+button{border-top:.5px solid var(--sep)}
 .menu .red{color:#ff3b30}
 .bar2{display:flex;align-items:center;padding:10px 16px;gap:10px}
@@ -219,6 +216,10 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px}.mgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;color:var(--ink)}.mgrid button span{width:56px;height:56px;border-radius:18px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:27px;box-shadow:0 2px 8px rgba(0,0,0,.06)}.mgrid button:active span{opacity:.6}
 .tipov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:20px 16px calc(110px + var(--sab))}.tipc{background:var(--bg,#fff);border-radius:20px;padding:18px;max-width:420px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.25);display:grid;gap:10px;animation:tipin .3s ease}.tipc b{font-size:17px}.tipc p{margin:0;font-size:15px;line-height:1.55}.tipc .row{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:13px}@keyframes tipin{from{transform:translateY(20px);opacity:0}}
 .homex{margin:0 16px 12px}.homex:empty{display:none}
+.hstrip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 16px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.hstrip::-webkit-scrollbar{display:none}
+.hstrip .hcard{flex:0 0 min(78vw,300px);margin:0;scroll-snap-align:start;display:flex}.hstrip .hcard:empty{display:none}.hstrip .hcard>*{width:100%}
+.hstrip .morning{display:block;background:var(--card);border-radius:16px;padding:10px;box-shadow:0 2px 10px rgba(0,0,0,.05)}.hstrip .morning .mone{aspect-ratio:2/1}.hstrip .morning .mhead{margin-bottom:6px}.hstrip .morning .mbtns{margin-top:6px}.hstrip .morning .mbtns button{padding:8px 4px;font-size:13px}
+.hstrip .dq,.hstrip .mem{height:100%;align-content:start}.hstrip .evc .evl{font-size:14px}
 .dq{display:grid;gap:4px;width:100%;text-align:start;background:var(--card);border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.05)}.dq small{color:var(--brand);font-weight:600;font-size:13px}.dq b{font-size:16px;line-height:1.45}.dq span{color:var(--mute);font-size:13px}
 .dqa{background:var(--card);border-radius:14px;padding:12px 14px;display:grid;gap:6px}.dqa small{color:var(--mute);font-size:13px}.dqa p{margin:0;font-size:16px;line-height:1.5;white-space:pre-wrap}
 .mem{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:var(--card);border-radius:16px;padding:10px;box-shadow:0 2px 10px rgba(0,0,0,.05)}.mem img{width:72px;height:72px;border-radius:12px;object-fit:cover}.mem span{display:grid;gap:2px}.mem small{color:var(--brand);font-weight:600;font-size:13px}.mem b{font-size:16px}.mem em{font-style:normal;color:var(--mute);font-size:13px}
@@ -266,7 +267,7 @@ div.bub.voice{display:block}.vrow{display:flex;align-items:center;gap:8px}.sttb{
     <div class="rec hide" id="rec"><span class="rdot"></span><b id="recT">0:00</b><span id="recHint">放開傳送・往上滑取消</span></div>
     <form class="comp" id="comp">
       <button class="ib" type="button" id="moreBtn" aria-label="更多"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-      <button class="ib hide" type="button" id="picBtn" aria-label="傳送照片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></svg></button>
+      <button class="ib" type="button" id="picBtn" aria-label="傳送照片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></svg></button>
       <button class="ib miss hide" type="button" id="missBtn" aria-label="想你"><svg viewBox="0 0 24 22" fill="#ff4f8b"><path d="M12 21.3S.6 14.4.6 7.1A5.9 5.9 0 0 1 12 4.5a5.9 5.9 0 0 1 11.4 2.6c0 7.3-11.4 14.2-11.4 14.2z"/></svg></button>
       <button class="ib" type="button" id="stkBtn" aria-label="貼圖"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 14.5q3.5 3 7 0" stroke-linecap="round"/></svg></button>
       <input type="file" id="picIn" accept="image/*" multiple class="hide">
@@ -632,7 +633,7 @@ function openRoom(id){
   S.subs.push(F.onSnapshot(F.query(F.collection(fs,...base,'voices'),F.orderBy('ts','desc'),F.limit(150)),s=>{S.voices=new Map(s.docs.map(d=>[d.id,d.data()]))},()=>{}));
   S.subs.push(F.onSnapshot(F.query(F.collection(fs,...base,'notes'),F.orderBy('ts','desc'),F.limit(200)),s=>{S.notes=s.docs.map(d=>({id:d.id,...d.data()}));renderNotes()},fail));
 }
-const TIPS=[['👈','往左滑訊息＝回覆','把任何一則訊息往左滑，就能直接回覆那一則。'],['👆','長按訊息有更多功能','表情回應、編輯、設為公告、加入記事本、收回，都在長按選單裡。'],['🎤','按住麥克風錄語音','沒打字的時候，右下角是麥克風：按住說話，放開傳送，往上滑取消。'],['➕','其他功能都在「＋」','照片、拍照、想你、位置、預約訊息、問 AI，都收在左下角的＋裡。']];
+const TIPS=[['👈','往左滑訊息＝回覆','把任何一則訊息往左滑，就能直接回覆那一則。'],['👆','長按訊息有更多功能','表情回應、編輯、設為公告、加入記事本、收回，都在長按選單裡。'],['🎤','按住麥克風錄語音','沒打字的時候，右下角是麥克風：按住說話，放開傳送，往上滑取消。'],['➕','其他功能都在「＋」','拍照、想你、位置、預約訊息、行事曆、問 AI，都收在左下角的＋裡；照片按鈕就在＋旁邊。']];
 function showTips(){let done=false;try{done=localStorage.getItem('tips-v3')==='1'}catch{}if(done)return;try{localStorage.setItem('tips-v3','1')}catch{}
   let i=0;const ov=document.createElement('div');ov.className='tipov';document.body.appendChild(ov);
   const draw=()=>{const [ic,h,b]=TIPS[i];ov.innerHTML=`<div class="tipc"><b>${ic} ${h}</b><p>${b}</p><div class="row"><span>小提示 ${i+1} / ${TIPS.length}</span><button class="btn" type="button" style="width:auto;padding:8px 22px">${i<TIPS.length-1?'下一個':'知道了'}</button></div></div>`};
@@ -708,7 +709,7 @@ function jumpTo(mid){const el=msgsEl.querySelector(`[data-mid="${CSS.escape(mid)
   el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
 function renderChat(){
   const r=curRoom();$('#roomTitle').textContent=r?.name||'聊天室';renderPin();
-  const list=visibleMsgs();S.todoIds=new Set(list.filter(m=>!isPending(m)&&todoOk(m)).slice(-2).map(m=>m.id));
+  const list=visibleMsgs();S.todoIds=new Set(list.slice(-15).filter(m=>!isPending(m)&&todoOk(m)).slice(-1).map(m=>m.id));
   if(!list.length){msgsEl.innerHTML=`<div class="emptyst" style="margin:auto">${stk('y_hi')}<p>傳個貼圖打招呼吧！</p></div>`;return}
   const pm=new Map(S.photos.map(p=>[p.id,p]));let out='',lastDay='',prev=null;
   let otherRead=0;for(const [k,v] of Object.entries(r?.reads||{}))if(k!==S.uid&&typeof v==='number'&&v>otherRead)otherRead=v;
@@ -768,12 +769,14 @@ function msgMenu(m,x,y){
   if(m.type==='text'&&!pend)items.push(['cal','📆 加到行事曆']);
   if(!pend)items.push(['sel','☑️ 多選（轉傳、收回）']);
   if(mine)items.push(['unsend',pend?'取消預約':'收回','red']);
+  const PRI=new Set(['reply','copy','edit','unsend']),pri=items.filter(i=>PRI.has(i[0])),sec=items.filter(i=>!PRI.has(i[0]));
+  const unsendI=pri.findIndex(i=>i[0]==='unsend');if(sec.length){const mo=['more','更多…','more'];unsendI>=0?pri.splice(unsendI,0,mo):pri.push(mo)}
   menuEl=document.createElement('div');menuEl.className='menu';
-  menuEl.innerHTML=(pend?'':`<div class="rxbar">${REACTS.map(e=>`<button data-r="${e}" class="${m.reacts?.[S.uid]===e?'on':''}">${e}</button>`).join('')}</div>`)+items.map(i=>`<button data-a="${i[0]}" class="${i[2]||''}">${i[1]}</button>`).join('');
-  document.body.appendChild(menuEl);
-  const w=menuEl.offsetWidth,h=menuEl.offsetHeight;
-  menuEl.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';menuEl.style.top=Math.max(8,Math.min(innerHeight-h-8,y-h-12))+'px';
-  menuEl.onclick=async e=>{const r=e.target.closest('[data-r]')?.dataset.r,a=e.target.closest('[data-a]')?.dataset.a;if(!r&&!a)return;closeMenu();
+  const draw=lv=>{menuEl.innerHTML=(lv?'<button data-a="back" class="back">‹ 返回</button>':pend?'':`<div class="rxbar">${REACTS.map(e=>`<button data-r="${e}" class="${m.reacts?.[S.uid]===e?'on':''}">${e}</button>`).join('')}</div>`)+(lv?sec:pri).map(i=>`<button data-a="${i[0]}" class="${i[2]||''}">${i[1]}</button>`).join('');
+    const w=menuEl.offsetWidth,h=menuEl.offsetHeight;menuEl.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';menuEl.style.top=Math.max(8,Math.min(innerHeight-h-8,y-h-12))+'px'};
+  document.body.appendChild(menuEl);draw(0);
+  menuEl.onclick=async e=>{const r=e.target.closest('[data-r]')?.dataset.r,a=e.target.closest('[data-a]')?.dataset.a;if(!r&&!a)return;
+    if(a==='more'){draw(1);return}if(a==='back'){draw(0);return}closeMenu();
     const ref=F.doc(fs,'rooms',S.room,'msgs',m.id);
     try{
       if(r){await F.updateDoc(ref,{['reacts.'+S.uid]:m.reacts?.[S.uid]===r?null:r});return}
@@ -872,7 +875,7 @@ $('#micB').addEventListener('pointermove',e=>{if(!rec)return;const c=micY-e.clie
 $('#micB').addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ＋選單：位置、預約訊息 */
-const MORE=[['pic','📷','照片／影片'],['cam','📸','拍照'],['miss','💗','傳送想你'],['loc','📍','我的位置'],['sch','⏰','預約訊息'],['ai','🤖','問小窩 AI'],['find','🔎','搜尋對話'],['q','💬','每日一問'],['cal','📆','行事曆'],['live','🧭','即時位置'],['draw','🖌️','塗鴉照片']];
+const MORE=[['cam','📸','拍照'],['pic','📷','照片／影片'],['miss','💗','傳送想你'],['loc','📍','我的位置'],['sch','⏰','預約訊息'],['cal','📆','行事曆'],['q','💬','每日一問'],['find','🔎','搜尋對話'],['ai','🤖','問小窩 AI'],['live','🧭','即時位置'],['draw','🖌️','塗鴉照片']];
 $('#moreBtn').onclick=()=>{txt.blur();openSheet({title:'更多功能',left:'關閉',body:`<div class="mgrid">${MORE.map(([k,i,l])=>`<button type="button" data-mo="${k}"><span>${i}</span>${l}</button>`).join('')}</div>`});
   $('#sheet .body').onclick=e=>{const b=e.target.closest('[data-mo]');if(!b)return;const k=b.dataset.mo;closeSheet();
     if(k==='pic'){$('#picBtn').click()}
@@ -2132,8 +2135,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案，也<b>不能傳影片</b>。免費空間 1GB，大約可以存 1,500 張。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.08e';
+const APP_VER='2026.12.08f';
 const CHANGES=[
+  ['2026.12.08f',['🏠 首頁變簡潔：聊天室移到上面，早安圖、行事曆、每日一問、回憶變成可以左右滑的小卡片','📷 照片按鈕回到輸入框，傳照片只要一步','👆 長按訊息的選單變短：常用的在第一層，其他在「更多…」','➕ 「＋」選單照常用程度重新排列','📒 「記到記事本」提示只出現在最新的一則相關訊息']],
   ['2026.12.08e',['📞 通話新增「擴音／聽筒」切換：語音通話預設用聽筒，視訊預設擴音（需要 iOS 18 以上）','⌄ 通話可以「縮小」，一邊通話一邊用 App，右上角小視窗點一下就回到通話','🎥 沒有相機也能接視訊：只傳聲音，對方的畫面照樣看得到','🔁 切回 App 時自動把通話聲音接回來','📱 新增「改用 FaceTime」：需要切到其他 App 長時間通話時使用（我的 → FaceTime 帳號）']],
   ['2026.12.08d',['🔐 資料加密＋登入保護：設定「小窩鑰匙」後，訊息、記事、照片、語音都加密；沒有鑰匙的手機讀不到（我的 → 資料加密）','⌨️ 對方正在輸入…、傳送中狀態、網址可以點並自動產生預覽卡','⏰ 預約訊息到時間會推播、🔤 字體大小、🎙️ 語音 1.5／2 倍速並自動播下一則、🆕 新版本提示','📆 共同行事曆＋推播提醒、☑️ 多選轉傳／收回、🌙 勿擾時段、通知可隱藏內容','🧭 即時位置分享、🖌️ 照片塗鴉、🕘 最近使用的貼圖、📞 通話紀錄、🔄 視訊切換鏡頭、💾 匯出聊天紀錄']],
   ['2026.12.08c',['🔔 推播通知：App 關掉也收得到（我的 → 訊息通知 → 開啟推播）','📞 4G 通話更穩、📷 照片原圖＋可以傳影片（需要在 Cloudflare 多做設定）','🔎 搜尋全部聊天紀錄，聊天室最上面可以「載入更早的訊息」','➕ 輸入框變簡潔：照片、想你、位置、預約、問 AI 都收進「＋」','💡 第一次使用的小提示、看得懂的錯誤訊息、特效 1 小時只播一次（可在「我的」調整）','💬 每日一問、📅 回憶（一年前的今天）、🕰️ 我們的時光軸、⭐ 自製貼圖（照片或 AI 畫）','🤖 語音轉文字、未讀摘要、問 AI 找聊天紀錄、語氣提醒、自動記到記事本、可選「只翻譯我點的」']],
@@ -2150,9 +2154,9 @@ const HELP=[
   ['🔒','密碼與 Face ID',`<ul><li><b>設定：</b>我的 → App 密碼，可選 4 位數或 6 位數，並開啟 Face ID。</li><li><b>解鎖：</b>打開 App 後<b>點一下畫面</b>，就會直接用 Face ID 辨識。</li><li>Face ID <b>連續兩次</b>沒通過，會換成密碼鍵盤；按左下 🙂 可以再試 Face ID。</li><li>離開 App <b>3 分鐘內</b>回來，不用再解鎖。</li><li>密碼兩支手機共用；Face ID 每支手機各自開啟。</li></ul>`],
   ['🔐','資料加密（小窩鑰匙）',`<ul><li><b>為什麼要開：</b>開啟後，訊息、記事、照片、語音會在手機上加密才上傳，雲端只存亂碼；而且只有輸入過「小窩鑰匙」的手機能讀寫資料，別人就算拿到網址或冒用暱稱也進不來。</li><li><b>事前準備（只做一次）：</b><ol><li>Firebase 主控台 → Authentication（驗證）→ 開始使用 → 登入方式 → <b>匿名</b> → 啟用 → 儲存。</li><li>Firebase → Firestore Database → 規則，貼上新的安全規則 → 發布。</li></ol></li><li><b>開啟：</b>我的 → 🔐 資料加密 → 設定小窩鑰匙（至少 8 個字，可以按「幫我產生一組」）→ 開啟加密。舊資料會自動加密。</li><li><b>另一半的手機：</b>下次打開 App 會要求輸入小窩鑰匙，輸入一次就好。</li><li>⚠️ <b>小窩鑰匙一定要記下來</b>（例如兩個人的備忘錄）。忘記的話，換手機後就讀不到加密內容，沒有人救得回來。</li></ul>`],
   ['🔔','推播通知',`<ul><li><b>開啟：</b>我的 → 訊息通知 →「開啟推播通知」→ 允許。<b>兩支手機都要各自開啟。</b></li><li>開啟後，就算 App 完全關掉，另一半傳訊息、回答每日一問時都會跳通知。</li><li>正在看 App 的時候不會重複推播，改成畫面上方的提示。</li><li><b>隱藏內容：</b>訊息通知裡取消「通知顯示訊息內容」，鎖定畫面只會顯示「傳了一則新訊息」。</li><li><b>🌙 勿擾時段：</b>訊息通知裡設定時間，這段時間不推播（「想你」除外）。</li><li>可以按「傳一則測試通知給自己」確認有沒有成功。</li><li>需要 iOS 16.4 以上，而且要從主畫面的圖示打開 App。</li></ul>`],
-  ['💬','聊天',`<ul><li>輸入框左邊是 <b>＋（更多功能）</b> 和 <b>笑臉（貼圖）</b>。</li><li><b>語音：</b>沒打字時右邊是麥克風，<b>按住</b>說話、放開傳送、往上滑取消。</li><li><b>已讀：</b>對方看到訊息時，會即時顯示「愛你唷」。</li><li><b>未讀：</b>聊天列表和主畫面圖示上的愛心數字，是還沒看的訊息數。</li><li><b>更早的訊息：</b>聊天室滑到最上面，按「⬆ 載入更早的訊息」。</li><li><b>正在輸入：</b>對方打字時，輸入框上方會出現「正在輸入…」。</li><li><b>傳送狀態：</b>自己的訊息旁邊顯示「傳送中…」或「⏳ 等待網路」，連上網路會自動補傳。</li><li><b>網址：</b>訊息裡的網址可以直接點，並自動產生標題和圖片的預覽卡。</li><li><b>語音：</b>播放時旁邊的「1x」可以切換 1.5、2 倍速；連續幾則語音會自動接著播。</li><li><b>字體大小：</b>我的 → 字體大小。</li></ul>`],
+  ['💬','聊天',`<ul><li>輸入框左邊是 <b>＋（更多功能）</b>、<b>照片</b> 和 <b>笑臉（貼圖）</b>。</li><li><b>首頁小卡片：</b>聊天室上方的早安圖、行事曆、每日一問、回憶可以<b>左右滑</b>，點一下打開。</li><li><b>語音：</b>沒打字時右邊是麥克風，<b>按住</b>說話、放開傳送、往上滑取消。</li><li><b>已讀：</b>對方看到訊息時，會即時顯示「愛你唷」。</li><li><b>未讀：</b>聊天列表和主畫面圖示上的愛心數字，是還沒看的訊息數。</li><li><b>更早的訊息：</b>聊天室滑到最上面，按「⬆ 載入更早的訊息」。</li><li><b>正在輸入：</b>對方打字時，輸入框上方會出現「正在輸入…」。</li><li><b>傳送狀態：</b>自己的訊息旁邊顯示「傳送中…」或「⏳ 等待網路」，連上網路會自動補傳。</li><li><b>網址：</b>訊息裡的網址可以直接點，並自動產生標題和圖片的預覽卡。</li><li><b>語音：</b>播放時旁邊的「1x」可以切換 1.5、2 倍速；連續幾則語音會自動接著播。</li><li><b>字體大小：</b>我的 → 字體大小。</li></ul>`],
   ['➕','更多功能（輸入框左邊的 ＋）',`<ul><li><b>📷 照片／影片：</b>一次最多 10 個（傳影片要先開啟照片儲存空間）。</li><li><b>📸 拍照：</b>直接開相機拍了就傳。</li><li><b>💗 傳送想你、📍 我的位置</b></li><li><b>⏰ 預約訊息：</b>寫好訊息、選時間，時間到才會出現在對方的聊天室；長按可以取消預約。</li><li><b>🤖 問小窩 AI、🔎 搜尋對話、💬 每日一問、📆 行事曆</b></li><li><b>🧭 即時位置：</b>選 15 分鐘～1 小時，對方可以在地圖上看到你在哪裡（App 開著時才會更新位置）。</li><li><b>🖌️ 塗鴉照片：</b>選一張照片，畫畫、加字再傳。相簿裡的照片也可以按「✏️ 塗鴉」。</li><li><b>⏰ 預約訊息</b>到時間會推播給對方（需要開啟預約推播，見「行事曆」說明）。</li></ul>`],
-  ['👆','訊息操作',`<ul><li><b>回覆：</b>把訊息<b>往左滑</b>。</li><li><b>長按訊息：</b>表情回應、回覆、複製、編輯（自己的）、設為公告、加入記事本、記到記事本（AI 整理）、📆 加到行事曆、翻譯、AI 建議回覆、☑️ 多選、收回（自己的）。</li><li><b>☑️ 多選：</b>長按 →「多選」，再點其他訊息，下方可以一次<b>轉傳</b>（到其他聊天室或 LINE 等 App）、加入記事本、收回自己的訊息。</li><li><b>公告：</b>設為公告的訊息會固定在聊天室最上面。</li></ul>`],
+  ['👆','訊息操作',`<ul><li><b>回覆：</b>把訊息<b>往左滑</b>。</li><li><b>長按訊息：</b>第一層是表情回應、回覆、複製、編輯、收回；按「<b>更多…</b>」還有設為公告、加入記事本、記到記事本（AI 整理）、📆 加到行事曆、翻譯、AI 建議回覆、☑️ 多選、收回（自己的）。</li><li><b>☑️ 多選：</b>長按 →「多選」，再點其他訊息，下方可以一次<b>轉傳</b>（到其他聊天室或 LINE 等 App）、加入記事本、收回自己的訊息。</li><li><b>公告：</b>設為公告的訊息會固定在聊天室最上面。</li></ul>`],
   ['🔎','搜尋',`<ul><li>聊天室右上的放大鏡，或「＋ → 搜尋對話」。</li><li>會搜尋<b>全部的聊天紀錄</b>，比較早的訊息點了會顯示前後的對話。</li><li>想不起關鍵字時，按最上面的「🤖 問 AI」，用一句話問，例如「上次說要去哪家餐廳？」</li></ul>`],
   ['📞','語音／視訊通話',`<ul><li>聊天室右上的電話（語音）或攝影機（視訊）圖示。兩個人都要打開 App，對方會看到來電畫面。</li><li><b>通話中：</b>可以 🔊 擴音／聽筒切換、靜音、關鏡頭、🔄 切換前後鏡頭。語音通話預設用聽筒，視訊預設擴音。擴音切換需要 iOS 18 以上。</li><li><b>⌄ 縮小：</b>左上角「縮小」可以一邊通話一邊用 App（傳訊息、看照片），右上角的小視窗點一下就回到通話畫面。</li><li><b>沒有相機：</b>一樣可以接視訊，只會傳聲音，你還是看得到對方的畫面。</li><li><b>⚠️ 切到其他 App：</b>iPhone 對網頁 App 的限制是，離開愛情小窩後通話的麥克風和聲音會被系統暫停，回到愛情小窩才會恢復。要一邊用其他 App 一邊長時間通話，請用「改用 FaceTime」（兩個人都要先到「我的 → FaceTime 帳號」填好電話或 Apple ID）。</li><li><b>通話紀錄：</b>聊天室右上 ⋯ →「📞 通話紀錄」，也可以從這裡回撥。</li><li><b>4G 接不通？</b>到 Cloudflare 開啟 TURN 轉接（免費）：<ol><li>Cloudflare 左邊選單找「Realtime」（或 Calls）→「TURN Server」→ 建立，名稱填 love-call。</li><li>畫面會顯示 <b>Turn Token ID</b> 和 <b>API Token</b>（API Token 只顯示一次，先複製起來）。</li><li>到 Workers & Pages → love-ai → 設定 → 變數和密碼 → 新增，類型選「密碼」：名稱 <b>TURN_KEY_ID</b> 貼 Token ID；再新增一個 <b>TURN_KEY_TOKEN</b> 貼 API Token → 部署。</li><li>打開 love-ai 網址加上 <b>?diag=1</b>，看到「✅ TURN 連線憑證」就完成了。</li></ol></li></ul>`],
   ['🖼️','照片與影片',`<ul><li>一般模式：照片會壓縮後存在資料庫（免費 1GB，約 1,500 張），不能傳影片。</li><li><b>開啟照片儲存空間（Cloudflare R2）</b>後：照片保留原圖、可以傳影片、免費 10GB。<b>開啟 R2 時 Cloudflare 會要求綁定信用卡，10GB 以內不收費。</b><ol><li>Cloudflare 左邊選單「R2 物件儲存」→ 依畫面開啟。</li><li>按「建立值區」，名稱填 love-photos → 建立。</li><li>Workers & Pages → love-ai → 設定 → 繫結 → 新增 →「R2 值區」，變數名稱填 <b>PHOTOS</b>，選 love-photos → 部署。</li><li>打開 love-ai 網址加 <b>?diag=1</b>，看到「照片 R2：有」就完成了。</li></ol></li><li>狀態可以在「我的 → 照片儲存空間」查看。</li></ul>`],
