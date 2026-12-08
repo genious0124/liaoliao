@@ -124,6 +124,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
     <h1 class="big">我的</h1>
     <div class="group"><div class="rc" style="padding:14px 16px"><span id="meAv"></span><div class="b" style="border:0;margin:0;padding:0"><b id="meName" style="font-size:20px;font-weight:600"></b><span class="l2">頭像和暱稱會顯示在對話中</span></div></div></div>
     <div class="group">
+      <button class="cell" id="helpCell"><span class="t">📖 功能使用說明</span><span class="v">更新紀錄</span><span class="chev">›</span></button>
       <button class="cell" id="editAv"><span class="t">更換頭像</span><span class="chev">›</span></button>
       <button class="cell" id="moodCell"><span class="t">今天的心情</span><span class="v" id="moodState"></span><span class="chev">›</span></button>
       <button class="cell" id="daysCell"><span class="t">在一起・紀念日</span><span class="chev">›</span></button>
@@ -398,6 +399,10 @@ body.fxshake{animation:fsh .7s}@keyframes fsh{10%,50%,90%{transform:translateX(-
 body.fxwobble{animation:fwb 1.2s}@keyframes fwb{25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
 .mhead{display:flex;align-items:baseline;gap:8px;font-weight:600;font-size:15px;margin:0 2px 6px}.mhead small{color:var(--mute);font-weight:400;font-size:12px}
 .mone{display:block;width:100%;aspect-ratio:16/10;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.1)}.mone img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.hp{background:var(--card);border-radius:14px;padding:0 14px}.hp summary{list-style:none;display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;padding:13px 0;cursor:pointer}.hp summary::-webkit-details-marker{display:none}.hp summary::after{content:'›';margin-left:auto;color:var(--mute);font-size:20px;transition:transform .2s}.hp[open] summary::after{transform:rotate(90deg)}.hp summary span{font-size:20px}.hp div{padding:0 0 12px;font-size:15px;line-height:1.65}.hp ul{margin:0;padding-left:20px}.hp li{margin:4px 0}.hp p{margin:4px 0 8px}
+.hpv{color:var(--mute);font-size:13px;margin:0;text-align:center}.hplink{color:var(--brand);font-size:13px;text-decoration:underline}.hpk{font-weight:600;margin:10px 0 6px!important}.hpchips{display:flex;flex-wrap:wrap;gap:6px}.hpchips button{background:var(--fill);color:var(--brand);border-radius:999px;padding:6px 12px;font-size:14px}.hpchips button:active{opacity:.6}
+.hplog{background:var(--card);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.6}.hplog ul{margin:6px 0 0;padding-left:20px}
+.mph.mone{display:flex;aspect-ratio:16/10}
 .mbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.mbtns button{background:var(--card);border-radius:12px;padding:11px 6px;font-size:14px;font-weight:600;color:var(--brand)}.mbtns button:active{opacity:.6}
 .mrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mrow button{border-radius:14px;overflow:hidden;aspect-ratio:1;box-shadow:0 4px 14px rgba(0,0,0,.1)}
@@ -1475,8 +1480,49 @@ function aiSheet(){
 
 /* ---------- boot ---------- */
 let started=false;
+/* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
+const APP_VER='2026.12.08b';
+const CHANGES=[
+  ['2026.12.08b',['新增「功能使用說明」與「更新紀錄」（我的 → 📖 功能使用說明）','早安圖改成每天一張，可以「用 ChatGPT 畫」再上傳','解鎖改成點一下畫面就用 Face ID，3 分鐘內回來免解鎖']],
+  ['2026.12.08',['Face ID 優先解鎖，兩次失敗才改用密碼','翻譯失敗會顯示原因，點一下可重試','移除單字本']],
+  ['2026.12.07',['中英對照聊天、@AI 小助手、AI 建議回覆','40 種全螢幕特效（20 組常用語＋20 組節日）','新 App 圖示、6 位數密碼、Face ID']],
+];
+const FX_HELP=[
+  ['常用語',[['早安','morning'],['晚安','night'],['想你','miss'],['愛你','love'],['謝謝','thanks'],['生氣','angry'],['哈哈哈','haha'],['抱抱','hug'],['親親','kiss'],['加油','fight'],['辛苦了','tired_ok'],['好餓','hungry'],['下雨','rain'],['好累','sleepy'],['好棒','great'],['對不起','sorry'],['約會','date'],['想見你','seeyou'],['寶貝','baby'],['到家了','home']]],
+  ['節日',[['跨年／倒數','countdown'],['新年快樂','newyear'],['過年／恭喜發財','cny'],['元宵','lantern'],['情人節','valentine'],['白色情人節','whiteday'],['520','d520'],['婦女節','womens'],['兒童節','kids'],['母親節','mothers'],['父親節','fathers'],['端午','dragon'],['七夕','qixi'],['中秋','midautumn'],['萬聖節','halloween'],['聖誕','xmas'],['冬至／湯圓','dongzhi'],['感恩節','thanks_day'],['生日快樂','birthday'],['紀念日','anniv']]],
+];
+const HELP=[
+  ['🚀','開始使用',`<ul><li><b>安裝：</b>用 Safari 打開網址 → 分享鍵 →「加入主畫面」。（我的 → 加入主畫面的方法）</li><li><b>登入：</b>輸入暱稱就能進入。換手機或重裝時，輸入<b>一樣的暱稱</b>就會回到原本的帳號。</li><li><b>頭像、暱稱：</b>我的 → 更換頭像／修改暱稱。</li><li><b>邀請另一半：</b>我的 → 邀請另一半，把連結傳到 LINE。</li><li><b>更新：</b>有新功能時，把 App 完全關掉（從底部往上滑掉）再打開就會更新。</li></ul>`],
+  ['🔒','密碼與 Face ID',`<ul><li><b>設定：</b>我的 → App 密碼，可選 4 位數或 6 位數，並開啟 Face ID。</li><li><b>解鎖：</b>打開 App 後<b>點一下畫面</b>，就會直接用 Face ID 辨識。</li><li>Face ID <b>連續兩次</b>沒通過，會換成密碼鍵盤；按左下 🙂 可以再試 Face ID。</li><li>離開 App <b>3 分鐘內</b>回來，不用再解鎖。</li><li>密碼兩支手機共用；Face ID 每支手機各自開啟。</li></ul>`],
+  ['💬','聊天',`<ul><li>輸入框左邊依序是：<b>＋ 更多</b>、<b>照片</b>（一次最多 10 張）、<b>愛心（想你）</b>、<b>笑臉（貼圖）</b>。</li><li><b>語音：</b><b>按住</b>麥克風說話，放開就傳送；往上滑可以取消。</li><li><b>已讀：</b>對方看到訊息時，會即時顯示「愛你唷」。</li><li><b>未讀：</b>聊天列表和主畫面圖示上的愛心數字，是還沒看的訊息數。</li><li><b>通知：</b>我的 → 訊息通知（要先加入主畫面）。</li></ul>`],
+  ['👆','訊息操作',`<ul><li><b>回覆：</b>把訊息<b>往左滑</b>。</li><li><b>長按訊息：</b>表情回應、回覆、複製、編輯（自己的）、設為公告、加入記事本、收回（自己的）。</li><li><b>公告：</b>設為公告的訊息會固定在聊天室最上面。</li><li><b>搜尋：</b>聊天室右上的放大鏡。</li></ul>`],
+  ['➕','更多功能（輸入框左邊的 ＋）',`<ul><li><b>📍 傳送位置：</b>傳送目前位置，點開可在地圖看。</li><li><b>⏰ 預約訊息：</b>寫好訊息、選時間，時間到才會出現在對方的聊天室；長按可以取消預約。</li></ul>`],
+  ['📞','語音／視訊通話',`<ul><li>聊天室右上的電話（語音）或攝影機（視訊）圖示。</li><li>兩個人都要打開 App，對方會看到來電畫面。</li></ul>`],
+  ['⚙️','聊天室設定（右上 ⋯）',`<ul><li>修改聊天室名稱。</li><li>更換聊天背景（用自己的照片），也可以恢復預設。</li><li>傳送「想你」。</li></ul>`],
+  ['📒','記事本與相簿',`<ul><li>聊天室上方可以切換「聊天／記事本／相簿」。</li><li><b>記事本：</b>按「＋ 新增」寫筆記，或長按訊息「加入記事本」。</li><li><b>相簿：</b>聊天裡的照片會自動收進來，也可以按「＋ 上傳」。</li></ul>`],
+  ['💞','情侶功能',`<ul><li><b>在一起天數＋紀念日倒數：</b>聊天列表上方的粉紅卡片 →「紀念日」設定。</li><li><b>想你：</b>按卡片上的「💗 想你」或聊天輸入框左邊的愛心，對方會收到想你特效。</li><li><b>心情：</b>按卡片上的「心情」選今天的心情，對方看得到。</li></ul>`],
+  ['☀️','早安圖',`<ul><li>聊天列表上方每天有一張早安圖，點開可以<b>傳給對方</b>或<b>存到手機</b>。</li><li><b>🎨 用 ChatGPT 畫：</b>寫下想要的畫面 → 按「複製並打開 ChatGPT」→ 在 ChatGPT 送出（輸入框是空的就長按「貼上」）。</li><li>畫好後長按圖片「儲存到照片」，回到愛情小窩按<b>「📷 上傳早安圖」</b>選這張，會自動加上「早安＋日期＋問候語」，兩個人都會看到。</li><li><b>🎨 喜好：</b>寫下你們喜歡的風格，用 ChatGPT 畫時會自動帶入。</li><li>還沒上傳時，免費 AI 會先自動畫一張。</li></ul>`],
+  ['🤖','AI 功能',`<ul><li><b>開啟：</b>我的 → AI 設定（已經設定好了）。</li><li><b>中英對照：</b>傳中文，下面會自動出現英文；點英文可以聽發音 🔊。翻譯失敗時點「重試」。</li><li><b>@AI 小助手：</b>訊息開頭打「@AI」再打問題，例如「@AI 週末約會去哪裡」。</li><li><b>AI 建議回覆：</b>長按對方的訊息 →「🤖 AI 建議回覆」。</li></ul>`],
+];
+function helpSheet(){
+  const fxHtml=FX_HELP.map(([t,list])=>`<p class="hpk">${t}</p><div class="hpchips">${list.map(([w,k])=>`<button type="button" data-fx="${k}">${w}</button>`).join('')}</div>`).join('');
+  openSheet({title:'功能使用說明',left:'關閉',body:`<p class="hpv">版本 ${APP_VER}・<button type="button" class="hplink" id="hpLog">查看更新紀錄</button></p>
+  ${HELP.map(([i,t,b])=>`<details class="hp"><summary><span>${i}</span>${t}</summary><div>${b}</div></details>`).join('')}
+  <details class="hp"><summary><span>✨</span>全螢幕特效</summary><div><p>訊息裡有下面的字，兩個人的畫面都會播放特效。<b>點一下可以試播</b>：</p>${fxHtml}</div></details>`});
+  $('#hpLog').onclick=()=>{closeSheet();setTimeout(()=>logSheet(),330)};
+  $('#sheet .body').addEventListener('click',e=>{const b=e.target.closest('[data-fx]');if(b){closeSheet();setTimeout(()=>fx(b.dataset.fx),350)}});
+}
+function logSheet(onlyNew){
+  const list=onlyNew?CHANGES.slice(0,1):CHANGES;
+  openSheet({title:onlyNew?'🆕 新功能':'更新紀錄',left:'關閉',body:list.map(([v,items])=>`<div class="hplog"><b>${v}</b><ul>${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')+`<button class="btn" id="hpOpen" type="button">看完整的功能使用說明</button>`});
+  $('#hpOpen').onclick=()=>{closeSheet();setTimeout(helpSheet,330)};
+}
+function whatsNew(){let seen='';try{seen=localStorage.getItem('seen-ver')||''}catch{}
+  try{localStorage.setItem('seen-ver',APP_VER)}catch{}
+  if(seen!==APP_VER)setTimeout(()=>logSheet(true),1200)}
+$('#helpCell').onclick=()=>helpSheet();
 function enterApp(){
-  if(started)return;started=true;show('sRooms');
+  if(started)return;started=true;show('sRooms');whatsNew();
   F.onSnapshot(F.query(F.collection(fs,'rooms'),F.orderBy('lastTs','desc'),F.limit(200)),s=>{S.rooms=s.docs.map(d=>({id:d.id,...d.data()}));renderRooms();syncWatch();updateBadges();if(S.room){const nb=nearBottom();renderChat();if(nb)toBottom();applyBg()}},fail);
   F.onSnapshot(F.doc(fs,'users',LOCK_ID),d=>{const v=d.exists()?d.data():null;lockHash=v?.hash||null;lockLen=v?.len===6?6:4;if(!$('#sMe').classList.contains('hide'))renderMe()},()=>{});
   F.onSnapshot(F.doc(fs,'users',COUPLE_ID),d=>{const was=aiOn();S.couple=d.exists()?(d.data()||{}):{};renderCouple();if(aiOn()!==was||S.morning.day!==mdayNo())loadMorning();else renderMorning()},()=>{});
