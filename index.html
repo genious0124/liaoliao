@@ -306,6 +306,38 @@ div.bub.voice{display:block}.vrow{display:flex;align-items:center;gap:8px}.sttb{
 .lmCard{position:absolute;z-index:4;left:12px;right:12px;bottom:calc(var(--sab) + 14px);background:#fff;color:#333;border-radius:22px;padding:14px 16px 10px;box-shadow:0 8px 28px rgba(122,31,69,.25);display:grid;gap:8px;max-width:520px;margin:0 auto}
 .lmCard #lmInfo{display:grid;gap:2px}.lmCard #lmInfo b{font-size:17px;color:#7a1f45}.lmCard #lmInfo span{font-size:14px;color:#777}.lmGo{display:block;text-align:center;background:var(--brand);color:#fff!important;border-radius:14px;padding:12px;font-weight:700;text-decoration:none}.lmCard small{font-size:10px;color:#999;text-align:right}
 .bub.loc.live{cursor:pointer}
+.mgrid button[data-mo=led] span{background:linear-gradient(145deg,#fff3b0,#ffd23f 55%,#f5a800);box-shadow:0 3px 10px rgba(245,168,0,.4)}
+body.ledOn .ov{z-index:31}
+.ledg{position:fixed;inset:0;z-index:28;display:flex;flex-direction:column;background:linear-gradient(180deg,#fff7d1 0%,#ffeeb0 45%,#ffe08a 100%);color:#4a3000;padding-top:var(--sat)}
+.ledg svg.neko,.ledg svg.caishen{width:42px;height:42px;flex:none}
+.neko .paw{transform-origin:12px 38px}.neko.nwave .paw{animation:paw 1.6s ease-in-out infinite}.neko.nwave2 .paw{animation:paw .35s ease-in-out 4}
+@keyframes paw{0%,100%{transform:rotate(0)}50%{transform:rotate(-22deg)}}
+.lgTop{display:flex;align-items:center;justify-content:space-between;padding:6px 12px 2px}.lgTop>button{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.75);font-size:16px;color:#8a5a00;box-shadow:0 2px 8px rgba(160,110,0,.18)}
+.lgTt{display:flex;align-items:center;gap:6px}.lgTt b{font-size:22px;color:#b8300f;letter-spacing:2px;text-shadow:0 2px 0 #ffe066}
+.lgMon{display:flex;align-items:center;justify-content:center;gap:14px;padding:2px 0 6px}.lgMon b{font-size:16px;color:#7a4a00;min-width:150px;text-align:center}.lgMon button{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.7);color:#b8860b}.lgMon button:disabled{opacity:.3}
+.lgSeg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 12px 8px;background:rgba(255,255,255,.55);border-radius:14px;padding:4px}.lgSeg button{padding:9px 4px;border-radius:11px;font-weight:700;font-size:14.5px;color:#8a5a00}.lgSeg button.on{background:linear-gradient(180deg,#ffd84d,#f5a800);color:#5a2d00;box-shadow:0 2px 8px rgba(200,130,0,.35)}
+.ledg.inc .lgSeg button.on{background:linear-gradient(180deg,#ff8a5c,#e5402a);color:#fff}
+.lgBody{flex:1;overflow:auto;padding:0 12px calc(20px + var(--sab));-webkit-overflow-scrolling:touch}
+.lgSum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}.lgSum div{background:#fffdf3;border-radius:14px;padding:8px 6px;text-align:center;box-shadow:0 2px 8px rgba(180,120,0,.12)}.lgSum span{display:block;font-size:12px;color:#9a6a10}.lgSum b{font-size:16px;color:#5a3500}.lgSum .neg b{color:#d7263d}
+.lgDue{background:#fff;border-radius:16px;padding:4px 10px 6px;margin-bottom:8px;border:2px solid #ffd23f;box-shadow:0 3px 10px rgba(200,130,0,.15)}.lgDh{width:100%;display:flex;align-items:center;gap:6px;padding:8px 0;font-size:14.5px;color:#7a4a00;font-weight:700}.lgDh b{color:#d7263d;flex:1;text-align:left}
+.lgDr{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px dashed #f0d58a}.lgDr>span:first-child{font-size:20px}.lgDr .t{flex:1;font-size:14.5px;color:#4a3000;display:flex;flex-direction:column}.lgDr .t small{font-size:11.5px;color:#a07a30}.lgDr>b{font-size:14px;color:#7a4a00}.lgDr button{background:linear-gradient(180deg,#ffd84d,#f5a800);color:#5a2d00;font-weight:700;border-radius:999px;padding:6px 12px;font-size:13px}.lgDr i{font-style:normal;font-size:12px;color:#2e9e5b}.lgDr.paid{opacity:.55}
+.lgForm{background:#fffdf3;border-radius:18px;padding:10px;display:grid;gap:8px;box-shadow:0 3px 12px rgba(180,120,0,.15);margin-bottom:10px}
+.lgRow{display:flex;gap:8px;align-items:center}.lgRow label{font-size:14px;color:#8a5a00;font-weight:700;flex:none}.lgRow input,.lgRow select{flex:1;min-width:0}
+.ledg input,.ledg select{background:#fff;border:1.5px solid #f3d27a;color:#4a3000;border-radius:12px;padding:10px 12px;font-size:16px}
+.lgCats{display:flex;flex-wrap:wrap;gap:6px}.lgCats button{display:flex;align-items:center;gap:3px;padding:6px 10px;border-radius:999px;background:#fff6d6;border:1.5px solid #f3d27a;font-size:13.5px;color:#6a4200}.lgCats button span{font-size:16px}.lgCats button.on{background:linear-gradient(180deg,#ffd84d,#f5a800);border-color:#d99000;color:#4a2000;font-weight:700;box-shadow:0 2px 6px rgba(200,130,0,.35)}.lgCats button.add{border-style:dashed;color:#b8860b}
+.ledg.inc .lgCats button.on{background:linear-gradient(180deg,#ff9a6c,#e5402a);border-color:#c0301c;color:#fff}
+.lgAdd{flex:none;background:linear-gradient(180deg,#ff6b4a,#d7263d);color:#fff;font-weight:800;font-size:16px;border-radius:12px;padding:11px 18px;box-shadow:0 3px 10px rgba(215,38,61,.35)}
+.lgBars{background:#fffdf3;border-radius:16px;padding:10px;margin-bottom:10px;display:grid;gap:6px}.lgBars>b{font-size:14px;color:#7a4a00}.lgBr{display:grid;grid-template-columns:7.5em 1fr auto 2.6em;gap:6px;align-items:center;font-size:13px}.lgBr i{height:10px;border-radius:99px;background:#fff0c2;overflow:hidden}.lgBr em{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#f5a800);border-radius:99px}.ledg.inc .lgBr em{background:linear-gradient(90deg,#ff9a6c,#e5402a)}.lgBr b{color:#5a3500}.lgBr small{color:#a07a30;text-align:right}
+.lgList{background:#fffdf3;border-radius:16px;padding:4px 10px;margin-bottom:10px}.lgDay{font-size:12.5px;color:#a07a30;padding:8px 0 2px;font-weight:700}.lgIt{width:100%;display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f6e5b0;text-align:left}.lgIt .e{font-size:22px}.lgIt .t{flex:1;display:flex;flex-direction:column;min-width:0}.lgIt .t b{font-size:15px;color:#4a3000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgIt .t small{font-size:11.5px;color:#a07a30}.lgIt .a{font-size:15.5px;color:#d7263d}.ledg.inc .lgIt .a{color:#1f9d55}
+.lgEmpty{text-align:center;padding:18px 0;color:#9a6a10}.lgEmpty svg{width:70px;height:70px}.lgEmpty p{margin:6px 0 0;font-size:14px}
+.lgFoot{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lgFoot button{background:#fff;border:2px solid #ffd23f;border-radius:14px;padding:11px;font-weight:700;color:#7a4a00;font-size:14.5px}
+.lgNote{font-size:11.5px;color:#a07a30;text-align:center;margin:8px 0 0}
+.lgCoins{position:absolute;inset:0;pointer-events:none;overflow:hidden}.lgCoins span{position:absolute;top:-40px;animation:coin 1.4s cubic-bezier(.3,.6,.6,1) forwards}
+@keyframes coin{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(540deg);opacity:.7}}
+.lgH{margin:8px 0 2px;font-size:16px}.lgP{margin:0;font-size:13px;color:var(--mute)}.fxR{border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px;display:grid;gap:6px}.fxR .lgRow select{font-size:14px;padding:8px}.fxR .fxA{max-width:42%}
+.lgChips{display:flex;flex-wrap:wrap;gap:6px}.lgChip{display:inline-flex;align-items:center;gap:4px;background:var(--fill);border-radius:999px;padding:4px 6px 4px 10px;font-size:13.5px}.lgChip button{width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.08);font-size:11px}
+.lgAiTxt{background:linear-gradient(180deg,#fff7d1,#ffe9a3);border-radius:16px;padding:12px;color:#4a3000;line-height:1.7}.lgAiTxt svg{width:44px;height:44px}.lgAiTxt p{margin:4px 0 0;font-size:15.5px}
+.ledBan{position:fixed;z-index:35;left:10px;right:10px;top:calc(var(--sat) + 8px);display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#fff3b0,#ffd84d);border:2px solid #f5a800;border-radius:18px;padding:8px 10px;box-shadow:0 8px 24px rgba(160,100,0,.35);color:#4a2a00;animation:gpop .5s cubic-bezier(.2,1.6,.4,1);max-width:520px;margin:0 auto}.ledBan svg{width:44px;height:44px;flex:none}.ledBan div{flex:1;display:flex;flex-direction:column;font-size:13px}.ledBan b{font-size:15px;color:#b8300f}.ledBan button{background:#d7263d;color:#fff;border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px;flex:none}.ledBan i{font-style:normal;padding:4px;color:#8a5a00}
 .older{display:block;margin:6px auto 10px;background:var(--card);color:var(--brand);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600}
 .ctxm{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;background:var(--card);max-width:85%}.ctxm.me{align-self:flex-end;background:var(--fill)}.ctxm.on{outline:2px solid var(--brand)}.ctxm small{color:var(--mute);font-size:12px}
 .bub.pic video{display:block;max-width:240px;max-height:320px;border-radius:16px;background:#000}
@@ -979,7 +1011,7 @@ $('#micB').addEventListener('pointermove',e=>{if(!rec)return;const c=micY-e.clie
 $('#micB').addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ＋選單：位置、預約訊息 */
-const MORE=[['cam','📸','拍照'],['pic','📷','照片／影片'],['miss','💗','傳送想你'],['loc','📍','我的位置'],['sch','⏰','預約訊息'],['cal','📆','行事曆'],['wheel','🎯','轉轉樂'],['q','💬','每日一問'],['find','🔎','搜尋對話'],['ai','🤖','問小窩 AI'],['live','🧭','即時位置'],['draw','🖌️','塗鴉照片']];
+const MORE=[['cam','📸','拍照'],['pic','📷','照片／影片'],['miss','💗','傳送想你'],['loc','📍','我的位置'],['sch','⏰','預約訊息'],['cal','📆','行事曆'],['wheel','🎯','轉轉樂'],['led','💰','記帳本'],['q','💬','每日一問'],['find','🔎','搜尋對話'],['ai','🤖','問小窩 AI'],['live','🧭','即時位置'],['draw','🖌️','塗鴉照片']];
 $('#moreBtn').onclick=()=>{txt.blur();openSheet({title:'更多功能',left:'關閉',body:`<div class="mgrid">${MORE.map(([k,i,l])=>`<button type="button" data-mo="${k}"><span>${i}</span>${l}</button>`).join('')}</div>`});
   $('#sheet .body').onclick=e=>{const b=e.target.closest('[data-mo]');if(!b)return;const k=b.dataset.mo;closeSheet();
     if(k==='pic'){$('#picBtn').click()}
@@ -991,6 +1023,7 @@ $('#moreBtn').onclick=()=>{txt.blur();openSheet({title:'更多功能',left:'關�
     else if(k==='find')$('#roomSearch').click();
     else if(k==='cal')setTimeout(evSheet,330);
     else if(k==='wheel')setTimeout(whStart,330);
+    else if(k==='led')setTimeout(ledOpen,330);
     else if(k==='live')setTimeout(liveSheet,330);
     else if(k==='draw')drawPick();
     else if(k==='q')setTimeout(()=>typeof dqSheet==='function'&&dqSheet(),330);
@@ -2242,6 +2275,182 @@ function whEdit(){const d=S.wheel&&S.wheel.items.length>=2?S.wheel:WH_DEF;
   $('#wReset').onclick=()=>{$('#wTitle').value=WH_DEF.title;$('#wList').innerHTML=WH_DEF.items.map(([t,e])=>row(t,e)).join('')};
   $('#wList').addEventListener('click',e=>{const b=e.target.closest('.wdel');if(!b)return;if($('#wList').children.length<=2)return toast('至少要 2 個選項');b.parentElement.remove()})}
 
+/* ---------- 💰 記帳本（記帳／入帳、固定支出提醒、Excel、AI 月總結） ---------- */
+const LED_OUT=[['交通','🚗'],['飲食','🍜'],['教育','📚'],['生活','🏠'],['投資','📈'],['交際','🥂'],['旅遊','🧳'],['醫療','💊'],['過年','🧧'],['軍團支援','🎖️'],['出國','✈️'],['司令部支援','🏛️'],['國防部支援','🛡️'],['郊遊','🏕️'],['繳稅','🧾'],['勒索','😈'],['工作','💼'],['詐騙','🎭']];
+const LED_INC=[['股票','📊'],['薪水','💰'],['補助','🎁'],['考績','🏅'],['年終','🧧'],['代購','🛍️'],['過年','🧨'],['軍團支援','🎖️'],['教育','📚'],['司令部支援','🏛️'],['生活','🏠'],['銀行','🏦'],['郵局','📮'],['政府','🏢']];
+const LED_FIX=[['投資','還貸款',9606,0],['投資','還貸款',24087,0],['投資','1月份優付',108000,1],['投資','2月份優付',108000,2],['交通','ETF過路費','',0],['生活','電費','',0],['生活','老公遠傳電話費（每月24後）','',0],['生活','老婆中華電話費','',0],['生活','老公的台哥大全支付',188,0],['生活','老婆的台哥大全支付',188,0],['交通','汽車牌照稅','',5],['交通','機車牌照稅','',5],['交通','驗車',450,5],['交通','汽車養護安全費（汽燃費）',4800,10],['交通','機車養護安全費（汽燃費）',450,10],['交通','驗車',300,11]].map(([c,t,a,m],i)=>({id:'f'+i,c,t,a,m}));
+const LD={open:false,k:'out',m:null,list:[],cur:[],cfg:null,cfgOk:false,curOk:false,cat:{out:null,inc:null},curYM:null};
+const pad2=n=>String(n).padStart(2,'0');
+const todayStr=()=>{const d=new Date();return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`};
+const thisYM=()=>todayStr().slice(0,7);
+const ymAdd=(ym,n)=>{let [y,m]=ym.split('-').map(Number);m+=n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return `${y}-${pad2(m)}`};
+const ymTxt=ym=>`${+ym.slice(0,4)}年${+ym.slice(5)}月`;
+const money=n=>'$'+Math.round(n||0).toLocaleString('en-US');
+const numIn=v=>{const n=parseFloat(String(v||'').replace(/[,\s$元]/g,''));return isFinite(n)?Math.round(n*100)/100:NaN};
+function ledCfg(){const c=LD.cfg||{};return {extra:{out:Array.isArray(c.extra?.out)?c.extra.out:[],inc:Array.isArray(c.extra?.inc)?c.extra.inc:[]},fixed:Array.isArray(c.fixed)?c.fixed:LED_FIX,room:c.room||null}}
+const ledCats=k=>[...(k==='inc'?LED_INC:LED_OUT),...ledCfg().extra[k]];
+const ledEmo=(k,c)=>(ledCats(k).find(x=>x[0]===c)||[0,'💠'])[1];
+const ledRow=d=>{const v=d.data(),x=v.x;if(!x||typeof x!=='object')return null;return {id:d.id,ts:v.ts||0,k:x.k==='inc'?'inc':'out',d:String(x.d||''),c:String(x.c||''),t:String(x.t||''),a:+x.a||0,fx:x.fx||null}};
+const ledQ=ym=>F.query(F.collection(fs,'users'),F.where('lgm','==',ym),F.limit(1000));
+async function ledSetCfg(patch){const c={...(LD.cfg||{}),...patch};LD.cfg=c;await F.setDoc(F.doc(fs,'users','__ledger'),{x:c,ts:Date.now()})}
+function loadLedger(){if(LD.cfgUnsub)return;
+  LD.cfgUnsub=F.onSnapshot(F.doc(fs,'users','__ledger'),d=>{const x=d.exists()?d.data().x:null;LD.cfg=x&&typeof x==='object'?x:{};LD.cfgOk=true;if(LD.open)ledRender();ledCheck()},()=>{});
+  ledWatchCur()}
+function ledWatchCur(){const ym=thisYM();if(LD.curYM===ym)return;const prev=LD.curYM;LD.curYM=ym;LD.curOk=false;LD.curUnsub?.();
+  LD.curUnsub=F.onSnapshot(ledQ(ym),s=>{LD.cur=s.docs.map(ledRow).filter(Boolean);LD.curOk=true;if(LD.open&&LD.m===ym){LD.list=LD.cur;ledRender()}ledCheck()},()=>{});if(LD.open&&prev&&LD.m===prev)ledView(ym)}
+function ledView(ym){LD.m=ym;LD.viewUnsub?.();LD.viewUnsub=null;
+  if(ym===LD.curYM){LD.list=LD.cur;ledRender();return}
+  LD.list=[];ledRender();LD.viewUnsub=F.onSnapshot(ledQ(ym),s=>{if(LD.m!==ym)return;LD.list=s.docs.map(ledRow).filter(Boolean);ledRender()},()=>{})}
+/* 卡通圖：招財貓、財神爺 */
+const catSvg=(c='')=>`<svg class="neko ${c}" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 58Q11 33 32 31Q53 33 50 58Z" fill="#fff" stroke="#3a2a2a" stroke-width="2"/><g class="paw"><ellipse cx="12" cy="30" rx="6" ry="8.5" fill="#fff" stroke="#3a2a2a" stroke-width="2"/><path d="M9 25q3-2 6 0" stroke="#f4a3b4" stroke-width="2" fill="none" stroke-linecap="round"/></g><path d="M17 17L19 5 28 12Z" fill="#fff" stroke="#3a2a2a" stroke-width="2" stroke-linejoin="round"/><path d="M47 17L45 5 36 12Z" fill="#fff" stroke="#3a2a2a" stroke-width="2" stroke-linejoin="round"/><path d="M20 14l1-5 4 4z" fill="#f4a3b4"/><ellipse cx="32" cy="23" rx="17" ry="13.5" fill="#fff" stroke="#3a2a2a" stroke-width="2"/><path d="M37 11q9 1 11 9q-7-1-11-9z" fill="#f4a340"/><path d="M23 22q3-3 6 0M35 22q3-3 6 0" stroke="#3a2a2a" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="22" cy="27" r="2.6" fill="#ffb3c1"/><circle cx="42" cy="27" r="2.6" fill="#ffb3c1"/><path d="M31 25h2l-1 1.5z" fill="#e57373"/><path d="M29 28q3 2 6 0" stroke="#3a2a2a" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M18 34Q32 41 46 34" stroke="#e53935" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="32" cy="39.5" r="3.4" fill="#ffd23f" stroke="#b8860b" stroke-width="1.5"/><ellipse cx="41" cy="49" rx="7" ry="9" fill="#ffd23f" stroke="#b8860b" stroke-width="2"/><text x="41" y="52" font-size="8" text-anchor="middle" fill="#9a5b00" font-weight="700">福</text></svg>`;
+const godSvg=(c='')=>`<svg class="caishen ${c}" viewBox="0 0 64 64" aria-hidden="true"><path d="M11 63Q13 38 32 36Q51 38 53 63Z" fill="#d7263d" stroke="#7a1010" stroke-width="2"/><path d="M23 38L32 51 41 38" fill="none" stroke="#ffd23f" stroke-width="3"/><circle cx="32" cy="26" r="11.5" fill="#ffd9b3" stroke="#8a5a3a" stroke-width="1.5"/><ellipse cx="13" cy="16" rx="8" ry="2.6" fill="#222"/><ellipse cx="51" cy="16" rx="8" ry="2.6" fill="#222"/><path d="M19 19Q32 4 45 19Z" fill="#222"/><rect x="19" y="16" width="26" height="4.5" rx="2" fill="#ffd23f"/><circle cx="32" cy="12" r="2.4" fill="#e53935"/><path d="M25 25q2.5-2.5 5 0M34 25q2.5-2.5 5 0" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="24" cy="29" r="2.4" fill="#ff9e9e"/><circle cx="40" cy="29" r="2.4" fill="#ff9e9e"/><path d="M26 32q6 3 12 0" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M29 34q3 10 6 0z" fill="#222"/><path d="M21 54Q32 62 43 54L40 49Q32 52 24 49Z" fill="#ffd23f" stroke="#b8860b" stroke-width="1.5"/><ellipse cx="32" cy="49" rx="5.5" ry="3.2" fill="#ffe680" stroke="#b8860b" stroke-width="1.3"/></svg>`;
+function ledOpen(){if(!S.room&&!ledCfg().room)return toast('先打開聊天室再用記帳本喔');LD.open=true;
+  let el=$('#ledg');if(!el){el=document.createElement('div');el.id='ledg';el.className='ledg hide';document.body.appendChild(el);
+    el.innerHTML=`<div class="lgTop"><button type="button" id="lgX" aria-label="關閉">✕</button><div class="lgTt">${godSvg()}<b>記帳本</b>${catSvg('nwave')}</div><button type="button" id="lgSet" aria-label="設定">⚙️</button></div>
+    <div class="lgMon"><button type="button" id="lgPrev" aria-label="上個月">◀</button><b id="lgM"></b><button type="button" id="lgNext" aria-label="下個月">▶</button></div>
+    <div class="lgSeg"><button type="button" data-k="out">💸 記帳（支出）</button><button type="button" data-k="inc">💰 入帳（收入）</button></div>
+    <div class="lgBody" id="lgBody"><div class="lgSum" id="lgSum"></div>
+      <div class="lgForm"><div class="lgRow"><label for="lgD">日期</label><input type="date" id="lgD"></div><div class="lgCats" id="lgCats"></div>
+        <input id="lgT" maxlength="40" placeholder="細項，例如：午餐拉麵" enterkeyhint="next"><div class="lgRow"><input id="lgA" inputmode="decimal" placeholder="金額" maxlength="12" enterkeyhint="done"><button type="button" class="lgAdd" id="lgAdd">記一筆</button></div></div>
+      <div id="lgDue"></div><div id="lgBars"></div><div id="lgList"></div>
+      <div class="lgFoot"><button type="button" id="lgXls">📤 匯出 Excel</button><button type="button" id="lgAi">🤖 AI 月總結</button></div><p class="lgNote">每筆都會自動整理到記事本的「○月記帳紀錄／○月入帳紀錄」。</p></div><div class="lgCoins" id="lgCoins"></div>`;
+    $('#lgX').onclick=ledClose;$('#lgPrev').onclick=()=>ledView(ymAdd(LD.m,-1));$('#lgNext').onclick=()=>{if(LD.m<thisYM())ledView(ymAdd(LD.m,1))};
+    el.querySelectorAll('.lgSeg button').forEach(b=>b.onclick=()=>{LD.k=b.dataset.k;ledRender()});
+    $('#lgAdd').onclick=ledAdd;$('#lgA').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ledAdd()}});
+    $('#lgT').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#lgA').focus()}});
+    $('#lgCats').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.new!==undefined)return ledNewCat(LD.k);LD.cat[LD.k]=b.dataset.c;ledRender()};
+    $('#lgDue').onclick=e=>{const b=e.target.closest('[data-pay]');if(b)ledPay(b.dataset.pay);const t=e.target.closest('[data-duetog]');if(t){LD.dueOpen=!LD.dueOpen;ledRender()}};
+    $('#lgList').onclick=e=>{const b=e.target.closest('[data-e]');if(b)ledEdit(b.dataset.e)};
+    $('#lgXls').onclick=ledExport;$('#lgAi').onclick=()=>ledAiSum(LD.m,true);$('#lgSet').onclick=ledSettings}
+  $('#lgD').value=todayStr();el.classList.remove('hide');document.body.classList.add('ledOn');ledView(thisYM());
+  if(!ledCfg().room&&S.room&&LD.cfgOk)ledSetCfg({room:S.room}).catch(()=>{});$('#ledBan')?.remove()}
+function ledClose(){LD.open=false;LD.viewUnsub?.();LD.viewUnsub=null;$('#ledg')?.classList.add('hide');document.body.classList.remove('ledOn')}
+function ledRender(){if(!LD.open||!$('#ledg'))return;const k=LD.k,L=LD.list,cur=LD.m===thisYM();
+  $('#lgM').textContent=ymTxt(LD.m)+(cur?'（本月）':'');$('#lgNext').disabled=LD.m>=thisYM();
+  document.querySelectorAll('#ledg .lgSeg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));$('#ledg').classList.toggle('inc',k==='inc');
+  const sum=kk=>L.filter(r=>r.k===kk).reduce((s,r)=>s+r.a,0),so=sum('out'),si=sum('inc');
+  $('#lgSum').innerHTML=`<div><span>本月支出</span><b>${money(so)}</b></div><div><span>本月入帳</span><b>${money(si)}</b></div><div class="${si-so<0?'neg':''}"><span>結餘</span><b>${si-so<0?'-':''}${money(Math.abs(si-so))}</b></div>`;
+  let due='';if(k==='out'&&cur){const d=ledDue(LD.m,L),left=d.filter(f=>!f.paid);if(d.length){
+    const row=f=>`<div class="lgDr${f.paid?' paid':''}"><span>${ledEmo('out',f.c)}</span><span class="t">${esc(f.t)}<small>${esc(f.c)}${+f.m?`・每年 ${+f.m} 月`:'・每月'}</small></span><b>${f.paid?money(f.pa):+f.a>0?money(f.a):'金額待填'}</b>${f.paid?'<i>✅ 已繳</i>':`<button type="button" data-pay="${esc(f.id)}">已繳</button>`}</div>`;
+    due=`<div class="lgDue"><button type="button" class="lgDh" data-duetog>📌 本月固定支出 <b>${left.length?`還有 ${left.length} 筆待繳`:'全部繳完了 🎉'}</b><span>${LD.dueOpen?'收起 ▴':'展開 ▾'}</span></button>${LD.dueOpen?[...left,...d.filter(f=>f.paid)].map(row).join(''):''}</div>`}}
+  $('#lgDue').innerHTML=due;
+  const cats=ledCats(k);if(!cats.some(c=>c[0]===LD.cat[k]))LD.cat[k]=null;
+  $('#lgCats').innerHTML=cats.map(([n,e])=>`<button type="button" data-c="${esc(n)}" class="${LD.cat[k]===n?'on':''}"><span>${e}</span>${esc(n)}</button>`).join('')+`<button type="button" data-new class="add"><span>＋</span>自訂</button>`;
+  $('#lgAdd').textContent=k==='inc'?'入一筆':'記一筆';$('#lgT').placeholder=k==='inc'?'細項，例如：12月薪水':'細項，例如：午餐拉麵';
+  const mine=L.filter(r=>r.k===k),tot=mine.reduce((s,r)=>s+r.a,0),by={};mine.forEach(r=>by[r.c]=(by[r.c]||0)+r.a);const top=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=top[0]?.[1]||1;
+  $('#lgBars').innerHTML=top.length?`<div class="lgBars"><b>${k==='inc'?'入帳':'支出'}分類</b>${top.map(([c,v])=>`<div class="lgBr"><span>${ledEmo(k,c)} ${esc(c)}</span><i><em style="width:${Math.max(4,v/mx*100)}%"></em></i><b>${money(v)}</b><small>${Math.round(v/tot*100)}%</small></div>`).join('')}</div>`:'';
+  const rows=[...mine].sort((a,b)=>b.d.localeCompare(a.d)||b.ts-a.ts);let last='';
+  $('#lgList').innerHTML=rows.length?`<div class="lgList">${rows.map(r=>{const h=r.d!==last?`<div class="lgDay">${+r.d.slice(5,7)}/${+r.d.slice(8)}（${'日一二三四五六'[new Date(r.d+'T12:00').getDay()]}）</div>`:'';last=r.d;return h+`<button type="button" class="lgIt" data-e="${esc(r.id)}"><span class="e">${ledEmo(k,r.c)}</span><span class="t"><b>${esc(r.t||r.c)}</b><small>${esc(r.c)}${r.fx?'・固定支出':''}</small></span><b class="a">${k==='inc'?'+':'-'}${money(r.a)}</b></button>`}).join('')}</div>`
+    :`<div class="lgEmpty">${k==='inc'?godSvg():catSvg()}<p>${ymTxt(LD.m)}還沒有${k==='inc'?'入帳':'記帳'}紀錄，記第一筆吧！</p></div>`}
+function ledDue(ym,rows){const mon=+ym.slice(5),paid=new Map();rows.forEach(r=>{if(r.fx&&r.k==='out')paid.set(r.fx,(paid.get(r.fx)||0)+r.a)});return ledCfg().fixed.filter(f=>f&&f.t&&(!+f.m||+f.m===mon)).map(f=>({...f,paid:paid.has(f.id),pa:paid.get(f.id)||0}))}
+async function ledPut(id,x,oldYM){const ref=F.doc(fs,'users',id||('lg_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)));
+  await F.setDoc(ref,{lg:true,lgm:x.d.slice(0,7),ts:Date.now(),x});ledNoteSoon(x.d.slice(0,7));if(oldYM&&oldYM!==x.d.slice(0,7))ledNoteSoon(oldYM);return ref.id}
+async function ledAdd(){const k=LD.k,d=$('#lgD').value||todayStr(),c=LD.cat[k],t=$('#lgT').value.trim(),a=numIn($('#lgA').value);
+  if(!c){toast('先點一個分類');return}if(!(a>0)){toast('請輸入金額');$('#lgA').focus();return}
+  const b=$('#lgAdd');b.disabled=true;try{await ledPut(null,{k,d,c,t,a});$('#lgT').value='';$('#lgA').value='';coinFx(k);toast(k==='inc'?`入帳 ${money(a)} 💰 財源滾滾！`:`記好了 ${money(a)} 💸`);
+    if(d.slice(0,7)!==LD.m)ledView(d.slice(0,7))}catch(e){fail(e)}finally{b.disabled=false}}
+function coinFx(k){const box=$('#lgCoins');if(!box)return;for(let i=0;i<12;i++){const s=document.createElement('span');s.textContent=k==='inc'?(i%3?'🪙':'💰'):(i%3?'🪙':'✨');s.style.left=(5+Math.random()*90)+'%';s.style.animationDelay=(Math.random()*.4)+'s';s.style.fontSize=(18+Math.random()*16)+'px';box.appendChild(s);setTimeout(()=>s.remove(),1800)}
+  const n=document.querySelector('#ledg .lgTt .neko');n?.classList.remove('nwave2');void n?.offsetWidth;n?.classList.add('nwave2')}
+function ledEdit(id){const r=LD.list.find(x=>x.id===id);if(!r)return;const cats=ledCats(r.k);if(!cats.some(c=>c[0]===r.c))cats.push([r.c,'💠']);
+  openSheet({title:r.k==='inc'?'修改入帳':'修改記帳',right:'儲存',body:`<div class="lgRow"><label>日期</label><input type="date" id="leD" value="${esc(r.d)}"></div>
+    <select id="leC">${cats.map(([n,e])=>`<option value="${esc(n)}"${n===r.c?' selected':''}>${e} ${esc(n)}</option>`).join('')}</select>
+    <input id="leT" maxlength="40" value="${esc(r.t)}" placeholder="細項"><input id="leA" inputmode="decimal" value="${r.a}" placeholder="金額">
+    <button type="button" class="del" id="leDel">刪除這筆</button>`,
+    onRight:async()=>{const a=numIn($('#leA').value);if(!(a>0)){toast('請輸入金額');return false}const d=$('#leD').value||r.d;
+      try{await ledPut(r.id,{k:r.k,d,c:$('#leC').value,t:$('#leT').value.trim(),a,...(r.fx?{fx:r.fx}:{})},r.d.slice(0,7));toast('已修改')}catch(e){fail(e);return false}}});
+  $('#leDel').onclick=async()=>{if(!confirm('確定刪除這筆？'))return;try{await F.deleteDoc(F.doc(fs,'users',r.id));ledNoteSoon(r.d.slice(0,7));closeSheet();toast('已刪除')}catch(e){fail(e)}}}
+function askAmount(f){return new Promise(res=>{let done=false;
+  openSheet({title:f.t,right:'記下',body:`<p style="margin:0;color:var(--mute)">${esc(f.c)}・這筆每次金額不一樣，請輸入這次的金額：</p><input id="lgAsk" inputmode="decimal" placeholder="金額">`,onRight:()=>{const v=numIn($('#lgAsk').value);if(!(v>0)){toast('請輸入金額');return false}done=true;res(v)}});
+  setTimeout(()=>$('#lgAsk')?.focus(),350);const iv=setInterval(()=>{if(!$('#ov').classList.contains('in')){clearInterval(iv);if(!done)res(0)}},400)})}
+async function ledPay(fid){const f=ledCfg().fixed.find(x=>x.id===fid);if(!f)return;let a=numIn(f.a);if(!(a>0)){a=await askAmount(f);if(!(a>0))return}
+  try{await ledPut(null,{k:'out',d:todayStr(),c:f.c,t:f.t,a,fx:f.id});coinFx('out');toast(`已記下 ${f.t} ${money(a)} ✅`)}catch(e){fail(e)}}
+function ledNewCat(k){openSheet({title:k==='inc'?'新增入帳分類':'新增記帳分類',right:'新增',body:`<div class="wrow"><input class="we" id="ncE" maxlength="4" placeholder="✨" aria-label="圖案"><input class="wt" id="ncN" maxlength="8" placeholder="分類名稱"></div><p style="margin:0;color:var(--mute);font-size:13px">${aiUrl()?'打完名稱，AI 會自動配一個適合的圖案，也可以自己改。':'圖案可以自己選，留空會用 💠。'}</p>`,
+  onRight:async()=>{const n=$('#ncN').value.trim();if(!n){toast('請輸入分類名稱');return false}if(ledCats(k).some(c=>c[0]===n)){toast('已經有這個分類了');return false}
+    let e=$('#ncE').value.trim().replace('⏳','');if(!e&&aiUrl()){const m=await aiEmoji([n]);e=m[n]||''}
+    const ex=ledCfg().extra;ex[k]=[...ex[k],[n,e||'💠']];try{await ledSetCfg({extra:ex});LD.cat[k]=n;ledRender();toast('已新增分類')}catch(er){fail(er);return false}}});
+  $('#ncN').addEventListener('blur',async()=>{const n=$('#ncN').value.trim(),we=$('#ncE');if(!n||we.value||!aiUrl())return;we.value='⏳';const m=await aiEmoji([n]);if(we.value==='⏳')we.value=m[n]||''});setTimeout(()=>$('#ncN')?.focus(),350)}
+function ledSettings(){const c=ledCfg(),outs=ledCats('out');
+  const mo=m=>`<select class="fxM">${['每月',...Array.from({length:12},(_,i)=>`每年 ${i+1} 月`)].map((t,i)=>`<option value="${i}"${+m===i?' selected':''}>${t}</option>`).join('')}</select>`;
+  const row=(f={})=>`<div class="fxR" data-id="${esc(f.id||'')}"><div class="lgRow"><select class="fxC">${outs.map(([n,e])=>`<option value="${esc(n)}"${n===f.c?' selected':''}>${e} ${esc(n)}</option>`).join('')}</select>${mo(f.m||0)}<button type="button" class="wdel" aria-label="刪除">✕</button></div><div class="lgRow"><input class="fxT" maxlength="30" value="${esc(f.t||'')}" placeholder="細項，例如：電費"><input class="fxA" inputmode="decimal" value="${esc(f.a??'')}" placeholder="金額（可空白）"></div></div>`;
+  const ex=k=>c.extra[k].map(([n,e],i)=>`<span class="lgChip">${e} ${esc(n)}<button type="button" data-xk="${k}" data-xi="${i}" aria-label="刪除">✕</button></span>`).join('')||'<span style="color:var(--mute);font-size:13px">沒有</span>';
+  openSheet({title:'記帳本設定',right:'儲存',body:`<h3 class="lgH">📌 固定支出提醒</h3><p class="lgP">每月 1～5 號每天提醒還沒繳的項目（App 內＋手機推播）。金額空白的，按「已繳」時再輸入。</p>
+    <p class="lgP">${S.cfg?.jobs?'✅ 手機推播：已開啟':'⚠️ 手機推播還沒開：要先在 Cloudflare 幫 Worker 加上 KV（JOBS），設定好前只會在 App 內提醒。'}</p>
+    <div id="fxList">${c.fixed.map(row).join('')}</div><button type="button" class="del" style="color:var(--brand)" id="fxAdd">＋ 新增固定支出</button><button type="button" class="del" style="color:var(--mute)" id="fxReset">恢復預設的 16 項</button>
+    <h3 class="lgH">🏷️ 自訂分類</h3><p class="lgP">記帳：</p><div class="lgChips">${ex('out')}</div><p class="lgP">入帳：</p><div class="lgChips">${ex('inc')}</div>`,
+    onRight:async()=>{const fixed=[...document.querySelectorAll('#fxList .fxR')].map((r,i)=>({id:r.dataset.id||('f'+Date.now().toString(36)+i),c:r.querySelector('.fxC').value,t:r.querySelector('.fxT').value.trim(),a:(v=>v>0?v:'')(numIn(r.querySelector('.fxA').value)),m:+r.querySelector('.fxM').value||0})).filter(f=>f.t);
+      try{await ledSetCfg({fixed,extra:LD.setEx||c.extra});LD.setEx=null;localStorage.removeItem('ledsig');ledRender();ledCheck();toast('已儲存')}catch(e){fail(e);return false}}});
+  LD.setEx={out:[...c.extra.out],inc:[...c.extra.inc]};
+  $('#fxAdd').onclick=()=>{$('#fxList').insertAdjacentHTML('beforeend',row({c:'生活'}));$('#fxList').lastElementChild.querySelector('.fxT').focus()};
+  $('#fxReset').onclick=()=>{if(confirm('恢復成預設的 16 項固定支出？'))$('#fxList').innerHTML=LED_FIX.map(row).join('')};
+  $('#fxList').addEventListener('click',e=>{const b=e.target.closest('.wdel');if(b)b.closest('.fxR').remove()});
+  document.querySelectorAll('#sheet [data-xk]').forEach(b=>b.onclick=()=>{const k=b.dataset.xk,n=c.extra[k][+b.dataset.xi]?.[0];LD.setEx[k]=LD.setEx[k].filter(x=>x[0]!==n);b.parentElement.remove()})}
+/* 記事本：每月自動整理 */
+const LNQ=new Set();let lnT=0;
+function ledNoteSoon(ym){LNQ.add(ym);clearTimeout(lnT);lnT=setTimeout(()=>{const l=[...LNQ];LNQ.clear();l.forEach(m=>ledNoteSync(m).catch(e=>console.warn('led note',e)))},1200)}
+async function ledNoteSync(ym){const room=ledCfg().room||S.room;if(!room)return;
+  const rows=(await F.getDocs(ledQ(ym))).docs.map(ledRow).filter(Boolean);
+  for(const k of ['out','inc']){const L=rows.filter(r=>r.k===k).sort((a,b)=>a.d.localeCompare(b.d)||a.ts-b.ts),ref=F.doc(fs,'rooms',room,'notes',`led-${ym}-${k}`),name=k==='inc'?'入帳':'記帳';
+    if(!L.length){try{await F.deleteDoc(ref)}catch{}continue}
+    const tot=L.reduce((s,r)=>s+r.a,0),by={};L.forEach(r=>by[r.c]=(by[r.c]||0)+r.a);
+    const body=[`${ymTxt(ym)}${name}紀錄（共 ${L.length} 筆）`,'',...L.map(r=>`${+r.d.slice(5,7)}/${+r.d.slice(8)}｜${r.c}｜${r.t||'—'}｜${money(r.a)}`),'──────────',`合計：${money(tot)}`,'','分類小計：',...Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`${ledEmo(k,c)} ${c}：${money(v)}`)].join('\n');
+    await F.setDoc(ref,{uid:S.uid,title:`${+ym.slice(5)}月${name}紀錄`,body,ts:Date.now(),led:1})}}
+/* Excel（.xlsx）：A 日期、B 分類、C 細項、D 金額 */
+function crc32(u){let crc=-1;for(let i=0;i<u.length;i++){let c=(crc^u[i])&255;for(let k=0;k<8;k++)c=c&1?(c>>>1)^0xEDB88320:c>>>1;crc=(crc>>>8)^c}return (crc^-1)>>>0}
+function zipStore(files,type){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  for(const [name,str] of files){const nb=enc.encode(name),data=enc.encode(str),crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nb.length,true);parts.push(new Uint8Array(h.buffer),nb,data);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);cd.push(new Uint8Array(c.buffer),nb);
+    off+=30+nb.length+data.length}
+  const len=cd.reduce((s,x)=>s+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,len,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type})}
+function xlsxBlob(sheets){const X=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const sh=rows=>`${hd}<worksheet xmlns="${NS}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="13" customWidth="1"/><col min="2" max="2" width="14" customWidth="1"/><col min="3" max="3" width="32" customWidth="1"/><col min="4" max="4" width="14" customWidth="1"/></cols><sheetData>${rows.map((r,i)=>{const bold=i===0||r[0]==='合計';return `<row r="${i+1}">${r.map((v,j)=>{const ref='ABCD'[j]+(i+1);if(v===''||v==null)return '';return typeof v==='number'?`<c r="${ref}" s="${bold?3:2}"><v>${v}</v></c>`:`<c r="${ref}" t="inlineStr"${bold?' s="1"':''}><is><t>${X(v)}</t></is></c>`}).join('')}</row>`}).join('')}</sheetData></worksheet>`;
+  const files=[['[Content_Types].xml',`${hd}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels',`${hd}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml',`${hd}<workbook xmlns="${NS}" xmlns:r="${R}"><sheets>${sheets.map(([n],i)=>`<sheet name="${X(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels',`${hd}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml',`${hd}<styleSheet xmlns="${NS}"><fonts count="2"><font><sz val="12"/><name val="Calibri"/></font><font><b/><sz val="12"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ...sheets.map(([,rows],i)=>[`xl/worksheets/sheet${i+1}.xml`,sh(rows)])];
+  return zipStore(files,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
+async function ledExport(){const ym=LD.m,rows=LD.list;
+  const mk=k=>{const L=rows.filter(r=>r.k===k).sort((a,b)=>a.d.localeCompare(b.d)||a.ts-b.ts),tot=L.reduce((s,r)=>s+r.a,0);return [['日期','分類','細項','金額'],...L.map(r=>[r.d.replace(/-/g,'/'),r.c,r.t,r.a]),...(L.length?[['合計','','',tot]]:[])]};
+  const blob=xlsxBlob([['記帳',mk('out')],['入帳',mk('inc')]]),name=`${ymTxt(ym)}記帳本.xlsx`;
+  try{const file=new File([blob],name,{type:blob.type});if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e?.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);toast('已匯出 '+name)}
+/* AI 月總結（每月第一次打開 App 時自動做上個月的，也可以手動按） */
+async function ledAiSum(ym,manual){const room=ledCfg().room||S.room;if(!room)return;if(!aiUrl()){if(manual)toast('要先設定 AI 才能用月總結喔');return}
+  const rows=(await F.getDocs(ledQ(ym))).docs.map(ledRow).filter(Boolean);if(!rows.length){if(manual)toast(`${ymTxt(ym)}還沒有紀錄喔`);return}
+  const out=rows.filter(r=>r.k==='out'),inc=rows.filter(r=>r.k==='inc'),sum=l=>l.reduce((s,r)=>s+r.a,0),so=sum(out),si=sum(inc);
+  const by=l=>{const o={};l.forEach(r=>o[r.c]=(o[r.c]||0)+r.a);return Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`${c} ${Math.round(v)} 元`).join('、')};
+  const big=[...out].sort((a,b)=>b.a-a.a).slice(0,3).map(r=>`${r.t||r.c}（${r.c}）${Math.round(r.a)} 元`).join('、');
+  const prompt=`你是住在一對夫妻記帳本裡的「財神爺」和「招財貓」。請用台灣口語、開心幽默又溫暖的口吻，幫他們寫${ymTxt(ym)}的記帳月總結，大約 6～8 句，可以穿插 emoji，可以讓財神爺和招財貓一搭一唱。內容要提到總支出、總入帳、結餘、花最多的分類，最後給一個下個月的小建議和一句祝福。不要用 markdown、不要條列、不要編造沒給你的數字。\n本月支出 ${Math.round(so)} 元（${out.length} 筆）：${by(out)||'無'}。\n本月入帳 ${Math.round(si)} 元（${inc.length} 筆）：${by(inc)||'無'}。\n結餘 ${Math.round(si-so)} 元。最大筆支出：${big||'無'}。`;
+  const btn=$('#lgAi');if(manual){toast('財神爺正在撥算盤… 🧮');if(btn){btn.disabled=true;btn.textContent='🧮 計算中…'}}
+  let txt='';try{txt=String(await ai('ask',prompt)||'').replace(/\*\*/g,'').trim()}catch{}
+  if(btn){btn.disabled=false;btn.textContent='🤖 AI 月總結'}
+  if(!txt){if(manual)toast('AI 暫時沒有回應，等一下再試');return}
+  const title=`${+ym.slice(5)}月財神爺月總結 🧧`,body=`${txt}\n\n——\n支出 ${money(so)}｜入帳 ${money(si)}｜結餘 ${si-so<0?'-':''}${money(Math.abs(si-so))}`;
+  try{await F.setDoc(F.doc(fs,'rooms',room,'notes',`led-${ym}-sum`),{uid:S.uid,title,body,ts:Date.now(),led:1})}catch(e){if(manual)fail(e)}
+  if(manual)openSheet({title,left:'關閉',body:`<div class="lgAiTxt">${godSvg()}${catSvg('nwave')}<p>${esc(txt).replace(/\n/g,'<br>')}</p></div><p style="color:var(--mute);font-size:13px;margin:0">已存到記事本 📒</p>`});
+  else pushSend(subsFor({force:true}),{title:'🧧 財神爺月總結',body:`${+ym.slice(5)}月的記帳總結出爐了，快打開記事本看看！`,tag:'ledsum-'+ym})}
+async function ledAutoSum(){const ym=ymAdd(thisYM(),-1),key='ledsum-'+ym;const room=ledCfg().room;if(!room||!aiUrl()||localStorage.getItem(key))return;localStorage.setItem(key,'1');
+  try{const n=await F.getDoc(F.doc(fs,'rooms',room,'notes',`led-${ym}-sum`));if(n.exists())return;await ledAiSum(ym,false)}catch{localStorage.removeItem(key)}}
+/* 固定支出提醒：App 內橫幅＋手機推播（每月 1～5 號早上 9 點） */
+function ledCheck(){if(!LD.cfgOk||!LD.curOk)return;if(LD.curYM!==thisYM()){ledWatchCur();return}
+  const left=ledDue(thisYM(),LD.cur).filter(f=>!f.paid),day=new Date().getDate();
+  if(day<=5&&left.length&&!LD.open&&localStorage.getItem('ledban')!==todayStr()){localStorage.setItem('ledban',todayStr());ledBanner(left)}
+  clearTimeout(LD.st);LD.st=setTimeout(ledSched,2500);ledAutoSum()}
+function ledBanner(left){$('#ledBan')?.remove();const b=document.createElement('div');b.id='ledBan';b.className='ledBan';
+  b.innerHTML=`${catSvg('nwave')}<div><b>財神爺提醒 💰</b><span>本月還有 ${left.length} 筆固定支出待繳：${esc(left.slice(0,3).map(f=>f.t).join('、'))}${left.length>3?'…':''}</span></div><button type="button">去看看</button><i role="button" aria-label="關閉">✕</i>`;
+  document.body.appendChild(b);b.querySelector('button').onclick=()=>{b.remove();LD.dueOpen=true;ledOpen()};b.querySelector('i').onclick=()=>b.remove();setTimeout(()=>b.remove(),20000)}
+async function ledSched(){if(!S.cfg?.jobs||!aiUrl())return;const subs=subsFor({force:true,self:true});if(!subs.length)return;
+  const plan=[],mk=(ym,rows)=>{const left=ledDue(ym,rows).filter(f=>!f.paid),id='ledrem-'+ym.replace('-',''),[y,mo]=ym.split('-').map(Number);
+    if(!left.length){plan.push({cancel:id});return}const names=left.map(f=>f.t);
+    for(let d=1;d<=5;d++){const at=new Date(y,mo-1,d,9,0,0).getTime();if(at>Date.now()+60000)plan.push({id:id+':'+d,at,body:`財神爺提醒：${+mo}月還有 ${left.length} 筆固定支出待繳（${names.slice(0,3).join('、')}${names.length>3?'…':''}），繳完記得按「已繳」喔！`})}};
+  mk(thisYM(),LD.cur);mk(ymAdd(thisYM(),1),[]);
+  const sig=JSON.stringify(plan)+subs.map(s=>s.endpoint).sort().join('|');if(localStorage.getItem('ledsig')===sig)return;
+  try{for(const p of plan){if(p.cancel)await wk('later-cancel',{id:p.cancel});else await wk('later',{id:p.id,at:p.at,title:'💰 記帳本',body:p.body,tag:p.id.split(':')[0],url:'./?led=1',subs})}localStorage.setItem('ledsig',sig)}catch(e){console.warn('led sched',e)}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LD.cfgOk){ledWatchCur();ledCheck()}});
+
 /* ---------- 🎬 影片：沒有 R2 也能傳（分段加密存在資料庫） ---------- */
 const VCH=480000,VMAX=25e6,VRAW=15e6;
 const b64ab=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
@@ -2365,6 +2574,7 @@ async function decStr(s){if(typeof s!=='string'||!s.startsWith('e1:'))return s;c
   const M=s.length>20000?DCB:DC;M.set(s,out);if(M.size>(M===DCB?450:4000))M.delete(M.keys().next().value);return out}
 /* 哪些欄位要加密 */
 function encSpec(path){const p=String(path||'').split('/');
+  if(p[0]==='users')return p.length===2&&(p[1].startsWith('lg_')||p[1]==='__ledger')?{j:['x']}:null;
   if(p[0]!=='rooms')return null;
   if(p.length<=2)return {f:['lastText'],o:['pin'],j:['wheel']};
   return {msgs:{f:['text','en','stt'],o:['reply'],j:['lp']},notes:{f:['title','body']},photos:{f:['src']},voices:{f:['src']}}[p[2]]||null}
@@ -2623,15 +2833,16 @@ addEventListener('pagehide',()=>beat(false));
 function clearCallNotes(){navigator.serviceWorker?.ready.then(r=>r.getNotifications?.()).then(ns=>(ns||[]).forEach(n=>{if(String(n.tag||'').startsWith('call-'))n.close()})).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(clearCallNotes,1500)});setTimeout(clearCallNotes,3000);
 navigator.serviceWorker?.addEventListener('message',e=>{const u=e.data?.open;if(u)openFromUrl(u)});
-function openFromUrl(u){try{const id=new URL(u,location.href).searchParams.get('room');if(id&&S.rooms.some(r=>r.id===id)){show('sRooms');if(S.room!==id)openRoom(id)}}catch{}}
+function openFromUrl(u){try{if(/[?&]led=1/.test(u)){LD.dueOpen=true;ledOpen();return}const id=new URL(u,location.href).searchParams.get('room');if(id&&S.rooms.some(r=>r.id===id)){show('sRooms');if(S.room!==id)openRoom(id)}}catch{}}
 function photoSheet(){
   const on=r2On();
   openSheet({title:'照片儲存空間',left:'關閉',body:on?`<p style="color:#34c759;font-weight:600">✅ 已開啟：照片存原圖畫質，也可以傳影片（每個最多約 95MB）</p><p style="color:var(--mute);font-size:14px">使用 Cloudflare R2，免費 10GB（大約 3,000～5,000 張照片）。</p>`
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.08t';
+const APP_VER='2026.12.09a';
 const CHANGES=[
+  ['2026.12.09a',['💰 新功能「記帳本」：在輸入框左邊的＋裡，可以記帳（支出）和入帳（收入），兩個人一起記、自動加總','📌 固定支出提醒：每月 1～5 號每天提醒還沒繳的項目，按「已繳」一鍵記帳','📒 每月紀錄自動整理到記事本，也可以匯出 Excel（A 日期、B 分類、C 細項、D 金額）','🧧 AI 財神爺月總結：每個月第一次打開 App 時，財神爺和招財貓會幫上個月做一份開心的總結']],
   ['2026.12.08t',['🎯 轉轉樂設定按儲存後會立刻關閉、靶馬上換成新選項，另一半的畫面也會同時更新（AI 配圖案改在背景完成）']],
   ['2026.12.08s',['🎯 轉轉樂靶放大，選項文字改用標楷體，字和圖案會依文字長短自動縮放，長的會分兩行，不會再超出格子','🎯 轉轉樂其他文字和按鈕縮小，讓出空間給靶']],
   ['2026.12.08r',['🎯 轉轉樂改在聊天室裡玩：兩個人會同步看到轉動、射飛鏢和結果，結果也會自動變成一則訊息','🎯 飛鏢按下去才從畫面外飛進來，射中的位置每次都不一樣','🎉 20% 機率正中紅心：出現金色「BINGO!」，然後再射一次','🤖 新增選項時 AI 會自動幫你配適合的圖案']],
@@ -2672,6 +2883,7 @@ const HELP=[
   ['⚙️','聊天室設定（右上 ⋯）',`<ul><li>修改聊天室名稱、更換聊天背景（也可以恢復預設）、傳送「想你」、📞 通話紀錄。</li><li><b>💾 匯出聊天紀錄：</b>把全部對話（可含照片）存成一個網頁檔，存到「檔案」或 iCloud 當備份。</li><li>🤖 AI 整理最近 50 則對話。</li></ul>`],
   ['📒','記事本與相簿',`<ul><li>聊天室上方可以切換「聊天／記事本／相簿」。</li><li><b>記事本：</b>按「＋ 新增」，或長按訊息「加入記事本」。</li><li><b>自動記事：</b>訊息裡有時間、日期、「記得」這類字時，下面會出現「📒 記到記事本」，點一下 AI 會整理成一筆記事。</li><li><b>相簿：</b>聊天裡的照片、影片會自動收進來，也可以按「＋ 上傳」。</li></ul>`],
   ['💞','情侶功能',`<ul><li><b>在一起天數＋紀念日倒數：</b>聊天列表上方的粉紅卡片 →「📅 紀念日」。</li><li><b>🕰️ 時光軸：</b>卡片上的「時光軸」，自動列出在一起第一天、週年、每 1000 天和紀念日；按右上「＋ 新增」可以記下回憶（可加照片）。</li><li><b>想你：</b>卡片上的「💗 想你」或「＋ → 傳送想你」。</li><li><b>心情：</b>卡片上的「心情」選今天的心情，對方看得到。</li><li><b>💬 每日一問：</b>每天一個問題，<b>自己回答之後</b>才看得到對方的答案。</li><li><b>📅 回憶：</b>如果一年前、半年前或一個月前的今天有照片，首頁會出現回憶卡片，可以一鍵傳給對方。</li></ul>`],
+  ['💰','記帳本',`<ul><li>輸入框左邊的「＋」→「💰 記帳本」。上方切換「記帳（支出）」和「入帳（收入）」，兩邊分開記錄。</li><li>日期預設今天，可以自己改；點一個分類（也可以按「＋自訂」新增，AI 會幫忙配圖案），再輸入細項和金額，按「記一筆」。</li><li>兩個人記的會加在一起，不分誰記的；點一筆可以修改或刪除。</li><li>上方 ◀ ▶ 可以看以前的月份，每個月自動從新月份開始。</li><li>📌 固定支出：每月 1～5 號，App 裡會跳出提醒，手機也會在早上 9 點推播（要先設定 Cloudflare KV）。繳完按「已繳」就會記一筆；金額空白的會先問你金額。右上 ⚙️ 可以新增、修改、刪除提醒項目和自訂分類。</li><li>📒 每筆都會自動整理到記事本的「○月記帳紀錄」和「○月入帳紀錄」。</li><li>📤 匯出 Excel：一個月一個檔，「記帳」「入帳」各一頁，欄位是 A 日期、B 分類、C 細項、D 金額。</li><li>🧧 AI 月總結：每月第一次打開 App 會自動幫上個月做總結並存到記事本，也可以隨時按「🤖 AI 月總結」。</li><li>記帳內容會跟聊天一樣用小窩鑰匙加密。</li></ul>`],
   ['🎯','轉轉樂',`<ul><li>輸入框左邊的「＋」→「🎯 轉轉樂」，飛鏢靶會出現在聊天室上方，另一半打開聊天室也會同步看到（也會收到通知）。</li><li>按「開始轉動」，靶開始旋轉；按「🎯 射飛鏢！」或點一下靶，飛鏢會從畫面外飛進來，射中的位置每次都是隨機的。</li><li>射中的那一格會發光，顯示「恭喜你！今天吃○○」，結果也會自動傳成一則訊息。</li><li>有 20% 機率正中紅心，會出現金色「BINGO!」，然後再射一次。</li><li>兩個人誰都可以按開始或射飛鏢。按 ✕ 只會收起自己的畫面。</li><li>按 ✏️ 可以改主題和選項（2～16 個），有幾個選項就分幾格。輸入選項後 AI 會自動配一個適合的圖案，也可以自己改。</li></ul>`],
   ['📆','共同行事曆',`<ul><li>首頁的「📆 行事曆」卡片、或「＋ → 行事曆」。按右上「＋ 新增」填行程、日期、時間（留空＝整天）和提醒時間。</li><li>兩個人都看得到，時間到會<b>推播提醒兩支手機</b>。</li><li>聊天裡長按訊息 →「更多…」→「📆 加到行事曆」，AI 會自動抓日期和時間。</li><li><b>加到手機／Outlook：</b>打開一個行程 →「📅 加到手機／Outlook 行事曆」，會下載 .ics 檔，打開就加進去。</li><li><b>自動同步：</b>行事曆最上面「🔗 同步到 Outlook／Google／iPhone 行事曆」→ 產生訂閱網址，貼到 Outlook（新增行事曆 → 從網際網路訂閱）或按「加到 iPhone 行事曆」。需要先開啟 KV（下面的步驟），行程標題會存在 Cloudflare，網址請不要分享給別人。</li><li><b>開啟提醒推播（只做一次，免費、不用綁卡）：</b><ol><li>Cloudflare 左邊「Storage & databases」→「KV」→ 建立，名稱 love-jobs。</li><li>love-ai → 設定 → 繫結 → 新增 →「KV 命名空間」，變數名稱 <b>JOBS</b>，選 love-jobs → 部署。</li><li>love-ai → 設定 →「Trigger events 觸發事件」→ 新增 →「Cron 觸發條件」→ 每分鐘（<b>* * * * *</b>）→ 新增。</li><li>打開 love-ai 網址加 ?diag=1，看到「預約推播 JOBS：有」就完成了。這也會讓預約訊息到時間推播。</li></ol></li></ul>`],
   ['🏅','我們的成就',`<ul><li>首頁小卡片最右邊、或「我的 → 我的資料 → 我們的成就」。</li><li>21 個成就：一起聊天的訊息數、想你次數、每日一問連續天數、在一起天數和週年、照片數、通話時數、行程、時光軸、自製貼圖、開啟加密。</li><li>還沒解鎖的會顯示進度條；解鎖時兩支手機都會放特效並跳出通知。</li></ul>`],
@@ -2712,7 +2924,7 @@ $('#fzCell').onclick=()=>fzSheet();
 $('#ftCell').onclick=()=>ftSheet();
 function enterApp(){
   if(started)return;started=true;show('sRooms');whatsNew();setTimeout(checkVersion,8000);beat(true);
-  loadDq();loadTl();loadCstk();loadEv();loadStats();loadWheel();
+  loadDq();loadTl();loadCstk();loadEv();loadStats();loadWheel();loadLedger();if(/[?&]led=1/.test(location.search))setTimeout(()=>{LD.dueOpen=true;ledOpen();history.replaceState(null,'',location.pathname)},1500);
   {const L=S.me?.live;if(L&&L.until>Date.now()&&navigator.geolocation)liveWatchOn(L.until)}setTimeout(loadMemory,2500);
   loadCfg().then(()=>{if(pushOK()&&Notification.permission==='granted')pushSubscribe().catch(()=>{});iceReady()});
   {const q=new URLSearchParams(location.search).get('room');if(q){let n=0;const iv=setInterval(()=>{if(S.rooms.some(r=>r.id===q)||++n>20){clearInterval(iv);openFromUrl('./?room='+q)}},300)}}
