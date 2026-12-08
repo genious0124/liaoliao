@@ -76,6 +76,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 </style>
 <section class="screen hide" id="sSetup"><div class="center"><img class="appicon" src="icon-180.png" alt=""><h1>還差一步</h1><p>這個 App 還沒有連上 Firebase。請把 Firebase 的設定碼貼進 index.html 最下方的 firebaseConfig，再重新發佈。</p></div></section>
 <section class="screen hide" id="sLoad"><div class="center"><img class="appicon" src="icon-180.png" alt=""><p id="loadMsg">連線中…</p></div></section>
+<div class="deskph"><b>💞</b>選一個聊天室開始聊天<small>Enter 送出・Shift＋Enter 換行・Ctrl＋F 搜尋・Esc 關閉</small></div>
 <button type="button" class="updbar hide" id="updBar" onclick="location.reload()">🆕 有新版本了，點這裡更新</button>
 <section class="screen hide" id="sKey"><div class="center">
   <img class="appicon" src="icon-180.png" alt=""><h1>🔐 輸入小窩鑰匙</h1><p>愛情小窩已經加密了。請輸入你們設定的「小窩鑰匙」，這支手機才能讀取對話。每支手機只需要輸入一次。</p>
@@ -171,6 +172,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
       <button class="cell" id="shareApp"><span class="t">💌 邀請另一半（分享 App 連結）</span><span class="chev">›</span></button>
       <button class="cell" id="howInstall"><span class="t">📲 加入主畫面的方法</span><span class="chev">›</span></button>
     </div>
+    <div class="ghead" id="verLine"></div>
     <div class="ghead">對話、記事本、相簿都會即時存到雲端，兩個人的手機同步更新 ♥</div>
     <div class="pad"></div>
   </div>
@@ -267,6 +269,16 @@ div.bub.voice{display:block}.vrow{display:flex;align-items:center;gap:8px}.sttb{
 .drw{position:fixed;inset:0;z-index:96;background:#000;display:flex;flex-direction:column;color:#fff}.drwtop{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + var(--sat)) 12px 10px}.drwtop button{color:#fff;font-size:15px;padding:6px 10px}.drwtop .go{background:var(--brand);border-radius:999px;font-weight:600}.drwtop span{display:flex;gap:4px}.drwc{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.drwc canvas{max-width:100%;max-height:100%;touch-action:none}.drwbar{display:flex;gap:10px;align-items:center;justify-content:center;padding:12px 12px calc(12px + var(--sab))}.drwbar button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.4)}.drwbar button.on{outline:3px solid #fff;outline-offset:2px}.drwbar input{width:90px}.drwtip{position:absolute;left:50%;top:calc(64px + var(--sat));transform:translateX(-50%);background:rgba(0,0,0,.7);padding:6px 12px;border-radius:999px;font-size:13px;margin:0}
 .viewer .foot #vDraw{color:#fff}
 .screen:not(#sCall),#ov .sheet,.tabbar{zoom:var(--zm,1)}
+.deskph{display:none}
+@media (min-width:900px){
+  #sRooms,#sMe,#sOnboard,.tabbar{right:auto;width:380px;border-right:.5px solid var(--sep)}
+  #sRoom{left:380px;transform:none!important;box-shadow:none;transition:none}
+  .deskph{display:flex;position:fixed;left:380px;right:0;top:0;bottom:0;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:var(--mute);font-size:15px;background:var(--chat,#fff0f5);z-index:1}
+  .deskph b{font-size:44px}
+  #ov .sheet{max-width:560px;margin-left:auto;margin-right:auto}
+  .menu{max-width:320px}
+}
+.missb .mrd{display:block;font-size:11px;opacity:.85;margin-top:2px;font-weight:500}
 .older{display:block;margin:6px auto 10px;background:var(--card);color:var(--brand);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600}
 .ctxm{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;background:var(--card);max-width:85%}.ctxm.me{align-self:flex-end;background:var(--fill)}.ctxm.on{outline:2px solid var(--brand)}.ctxm small{color:var(--mute);font-size:12px}
 .bub.pic video{display:block;max-width:240px;max-height:320px;border-radius:16px;background:#000}
@@ -714,7 +726,7 @@ function bodyOf(m,pm){
   if(m.type==='live')return liveBubble(m);
   if(m.type==='loc'){const lat=+m.lat,lng=+m.lng;if(!isFinite(lat)||!isFinite(lng)||Math.abs(lat)>85)return `<div class="bub">［位置］</div>`;
     return `<a class="bub loc" href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noopener">${mapHtml(lat,lng)}<span class="lt">📍 ${esc(uName(m.uid))}的位置</span></a>`}
-  if(m.type==='miss')return `<div class="bub missb"><span>💗</span>想你了</div>`;
+  if(m.type==='miss')return `<div class="bub missb"><span>💗</span>想你了${m.uid===S.uid&&missReadTs()>=(m.ts||0)?'<small class="mrd">對方收到了 ♥</small>':''}</div>`;
   if(m.type==='call')return `<div class="bub callmsg">${m.video?'🎥':'📞'} ${m.missed?'未接來電':(m.video?'視訊通話 ':'語音通話 ')+fmtDur(m.dur)}</div>`;
   const tr=S.tr&&S.tr[m.id],enTxt=m.en||(tr&&tr.en)||'';let en='';
   if(bilingual()&&m.uid!=='ai'){
@@ -738,21 +750,28 @@ function renderChat(){
   const r=curRoom();$('#roomTitle').textContent=r?.name||'聊天室';renderPin();
   const list=visibleMsgs();S.todoIds=new Set(list.slice(-15).filter(m=>!isPending(m)&&todoOk(m)).slice(-1).map(m=>m.id));
   if(!list.length){msgsEl.innerHTML=`<div class="emptyst" style="margin:auto">${stk('y_hi')}<p>傳個貼圖打招呼吧！</p></div>`;return}
-  const pm=new Map(S.photos.map(p=>[p.id,p]));let out='',lastDay='',prev=null;
+  const pm=new Map(S.photos.map(p=>[p.id,p]));let out='',lastDay='',prev=null;const parts=[];
   let otherRead=0;for(const [k,v] of Object.entries(r?.reads||{}))if(k!==S.uid&&typeof v==='number'&&v>otherRead)otherRead=v;
   for(const m of list){
-    const t=m.ts||0,day=dk(t),pend=isPending(m);if(day!==lastDay){out+=`<div class="day">${esc(dl(t))}</div>`;lastDay=day;prev=null}
+    const t=m.ts||0,day=dk(t),pend=isPending(m);if(day!==lastDay){parts.push(['d:'+day,`<div class="day">${esc(dl(t))}</div>`]);lastDay=day;prev=null}
     const mine=m.uid===S.uid,cont=prev&&prev.uid===m.uid&&t-prev.ts<180000&&!m.reply;prev=m;
     const q=m.reply&&m.reply.mid?`<div class="q" data-jump="${esc(m.reply.mid)}"><b>${esc(uName(m.reply.uid))}</b><span>${esc(m.reply.prev||'')}</span></div>`:'';
     const g={};for(const [u,e] of Object.entries(m.reacts||{}))if(REACTS.includes(e)){(g[e]=g[e]||{c:0,me:false}).c++;if(u===S.uid)g[e].me=true}
     const rx=Object.keys(g).length?`<div class="rx">${Object.entries(g).map(([e,v])=>`<span class="${v.me?'on':''}">${e}${v.c>1?v.c:''}</span>`).join('')}</div>`:'';
     const isRead=mine&&t&&t<=otherRead,fresh=isRead&&!S.seenRead.has(m.id);if(isRead)S.seenRead.add(m.id);const meta=pend?`<b class="sch">預約 ${esc(fmtWhen(t))}</b>`:mine&&m._p?`<b class="sending">${navigator.onLine===false?'⏳ 等待網路':'傳送中…'}</b>`:(isRead?`<b class="rd"${fresh&&S.readInit?'':' style="animation:none"'}>愛你唷</b>`:'')+(m.edited?'<i class="ed">已編輯</i>':'')+(m.fwd?'<i class="ed">轉傳</i>':'')+esc(hm(t));
-    out+=`<div class="m${mine?' me':''}${cont?' cont':''}${pend?' pend':''}${S.sel?.has(m.id)?' picked':''}" data-mid="${esc(m.id)}">${mine?'':cont?'<span class="avsp"></span>':`<span class="cpav sm">${av(m.uid,'s')}${moodOf(m.uid)?`<em>${moodOf(m.uid)}</em>`:''}</span>`}<div class="col">${!mine&&!cont?`<span class="who">${esc(uName(m.uid))}</span>`:''}${q}${bodyOf(m,pm)}${rx}</div><span class="tm">${meta}</span></div>`;
+    parts.push(['m:'+m.id,`<div class="m${mine?' me':''}${cont?' cont':''}${pend?' pend':''}${S.sel?.has(m.id)?' picked':''}" data-mid="${esc(m.id)}">${mine?'':cont?'<span class="avsp"></span>':`<span class="cpav sm">${av(m.uid,'s')}${moodOf(m.uid)?`<em>${moodOf(m.uid)}</em>`:''}</span>`}<div class="col">${!mine&&!cont?`<span class="who">${esc(uName(m.uid))}</span>`:''}${q}${bodyOf(m,pm)}${rx}</div><span class="tm">${meta}</span></div>`]);
   }
-  if(S.aiThinking)out+=`<div class="m"><span class="av s" style="background:linear-gradient(135deg,#a78bfa,#ff4f8b)">🤖</span><div class="col"><span class="who">小窩 AI</span><div class="bub">思考中<span class="dots3">…</span></div></div></div>`;
-  if(S.msgs.length>=S.lim)out=`<button type="button" class="older" data-older>⬆ 載入更早的訊息</button>`+out;
-  msgsEl.innerHTML=out;S.readInit=true;
+  if(S.aiThinking)parts.push(['ai',`<div class="m"><span class="av s" style="background:linear-gradient(135deg,#a78bfa,#ff4f8b)">🤖</span><div class="col"><span class="who">小窩 AI</span><div class="bub">思考中<span class="dots3">…</span></div></div></div>`]);
+  if(S.msgs.length>=S.lim)parts.unshift(['older',`<button type="button" class="older" data-older>⬆ 載入更早的訊息</button>`]);
+  patchList(parts);S.readInit=true;
 }
+/* 只更新有變動的訊息，不整頁重畫（比較順、省電） */
+function patchList(parts){const cur=new Map();for(const el of [...msgsEl.children]){if(el.dataset.k&&!cur.has(el.dataset.k))cur.set(el.dataset.k,el);else el.remove()}
+  const used=new Set();let i=0;
+  for(const [k,h] of parts){let el=cur.get(k);
+    if(!el||el._h!==h){const tmp=document.createElement('div');tmp.innerHTML=h;const n=tmp.firstElementChild;if(!n)continue;n.dataset.k=k;n._h=h;if(el)el.replaceWith(n);el=n}
+    used.add(k);const at=msgsEl.children[i];if(at!==el)msgsEl.insertBefore(el,at||null);i++}
+  for(const [k,el] of cur)if(!used.has(k))el.remove()}
 async function send(fields,preview,at){
   if(!S.room)return;const ts=at||Date.now();
   if(S.mode?.type==='reply'&&!at){const rm=S.mode.m;fields.reply={mid:rm.id,uid:rm.uid,prev:previewOf(rm)};clearMode()}
@@ -769,8 +788,9 @@ function clearMode(){if(S.mode?.type==='edit'){txt.value='';grow()}S.mode=null;$
 $('#rbX').onclick=clearMode;
 const txt=$('#txt');
 const grow=()=>{txt.style.height='36px';txt.style.height=Math.min(txt.scrollHeight,120)+'px';const has=!!txt.value.trim();$('#sendB').disabled=!has;$('#sendB').classList.toggle('hide',!has);$('#micB').classList.toggle('hide',has)};
-txt.addEventListener('input',()=>{grow();typingPing()});
+txt.addEventListener('input',()=>{grow();if(txt.value.trim())typingPing();else typingStop()});
 txt.addEventListener('focus',()=>{$('#stks').classList.add('hide');setTimeout(toBottom,300)});
+txt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229&&deskKb()){e.preventDefault();if($('#comp').requestSubmit)$('#comp').requestSubmit();else $('#sendB').click()}});
 $('#comp').addEventListener('submit',async e=>{e.preventDefault();const t=txt.value.trim();if(!t)return;
   if(S.mode?.type==='edit'){const m=S.mode.m;S.mode=null;$('#replybar').classList.add('hide');txt.value='';grow();
     if(t!==m.text){try{await F.updateDoc(F.doc(fs,'rooms',S.room,'msgs',m.id),{text:t.slice(0,4000),edited:true});toast('已編輯')}catch(er){fail(er)}}return}
@@ -783,6 +803,11 @@ $('#stkGrid').addEventListener('click',e=>{if(e.target.closest('[data-addstk]'))
 /* 長按選單：表情回應、回覆、編輯、公告、記事本、收回 */
 let menuEl=null;
 function closeMenu(){menuEl?.remove();menuEl=null}
+/* 電腦鍵盤：Enter 送出、Shift+Enter 換行、Ctrl+F 搜尋、Esc 關閉 */
+const deskKb=()=>matchMedia('(pointer:fine)').matches;
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(menuEl){closeMenu();return}if($('#ov').classList.contains('in')){closeSheet();return}if(!$('#viewer').classList.contains('hide')){$('#vClose').click();return}if(S.sel){selEnd();return}if(!$('#sbar').classList.contains('hide')){$('#sClose').click();return}return}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'&&S.room&&!$('#sRoom').classList.contains('hide')){e.preventDefault();$('#roomSearch').click()}});
 function msgMenu(m,x,y){
   closeMenu();const mine=m.uid===S.uid,pend=isPending(m),items=[];
   if(!pend)items.push(['reply','回覆']);
@@ -1006,7 +1031,8 @@ function noteSheet(n){
 }
 
 /* ---------- me ---------- */
-function renderMe(){ntState();$('#aiState').textContent=aiOn()?'已開啟':'未開啟';$('#moodState').textContent=moodOf(S.uid)||'未設定';$('#meAv').innerHTML=av(S.uid);$('#meName').textContent=S.me?.name||'';$('#pwState').textContent=lockHash?'已開啟':'未設定';$('#ftState').textContent=S.me?.ft?'已設定':'未設定';$('#fzState').textContent=(FZ[fzGet()]||FZ.m)[0];$('#secState').textContent=SEC.setup&&SEC.ek?'已開啟 ✅':'未開啟';$('#fxState').textContent={hour:'1 小時一次',all:'每次都播',off:'關閉'}[fxMode()];$('#phState').textContent=r2On()?'原圖＋影片':'一般（壓縮）';$('#callQState').textContent=S.cfg.turn?'已加強':'一般';$('#ntState').textContent=pushOK()&&Notification.permission==='granted'&&S.me?.push?.endpoint?'推播已開啟':$('#ntState').textContent}
+function renderMe(){ntState();$('#aiState').textContent=aiOn()?'已開啟':'未開啟';$('#moodState').textContent=moodOf(S.uid)||'未設定';$('#meAv').innerHTML=av(S.uid);$('#meName').textContent=S.me?.name||'';$('#pwState').textContent=lockHash?'已開啟':'未設定';$('#ftState').textContent=S.me?.ft?'已設定':'未設定';{const wv=S.cfg.v||0,need=4;$('#verLine').innerHTML=`App 版本 ${APP_VER}・AI 中繼站 ${aiUrl()?(wv?'v'+wv:'連線中…'):'未連接'}${aiUrl()&&wv&&wv<need?'<br><b style="color:#ff3b30">⚠️ AI 中繼站（worker.js）還是舊版，請到 Cloudflare 貼上最新的 worker.js</b>':''}`}
+  $('#fzState').textContent=(FZ[fzGet()]||FZ.m)[0];$('#secState').textContent=SEC.setup&&SEC.ek?'已開啟 ✅':'未開啟';$('#fxState').textContent={hour:'1 小時一次',all:'每次都播',off:'關閉'}[fxMode()];$('#phState').textContent=r2On()?'原圖＋影片':'一般（壓縮）';$('#callQState').textContent=S.cfg.turn?'已加強':'一般';$('#ntState').textContent=pushOK()&&Notification.permission==='granted'&&S.me?.push?.endpoint?'推播已開啟':$('#ntState').textContent}
 document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>{show(b.dataset.go);if(b.dataset.go==='sMe')renderMe()});
 $('#moodCell').onclick=()=>moodSheet();
 $('#aiCell').onclick=()=>aiSheet();
@@ -1362,10 +1388,13 @@ function moodSheet(){
   $('.moods').onclick=async e=>{const b=e.target.closest('[data-mood]');if(!b)return;try{await saveMe({mood:{e:b.dataset.mood,ts:Date.now()}});closeSheet();renderCouple();toast('心情已更新 '+b.dataset.mood)}catch(er){fail(er)}};
   $('#moodClr').onclick=async()=>{try{await saveMe({mood:null});closeSheet();renderCouple()}catch(er){fail(er)}};
 }
+function missReadTs(){const r=curRoom();let o=0;for(const [k,v] of Object.entries(r?.reads||{}))if(k!==S.uid&&typeof v==='number'&&v>o)o=v;return o}
+function missToday(){const d0=dayStart(Date.now());let n=0;try{const o=JSON.parse(localStorage.getItem('miss-cnt')||'{}');const k=String(d0);o[k]=(o[k]||0)+1;for(const x of Object.keys(o))if(+x<d0)delete o[x];localStorage.setItem('miss-cnt',JSON.stringify(o));n=o[k]}catch{n=1}return n}
 async function sendMiss(roomId){
   const id=roomId||S.room;if(!id)return toast('先建立一個聊天室吧');
   const prevRoom=S.room;S.room=id;try{await send({type:'miss'},'💗 想你了')}finally{S.room=prevRoom}
-  if(S.room!==id)fx('miss');navigator.vibrate?.([40,60,40]);toast('已傳送想你 💗');
+  if(S.room!==id)fx('miss');navigator.vibrate?.([40,60,40]);
+  const n=missToday();toast(n>1?`今天想你第 ${n} 次 💗`:'已傳送想你 💗');
 }
 
 /* ---------- 全螢幕特效（常用語 20 組＋節慶 20 組，每組動態都不一樣） ---------- */
@@ -1700,7 +1729,7 @@ function aiSheet(){
 /* ---------- 第 2 項：正在輸入、傳送狀態、網址預覽、預約推播、字體、語音倍速、新版本提示 ---------- */
 /* 推播的共同工具：勿擾時段、預覽內容 */
 function subsFor(opts={}){const out=[],seen=new Set(),now=Date.now();
-  for(const [id,u] of Object.entries(S.users)){if((id===S.uid&&!opts.self)||!u.push?.endpoint||seen.has(u.push.endpoint))continue;if(!opts.force&&id!==S.uid&&u.act&&now-u.act<35000)continue;seen.add(u.push.endpoint);out.push({...u.push,dnd:u.dnd||null,prev:u.pushPrev!==false})}
+  for(const [id,u] of Object.entries(S.users)){if((id===S.uid&&!opts.self)||!u.push?.endpoint||seen.has(u.push.endpoint))continue;if(!opts.force&&id!==S.uid&&u.act&&now-u.act<50000)continue;seen.add(u.push.endpoint);out.push({...u.push,dnd:u.dnd||null,prev:u.pushPrev!==false})}
   if(opts.self&&S.me?.push?.endpoint&&!seen.has(S.me.push.endpoint))out.push({...S.me.push,dnd:S.me.dnd||null,prev:S.me.pushPrev!==false});return out}
 function pushBody(sub,body){return sub.prev===false?'傳了一則新訊息 💌':body}
 async function pushSend(subs,o){if(!subs.length||!aiUrl())return;const g=new Map();for(const s of subs){const b=pushBody(s,o.body);if(!g.has(b))g.set(b,[]);g.get(b).push(s)}
@@ -1711,10 +1740,10 @@ async function laterPush(id,at,o,subs){if(!aiUrl()||!S.cfg.jobs)return false;con
 function laterCancel(id){if(aiUrl()&&S.cfg.jobs)wk('later-cancel',{id}).catch(()=>{})}
 /* 正在輸入… */
 let typSent=0;
-function typingPing(){if(!S.room||!txt.value.trim())return;const now=Date.now();if(now-typSent<3500)return;typSent=now;F.setDoc(F.doc(fs,'users',S.uid),{typing:{room:S.room,ts:now}},{merge:true}).catch(()=>{})}
+function typingPing(){if(!S.room||!txt.value.trim())return;const now=Date.now();if(now-typSent<6000)return;typSent=now;F.setDoc(F.doc(fs,'users',S.uid),{typing:{room:S.room,ts:now}},{merge:true}).catch(()=>{})}
 function typingStop(){if(!typSent)return;typSent=0;F.setDoc(F.doc(fs,'users',S.uid),{typing:null},{merge:true}).catch(()=>{})}
 function renderTyping(){const el=$('#typing');if(!el)return;const now=Date.now();
-  const who=Object.entries(S.users).filter(([id,u])=>id!==S.uid&&u.typing&&u.typing.room===S.room&&now-(u.typing.ts||0)<7000).map(([id])=>uName(id));
+  const who=Object.entries(S.users).filter(([id,u])=>id!==S.uid&&u.typing&&u.typing.room===S.room&&now-(u.typing.ts||0)<9000).map(([id])=>uName(id));
   el.classList.toggle('hide',!who.length||!S.room);if(who.length)el.innerHTML=`${esc(who[0])}正在輸入<span class="tdots"><i></i><i></i><i></i></span>`}
 setInterval(renderTyping,2000);
 /* 網址：可以點，第一個網址自動產生預覽卡 */
@@ -2049,14 +2078,19 @@ function toneGate(t){return new Promise(async res=>{
 const DQ=['第一次見到我的時候，你心裡想了什麼？','如果明天放假一天，你最想跟我去哪裡？','最近一次被我感動是什麼時候？','你覺得我們最像哪一種動物？為什麼？','我做的哪一道菜（或買的食物）你最喜歡？','如果可以一起學一樣新東西，你想學什麼？','你小時候的夢想是什麼？','最想跟我一起完成的一件事是什麼？','我哪一個小習慣讓你覺得很可愛？','如果我們有一首主題曲，會是哪首歌？','你最喜歡我們的哪一張合照？','壓力大的時候，你最希望我怎麼陪你？','今年最想一起去旅行的地方是哪裡？','你覺得我最近有什麼改變？','如果要送我一個不花錢的禮物，你會送什麼？','我們第一次約會，你記得最清楚的是什麼？','你心中完美的週末是怎麼過的？','有什麼事情是你一直想跟我說，但還沒說的？（好事喔）','你覺得我們十年後的某一天會在做什麼？','最近一次大笑是因為什麼？','你最想把哪一個回憶再過一次？','如果我們開一間店，會賣什麼？','你覺得我最大的優點是什麼？','下雨天最想跟我一起做什麼？','你最近最想吃的東西是什麼？','如果可以一起養一隻寵物，你想養什麼？','你覺得愛是什麼感覺？用一句話形容。','我們之間有什麼專屬的暗號或口頭禪？','今天有沒有一件讓你開心的小事？','你希望我們每年都一定要做的一件事是什麼？','你最喜歡我穿什麼樣的衣服？','如果明天要一起早起，你想去吃哪一家早餐？','你覺得我們吵架後，最好的和好方式是什麼？','最近有沒有想看的電影或劇？','我們家裡，你最喜歡哪一個角落？','你最想對一年前的自己說什麼？','如果有一天交換身分，你第一件想做的事是什麼？','你覺得什麼時候的我最帥／最美？','說一件你覺得我做得很棒、但我可能沒發現的事。','這個月最想完成的一個小目標是什麼？'];
 function dqText(day){return DQ[((day%DQ.length)+DQ.length)%DQ.length]}
 S.dq={day:null,a:{}};let dqUnsub=null;
-function loadDq(){const day=mdayNo();if(S.dq.day===day&&dqUnsub)return renderDq();if(dqUnsub)dqUnsub();S.dq={day,a:{},q:dqText(day)};
-  dqUnsub=F.onSnapshot(F.doc(fs,'users','__dq'+day),d=>{const v=d.exists()?d.data():{};if(S.dq.day!==day)return;S.dq.a=v.a||{};if(v.q)S.dq.q=v.q;renderDq();if($('#ov').classList.contains('in')&&$('#dqSheet'))dqSheet()},()=>{});renderDq()}
+function loadDq(){const day=mdayNo();if(S.dq.day===day&&dqUnsub)return renderDq();setTimeout(dqStreakLoad,3000);if(dqUnsub)dqUnsub();S.dq={day,a:{},q:dqText(day)};
+  dqUnsub=F.onSnapshot(F.doc(fs,'users','__dq'+day),d=>{const v=d.exists()?d.data():{};if(S.dq.day!==day)return;S.dq.a=v.a||{};if(v.q)S.dq.q=v.q;dqStreakCalc();if($('#ov').classList.contains('in')&&$('#dqSheet'))dqSheet()},()=>{});renderDq()}
+S.dqStreak=0;
+async function dqStreakLoad(){const day=mdayNo();let n=0;
+  for(let d=day-1;d>day-120;d--){try{const s=await F.getDoc(F.doc(fs,'users','__dq'+d));const a=s.exists()?s.data().a||{}:{};const who=Object.values(a).filter(x=>x&&x.t).length;if(who>=2)n++;else break}catch{break}}
+  S.dqStreakPast=n;dqStreakCalc()}
+function dqStreakCalc(){const both=Object.values(S.dq.a||{}).filter(x=>x&&x.t).length>=2;S.dqStreak=(S.dqStreakPast||0)+(both?1:0);renderDq()}
 function dqOther(){return Object.entries(S.dq.a).filter(([u,x])=>u!==S.uid&&x&&x.t).sort((a,b)=>(b[1].ts||0)-(a[1].ts||0))[0]}
 function renderDq(){const el=$('#dqCard');if(!el)return;const mine=S.dq.a[S.uid],o=dqOther();
   const st=mine&&o?'兩個人都回答了，點開看看 💕':mine?'你已經回答了，等另一半回答…':o?`${esc(uName(o[0]))}已經回答了，換你囉！`:'點這裡回答';
-  el.innerHTML=`<button type="button" class="dq" data-dq><small>💬 每日一問</small><b>${esc(S.dq.q||'')}</b><span>${st}</span></button>`}
+  el.innerHTML=`<button type="button" class="dq" data-dq><small>💬 每日一問${S.dqStreak>1?`・🔥 連續 ${S.dqStreak} 天`:''}</small><b>${esc(S.dq.q||'')}</b><span>${st}</span></button>`}
 function dqSheet(){const mine=S.dq.a[S.uid],o=dqOther();
-  openSheet({title:'每日一問',left:'關閉',body:`<div id="dqSheet"></div><p style="font-size:18px;font-weight:600;line-height:1.5;margin:0">${esc(S.dq.q||'')}</p>
+  openSheet({title:'每日一問',left:'關閉',body:`<div id="dqSheet"></div>${S.dqStreak>0?`<p style="color:var(--brand);font-weight:600;margin:0">🔥 你們已經連續 ${S.dqStreak} 天一起回答</p>`:''}<p style="font-size:18px;font-weight:600;line-height:1.5;margin:0">${esc(S.dq.q||'')}</p>
   <div class="dqa"><small>我的回答</small>${mine?`<p>${esc(mine.t)}</p><button type="button" class="hplink" id="dqEdit">修改</button>`:`<textarea id="dqT" maxlength="300" style="min-height:14dvh" placeholder="寫下你的回答…"></textarea><button class="btn" id="dqGo" type="button">送出回答</button>`}</div>
   <div class="dqa"><small>${o?esc(uName(o[0]))+'的回答':'另一半的回答'}</small>${o?(mine?`<p>${esc(o[1].t)}</p>`:'<p style="color:var(--mute)">🔒 你回答之後就能看到</p>'):'<p style="color:var(--mute)">還沒回答</p>'}</div>`});
   $('#dqEdit')?.addEventListener('click',()=>{$('#dqEdit').parentElement.innerHTML=`<small>我的回答</small><textarea id="dqT" maxlength="300" style="min-height:14dvh">${esc(mine.t)}</textarea><button class="btn" id="dqGo" type="button">更新回答</button>`;bindDq()});bindDq()}
@@ -2151,7 +2185,7 @@ function pushOthers(room,body,urgent){try{
 }catch{}}
 /* 正在看 App 的時候不發推播（避免重複），每 15 秒回報一次「我在線上」 */
 function beat(on){if(!started||!S.uid)return;F.setDoc(F.doc(fs,'users',S.uid),{act:on?Date.now():0},{merge:true}).catch(()=>{})}
-setInterval(()=>{if(!document.hidden)beat(true)},15000);
+setInterval(()=>{if(!document.hidden)beat(true)},30000);
 document.addEventListener('visibilitychange',()=>beat(!document.hidden));
 addEventListener('pagehide',()=>beat(false));
 navigator.serviceWorker?.addEventListener('message',e=>{const u=e.data?.open;if(u)openFromUrl(u)});
@@ -2162,8 +2196,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案，也<b>不能傳影片</b>。免費空間 1GB，大約可以存 1,500 張。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.08g';
+const APP_VER='2026.12.08h';
 const CHANGES=[
+  ['2026.12.08h',['💗 傳想你會顯示「今天想你第 N 次」，對方看到後會出現「對方收到了 ♥」','🔥 每日一問顯示「連續 N 天一起回答」','⚡ 聊天室只更新有變動的訊息，比較順、比較省電；「正在輸入」和線上狀態的回報次數減半，比較省免費額度','💻 電腦版：寬畫面變成左邊聊天列表、右邊對話；Enter 送出、Shift＋Enter 換行、Ctrl＋F 搜尋、Esc 關閉','🧾 「我的」最下面顯示 App 和 AI 中繼站的版本，有檔案沒更新會提醒']],
   ['2026.12.08g',['⚙️ 「我的」頁面分組整理，名稱改成看得懂的白話','🔑 新增說明：小窩鑰匙、App 密碼、Face ID 三個鎖有什麼不同','🔍 聊天室上方的圖示加上文字（搜尋、通話、視訊、更多），按視訊會先確認，避免按錯','🔤 字體大小改成整個 App 一起放大']],
   ['2026.12.08f',['🏠 首頁變簡潔：聊天室移到上面，早安圖、行事曆、每日一問、回憶變成可以左右滑的小卡片','📷 照片按鈕回到輸入框，傳照片只要一步','👆 長按訊息的選單變短：常用的在第一層，其他在「更多…」','➕ 「＋」選單照常用程度重新排列','📒 「記到記事本」提示只出現在最新的一則相關訊息']],
   ['2026.12.08e',['📞 通話新增「擴音／聽筒」切換：語音通話預設用聽筒，視訊預設擴音（需要 iOS 18 以上）','⌄ 通話可以「縮小」，一邊通話一邊用 App，右上角小視窗點一下就回到通話','🎥 沒有相機也能接視訊：只傳聲音，對方的畫面照樣看得到','🔁 切回 App 時自動把通話聲音接回來','📱 新增「改用 FaceTime」：需要切到其他 App 長時間通話時使用（我的 → FaceTime 帳號）']],
@@ -2195,6 +2230,8 @@ const HELP=[
   ['⭐','貼圖',`<ul><li>輸入框左邊的笑臉打開貼圖，下面有四組：🕘 最近使用、● 圓圓小人、♥ 小丸、★ 我的貼圖。</li><li><b>做自己的貼圖：</b>★ →「＋ 新增」→ 用照片做（圓形、圓角方形、去白底），或輸入描述請 AI 畫（黃色圓臉風格）。</li><li>做好的貼圖兩個人都能用。</li></ul>`],
   ['☀️','早安圖',`<ul><li>聊天列表上方每天有一張早安圖，點開可以<b>傳給對方</b>或<b>存到手機</b>。</li><li><b>🎨 用 ChatGPT 畫：</b>寫下想要的畫面 → 按「複製並打開 ChatGPT」→ 在 ChatGPT 送出（輸入框是空的就長按「貼上」）。</li><li>畫好後長按圖片「儲存到照片」，回到愛情小窩按<b>「📷 上傳早安圖」</b>選這張，會自動加上「早安＋日期＋問候語」。</li><li><b>🎨 喜好：</b>寫下你們喜歡的風格，用 ChatGPT 畫時會自動帶入。還沒上傳時，免費 AI 會先自動畫一張。</li></ul>`],
   ['🤖','AI 功能',`<ul><li><b>設定：</b>我的 → AI 設定（可以選中英對照方式、開關語氣提醒）。</li><li><b>中英對照：</b>可選「每則自動翻譯」或「只翻譯我點的」（長按訊息 → 翻譯）。點英文可以聽發音 🔊。</li><li><b>@AI 小助手：</b>訊息開頭打「@AI」再打問題，或「＋ → 問小窩 AI」。</li><li><b>AI 建議回覆：</b>長按對方的訊息 →「🤖 AI 建議回覆」。</li><li><b>語音轉文字：</b>語音訊息旁按「轉文字」。</li><li><b>未讀摘要：</b>有 5 則以上未讀時，聊天室下方會出現「🤖 幫我整理」。</li><li><b>語氣提醒：</b>訊息可能太衝時，送出前 AI 會建議比較溫和的說法，可以選用或照原本送出。</li><li><b>問 AI 找紀錄、自動記事、AI 畫貼圖：</b>請看上面「搜尋」「記事本」「貼圖」。</li></ul>`],
+  ['💻','用電腦開',`<ul><li>用電腦的 Edge 或 Chrome 打開網址，網址列右邊可以「安裝」成電腦 App。</li><li>畫面夠寬時會變成<b>左邊聊天列表、右邊對話</b>。</li><li>鍵盤：<b>Enter</b> 送出、<b>Shift＋Enter</b> 換行、<b>Ctrl＋F</b> 搜尋、<b>Esc</b> 關閉視窗。</li></ul>`],
+  ['🧾','版本檢查',`<ul><li>「我的」最下面會顯示 App 版本和 AI 中繼站版本。</li><li>如果出現紅字「AI 中繼站還是舊版」，代表 Cloudflare 的 worker.js 還沒換新，請貼上最新的 worker.js。</li></ul>`],
   ['✨','全螢幕特效設定',`<ul><li>我的 → 全螢幕特效：可選「1 小時一次」（預設）、「每次都播」、「關閉」。</li><li>「想你」不受影響，一定會播。</li></ul>`],
 ];
 function helpSheet(){
