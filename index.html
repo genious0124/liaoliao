@@ -281,7 +281,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 <section class="screen hide" id="sLock"><div class="lk"><div id="lkIn">
   <img src="icon-180.png" alt="" style="width:72px;height:72px;border-radius:17px">
   <h1 id="lkTitle">輸入密碼</h1><p id="lkSub"></p>
-  <button class="lkface hide" id="lkFace" type="button" aria-label="使用 Face ID 解鎖"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V12a6 6 0 0 1 6-6h8M44 6h8a6 6 0 0 1 6 6v8M58 44v8a6 6 0 0 1-6 6h-8M20 58h-8a6 6 0 0 1-6-6v-8"/><path d="M22 24v5M42 24v5M32 24v12l-3 2M24 44c5 4 11 4 16 0"/></svg><span>點這裡使用 Face ID</span></button>
+  <button class="lkface hide" id="lkFace" type="button" aria-label="使用 Face ID 解鎖"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V12a6 6 0 0 1 6-6h8M44 6h8a6 6 0 0 1 6 6v8M58 44v8a6 6 0 0 1-6 6h-8M20 58h-8a6 6 0 0 1-6-6v-8"/><path d="M22 24v5M42 24v5M32 24v12l-3 2M24 44c5 4 11 4 16 0"/></svg><span>點一下畫面解鎖</span></button>
   <div class="dots" id="lkDots"></div>
   <div class="pad" id="lkPad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="nk" id="lkCancel">取消</button><button data-k="0">0</button><button class="nk" data-k="del">刪除</button></div>
 </div></div></section>
@@ -884,26 +884,26 @@ async function fidVerify(){
 }
 let faceFails=0;
 function faceMode(on){$('#lkFace').classList.toggle('hide',!on);$('#lkDots').classList.toggle('hide',on);$('#lkPad').classList.toggle('hide',on)}
+let faceBusy=false;
 async function tryFace(auto){
-  if(lockMode!=='unlock'||!fidGet())return;const t0=performance.now();
+  if(lockMode!=='unlock'||!fidGet()||faceBusy)return;const t0=performance.now();faceBusy=true;
   try{if(await fidVerify()){faceFails=0;lockDone(true)}}
   catch(e){
     if(auto&&performance.now()-t0<600){$('#lkSub').textContent='點下面的圖示，用 Face ID 解鎖';return}
     faceFails++;navigator.vibrate?.(60);
     if(faceFails>=2){faceMode(false);$('#lkTitle').textContent='輸入密碼';$('#lkSub').textContent='Face ID 兩次沒有通過，請改用密碼';const cb=$('#lkCancel');cb.innerHTML='<span style="font-size:26px">🙂</span><small style="display:block;font-size:11px">Face ID</small>';cb.dataset.face='1';cb.style.visibility='visible'}
-    else $('#lkSub').textContent='Face ID 沒有通過，再點一次圖示重試';
-  }
+    else $('#lkSub').textContent='Face ID 沒有通過，再點一下畫面重試';
+  }finally{faceBusy=false}
 }
 function askCode(mode,len){
   lockMode=mode;lockFirst='';if(len)newLen=len;
   const face=mode==='unlock'&&!!fidGet();faceFails=0;
   const cb=$('#lkCancel');cb.style.visibility=mode==='unlock'?'hidden':'visible';cb.innerHTML='取消';cb.dataset.face='';
-  lockUI(face?'使用 Face ID 解鎖':mode==='new'?'設定新密碼':'輸入密碼',face?'':mode==='new'?`請輸入 ${newLen} 位數字`:mode==='verify'?'請先輸入目前的密碼':'');
+  lockUI(face?'愛情小窩已上鎖':mode==='new'?'設定新密碼':'輸入密碼',face?'點一下畫面，用 Face ID 解鎖':mode==='new'?`請輸入 ${newLen} 位數字`:mode==='verify'?'請先輸入目前的密碼':'');
   faceMode(face);
-  if(face)setTimeout(()=>tryFace(true),350);
   return new Promise(r=>lockResolve=r);
 }
-function lockDone(ok){$('#sLock').classList.add('hide');const r=lockResolve;lockResolve=null;if(r)r(ok);if(ok)markRead()}
+function lockDone(ok){$('#sLock').classList.add('hide');if(ok)stamp();const r=lockResolve;lockResolve=null;if(r)r(ok);if(ok)markRead()}
 function shake(msg){const d=$('#lkDots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');$('#lkSub').textContent=msg;lockBuf='';setTimeout(dots,350)}
 let busy=false;
 async function lockKey(k){
@@ -921,11 +921,17 @@ async function lockKey(k){
 }
 $('#lkPad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)lockKey(b.dataset.k)});
 $('#lkCancel').onclick=()=>{if($('#lkCancel').dataset.face)tryFace(false);else lockDone(false)};
-$('#lkFace').onclick=()=>tryFace(false);
+/* 點畫面任何地方 → 直接 Face ID（有點擊，iPhone 就不會先跳「使用通行密鑰」視窗） */
+$('#sLock').addEventListener('click',e=>{if($('#lkFace').classList.contains('hide')||e.target.closest('#lkPad,#lkCancel'))return;tryFace(false)});
+/* 離開 3 分鐘內回來免解鎖 */
+const GRACE=3*60*1000;
+function stamp(){try{localStorage.setItem('lk-last',String(Date.now()))}catch{}}
+function inGrace(){try{const t=+localStorage.getItem('lk-last')||0;return t&&Date.now()-t<GRACE}catch{return false}}
+addEventListener('pagehide',()=>{if(started&&!lockResolve)stamp()});
 document.addEventListener('keydown',e=>{if($('#sLock').classList.contains('hide'))return;if(/^\d$/.test(e.key))lockKey(e.key);else if(e.key==='Backspace')lockKey('del')});
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){hiddenAt=Date.now();return}
-  if(lockHash&&started&&!lockResolve&&hiddenAt&&Date.now()-hiddenAt>60000)askCode('unlock');
+  if(document.hidden){hiddenAt=Date.now();if(started&&!lockResolve)stamp();return}
+  if(lockHash&&started&&!lockResolve&&hiddenAt&&!inGrace())askCode('unlock');
   markRead();
 });
 function pickLen(){return new Promise(res=>{openSheet({title:'密碼長度',left:'取消',body:`<button class="del" style="color:var(--ink)" data-len="4" type="button">4 位數密碼</button><button class="del" style="color:var(--ink)" data-len="6" type="button">6 位數密碼（更安全）</button>`});
@@ -1446,7 +1452,7 @@ function enterApp(){
     /* 每支手機一個固定的身分代碼，存在這台裝置上 */
     S.uid=loadUid();
     try{const l=await store.getDoc(store.doc(fs,'users',LOCK_ID));if(l.exists()){lockHash=l.data().hash||null;lockLen=l.data().len===6?6:4}}catch{}
-    if(lockHash){clearTimeout(slow);await askCode('unlock')}
+    if(lockHash&&!inGrace()){clearTimeout(slow);await askCode('unlock')}
     try{clearTimeout(slow);if(S.uid){const d=await store.getDoc(store.doc(fs,'users',S.uid));if(d.exists()&&d.data().name){S.me=d.data();enterApp();return}}await showOnboard()}
     catch(e){clearTimeout(slow);console.error(e);$('#loadMsg').textContent='無法讀取資料，請檢查網路後重新開啟。'}
   }catch(e){clearTimeout(slow);console.error(e);$('#loadMsg').textContent='無法載入，請檢查網路後重新開啟。'}
