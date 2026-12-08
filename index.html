@@ -269,6 +269,9 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #lkPad.pad{height:auto;--k:min(78px,9.2vh,21vw);display:grid;grid-template-columns:repeat(3,var(--k));gap:clamp(8px,1.8dvh,16px) clamp(18px,6vw,26px)}
 #lkPad button{width:var(--k);height:var(--k);border-radius:50%;background:var(--fill);font-size:calc(var(--k)*.4)}
 #lkPad button:active{background:var(--sep)}
+.lkface{display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--brand);margin:clamp(10px,4vh,40px) 0;font-size:15px;font-weight:600}
+.lkface svg{width:clamp(84px,14vh,120px);height:auto}
+.lkface:active{opacity:.6}
 #lkPad .nk{background:none;font-size:17px;color:var(--brand)}
 .rd{color:#ff2d55;font-weight:600;font-size:11px;animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes pop{0%{transform:scale(.2);opacity:0}100%{transform:none;opacity:1}}
@@ -278,6 +281,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 <section class="screen hide" id="sLock"><div class="lk"><div id="lkIn">
   <img src="icon-180.png" alt="" style="width:72px;height:72px;border-radius:17px">
   <h1 id="lkTitle">輸入密碼</h1><p id="lkSub"></p>
+  <button class="lkface hide" id="lkFace" type="button" aria-label="使用 Face ID 解鎖"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V12a6 6 0 0 1 6-6h8M44 6h8a6 6 0 0 1 6 6v8M58 44v8a6 6 0 0 1-6 6h-8M20 58h-8a6 6 0 0 1-6-6v-8"/><path d="M22 24v5M42 24v5M32 24v12l-3 2M24 44c5 4 11 4 16 0"/></svg><span>點這裡使用 Face ID</span></button>
   <div class="dots" id="lkDots"></div>
   <div class="pad" id="lkPad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="nk" id="lkCancel">取消</button><button data-k="0">0</button><button class="nk" data-k="del">刪除</button></div>
 </div></div></section>
@@ -878,13 +882,25 @@ async function fidVerify(){
   await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64u(id)}],userVerification:'required',timeout:60000}});
   return true;
 }
-async function tryFace(){if(lockMode!=='unlock'||!fidGet())return;try{if(await fidVerify())lockDone(true)}catch(e){$('#lkSub').textContent=e?.name==='NotAllowedError'?'按左下角的 Face ID 再試一次，或輸入密碼':'Face ID 無法使用，請輸入密碼'}}
+let faceFails=0;
+function faceMode(on){$('#lkFace').classList.toggle('hide',!on);$('#lkDots').classList.toggle('hide',on);$('#lkPad').classList.toggle('hide',on)}
+async function tryFace(auto){
+  if(lockMode!=='unlock'||!fidGet())return;const t0=performance.now();
+  try{if(await fidVerify()){faceFails=0;lockDone(true)}}
+  catch(e){
+    if(auto&&performance.now()-t0<600){$('#lkSub').textContent='點下面的圖示，用 Face ID 解鎖';return}
+    faceFails++;navigator.vibrate?.(60);
+    if(faceFails>=2){faceMode(false);$('#lkTitle').textContent='輸入密碼';$('#lkSub').textContent='Face ID 兩次沒有通過，請改用密碼';const cb=$('#lkCancel');cb.innerHTML='<span style="font-size:26px">🙂</span><small style="display:block;font-size:11px">Face ID</small>';cb.dataset.face='1';cb.style.visibility='visible'}
+    else $('#lkSub').textContent='Face ID 沒有通過，再點一次圖示重試';
+  }
+}
 function askCode(mode,len){
   lockMode=mode;lockFirst='';if(len)newLen=len;
-  const face=mode==='unlock'&&!!fidGet();
-  const cb=$('#lkCancel');cb.style.visibility=mode==='unlock'&&!face?'hidden':'visible';cb.innerHTML=face?'<span style="font-size:30px">🙂</span><small style="display:block;font-size:11px">Face ID</small>':'取消';cb.dataset.face=face?'1':'';
-  lockUI(mode==='new'?'設定新密碼':'輸入密碼',mode==='new'?`請輸入 ${newLen} 位數字`:mode==='verify'?'請先輸入目前的密碼':'');
-  if(face)setTimeout(tryFace,350);
+  const face=mode==='unlock'&&!!fidGet();faceFails=0;
+  const cb=$('#lkCancel');cb.style.visibility=mode==='unlock'?'hidden':'visible';cb.innerHTML='取消';cb.dataset.face='';
+  lockUI(face?'使用 Face ID 解鎖':mode==='new'?'設定新密碼':'輸入密碼',face?'':mode==='new'?`請輸入 ${newLen} 位數字`:mode==='verify'?'請先輸入目前的密碼':'');
+  faceMode(face);
+  if(face)setTimeout(()=>tryFace(true),350);
   return new Promise(r=>lockResolve=r);
 }
 function lockDone(ok){$('#sLock').classList.add('hide');const r=lockResolve;lockResolve=null;if(r)r(ok);if(ok)markRead()}
@@ -904,7 +920,8 @@ async function lockKey(k){
   }catch(e){fail(e);lockDone(false)}finally{busy=false}
 }
 $('#lkPad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)lockKey(b.dataset.k)});
-$('#lkCancel').onclick=()=>{if($('#lkCancel').dataset.face)tryFace();else lockDone(false)};
+$('#lkCancel').onclick=()=>{if($('#lkCancel').dataset.face)tryFace(false);else lockDone(false)};
+$('#lkFace').onclick=()=>tryFace(false);
 document.addEventListener('keydown',e=>{if($('#sLock').classList.contains('hide'))return;if(/^\d$/.test(e.key))lockKey(e.key);else if(e.key==='Backspace')lockKey('del')});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){hiddenAt=Date.now();return}
