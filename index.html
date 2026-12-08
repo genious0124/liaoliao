@@ -453,6 +453,9 @@ div.bub.voice{display:block}.vrow{display:flex;align-items:center;gap:8px}.sttb{
 #vLocal{position:absolute;right:14px;top:calc(14px + var(--sat));width:100px;height:140px;object-fit:cover;border-radius:12px;z-index:2;background:#333;transform:scaleX(-1)}
 .callinfo{position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:40px}
 .callinfo .av{width:110px;height:110px;font-size:44px}
+#sCall.ringing .callinfo .av{animation:rgshake 1.1s ease-in-out infinite;box-shadow:0 0 0 0 rgba(255,79,139,.6)}#sCall.ringing #cAcc{animation:rgpulse 1.1s ease-out infinite}
+@keyframes rgshake{0%,100%{transform:rotate(0) scale(1)}10%{transform:rotate(-8deg) scale(1.05)}20%{transform:rotate(8deg) scale(1.05)}30%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}50%{transform:rotate(0) scale(1);box-shadow:0 0 0 22px rgba(255,79,139,0)}}
+@keyframes rgpulse{0%{box-shadow:0 0 0 0 rgba(52,199,89,.7)}100%{box-shadow:0 0 0 22px rgba(52,199,89,0)}}
 .callinfo h2{margin:6px 0 0;font-size:28px}.callinfo p{margin:0;opacity:.8}
 .callbtns{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:18px 22px;max-width:340px}
 .callbtns button{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.2);position:relative}.callbtns button small{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap;opacity:.85}.callbtns button.on{background:#fff;color:#1a0d14}.callbtns button.off::before{content:'✕';position:absolute;right:-4px;top:-4px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:900;color:#fff;background:radial-gradient(circle at 35% 30%,#ff8a80 0%,#ff3b30 45%,#b3140b 100%);box-shadow:0 3px 0 #7a0c05,0 5px 10px rgba(0,0,0,.45),inset 0 -2px 3px rgba(0,0,0,.25),inset 0 2px 3px rgba(255,255,255,.45);text-shadow:0 1px 1px rgba(0,0,0,.4);z-index:2}.callbtns button.off{background:rgba(255,255,255,.12)}
@@ -1253,7 +1256,7 @@ function callUI(state){const c=call;if(!c)return;
   $('#sCall').classList.remove('hide');$('#callAv').innerHTML=av(c.peer||'');$('#callName').textContent=c.peer?uName(c.peer):(curRoom()?.name||'');$('#callState').textContent=state;
   const live=state==='live';$('#cAcc').classList.toggle('hide',c.role!=='callee'||c.answered);$('#cMute').classList.toggle('hide',!c.ls);$('#cCam').classList.toggle('hide',!(c.ls&&c.video));$('#cFlip').classList.toggle('hide',!(c.ls&&c.video));
   const rv=c.video&&live&&c.rv;$('#vRemote').classList.toggle('hide',!rv);$('#vLocal').classList.toggle('hide',!(c.video&&c.ls?.getVideoTracks().length));
-  $('.callinfo').style.visibility=rv?'hidden':'visible';$('#cSpk').classList.toggle('hide',!c.ls);$('#cSpk').classList.toggle('on',!!c.spk);$('#cSpk').classList.toggle('off',!c.spk);$('#cFt').classList.toggle('hide',!ftOf(c.peer));$('#cCam').classList.toggle('hide',!(c.ls&&c.ls.getVideoTracks().length));$('#cFlip').classList.toggle('hide',!(c.ls&&c.ls.getVideoTracks().length));
+  $('.callinfo').style.visibility=rv?'hidden':'visible';$('#cSpk').classList.toggle('hide',!c.ls);$('#sCall').classList.toggle('ringing',c.role==='callee'&&!c.answered&&!live);$('#cSpk').classList.toggle('on',!!c.spk);$('#cSpk').classList.toggle('off',!c.spk);$('#cFt').classList.toggle('hide',!ftOf(c.peer));$('#cCam').classList.toggle('hide',!(c.ls&&c.ls.getVideoTracks().length));$('#cFlip').classList.toggle('hide',!(c.ls&&c.ls.getVideoTracks().length));
   if(c.min)pillUI();
   if(live&&!c.tick){c.tick=setInterval(()=>{if(call&&call.t0){$('#callState').textContent=fmtDur((Date.now()-call.t0)/1000);if(call.min)$('#pTime').textContent=fmtDur((Date.now()-call.t0)/1000)}},500);$('#callState').textContent='0:00'}
   if(c.min)$('#sCall').classList.add('hide');
@@ -1287,24 +1290,38 @@ async function startCall(video){
   pc.onicecandidate=e=>{if(e.candidate)F.addDoc(F.collection(fs,'rooms',room,'calls',c.id,'a'),e.candidate.toJSON()).catch(()=>{})};
   const off=await pc.createOffer();await pc.setLocalDescription(off);
   await F.setDoc(ref,{from:S.uid,video,status:'ringing',ts:Date.now(),offer:{type:off.type,sdp:off.sdp}});
-  callUI('等待對方接聽…');
+  callUI('等待對方接聽…');ringStart('out');
+  pushSend(subsFor({force:true}),{title:`📞 ${S.me?.name||'另一半'}${video?'視訊':'語音'}來電`,body:'點這裡打開愛情小窩接聽',tag:'call-'+room,url:'./?room='+encodeURIComponent(room),urgent:true});
   c.unsub.push(F.onSnapshot(ref,async s=>{const d=s.data?.();if(!call||call!==c)return;
     if(!d){endCall(false,true);return}
-    if(d.answer&&!c.gotAnswer){c.gotAnswer=true;try{await pc.setRemoteDescription(d.answer);callUI('連線中…')}catch{}}
+    if(d.answer&&!c.gotAnswer){c.gotAnswer=true;ringStop();try{await pc.setRemoteDescription(d.answer);callUI('連線中…')}catch{}}
     if(d.status==='declined'){toast('對方現在不方便接聽');endCall(false,true)}
     if(d.status==='ended')endCall(false,true)},()=>{}));
   c.unsub.push(F.onSnapshot(F.collection(fs,'rooms',room,'calls',c.id,'b'),s=>s.docChanges().forEach(ch=>{if(ch.type==='added')pc.addIceCandidate(ch.doc.data()).catch(()=>{})}),()=>{}));
   c.ring=setTimeout(()=>{if(call===c&&!c.t0){toast('對方沒有接聽');endCall(true)}},45000);
 }
+/* ---------- 來電鈴聲（iPhone 要先在 App 裡點過一下，網頁才能出聲） ---------- */
+let AC=null,ringT=null,vibT=null;
+function acUnlock(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch{}}
+document.addEventListener('pointerdown',acUnlock,{capture:true});document.addEventListener('keydown',acUnlock,{capture:true});
+function ringStart(kind){ringStop();
+  if(kind==='in'){navigator.vibrate?.([500,300,500,300,500]);vibT=setInterval(()=>navigator.vibrate?.([500,300,500]),2200)}
+  if(!AC)return;try{AC.resume?.()}catch{}
+  const IN=[[784,0,.16],[988,.18,.16],[1175,.36,.16],[988,.54,.16],[1319,.72,.45]],OUT=[[440,0,1.1]],pat=kind==='in'?IN:OUT,vol=kind==='in'?.32:.06;
+  const play=()=>{try{const t=AC.currentTime+.03;for(const [f,o,d] of pat){const os=AC.createOscillator(),os2=AC.createOscillator(),g=AC.createGain();os.type='sine';os2.type='triangle';os.frequency.value=f;os2.frequency.value=f*2;
+      g.gain.setValueAtTime(0,t+o);g.gain.linearRampToValueAtTime(vol,t+o+.015);g.gain.exponentialRampToValueAtTime(.0008,t+o+d);
+      const g2=AC.createGain();g2.gain.value=.18;os.connect(g);os2.connect(g2);g2.connect(g);g.connect(AC.destination);os.start(t+o);os2.start(t+o);os.stop(t+o+d+.05);os2.stop(t+o+d+.05)}}catch{}};
+  play();ringT=setInterval(play,kind==='in'?2200:3200)}
+function ringStop(){clearInterval(ringT);ringT=null;clearInterval(vibT);vibT=null;try{navigator.vibrate?.(0)}catch{}}
 function incoming(room,id,d){
   call={room,id,ref:F.doc(fs,'rooms',room,'calls',id),video:!!d.video,role:'callee',peer:d.from,offer:d.offer,unsub:[],spk:true};
-  callUI((d.video?'視訊':'語音')+'來電…');navigator.vibrate?.([300,200,300,200,300]);
+  callUI((d.video?'視訊':'語音')+'來電…');ringStart('in');
   const c=call;
   c.unsub.push(F.onSnapshot(c.ref,s=>{const x=s.data?.();if(call!==c)return;if(!x||x.status==='ended'||x.status==='missed'){if(!c.t0)toast('對方已掛斷');endCall(false,true)}},()=>{}));
   c.ring=setTimeout(()=>{if(call===c&&!c.answered)endCall(false,true)},45000);
 }
 async function acceptCall(){
-  const c=call;if(!c||c.role!=='callee'||c.answered)return;c.answered=true;callUI('連線中…');
+  const c=call;if(!c||c.role!=='callee'||c.answered)return;c.answered=true;ringStop();callUI('連線中…');
   try{c.ls=await getMedia(c.video)}catch{toast('請允許 App 使用麥克風'+(c.video?'和相機':''));declineCall();return}
   const pc=wirePC(c,true);
   pc.onicecandidate=e=>{if(e.candidate)F.addDoc(F.collection(fs,'rooms',c.room,'calls',c.id,'b'),e.candidate.toJSON()).catch(()=>{})};
@@ -1315,7 +1332,7 @@ async function acceptCall(){
 }
 function declineCall(){const c=call;if(!c)return;S.declined.add(c.id);F.updateDoc(c.ref,{status:'declined'}).catch(()=>{});endCall(false,true)}
 async function endCall(tellOther,remote){
-  const c=call;if(!c)return;call=null;
+  ringStop();const c=call;if(!c)return;call=null;
   clearTimeout(c.ring);clearInterval(c.tick);c.unsub.forEach(u=>{try{u()}catch{}});
   try{c.pc?.close()}catch{}c.ls?.getTracks().forEach(t=>t.stop());
   $('#vRemote').srcObject=null;$('#vRemote').muted=false;$('#aRemote').srcObject=null;$('#vLocal').srcObject=null;$('#pVid').srcObject=null;$('#sCall').classList.add('hide');$('#cPill').classList.add('hide');
@@ -1325,6 +1342,7 @@ async function endCall(tellOther,remote){
   if(c.ref&&c.role==='caller'){
     const dur=c.t0?Math.round((Date.now()-c.t0)/1000):0,ts=Date.now();
     F.addDoc(F.collection(fs,'rooms',c.room,'msgs'),{uid:S.uid,ts,type:'call',video:c.video,dur,missed:!c.t0}).catch(()=>{});if(dur>0)statAdd('callsec',Math.round(dur));
+    if(!c.t0)pushSend(subsFor({force:true}),{title:`📵 ${S.me?.name||'另一半'}的未接來電`,body:(c.video?'視訊':'語音')+'通話，打開愛情小窩回撥',tag:'call-'+c.room,url:'./?room='+encodeURIComponent(c.room)});
     F.updateDoc(F.doc(fs,'rooms',c.room),{lastText:c.t0?(c.video?'［視訊通話］':'［語音通話］'):'［未接來電］',lastTs:ts}).catch(()=>{});
     if(remote||tellOther)setTimeout(()=>F.deleteDoc(c.ref).catch(()=>{}),4000);
   }
@@ -2331,8 +2349,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案，也<b>不能傳影片</b>。免費空間 1GB，大約可以存 1,500 張。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.08m';
+const APP_VER='2026.12.08n';
 const CHANGES=[
+  ['2026.12.08n',['🔔 來電鈴聲：App 開著時會響鈴，頭像會搖晃、接聽鍵會閃；打的一方會聽到等待接通的嘟聲','📳 App 關著或在背景時，來電會跳推播通知，iPhone 會照系統設定響鈴和震動；沒接到會再通知「未接來電」']],
   ['2026.12.08m',['🧭 即時位置改成卡通地圖：顏色更鮮豔、有飄動的雲朵，位置標記變成一個在跑步的小人，會面向移動的方向']],
   ['2026.12.08l',['🗗 通話縮小後的小視窗可以用手指拖到任何位置，下次縮小會停在同一個地方']],
   ['2026.12.08k',['📱 聽筒改用 iPhone 新的方式切換：通話一開始是擴音，按一下「擴音」按鈕就切到聽筒（需要 iOS 18.4 以上）','📆 行事曆備註可以換行，儲存後也照原本的換行顯示']],
@@ -2361,7 +2380,7 @@ const HELP=[
   ['➕','更多功能（輸入框左邊的 ＋）',`<ul><li><b>📷 照片／影片：</b>一次最多 10 個（傳影片要先開啟照片儲存空間）。</li><li><b>📸 拍照：</b>直接開相機拍了就傳。</li><li><b>💗 傳送想你、📍 我的位置</b></li><li><b>⏰ 預約訊息：</b>寫好訊息、選時間，時間到才會出現在對方的聊天室；長按可以取消預約。</li><li><b>🤖 問小窩 AI、🔎 搜尋對話、💬 每日一問、📆 行事曆</b></li><li><b>🧭 即時位置：</b>選 15 分鐘～1 小時，對方會在卡通地圖上看到一個跑步的小人代表你，會面向移動的方向（App 開著時才會更新位置）。</li><li><b>🖌️ 塗鴉照片：</b>選一張照片，畫畫、加字再傳。相簿裡的照片也可以按「✏️ 塗鴉」。</li><li><b>⏰ 預約訊息</b>到時間會推播給對方（需要開啟預約推播，見「行事曆」說明）。</li></ul>`],
   ['👆','訊息操作',`<ul><li><b>回覆：</b>把訊息<b>往左滑</b>。</li><li><b>長按訊息：</b>第一層是表情回應、回覆、複製、編輯、收回；按「<b>更多…</b>」還有設為公告、加入記事本、記到記事本（AI 整理）、📆 加到行事曆、翻譯、AI 建議回覆、☑️ 多選、收回（自己的）。</li><li><b>☑️ 多選：</b>長按 →「多選」，再點其他訊息，下方可以一次<b>轉傳</b>（到其他聊天室或 LINE 等 App）、加入記事本、收回自己的訊息。</li><li><b>公告：</b>設為公告的訊息會固定在聊天室最上面。</li></ul>`],
   ['🔎','搜尋',`<ul><li>聊天室右上的放大鏡，或「＋ → 搜尋對話」。</li><li>會搜尋<b>全部的聊天紀錄</b>，比較早的訊息點了會顯示前後的對話。</li><li>想不起關鍵字時，按最上面的「🤖 問 AI」，用一句話問，例如「上次說要去哪家餐廳？」</li></ul>`],
-  ['📞','語音／視訊通話',`<ul><li>聊天室右上的「通話」或「視訊」。按視訊會先問一次，避免不小心開鏡頭。兩個人都要打開 App，對方會看到來電畫面。</li><li><b>通話中：</b>可以 🔊 擴音／聽筒切換、靜音、關鏡頭、🔄 切換前後鏡頭。iPhone 規定通話一開始一定是擴音，按一下「擴音」按鈕就會切到聽筒（按鈕出現紅色 ✕），需要 iOS 18.4 以上。</li><li><b>⌄ 縮小：</b>左上角「縮小」可以一邊通話一邊用 App（傳訊息、看照片），小視窗可以<b>用手指拖到任何位置</b>，點一下就回到通話畫面。</li><li><b>沒有相機：</b>一樣可以接視訊，只會傳聲音，你還是看得到對方的畫面。</li><li><b>⚠️ 切到其他 App：</b>iPhone 對網頁 App 的限制是，離開愛情小窩後通話的麥克風和聲音會被系統暫停，回到愛情小窩才會恢復。要一邊用其他 App 一邊長時間通話，請用「改用 FaceTime」（兩個人都要先到「我的 → FaceTime 帳號」填好電話或 Apple ID）。</li><li><b>通話紀錄：</b>聊天室右上 ⋯ →「📞 通話紀錄」，也可以從這裡回撥。</li><li><b>4G 接不通？</b>到 Cloudflare 開啟 TURN 轉接（免費）：<ol><li>Cloudflare 左邊選單找「Realtime」（或 Calls）→「TURN Server」→ 建立，名稱填 love-call。</li><li>畫面會顯示 <b>Turn Token ID</b> 和 <b>API Token</b>（API Token 只顯示一次，先複製起來）。</li><li>到 Workers & Pages → love-ai → 設定 → 變數和密碼 → 新增，類型選「密碼」：名稱 <b>TURN_KEY_ID</b> 貼 Token ID；再新增一個 <b>TURN_KEY_TOKEN</b> 貼 API Token → 部署。</li><li>打開 love-ai 網址加上 <b>?diag=1</b>，看到「✅ TURN 連線憑證」就完成了。</li></ol></li></ul>`],
+  ['📞','語音／視訊通話',`<ul><li>聊天室右上的「通話」或「視訊」。按視訊會先問一次，避免不小心開鏡頭。兩個人都要打開 App，對方會看到來電畫面。</li><li><b>來電：</b>App 開著時會響鈴（iPhone 要先在 App 裡點過一下畫面才能出聲，解鎖時點一下就算）；App 關著或在背景時會跳推播通知，iPhone 照系統設定響鈴、震動。iPhone 的網頁 App 不能自己控制震動，震動是由推播通知帶出來的。</li><li><b>通話中：</b>可以 🔊 擴音／聽筒切換、靜音、關鏡頭、🔄 切換前後鏡頭。iPhone 規定通話一開始一定是擴音，按一下「擴音」按鈕就會切到聽筒（按鈕出現紅色 ✕），需要 iOS 18.4 以上。</li><li><b>⌄ 縮小：</b>左上角「縮小」可以一邊通話一邊用 App（傳訊息、看照片），小視窗可以<b>用手指拖到任何位置</b>，點一下就回到通話畫面。</li><li><b>沒有相機：</b>一樣可以接視訊，只會傳聲音，你還是看得到對方的畫面。</li><li><b>⚠️ 切到其他 App：</b>iPhone 對網頁 App 的限制是，離開愛情小窩後通話的麥克風和聲音會被系統暫停，回到愛情小窩才會恢復。要一邊用其他 App 一邊長時間通話，請用「改用 FaceTime」（兩個人都要先到「我的 → FaceTime 帳號」填好電話或 Apple ID）。</li><li><b>通話紀錄：</b>聊天室右上 ⋯ →「📞 通話紀錄」，也可以從這裡回撥。</li><li><b>4G 接不通？</b>到 Cloudflare 開啟 TURN 轉接（免費）：<ol><li>Cloudflare 左邊選單找「Realtime」（或 Calls）→「TURN Server」→ 建立，名稱填 love-call。</li><li>畫面會顯示 <b>Turn Token ID</b> 和 <b>API Token</b>（API Token 只顯示一次，先複製起來）。</li><li>到 Workers & Pages → love-ai → 設定 → 變數和密碼 → 新增，類型選「密碼」：名稱 <b>TURN_KEY_ID</b> 貼 Token ID；再新增一個 <b>TURN_KEY_TOKEN</b> 貼 API Token → 部署。</li><li>打開 love-ai 網址加上 <b>?diag=1</b>，看到「✅ TURN 連線憑證」就完成了。</li></ol></li></ul>`],
   ['🖼️','照片與影片',`<ul><li>一般模式：照片會壓縮後存在資料庫（免費 1GB，約 1,500 張），不能傳影片。</li><li><b>開啟照片儲存空間（Cloudflare R2）</b>後：照片保留原圖、可以傳影片、免費 10GB。<b>開啟 R2 時 Cloudflare 會要求綁定信用卡，10GB 以內不收費。</b><ol><li>Cloudflare 左邊選單「R2 物件儲存」→ 依畫面開啟。</li><li>按「建立值區」，名稱填 love-photos → 建立。</li><li>Workers & Pages → love-ai → 設定 → 繫結 → 新增 →「R2 值區」，變數名稱填 <b>PHOTOS</b>，選 love-photos → 部署。</li><li>打開 love-ai 網址加 <b>?diag=1</b>，看到「照片 R2：有」就完成了。</li></ol></li><li>狀態可以在「我的 → 照片儲存空間」查看。</li></ul>`],
   ['⚙️','聊天室設定（右上 ⋯）',`<ul><li>修改聊天室名稱、更換聊天背景（也可以恢復預設）、傳送「想你」、📞 通話紀錄。</li><li><b>💾 匯出聊天紀錄：</b>把全部對話（可含照片）存成一個網頁檔，存到「檔案」或 iCloud 當備份。</li><li>🤖 AI 整理最近 50 則對話。</li></ul>`],
   ['📒','記事本與相簿',`<ul><li>聊天室上方可以切換「聊天／記事本／相簿」。</li><li><b>記事本：</b>按「＋ 新增」，或長按訊息「加入記事本」。</li><li><b>自動記事：</b>訊息裡有時間、日期、「記得」這類字時，下面會出現「📒 記到記事本」，點一下 AI 會整理成一筆記事。</li><li><b>相簿：</b>聊天裡的照片、影片會自動收進來，也可以按「＋ 上傳」。</li></ul>`],
