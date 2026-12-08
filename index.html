@@ -118,7 +118,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
     <div class="nav" style="border-bottom:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none"><div class="navrow"><span style="flex:1"></span><button class="nb" id="newRoom" aria-label="新增聊天室"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button></div></div>
     <h1 class="big">聊天 <svg width="26" height="26" viewBox="0 0 24 24" style="vertical-align:-2px" fill="#ff4f8b"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.3 4.5 6 4.5c2.2 0 3.6 1.3 4.3 2.5h3.4C14.4 5.8 15.8 4.5 18 4.5c3.7 0 5.6 3.9 4 7.2C19.5 16.4 12 21 12 21z"/></svg></h1>
     <div class="cpcard" id="coupleCard"></div>
-    <div class="hstrip" id="hstrip"><div class="morning hcard" id="morning"></div><div class="homex hcard" id="evCard"></div><div class="homex hcard" id="dqCard"></div><div class="homex hcard" id="memCard"></div></div>
+    <div class="hstrip" id="hstrip"><div class="morning hcard" id="morning"></div><div class="homex hcard" id="evCard"></div><div class="homex hcard" id="dqCard"></div><div class="homex hcard" id="memCard"></div><div class="homex hcard" id="bdCard"></div></div>
     <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="搜尋" type="search"></label>
     <div id="roomList" style="background:var(--card)"></div>
     <div class="pad"></div>
@@ -141,6 +141,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
       <button class="cell" id="editName"><span class="t">✏️ 修改暱稱</span><span class="chev">›</span></button>
       <button class="cell" id="moodCell"><span class="t">🙂 今天的心情</span><span class="v" id="moodState"></span><span class="chev">›</span></button>
       <button class="cell" id="daysCell"><span class="t">💞 在一起・紀念日</span><span class="chev">›</span></button>
+      <button class="cell" id="bdCell"><span class="t">🏅 我們的成就</span><span class="v" id="bdState"></span><span class="chev">›</span></button>
     </div>
     <div class="ghead">安全</div>
     <div class="group">
@@ -279,6 +280,7 @@ div.bub.voice{display:block}.vrow{display:flex;align-items:center;gap:8px}.sttb{
   .menu{max-width:320px}
 }
 .missb .mrd{display:block;font-size:11px;opacity:.85;margin-top:2px;font-weight:500}
+.bds{display:grid;gap:8px}.bd{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px;opacity:.75}.bd.got{opacity:1;outline:2px solid rgba(255,79,139,.35)}.bd i{font-style:normal;font-size:30px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--fill);filter:grayscale(1)}.bd.got i{filter:none}.bd>div{display:grid;gap:2px;flex:1;min-width:0}.bd b{font-size:15px}.bd small{color:var(--mute);font-size:12.5px}.bd em{font-style:normal;font-size:12px;color:var(--brand)}.bd .bar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin-top:3px}.bd .bar span{display:block;height:100%;background:var(--brand);border-radius:3px}
 .older{display:block;margin:6px auto 10px;background:var(--card);color:var(--brand);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600}
 .ctxm{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;background:var(--card);max-width:85%}.ctxm.me{align-self:flex-end;background:var(--fill)}.ctxm.on{outline:2px solid var(--brand)}.ctxm small{color:var(--mute);font-size:12px}
 .bub.pic video{display:block;max-width:240px;max-height:320px;border-radius:16px;background:#000}
@@ -776,7 +778,7 @@ async function send(fields,preview,at){
   if(!S.room)return;const ts=at||Date.now();
   if(S.mode?.type==='reply'&&!at){const rm=S.mode.m;fields.reply={mid:rm.id,uid:rm.uid,prev:previewOf(rm)};clearMode()}
   const room=S.room;
-  try{const ref=await F.addDoc(F.collection(fs,'rooms',room,'msgs'),{uid:S.uid,ts,...fields});if(!at){touchRoom(preview,ts);toBottom();pushOthers(room,fields.type==='text'?fields.text:preview,fields.type==='miss');typingStop()}
+  try{const ref=await F.addDoc(F.collection(fs,'rooms',room,'msgs'),{uid:S.uid,ts,...fields});if(!at){touchRoom(preview,ts);toBottom();pushOthers(room,fields.type==='text'?fields.text:preview,fields.type==='miss');typingStop();if(['text','sticker','image','voice','loc','live'].includes(fields.type))statAdd('msgs');if(fields.type==='image')statAdd('photos');if(fields.type==='miss')statAdd('miss')}
     else laterPush(ref.id,at,{title:S.me?.name||'愛情小窩',body:fields.type==='text'?fields.text:'傳了一則預約訊息 💌',tag:'room-'+room,url:'./?room='+encodeURIComponent(room)});
     if(fields.type==='text'&&URL_RE.test(fields.text)){URL_RE.lastIndex=0;makePreview(room,ref.id,fields.text)}URL_RE.lastIndex=0;
     if(fields.type==='text'&&!at){if(aiOn()&&/^\s*@ai\b/i.test(fields.text))aiAsk(room,fields.text.replace(/^\s*@ai\b[:：]?\s*/i,'')||'你好');else if(autoTr())translateMsg(room,{id:ref.id,uid:S.uid,type:'text',text:fields.text})}return ref}catch(e){fail(e)}
@@ -1031,8 +1033,8 @@ function noteSheet(n){
 }
 
 /* ---------- me ---------- */
-function renderMe(){ntState();$('#aiState').textContent=aiOn()?'已開啟':'未開啟';$('#moodState').textContent=moodOf(S.uid)||'未設定';$('#meAv').innerHTML=av(S.uid);$('#meName').textContent=S.me?.name||'';$('#pwState').textContent=lockHash?'已開啟':'未設定';$('#ftState').textContent=S.me?.ft?'已設定':'未設定';{const wv=S.cfg.v||0,need=4;$('#verLine').innerHTML=`App 版本 ${APP_VER}・AI 中繼站 ${aiUrl()?(wv?'v'+wv:'連線中…'):'未連接'}${aiUrl()&&wv&&wv<need?'<br><b style="color:#ff3b30">⚠️ AI 中繼站（worker.js）還是舊版，請到 Cloudflare 貼上最新的 worker.js</b>':''}`}
-  $('#fzState').textContent=(FZ[fzGet()]||FZ.m)[0];$('#secState').textContent=SEC.setup&&SEC.ek?'已開啟 ✅':'未開啟';$('#fxState').textContent={hour:'1 小時一次',all:'每次都播',off:'關閉'}[fxMode()];$('#phState').textContent=r2On()?'原圖＋影片':'一般（壓縮）';$('#callQState').textContent=S.cfg.turn?'已加強':'一般';$('#ntState').textContent=pushOK()&&Notification.permission==='granted'&&S.me?.push?.endpoint?'推播已開啟':$('#ntState').textContent}
+function renderMe(){ntState();$('#aiState').textContent=aiOn()?'已開啟':'未開啟';$('#moodState').textContent=moodOf(S.uid)||'未設定';$('#meAv').innerHTML=av(S.uid);$('#meName').textContent=S.me?.name||'';$('#pwState').textContent=lockHash?'已開啟':'未設定';$('#ftState').textContent=S.me?.ft?'已設定':'未設定';{const wv=S.cfg.v||0,need=5;$('#verLine').innerHTML=`App 版本 ${APP_VER}・AI 中繼站 ${aiUrl()?(wv?'v'+wv:'連線中…'):'未連接'}${aiUrl()&&wv&&wv<need?'<br><b style="color:#ff3b30">⚠️ AI 中繼站（worker.js）還是舊版，請到 Cloudflare 貼上最新的 worker.js</b>':''}`}
+  $('#fzState').textContent=(FZ[fzGet()]||FZ.m)[0];$('#secState').textContent=SEC.setup&&SEC.ek?'已開啟 ✅':'未開啟';$('#fxState').textContent={hour:'1 小時一次',all:'每次都播',off:'關閉'}[fxMode()];$('#phState').textContent=r2On()?'原圖＋影片':'一般（壓縮）';$('#callQState').textContent=S.cfg.turn?'已加強':'一般';$('#bdState').textContent=`${BADGES.filter(b=>S.badges[b[0]]).length} / ${BADGES.length}`;$('#ntState').textContent=pushOK()&&Notification.permission==='granted'&&S.me?.push?.endpoint?'推播已開啟':$('#ntState').textContent}
 document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>{show(b.dataset.go);if(b.dataset.go==='sMe')renderMe()});
 $('#moodCell').onclick=()=>moodSheet();
 $('#aiCell').onclick=()=>aiSheet();
@@ -1303,7 +1305,7 @@ async function endCall(tellOther,remote){
   if(c.ref&&tellOther&&!remote)await F.updateDoc(c.ref,{status:c.t0?'ended':'missed'}).catch(()=>{});
   if(c.ref&&c.role==='caller'){
     const dur=c.t0?Math.round((Date.now()-c.t0)/1000):0,ts=Date.now();
-    F.addDoc(F.collection(fs,'rooms',c.room,'msgs'),{uid:S.uid,ts,type:'call',video:c.video,dur,missed:!c.t0}).catch(()=>{});
+    F.addDoc(F.collection(fs,'rooms',c.room,'msgs'),{uid:S.uid,ts,type:'call',video:c.video,dur,missed:!c.t0}).catch(()=>{});if(dur>0)statAdd('callsec',Math.round(dur));
     F.updateDoc(F.doc(fs,'rooms',c.room),{lastText:c.t0?(c.video?'［視訊通話］':'［語音通話］'):'［未接來電］',lastTs:ts}).catch(()=>{});
     if(remote||tellOther)setTimeout(()=>F.deleteDoc(c.ref).catch(()=>{}),4000);
   }
@@ -1774,14 +1776,15 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersi
 S.evs=[];let evUnsub=null;
 const WD='日一二三四五六';
 function evFmt(e){const d=new Date(e.at);return `${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）${e.allDay?'整天':pad(d.getHours())+':'+pad(d.getMinutes())}`}
-function loadEv(){if(evUnsub)return;evUnsub=F.onSnapshot(F.query(F.collection(fs,'users'),F.where('ev','==',true),F.limit(500)),s=>{S.evs=s.docs.map(d=>({id:d.id,...d.data()})).filter(e=>isFinite(e.at)).sort((a,b)=>a.at-b.at);renderEvCard();if($('#ov').classList.contains('in')&&$('#evSheet'))evSheet()},()=>{})}
+function loadEv(){if(evUnsub)return;evUnsub=F.onSnapshot(F.query(F.collection(fs,'users'),F.where('ev','==',true),F.limit(500)),s=>{S.evs=s.docs.map(d=>({id:d.id,...d.data()})).filter(e=>isFinite(e.at)).sort((a,b)=>a.at-b.at);renderEvCard();calSyncSoon();badgeCheck();if($('#ov').classList.contains('in')&&$('#evSheet'))evSheet()},()=>{})}
 function upcomingEv(){const t=dayStart(Date.now());return S.evs.filter(e=>(e.allDay?dayStart(e.at):e.at)>=(e.allDay?t:Date.now()-3600e3))}
 function renderEvCard(){const el=$('#evCard');if(!el)return;const up=upcomingEv().filter(e=>e.at<Date.now()+60*864e5).slice(0,3);
   el.innerHTML=`<button type="button" class="dq evc" data-evs><small>📆 行事曆</small>${up.length?up.map(e=>`<span class="evl"><em>${esc(evFmt(e))}</em>${esc(e.title)}</span>`).join(''):'<span>還沒有安排，點這裡新增約會、待辦或提醒</span>'}</button>`}
 $('#evCard').addEventListener('click',e=>{if(e.target.closest('[data-evs]'))evSheet()});
 function evSheet(){const up=upcomingEv(),past=S.evs.filter(e=>!up.includes(e)).slice(-10).reverse();
   const row=e=>`<button type="button" class="evrow" data-ev="${esc(e.id)}"><em>${esc(evFmt(e))}</em><b>${esc(e.title)}</b>${e.note?`<small>${esc(e.note)}</small>`:''}${e.remind&&e.remind!=='none'?'<i>🔔</i>':''}</button>`;
-  openSheet({title:'共同行事曆',left:'關閉',right:'＋ 新增',onRight:()=>{setTimeout(()=>evEdit(null),330)},body:`<div id="evSheet"></div>${up.length?up.map(row).join(''):'<p style="color:var(--mute)">還沒有安排。按右上「＋ 新增」，兩個人都會看到，時間到會推播提醒你們。</p>'}${past.length?`<p style="color:var(--mute);font-size:13px;margin:8px 0 0">已經過去的</p>${past.map(row).join('')}`:''}`});
+  openSheet({title:'共同行事曆',left:'關閉',right:'＋ 新增',onRight:()=>{setTimeout(()=>evEdit(null),330)},body:`<div id="evSheet"></div><button class="del" style="color:var(--brand)" id="evSub" type="button">🔗 同步到 Outlook／Google／iPhone 行事曆</button>${up.length?up.map(row).join(''):'<p style="color:var(--mute)">還沒有安排。按右上「＋ 新增」，兩個人都會看到，時間到會推播提醒你們。</p>'}${past.length?`<p style="color:var(--mute);font-size:13px;margin:8px 0 0">已經過去的</p>${past.map(row).join('')}`:''}`});
+  $('#evSub').onclick=()=>{closeSheet();setTimeout(calSubSheet,330)};
   $('#sheet .body').onclick=e=>{const b=e.target.closest('[data-ev]');if(!b)return;const ev=S.evs.find(x=>x.id===b.dataset.ev);if(ev){closeSheet();setTimeout(()=>evEdit(ev),330)}}}
 const REMIND=[['none','不提醒'],['0','活動開始時'],['10','10 分鐘前'],['30','30 分鐘前'],['60','1 小時前'],['1440','1 天前'],['2880','2 天前']];
 function evEdit(ev,pre={}){const at=ev?new Date(ev.at):pre.at?new Date(pre.at):(()=>{const d=new Date();d.setHours(d.getHours()+1,0,0,0);return d})();
@@ -1791,7 +1794,7 @@ function evEdit(ev,pre={}){const at=ev?new Date(ev.at):pre.at?new Date(pre.at):(
     <select id="evR">${REMIND.map(([k,l])=>`<option value="${k}" ${(ev?.remind??pre.remind??'60')===k?'selected':''}>${l==='不提醒'?'🔕 ':'🔔 '}${l}</option>`).join('')}</select>
     <textarea id="evN" maxlength="300" placeholder="備註（地點、要帶的東西…）" style="min-height:10dvh">${esc(ev?.note||pre.note||'')}</textarea>
     ${S.cfg.jobs?'':'<p style="color:var(--mute);font-size:12.5px">提醒推播需要先在 Cloudflare 開啟「預約推播」（功能使用說明 → 行事曆）。沒開的話一樣可以記錄行程。</p>'}
-    ${ev?'<button class="del" id="evDel" type="button">刪除這個行程</button>':''}`,
+    ${ev?'<button class="del" style="color:var(--ink)" id="evIcs" type="button">📅 加到手機／Outlook 行事曆（.ics）</button><button class="del" id="evDel" type="button">刪除這個行程</button>':''}`,
     onRight:async()=>{const title=$('#evT').value.trim(),d=$('#evD').value,h=$('#evH').value;if(!title||!d){toast('請填寫行程和日期');return false}
       const [Y,M,D]=d.split('-').map(Number),[hh,mm]=h?h.split(':').map(Number):[0,0],t=new Date(Y,M-1,D,hh,mm).getTime(),allDay=!h,remind=$('#evR').value;
       const id=ev?.id||('__ev'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
@@ -1802,6 +1805,7 @@ function evEdit(ev,pre={}){const at=ev?new Date(ev.at):pre.at?new Date(pre.at):(
         else toast('已儲存 📆');
         const r=S.rooms[0]?.id;if(!ev&&r)pushOthers(r,`新增了行程：${title}（${evFmt({at:t,allDay})}）`)}
       catch(e){fail(e);return false}}});
+  $('#evIcs')?.addEventListener('click',()=>icsSave([ev],(ev.title||'行程').replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,30)+'.ics'));
   $('#evDel')?.addEventListener('click',async()=>{const b=$('#evDel');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='再按一次確定刪除';return}
     try{await F.deleteDoc(F.doc(fs,'users',ev.id));laterCancel('ev_'+ev.id);closeSheet();toast('已刪除')}catch(e){fail(e)}})}
 async function evFromMsg(m){let pre={title:String(m.text).split('\n')[0].slice(0,30),note:m.text};
@@ -1910,6 +1914,84 @@ function exportSheet(){openSheet({title:'💾 匯出聊天紀錄',left:'取消',
       if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:name});closeSheet();return}catch(er){if(er?.name==='AbortError'){b.disabled=false;return}}}
       const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
     catch(e){$('#exMsg').textContent=friendly(e)}finally{b.disabled=false}}}
+
+/* ---------- 新功能：成就徽章 ---------- */
+S.stats={};S.badges={};let stUnsub=null;
+function statAdd(k,n=1){try{F.setDoc(F.doc(fs,'users','__stats'),{[k]:F.increment(n)},{merge:true}).catch(()=>{})}catch{}}
+function loadStats(){if(stUnsub)return;
+  stUnsub=F.onSnapshot(F.doc(fs,'users','__stats'),d=>{S.stats=d.exists()?d.data():{};S.stLoaded=true;badgeCheck();if(!S.stats.base)setTimeout(statsBackfill,6000)},()=>{});
+  F.onSnapshot(F.doc(fs,'users','__badges'),d=>{S.badges=d.exists()?d.data():{};S.bdLoaded=true;renderBadgeCard();badgeToast();badgeCheck()},()=>{})}
+let backfilling=false;
+async function statsBackfill(){if(backfilling||S.stats.base)return;backfilling=true;
+  try{let msgs=0,miss=0,callsec=0,photos=0;for(const r of S.rooms.slice(0,10)){const list=await allMsgs(r.id);for(const m of list){if(m.uid==='ai')continue;if(['text','sticker','image','voice','loc','live'].includes(m.type))msgs++;if(m.type==='image')photos++;if(m.type==='miss')miss++;if(m.type==='call'&&m.dur)callsec+=+m.dur||0}}
+    await F.setDoc(F.doc(fs,'users','__stats'),{base:true,msgs,miss,callsec,photos,ts:Date.now()},{merge:true})}catch(e){console.warn(e)}finally{backfilling=false}}
+const daysTogether=()=>{const st=parseDate(S.couple.start);return isFinite(st)?Math.floor((dayStart(Date.now())-st)/864e5)+1:0};
+const BADGES=[
+  ['m1','💬','第一句話','傳出第一則訊息',()=>S.stats.msgs||0,1],
+  ['m100','🗨️','話匣子','一起聊了 100 則訊息',()=>S.stats.msgs||0,100],
+  ['m1k','📚','聊不完','一起聊了 1,000 則訊息',()=>S.stats.msgs||0,1000],
+  ['m10k','🏰','千言萬語','一起聊了 10,000 則訊息',()=>S.stats.msgs||0,10000],
+  ['mi10','💗','想你了','傳了 10 次想你',()=>S.stats.miss||0,10],
+  ['mi100','💞','滿滿想念','傳了 100 次想你',()=>S.stats.miss||0,100],
+  ['q7','🔥','默契一週','每日一問連續 7 天一起回答',()=>Math.max(S.stats.dqBest||0,S.dqStreak||0),7],
+  ['q30','🌟','默契一個月','每日一問連續 30 天一起回答',()=>Math.max(S.stats.dqBest||0,S.dqStreak||0),30],
+  ['q100','👑','心有靈犀','每日一問連續 100 天一起回答',()=>Math.max(S.stats.dqBest||0,S.dqStreak||0),100],
+  ['d1k','🏆','一千天','在一起 1,000 天',daysTogether,1000],
+  ['d3k','💎','三千天','在一起 3,000 天',daysTogether,3000],
+  ['y1','🎂','一週年','在一起 365 天',daysTogether,365],
+  ['y5','🎉','五週年','在一起 5 年',daysTogether,1826],
+  ['y10','💍','十週年','在一起 10 年',daysTogether,3653],
+  ['p100','📸','回憶收藏家','一起傳了 100 張照片',()=>S.stats.photos||0,100],
+  ['c1h','📞','煲電話粥','通話累計 1 小時',()=>Math.floor((S.stats.callsec||0)/60),60],
+  ['c10h','🎧','聽你說話','通話累計 10 小時',()=>Math.floor((S.stats.callsec||0)/60),600],
+  ['e10','📆','行程滿滿','行事曆排了 10 個行程',()=>S.evs.length,10],
+  ['t10','🕰️','時光收藏','時光軸記下 10 個回憶',()=>S.tl.length,10],
+  ['s1','⭐','貼圖設計師','做出第一張自製貼圖',()=>S.cstk.length,1],
+  ['k1','🔐','小窩上鎖','開啟資料加密',()=>SEC.setup&&SEC.ek?1:0,1],
+];
+function badgeCheck(){if(!started||!S.stLoaded||!S.bdLoaded)return;const now=Date.now(),add={};
+  if((S.dqStreak||0)>(S.stats.dqBest||0))statAdd('dqBest',(S.dqStreak||0)-(S.stats.dqBest||0));
+  for(const [id,,,,f,goal] of BADGES){try{if(!S.badges[id]&&f()>=goal)add[id]=now}catch{}}
+  if(Object.keys(add).length){Object.assign(S.badges,add);F.setDoc(F.doc(fs,'users','__badges'),add,{merge:true}).catch(()=>{});renderBadgeCard();badgeToast()}
+  else renderBadgeCard()}
+function badgeToast(){let seen={};try{seen=JSON.parse(localStorage.getItem('badge-seen')||'null')}catch{}
+  const first=seen===null;seen=seen||{};const fresh=Object.keys(S.badges).filter(k=>!seen[k]&&BADGES.some(b=>b[0]===k));
+  for(const k of Object.keys(S.badges))seen[k]=1;try{localStorage.setItem('badge-seen',JSON.stringify(seen))}catch{}
+  if(first||!fresh.length)return;const b=BADGES.find(x=>x[0]===fresh[0]);setTimeout(()=>{fx('great');toast(`🏅 解鎖成就：${b[1]} ${b[2]}${fresh.length>1?`（還有 ${fresh.length-1} 個）`:''}`)},800)}
+function renderBadgeCard(){const el=$('#bdCard');if(!el)return;const n=BADGES.filter(b=>S.badges[b[0]]).length;
+  const last=BADGES.filter(b=>S.badges[b[0]]).sort((a,b)=>S.badges[b[0]]-S.badges[a[0]])[0];
+  el.innerHTML=`<button type="button" class="dq" data-bd><small>🏅 我們的成就</small><b>已解鎖 ${n} / ${BADGES.length}</b><span>${last?`最新：${last[1]} ${esc(last[2])}`:'一起聊天、回答每日一問，就會解鎖成就'}</span></button>`}
+$('#bdCard').addEventListener('click',e=>{if(e.target.closest('[data-bd]'))badgeSheet()});
+function badgeSheet(){badgeCheck();const rows=BADGES.map(([id,ic,name,cond,f,goal])=>{const got=S.badges[id];let v=0;try{v=Math.min(goal,f())}catch{}
+    return `<div class="bd${got?' got':''}"><i>${ic}</i><div><b>${esc(name)}</b><small>${esc(cond)}</small>${got?`<em>✅ ${new Date(got).toLocaleDateString('zh-TW')} 解鎖</em>`:`<span class="bar"><span style="width:${Math.round(v/goal*100)}%"></span></span><em>${v.toLocaleString()} / ${goal.toLocaleString()}</em>`}</div></div>`}).join('');
+  openSheet({title:'🏅 我們的成就',left:'關閉',body:`<p style="color:var(--mute);font-size:13px;margin:0">兩個人一起解鎖，解鎖時兩支手機都會放特效 🎉</p><div class="bds">${rows}</div>`})}
+
+/* ---------- 新功能：加到 Outlook／手機行事曆 ---------- */
+const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+const icsT=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+const icsD=ms=>{const d=new Date(ms);return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`};
+function icsOf(evs){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//liaoliao//love//ZH','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  for(const e of evs){L.push('BEGIN:VEVENT','UID:'+e.id+'@liaoliao','DTSTAMP:'+icsT(Date.now()),'SUMMARY:'+icsEsc(e.title));
+    if(e.allDay)L.push('DTSTART;VALUE=DATE:'+icsD(e.at),'DTEND;VALUE=DATE:'+icsD(e.at+864e5));else L.push('DTSTART:'+icsT(e.at),'DTEND:'+icsT(e.at+3600e3));
+    if(e.note)L.push('DESCRIPTION:'+icsEsc(e.note));if(e.remind&&e.remind!=='none')L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(e.title),'TRIGGER:-PT'+(+e.remind||0)+'M','END:VALARM');L.push('END:VEVENT')}
+  L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n'}
+async function icsSave(evs,name){const file=new File([icsOf(evs)],name,{type:'text/calendar'});
+  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e?.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('已下載，打開檔案就會加到行事曆')}
+let calT=null;
+function calSyncSoon(){if(!S.couple.calToken||!S.cfg.jobs||!aiUrl())return;clearTimeout(calT);calT=setTimeout(()=>wk('calsync',{token:S.couple.calToken,name:'愛情小窩',events:S.evs.map(e=>({id:e.id,title:e.title,at:e.at,allDay:e.allDay,note:e.note,remind:e.remind}))}).catch(()=>{}),2500)}
+function calSubSheet(){const tok=S.couple.calToken,feed=tok?aiUrl().replace(/\/?$/,'/cal/')+tok+'.ics':'';
+  if(!S.cfg.jobs){openSheet({title:'訂閱到 Outlook／手機行事曆',left:'關閉',body:'<p style="margin:0">自動同步需要先在 Cloudflare 開啟「預約推播（KV）」，步驟在「功能使用說明 → 共同行事曆」。</p><p style="color:var(--mute);font-size:14px">還沒開啟的話，可以先用「匯出 .ics 檔」把行程一次加進行事曆。</p><button class="btn" id="csExp" type="button">📥 匯出全部行程（.ics）</button>'});$('#csExp').onclick=()=>icsSave(upcomingEv(),'愛情小窩行事曆.ics');return}
+  openSheet({title:'訂閱到 Outlook／手機行事曆',left:'關閉',body:tok?`<p style="margin:0">訂閱之後，愛情小窩的行程會<b>自動同步</b>到你的行事曆（大約每 1 小時更新一次）。</p>
+    <div class="dqa"><small>訂閱網址</small><p style="font-size:13px;word-break:break-all">${esc(feed)}</p><button class="del" style="color:var(--brand)" id="csCopy" type="button">📋 複製網址</button></div>
+    <a class="btn" style="display:block;text-align:center;text-decoration:none" href="${esc(feed.replace(/^https:/,'webcal:'))}">📱 加到 iPhone 行事曆</a>
+    <div class="dqa"><small>Outlook（電腦或網頁版）</small><p style="font-size:14px">行事曆 →「新增行事曆」→「從網際網路訂閱」→ 貼上網址 → 匯入。</p></div>
+    <div class="dqa"><small>Google 日曆</small><p style="font-size:14px">電腦版 Google 日曆 → 左邊「其他日曆」旁的 ＋ →「透過網址新增」→ 貼上網址。</p></div>
+    <p style="color:var(--mute);font-size:12.5px;margin:0">⚠️ 行程標題會存在 Cloudflare，知道這個網址的人看得到你們的行程，請不要分享給別人。想停用可以按下面的按鈕換一個新網址。</p>
+    <button class="del" style="color:var(--mute)" id="csNew" type="button">🔄 換一個新網址（舊的會失效）</button>`:`<p style="margin:0">產生一個專屬的訂閱網址，貼到 Outlook、Google 日曆或 iPhone 行事曆，愛情小窩的行程就會自動同步過去。</p><p style="color:var(--mute);font-size:12.5px">⚠️ 行程標題會存在 Cloudflare，知道網址的人看得到行程。</p><button class="btn" id="csNew" type="button">產生訂閱網址</button>`});
+  $('#csCopy')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(feed);toast('已複製')}catch{toast('請長按網址複製')}});
+  $('#csNew').onclick=async()=>{const old=S.couple.calToken;const nt=b64u(crypto.getRandomValues(new Uint8Array(18)));
+    try{await saveCouple({calToken:nt});S.couple.calToken=nt;if(old)wk('calsync',{token:old,events:[]}).catch(()=>{});await wk('calsync',{token:nt,name:'愛情小窩',events:S.evs.map(e=>({id:e.id,title:e.title,at:e.at,allDay:e.allDay,note:e.note,remind:e.remind}))});closeSheet();setTimeout(calSubSheet,330)}catch(e){fail(e)}}}
 
 /* ---------- 🔐 資料加密＋登入保護 ----------
    小窩鑰匙（只有你們知道的一句話）→ 兩把鑰匙：
@@ -2084,7 +2166,7 @@ S.dqStreak=0;
 async function dqStreakLoad(){const day=mdayNo();let n=0;
   for(let d=day-1;d>day-120;d--){try{const s=await F.getDoc(F.doc(fs,'users','__dq'+d));const a=s.exists()?s.data().a||{}:{};const who=Object.values(a).filter(x=>x&&x.t).length;if(who>=2)n++;else break}catch{break}}
   S.dqStreakPast=n;dqStreakCalc()}
-function dqStreakCalc(){const both=Object.values(S.dq.a||{}).filter(x=>x&&x.t).length>=2;S.dqStreak=(S.dqStreakPast||0)+(both?1:0);renderDq()}
+function dqStreakCalc(){const both=Object.values(S.dq.a||{}).filter(x=>x&&x.t).length>=2;S.dqStreak=(S.dqStreakPast||0)+(both?1:0);renderDq();badgeCheck()}
 function dqOther(){return Object.entries(S.dq.a).filter(([u,x])=>u!==S.uid&&x&&x.t).sort((a,b)=>(b[1].ts||0)-(a[1].ts||0))[0]}
 function renderDq(){const el=$('#dqCard');if(!el)return;const mine=S.dq.a[S.uid],o=dqOther();
   const st=mine&&o?'兩個人都回答了，點開看看 💕':mine?'你已經回答了，等另一半回答…':o?`${esc(uName(o[0]))}已經回答了，換你囉！`:'點這裡回答';
@@ -2196,8 +2278,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案，也<b>不能傳影片</b>。免費空間 1GB，大約可以存 1,500 張。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.08h';
+const APP_VER='2026.12.08i';
 const CHANGES=[
+  ['2026.12.08i',['🏅 我們的成就：21 個成就徽章（聊天、想你、每日一問連續天數、在一起天數、通話時數…），解鎖時兩支手機都放特效','📅 行事曆可以加到 iPhone／Outlook／Google 行事曆：單一行程匯出 .ics，或產生訂閱網址自動同步']],
   ['2026.12.08h',['💗 傳想你會顯示「今天想你第 N 次」，對方看到後會出現「對方收到了 ♥」','🔥 每日一問顯示「連續 N 天一起回答」','⚡ 聊天室只更新有變動的訊息，比較順、比較省電；「正在輸入」和線上狀態的回報次數減半，比較省免費額度','💻 電腦版：寬畫面變成左邊聊天列表、右邊對話；Enter 送出、Shift＋Enter 換行、Ctrl＋F 搜尋、Esc 關閉','🧾 「我的」最下面顯示 App 和 AI 中繼站的版本，有檔案沒更新會提醒']],
   ['2026.12.08g',['⚙️ 「我的」頁面分組整理，名稱改成看得懂的白話','🔑 新增說明：小窩鑰匙、App 密碼、Face ID 三個鎖有什麼不同','🔍 聊天室上方的圖示加上文字（搜尋、通話、視訊、更多），按視訊會先確認，避免按錯','🔤 字體大小改成整個 App 一起放大']],
   ['2026.12.08f',['🏠 首頁變簡潔：聊天室移到上面，早安圖、行事曆、每日一問、回憶變成可以左右滑的小卡片','📷 照片按鈕回到輸入框，傳照片只要一步','👆 長按訊息的選單變短：常用的在第一層，其他在「更多…」','➕ 「＋」選單照常用程度重新排列','📒 「記到記事本」提示只出現在最新的一則相關訊息']],
@@ -2226,7 +2309,8 @@ const HELP=[
   ['⚙️','聊天室設定（右上 ⋯）',`<ul><li>修改聊天室名稱、更換聊天背景（也可以恢復預設）、傳送「想你」、📞 通話紀錄。</li><li><b>💾 匯出聊天紀錄：</b>把全部對話（可含照片）存成一個網頁檔，存到「檔案」或 iCloud 當備份。</li><li>🤖 AI 整理最近 50 則對話。</li></ul>`],
   ['📒','記事本與相簿',`<ul><li>聊天室上方可以切換「聊天／記事本／相簿」。</li><li><b>記事本：</b>按「＋ 新增」，或長按訊息「加入記事本」。</li><li><b>自動記事：</b>訊息裡有時間、日期、「記得」這類字時，下面會出現「📒 記到記事本」，點一下 AI 會整理成一筆記事。</li><li><b>相簿：</b>聊天裡的照片、影片會自動收進來，也可以按「＋ 上傳」。</li></ul>`],
   ['💞','情侶功能',`<ul><li><b>在一起天數＋紀念日倒數：</b>聊天列表上方的粉紅卡片 →「📅 紀念日」。</li><li><b>🕰️ 時光軸：</b>卡片上的「時光軸」，自動列出在一起第一天、週年、每 1000 天和紀念日；按右上「＋ 新增」可以記下回憶（可加照片）。</li><li><b>想你：</b>卡片上的「💗 想你」或「＋ → 傳送想你」。</li><li><b>心情：</b>卡片上的「心情」選今天的心情，對方看得到。</li><li><b>💬 每日一問：</b>每天一個問題，<b>自己回答之後</b>才看得到對方的答案。</li><li><b>📅 回憶：</b>如果一年前、半年前或一個月前的今天有照片，首頁會出現回憶卡片，可以一鍵傳給對方。</li></ul>`],
-  ['📆','共同行事曆',`<ul><li>首頁的「📆 行事曆」卡片、或「＋ → 行事曆」。按右上「＋ 新增」填行程、日期、時間（留空＝整天）和提醒時間。</li><li>兩個人都看得到，時間到會<b>推播提醒兩支手機</b>。</li><li>聊天裡長按訊息 →「📆 加到行事曆」，AI 會自動抓日期和時間。</li><li><b>開啟提醒推播（只做一次，免費、不用綁卡）：</b><ol><li>Cloudflare 左邊「Storage & databases」→「KV」→ 建立，名稱 love-jobs。</li><li>love-ai → 設定 → 繫結 → 新增 →「KV 命名空間」，變數名稱 <b>JOBS</b>，選 love-jobs → 部署。</li><li>love-ai → 設定 →「Trigger events 觸發事件」→ 新增 →「Cron 觸發條件」→ 每分鐘（<b>* * * * *</b>）→ 新增。</li><li>打開 love-ai 網址加 ?diag=1，看到「預約推播 JOBS：有」就完成了。這也會讓預約訊息到時間推播。</li></ol></li></ul>`],
+  ['📆','共同行事曆',`<ul><li>首頁的「📆 行事曆」卡片、或「＋ → 行事曆」。按右上「＋ 新增」填行程、日期、時間（留空＝整天）和提醒時間。</li><li>兩個人都看得到，時間到會<b>推播提醒兩支手機</b>。</li><li>聊天裡長按訊息 →「更多…」→「📆 加到行事曆」，AI 會自動抓日期和時間。</li><li><b>加到手機／Outlook：</b>打開一個行程 →「📅 加到手機／Outlook 行事曆」，會下載 .ics 檔，打開就加進去。</li><li><b>自動同步：</b>行事曆最上面「🔗 同步到 Outlook／Google／iPhone 行事曆」→ 產生訂閱網址，貼到 Outlook（新增行事曆 → 從網際網路訂閱）或按「加到 iPhone 行事曆」。需要先開啟 KV（下面的步驟），行程標題會存在 Cloudflare，網址請不要分享給別人。</li><li><b>開啟提醒推播（只做一次，免費、不用綁卡）：</b><ol><li>Cloudflare 左邊「Storage & databases」→「KV」→ 建立，名稱 love-jobs。</li><li>love-ai → 設定 → 繫結 → 新增 →「KV 命名空間」，變數名稱 <b>JOBS</b>，選 love-jobs → 部署。</li><li>love-ai → 設定 →「Trigger events 觸發事件」→ 新增 →「Cron 觸發條件」→ 每分鐘（<b>* * * * *</b>）→ 新增。</li><li>打開 love-ai 網址加 ?diag=1，看到「預約推播 JOBS：有」就完成了。這也會讓預約訊息到時間推播。</li></ol></li></ul>`],
+  ['🏅','我們的成就',`<ul><li>首頁小卡片最右邊、或「我的 → 我的資料 → 我們的成就」。</li><li>21 個成就：一起聊天的訊息數、想你次數、每日一問連續天數、在一起天數和週年、照片數、通話時數、行程、時光軸、自製貼圖、開啟加密。</li><li>還沒解鎖的會顯示進度條；解鎖時兩支手機都會放特效並跳出通知。</li></ul>`],
   ['⭐','貼圖',`<ul><li>輸入框左邊的笑臉打開貼圖，下面有四組：🕘 最近使用、● 圓圓小人、♥ 小丸、★ 我的貼圖。</li><li><b>做自己的貼圖：</b>★ →「＋ 新增」→ 用照片做（圓形、圓角方形、去白底），或輸入描述請 AI 畫（黃色圓臉風格）。</li><li>做好的貼圖兩個人都能用。</li></ul>`],
   ['☀️','早安圖',`<ul><li>聊天列表上方每天有一張早安圖，點開可以<b>傳給對方</b>或<b>存到手機</b>。</li><li><b>🎨 用 ChatGPT 畫：</b>寫下想要的畫面 → 按「複製並打開 ChatGPT」→ 在 ChatGPT 送出（輸入框是空的就長按「貼上」）。</li><li>畫好後長按圖片「儲存到照片」，回到愛情小窩按<b>「📷 上傳早安圖」</b>選這張，會自動加上「早安＋日期＋問候語」。</li><li><b>🎨 喜好：</b>寫下你們喜歡的風格，用 ChatGPT 畫時會自動帶入。還沒上傳時，免費 AI 會先自動畫一張。</li></ul>`],
   ['🤖','AI 功能',`<ul><li><b>設定：</b>我的 → AI 設定（可以選中英對照方式、開關語氣提醒）。</li><li><b>中英對照：</b>可選「每則自動翻譯」或「只翻譯我點的」（長按訊息 → 翻譯）。點英文可以聽發音 🔊。</li><li><b>@AI 小助手：</b>訊息開頭打「@AI」再打問題，或「＋ → 問小窩 AI」。</li><li><b>AI 建議回覆：</b>長按對方的訊息 →「🤖 AI 建議回覆」。</li><li><b>語音轉文字：</b>語音訊息旁按「轉文字」。</li><li><b>未讀摘要：</b>有 5 則以上未讀時，聊天室下方會出現「🤖 幫我整理」。</li><li><b>語氣提醒：</b>訊息可能太衝時，送出前 AI 會建議比較溫和的說法，可以選用或照原本送出。</li><li><b>問 AI 找紀錄、自動記事、AI 畫貼圖：</b>請看上面「搜尋」「記事本」「貼圖」。</li></ul>`],
@@ -2252,6 +2336,7 @@ function whatsNew(){let seen='';try{seen=localStorage.getItem('seen-ver')||''}ca
   if(seen!==APP_VER)setTimeout(()=>logSheet(true),1200)}
 $('#helpCell').onclick=()=>helpSheet();
 $('#phCell').onclick=()=>photoSheet();
+$('#bdCell').onclick=()=>badgeSheet();
 $('#lockHelp').onclick=()=>openSheet({title:'🔑 三個鎖有什麼不同？',left:'知道了',body:`<div class="lockcard"><b>🏠 小窩鑰匙＝家門鑰匙</b><p>一句只有你們兩個知道的話。<b>每支手機只要輸入一次</b>，之後不用再輸入。它把對話鎖起來，別的手機沒有鑰匙就進不了家門。</p><p class="warn">⚠️ 要記下來（例如備忘錄）。忘了就打不開，沒有人救得回來。</p><small>現在：${SEC.setup&&SEC.ek?'已開啟 ✅':'未開啟'}</small></div>
   <div class="lockcard"><b>🔒 App 密碼＝房門鎖</b><p>4 或 6 位數字。<b>每次打開 App</b> 要輸入，防止別人拿你的手機偷看。兩支手機共用同一組。</p><small>現在：${lockHash?'已設定 ✅':'未設定'}</small></div>
   <div class="lockcard"><b>🙂 Face ID＝刷臉開房門</b><p>代替輸入 App 密碼，點一下畫面就解鎖。連續兩次沒通過，才需要輸入 App 密碼。每支手機自己開啟。</p><small>在「打開 App 的密碼／Face ID」裡設定</small></div>
@@ -2263,7 +2348,7 @@ $('#fzCell').onclick=()=>fzSheet();
 $('#ftCell').onclick=()=>ftSheet();
 function enterApp(){
   if(started)return;started=true;show('sRooms');whatsNew();setTimeout(checkVersion,8000);beat(true);
-  loadDq();loadTl();loadCstk();loadEv();
+  loadDq();loadTl();loadCstk();loadEv();loadStats();
   {const L=S.me?.live;if(L&&L.until>Date.now()&&navigator.geolocation)liveWatchOn(L.until)}setTimeout(loadMemory,2500);
   loadCfg().then(()=>{if(pushOK()&&Notification.permission==='granted')pushSubscribe().catch(()=>{});iceReady()});
   {const q=new URLSearchParams(location.search).get('room');if(q){let n=0;const iv=setInterval(()=>{if(S.rooms.some(r=>r.id===q)||++n>20){clearInterval(iv);openFromUrl('./?room='+q)}},300)}}
