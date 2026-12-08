@@ -127,7 +127,6 @@ button{border:0;background:none;padding:0;cursor:pointer}
       <button class="cell" id="editAv"><span class="t">更換頭像</span><span class="chev">›</span></button>
       <button class="cell" id="moodCell"><span class="t">今天的心情</span><span class="v" id="moodState"></span><span class="chev">›</span></button>
       <button class="cell" id="daysCell"><span class="t">在一起・紀念日</span><span class="chev">›</span></button>
-      <button class="cell" id="vocabCell"><span class="t">我的單字本</span><span class="chev">›</span></button>
       <button class="cell" id="aiCell"><span class="t">AI 設定</span><span class="v" id="aiState">未開啟</span><span class="chev">›</span></button>
       <button class="cell" id="editName"><span class="t">修改暱稱</span><span class="chev">›</span></button>
       <button class="cell" id="ntCell"><span class="t">訊息通知</span><span class="v" id="ntState">未開啟</span><span class="chev">›</span></button>
@@ -399,6 +398,7 @@ body.fxwobble{animation:fwb 1.2s}@keyframes fwb{25%{transform:rotate(-1.5deg)}75
 .mrow img{width:100%;height:100%;object-fit:cover;display:block}
 .en{margin-top:5px;padding-top:5px;border-top:1px dashed currentColor;font-size:14px;opacity:.85;cursor:pointer}
 .en span{font-size:12px}
+.tre{opacity:.7;font-style:italic}.trw{display:block;font-size:11px;opacity:.9;margin-top:3px}
 .dots3{display:inline-block;animation:bl 1.2s infinite}
 </style>
 <section class="screen hide" id="sCall">
@@ -600,7 +600,12 @@ function bodyOf(m,pm){
     return `<a class="bub loc" href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noopener">${mapHtml(lat,lng)}<span class="lt">📍 ${esc(uName(m.uid))}的位置</span></a>`}
   if(m.type==='miss')return `<div class="bub missb"><span>💗</span>想你了</div>`;
   if(m.type==='call')return `<div class="bub callmsg">${m.video?'🎥':'📞'} ${m.missed?'未接來電':(m.video?'視訊通話 ':'語音通話 ')+fmtDur(m.dur)}</div>`;
-  const en=bilingual()&&m.en?`<div class="en" data-en="${esc(m.id)}">${esc(m.en)} <span>🔊</span></div>`:'';
+  const tr=S.tr&&S.tr[m.id],enTxt=m.en||(tr&&tr.en)||'';let en='';
+  if(bilingual()&&m.uid!=='ai'){
+    if(enTxt)en=`<div class="en" data-en="${esc(m.id)}">${esc(enTxt)} <span>🔊</span>${tr&&tr.warn?`<small class="trw">⚠️ ${esc(tr.warn)}</small>`:''}</div>`;
+    else if(tr&&tr.st==='busy')en='<div class="en tre">翻譯中…</div>';
+    else if(tr&&tr.st==='err')en=`<div class="en tre" data-tr="${esc(m.id)}">⚠️ ${esc(tr.msg)}・點這裡重試</div>`;
+  }
   return `<div class="bub">${esc(m.text)}${en}</div>`;
 }
 function renderPin(){
@@ -666,7 +671,6 @@ function msgMenu(m,x,y){
   if(!pend)items.push(['pin','設為公告']);
   if(['text','image','loc'].includes(m.type))items.push(['note','加入記事本']);
   if(aiOn()&&!mine&&!pend&&m.uid!=='ai')items.push(['aireply','🤖 AI 建議回覆']);
-  if(m.type==='text'&&m.en)items.push(['vocab','📒 加入單字本']);
   if(mine)items.push(['unsend',pend?'取消預約':'收回','red']);
   menuEl=document.createElement('div');menuEl.className='menu';
   menuEl.innerHTML=(pend?'':`<div class="rxbar">${REACTS.map(e=>`<button data-r="${e}" class="${m.reacts?.[S.uid]===e?'on':''}">${e}</button>`).join('')}</div>`)+items.map(i=>`<button data-a="${i[0]}" class="${i[2]||''}">${i[1]}</button>`).join('');
@@ -679,7 +683,6 @@ function msgMenu(m,x,y){
       if(r){await F.updateDoc(ref,{['reacts.'+S.uid]:m.reacts?.[S.uid]===r?null:r});return}
       if(a==='reply')setMode('reply',m);
       if(a==='aireply')aiReply(m);
-      if(a==='vocab'){const enS=hasLatin(m.en)?m.en:m.text,zhS=hasLatin(m.en)?m.text:m.en;await addVocab(enS,zhS)}
       if(a==='edit')setMode('edit',m);
       if(a==='copy'){try{await navigator.clipboard.writeText(m.text||'');toast('已複製')}catch{toast('無法複製')}}
       if(a==='pin'){await F.updateDoc(F.doc(fs,'rooms',S.room),{pin:{mid:m.id,prev:previewOf(m),uid:S.uid,ts:Date.now()}});toast('已設為公告')}
@@ -695,7 +698,8 @@ msgsEl.addEventListener('pointerdown',e=>{const b=e.target.closest('.bub');if(!b
 msgsEl.addEventListener('contextmenu',e=>{if(e.target.closest('.bub'))e.preventDefault()});
 msgsEl.addEventListener('click',e=>{if(menuEl)return;
   const pl=e.target.closest('[data-play]');if(pl){playVoice(pl.dataset.play);return}
-  const en=e.target.closest('[data-en]');if(en){const m=S.msgs.find(z=>z.id===en.dataset.en);if(m?.en)say(hasLatin(m.en)?m.en:m.text);return}
+  const tre=e.target.closest('[data-tr]');if(tre){const m=S.msgs.find(z=>z.id===tre.dataset.tr);if(m)translateMsg(S.room,m,true);return}
+  const en=e.target.closest('[data-en]');if(en){const m=S.msgs.find(z=>z.id===en.dataset.en),t=m&&(m.en||S.tr[m.id]?.en);if(t)say(hasLatin(t)?t:m.text);return}
   const j=e.target.closest('[data-jump]');if(j){jumpTo(j.dataset.jump);return}
   const img=e.target.closest('img[data-pid]');if(img)openViewer(S.photos.findIndex(p=>p.id===img.dataset.pid))});
 /* 往左滑回覆 */
@@ -839,7 +843,6 @@ function noteSheet(n){
 function renderMe(){ntState();$('#aiState').textContent=aiOn()?'已開啟':'未開啟';$('#moodState').textContent=moodOf(S.uid)||'未設定';$('#meAv').innerHTML=av(S.uid);$('#meName').textContent=S.me?.name||'';$('#pwState').textContent=lockHash?'已開啟':'未設定'}
 document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>{show(b.dataset.go);if(b.dataset.go==='sMe')renderMe()});
 $('#moodCell').onclick=()=>moodSheet();
-$('#vocabCell').onclick=()=>vocabSheet();
 $('#aiCell').onclick=()=>aiSheet();
 $('#daysCell').onclick=()=>daysSheet();
 $('#editName').onclick=()=>{openSheet({title:'修改暱稱',right:'儲存',body:`<input id="en" maxlength="20" value="${esc(S.me?.name||'')}">`,onRight:async()=>{const name=$('#en').value.trim();if(!name){toast('請輸入暱稱');return false}try{await saveMe({name});renderMe();renderRooms()}catch(e){fail(e);return false}}})};
@@ -862,7 +865,8 @@ const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,
 const unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
 const fidGet=()=>{try{return localStorage.getItem('liaoliao-fid')}catch{return null}};
 const fidSet=v=>{try{v?localStorage.setItem('liaoliao-fid',v):localStorage.removeItem('liaoliao-fid')}catch{}};
-async function fidAvailable(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch{return false}}
+async function fidAvailable(){return !!(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create)}
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 async function fidRegister(){
   const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'愛情小窩'},
     user:{id:crypto.getRandomValues(new Uint8Array(16)),name:(S.me?.name||'me')+'@愛情小窩',displayName:S.me?.name||'愛情小窩'},
@@ -914,14 +918,15 @@ async function pwSheet(){
   const fa=await fidAvailable(),on=!!fidGet();
   openSheet({title:'App 密碼',left:'關閉',body:`<p>${lockHash?`目前是 <b>${lockLen} 位數</b>密碼。`:''}開啟後，每次打開 App（或離開超過 1 分鐘再回來）都要解鎖。密碼是你們兩個人共用的。</p>
     ${lockHash?`<button class="del" style="color:var(--brand)" id="pwChange" type="button">更改密碼（可改成 4 或 6 位數）</button>
-    ${fa?`<button class="del" style="color:var(--ink)" id="pwFace" type="button">${on?'✅ 已開啟 Face ID（點這裡關閉）':'🙂 開啟 Face ID 解鎖'}</button>`:'<p style="color:var(--mute);font-size:14px">這台裝置目前無法使用 Face ID（要先把 App 加到主畫面，並在 iPhone 設定好 Face ID）。</p>'}
+    ${fa?`<button class="del" style="color:var(--ink)" id="pwFace" type="button">${on?'✅ 已開啟 Face ID（點這裡關閉）':'🙂 開啟 Face ID 解鎖'}</button>`:'<p style="color:var(--mute);font-size:14px">這個瀏覽器不支援 Face ID 驗證，請更新 iPhone 的 iOS 版本後再試。</p>'}
     <button class="del" id="pwOff" type="button">關閉密碼</button>`:`<button class="del" style="color:var(--brand)" id="pwNew" type="button">設定密碼</button>`}
     <p style="color:var(--mute);font-size:13px">Face ID 是每支手機各自開啟的；用 Face ID 失敗時，一樣可以輸入密碼。</p>`});
   $('#pwNew')?.addEventListener('click',async()=>{closeSheet();await wait(320);const L=await pickLen();if(L){await askCode('new',L)}renderMe()});
   $('#pwChange')?.addEventListener('click',async()=>{closeSheet();await wait(320);if(await askCode('verify')){const L=await pickLen();if(L)await askCode('new',L)}renderMe()});
   $('#pwOff')?.addEventListener('click',async()=>{closeSheet();await wait(320);if(await askCode('verify')){try{await F.deleteDoc(F.doc(fs,'users',LOCK_ID));lockHash=null;fidSet(null);toast('已關閉 App 密碼')}catch(e){fail(e)}}renderMe()});
   $('#pwFace')?.addEventListener('click',async()=>{if(on){fidSet(null);closeSheet();toast('已關閉 Face ID');renderMe();return}
-    try{await fidRegister();closeSheet();toast('Face ID 已開啟 🙂');renderMe()}catch(e){toast(e?.name==='NotAllowedError'?'已取消':'無法開啟 Face ID')}});
+    try{await fidRegister();closeSheet();toast('Face ID 已開啟 🙂');renderMe()}
+    catch(e){const n=e?.name||'';toast(n==='NotAllowedError'?'已取消，或 iPhone 沒有允許使用 Face ID':n==='NotSupportedError'?'這台 iPhone 目前不支援，請確認「設定 → Face ID 與密碼」已開啟':n==='SecurityError'?'請從主畫面的 App 圖示打開後再試':'無法開啟 Face ID：'+(e?.message||n))}});
 }
 $('#pwCell').onclick=pwSheet;
 
@@ -1362,10 +1367,14 @@ async function ai(task,text,history=''){
 }
 const hasCJK=s=>/[一-鿿]/.test(s||''),hasLatin=s=>/[A-Za-z]{2,}/.test(s||'');
 const histText=(n=14)=>visibleMsgs().filter(m=>m.type==='text'||m.type==='miss').slice(-n).map(m=>`${uName(m.uid)}：${m.type==='miss'?'想你了':m.text}`).join('\n');
-const trBusy=new Set();
-async function translateMsg(room,m){
-  if(!bilingual()||m.en||trBusy.has(m.id)||m.type!=='text'||m.uid==='ai')return;if(!hasCJK(m.text)&&!hasLatin(m.text))return;
-  trBusy.add(m.id);try{const en=(await ai('translate',m.text)).slice(0,2000);await F.updateDoc(F.doc(fs,'rooms',room,'msgs',m.id),{en})}catch(e){console.warn(e)}
+const trBusy=new Set();S.tr={};
+async function translateMsg(room,m,force){
+  if(!bilingual()||m.en||m.type!=='text'||m.uid==='ai')return;if(!hasCJK(m.text)&&!hasLatin(m.text))return;
+  if(trBusy.has(m.id)&&!force)return;trBusy.add(m.id);S.tr[m.id]={st:'busy'};renderChat();
+  let en='';
+  try{en=(await ai('translate',m.text)).slice(0,2000)}catch(e){S.tr[m.id]={st:'err',msg:e.message||'翻譯失敗'};renderChat();return}
+  S.tr[m.id]={st:'ok',en};renderChat();
+  try{await F.updateDoc(F.doc(fs,'rooms',room,'msgs',m.id),{en})}catch(e){S.tr[m.id]={st:'ok',en,warn:e?.code==='permission-denied'?'翻譯沒辦法存到雲端：請到 Firebase 更新安全規則':'翻譯暫時沒存到雲端'};renderChat()}
 }
 /* 自己傳的訊息馬上翻；對方的訊息如果 20 秒後還沒翻，就幫忙翻 */
 function trSweep(){if(!bilingual()||!S.room)return;const now=Date.now();for(const m of visibleMsgs().slice(-30))if(!m.en&&m.type==='text'&&m.uid!=='ai'&&(m.uid===S.uid||now-(m.ts||0)>20000))translateMsg(S.room,m)}
@@ -1391,7 +1400,7 @@ function aiSheet(){
   openSheet({title:'AI 設定',left:'關閉',body:`<p>貼上 Cloudflare Worker 的網址（以 <b>.workers.dev</b> 結尾），兩支手機會一起開啟 AI 功能。</p><input id="aiU" placeholder="https://xxxx.workers.dev" value="${esc(S.couple.aiUrl||'')}" autocapitalize="off" autocorrect="off">
     <label style="display:flex;gap:8px;align-items:center"><input id="aiBi" type="checkbox" ${S.couple.bilingual!==false?'checked':''} style="width:auto"> 中英對照（自動翻譯訊息）</label>
     <button class="del" style="color:var(--brand)" id="aiSave" type="button">儲存並測試</button><p id="aiMsg" style="color:var(--mute);font-size:14px"></p>
-    <p style="color:var(--mute);font-size:13px">開啟後：訊息會自動中英對照；在訊息開頭打「@AI」就能問小窩 AI；長按對方訊息可以選「AI 建議回覆」。</p>`});
+    <p style="color:var(--mute);font-size:13px">開啟後：訊息會自動中英對照（點英文可以聽發音）；在訊息開頭打「@AI」就能問小窩 AI；長按對方訊息可以選「AI 建議回覆」。</p>`});
   $('#aiSave').onclick=async()=>{const u=$('#aiU').value.trim().replace(/\/+$/,'');if(u&&!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(u)){$('#aiMsg').textContent='網址格式不對，要是 https://….workers.dev';return}
     try{await saveCouple({aiUrl:u||null,bilingual:$('#aiBi').checked});if(!u){$('#aiMsg').textContent='已關閉 AI 功能';renderMe();return}
       $('#aiMsg').textContent='測試中…';const t=await ai('translate','早安，我愛你');$('#aiMsg').textContent='✅ 連線成功：「早安，我愛你」→ '+t;renderMe();loadMorning()}catch(e){$('#aiMsg').textContent='❌ '+(e.message||'連線失敗')}};
