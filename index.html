@@ -328,7 +328,7 @@ body.ledOn .ov{z-index:31}
 .ledg.inc .lgCats button.on{background:linear-gradient(180deg,#ff9a6c,#e5402a);border-color:#c0301c;color:#fff}
 .lgAdd{flex:none;background:linear-gradient(180deg,#ff6b4a,#d7263d);color:#fff;font-weight:800;font-size:16px;border-radius:12px;padding:11px 18px;box-shadow:0 3px 10px rgba(215,38,61,.35)}
 .lgBars{background:#fffdf3;border-radius:16px;padding:10px;margin-bottom:10px;display:grid;gap:6px}.lgBars>b{font-size:14px;color:#7a4a00}.lgBr{display:grid;grid-template-columns:7.5em 1fr auto 2.6em;gap:6px;align-items:center;font-size:13px}.lgBr i{height:10px;border-radius:99px;background:#fff0c2;overflow:hidden}.lgBr em{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#f5a800);border-radius:99px}.ledg.inc .lgBr em{background:linear-gradient(90deg,#ff9a6c,#e5402a)}.lgBr b{color:#5a3500}.lgBr small{color:#a07a30;text-align:right}
-.lgList{background:#fffdf3;border-radius:16px;padding:4px 10px;margin-bottom:10px}.lgDay{font-size:12.5px;color:#a07a30;padding:8px 0 2px;font-weight:700}.lgIt{width:100%;display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f6e5b0;text-align:left}.lgIt .e{font-size:22px}.lgIt .t{flex:1;display:flex;flex-direction:column;min-width:0}.lgIt .t b{font-size:15px;color:#4a3000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgIt .t small{font-size:11.5px;color:#a07a30}.lgIt .a{font-size:15.5px;color:#d7263d}.ledg.inc .lgIt .a{color:#1f9d55}
+.lgList{background:#fffdf3;border-radius:16px;padding:4px 10px;margin-bottom:10px}.lgDay{font-size:12.5px;color:#a07a30;padding:8px 0 2px;font-weight:700}.lgIt{width:100%;display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f6e5b0;text-align:left}.lgIt .e{font-size:22px}.lgIt .t{flex:1;display:flex;flex-direction:column;min-width:0}.lgIt .t b{font-size:15px;color:#4a3000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgIt .t small{font-size:11.5px;color:#a07a30}.lgIt .a{font-size:15.5px;color:#d7263d}.lgIt .a.na{font-size:12.5px;color:#fff;background:#f39c12;border-radius:999px;padding:3px 9px}.lgIt .ed{font-size:13px;opacity:.55}.lgTip{margin:6px 0 0;font-size:11.5px;color:#b89a50;text-align:right}.lgMiss{width:100%;background:#fff3e0;border:2px dashed #f39c12;color:#b35c00;font-weight:700;border-radius:14px;padding:10px;margin-bottom:8px;font-size:14px}.lgSegS{margin:0 0 4px}#sheet .lgRow label{width:2.6em}#sheet select{width:100%;padding:12px;border-radius:12px;border:none;background:var(--card);color:var(--ink);font-size:16px;-webkit-appearance:none;appearance:none}.ledg.inc .lgIt .a{color:#1f9d55}
 .lgEmpty{text-align:center;padding:18px 0;color:#9a6a10}.lgEmpty svg{width:70px;height:70px}.lgEmpty p{margin:6px 0 0;font-size:14px}
 .lgFoot{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lgFoot button{background:#fff;border:2px solid #ffd23f;border-radius:14px;padding:11px;font-weight:700;color:#7a4a00;font-size:14.5px}
 .lgNote{font-size:11.5px;color:#a07a30;text-align:center;margin:8px 0 0}
@@ -2290,7 +2290,7 @@ const numIn=v=>{const n=parseFloat(String(v||'').replace(/[,\s$元]/g,''));retur
 function ledCfg(){const c=LD.cfg||{};return {extra:{out:Array.isArray(c.extra?.out)?c.extra.out:[],inc:Array.isArray(c.extra?.inc)?c.extra.inc:[]},fixed:Array.isArray(c.fixed)?c.fixed:LED_FIX,room:c.room||null}}
 const ledCats=k=>[...(k==='inc'?LED_INC:LED_OUT),...ledCfg().extra[k]];
 const ledEmo=(k,c)=>(ledCats(k).find(x=>x[0]===c)||[0,'💠'])[1];
-const ledRow=d=>{const v=d.data(),x=v.x;if(!x||typeof x!=='object')return null;return {id:d.id,ts:v.ts||0,k:x.k==='inc'?'inc':'out',d:String(x.d||''),c:String(x.c||''),t:String(x.t||''),a:+x.a||0,fx:x.fx||null}};
+const ledRow=d=>{const v=d.data(),x=v.x;if(!x||typeof x!=='object')return null;return {id:d.id,ts:v.ts||0,k:x.k==='inc'?'inc':'out',d:String(x.d||''),c:String(x.c||''),t:String(x.t||''),a:+x.a||0,na:!(+x.a>0),fx:x.fx||null}};
 const ledQ=ym=>F.query(F.collection(fs,'users'),F.where('lgm','==',ym),F.limit(1000));
 async function ledSetCfg(patch){const c={...(LD.cfg||{}),...patch};LD.cfg=c;await F.setDoc(F.doc(fs,'users','__ledger'),{x:c,ts:Date.now()})}
 function loadLedger(){if(LD.cfgUnsub)return;
@@ -2311,7 +2311,7 @@ function ledOpen(){if(!S.room&&!ledCfg().room)return toast('先打開聊天室�
     <div class="lgSeg"><button type="button" data-k="out">💸 記帳（支出）</button><button type="button" data-k="inc">💰 入帳（收入）</button></div>
     <div class="lgBody" id="lgBody"><div class="lgSum" id="lgSum"></div>
       <div class="lgForm"><div class="lgRow"><label for="lgD">日期</label><input type="date" id="lgD"></div><div class="lgCats" id="lgCats"></div>
-        <input id="lgT" maxlength="40" placeholder="細項，例如：午餐拉麵" enterkeyhint="next"><div class="lgRow"><input id="lgA" inputmode="decimal" placeholder="金額" maxlength="12" enterkeyhint="done"><button type="button" class="lgAdd" id="lgAdd">記一筆</button></div></div>
+        <input id="lgT" maxlength="40" placeholder="細項，例如：午餐拉麵" enterkeyhint="next"><div class="lgRow"><input id="lgA" inputmode="decimal" placeholder="金額（不知道可先空白）" maxlength="12" enterkeyhint="done"><button type="button" class="lgAdd" id="lgAdd">記一筆</button></div></div>
       <div id="lgDue"></div><div id="lgBars"></div><div id="lgList"></div>
       <div class="lgFoot"><button type="button" id="lgXls">📤 匯出 Excel</button><button type="button" id="lgAi">🤖 AI 月總結</button></div><p class="lgNote">每筆都會自動整理到記事本的「○月記帳紀錄／○月入帳紀錄」。</p></div><div class="lgCoins" id="lgCoins"></div>`;
     $('#lgX').onclick=ledClose;$('#lgPrev').onclick=()=>ledView(ymAdd(LD.m,-1));$('#lgNext').onclick=()=>{if(LD.m<thisYM())ledView(ymAdd(LD.m,1))};
@@ -2331,39 +2331,46 @@ function ledRender(){if(!LD.open||!$('#ledg'))return;const k=LD.k,L=LD.list,cur=
   const sum=kk=>L.filter(r=>r.k===kk).reduce((s,r)=>s+r.a,0),so=sum('out'),si=sum('inc');
   $('#lgSum').innerHTML=`<div><span>本月支出</span><b>${money(so)}</b></div><div><span>本月入帳</span><b>${money(si)}</b></div><div class="${si-so<0?'neg':''}"><span>結餘</span><b>${si-so<0?'-':''}${money(Math.abs(si-so))}</b></div>`;
   let due='';if(k==='out'&&cur){const d=ledDue(LD.m,L),left=d.filter(f=>!f.paid);if(d.length){
-    const row=f=>`<div class="lgDr${f.paid?' paid':''}"><span>${ledEmo('out',f.c)}</span><span class="t">${esc(f.t)}<small>${esc(f.c)}${+f.m?`・每年 ${+f.m} 月`:'・每月'}</small></span><b>${f.paid?money(f.pa):+f.a>0?money(f.a):'金額待填'}</b>${f.paid?'<i>✅ 已繳</i>':`<button type="button" data-pay="${esc(f.id)}">已繳</button>`}</div>`;
+    const row=f=>`<div class="lgDr${f.paid?' paid':''}"><span>${ledEmo('out',f.c)}</span><span class="t">${esc(f.t)}<small>${esc(f.c)}${+f.m?`・每年 ${+f.m} 月`:'・每月'}</small></span><b>${f.paid?(f.pa>0?money(f.pa):'金額待補'):+f.a>0?money(f.a):'金額待填'}</b>${f.paid?'<i>✅ 已繳</i>':`<button type="button" data-pay="${esc(f.id)}">已繳</button>`}</div>`;
     due=`<div class="lgDue"><button type="button" class="lgDh" data-duetog>📌 本月固定支出 <b>${left.length?`還有 ${left.length} 筆待繳`:'全部繳完了 🎉'}</b><span>${LD.dueOpen?'收起 ▴':'展開 ▾'}</span></button>${LD.dueOpen?[...left,...d.filter(f=>f.paid)].map(row).join(''):''}</div>`}}
   $('#lgDue').innerHTML=due;
   const cats=ledCats(k);if(!cats.some(c=>c[0]===LD.cat[k]))LD.cat[k]=null;
   $('#lgCats').innerHTML=cats.map(([n,e])=>`<button type="button" data-c="${esc(n)}" class="${LD.cat[k]===n?'on':''}"><span>${e}</span>${esc(n)}</button>`).join('')+`<button type="button" data-new class="add"><span>＋</span>自訂</button>`;
   $('#lgAdd').textContent=k==='inc'?'入一筆':'記一筆';$('#lgT').placeholder=k==='inc'?'細項，例如：12月薪水':'細項，例如：午餐拉麵';
-  const mine=L.filter(r=>r.k===k),tot=mine.reduce((s,r)=>s+r.a,0),by={};mine.forEach(r=>by[r.c]=(by[r.c]||0)+r.a);const top=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=top[0]?.[1]||1;
+  const mine=L.filter(r=>r.k===k),tot=mine.reduce((s,r)=>s+r.a,0)||1,by={};mine.filter(r=>!r.na).forEach(r=>by[r.c]=(by[r.c]||0)+r.a);const top=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=top[0]?.[1]||1;
   $('#lgBars').innerHTML=top.length?`<div class="lgBars"><b>${k==='inc'?'入帳':'支出'}分類</b>${top.map(([c,v])=>`<div class="lgBr"><span>${ledEmo(k,c)} ${esc(c)}</span><i><em style="width:${Math.max(4,v/mx*100)}%"></em></i><b>${money(v)}</b><small>${Math.round(v/tot*100)}%</small></div>`).join('')}</div>`:'';
-  const rows=[...mine].sort((a,b)=>b.d.localeCompare(a.d)||b.ts-a.ts);let last='';
-  $('#lgList').innerHTML=rows.length?`<div class="lgList">${rows.map(r=>{const h=r.d!==last?`<div class="lgDay">${+r.d.slice(5,7)}/${+r.d.slice(8)}（${'日一二三四五六'[new Date(r.d+'T12:00').getDay()]}）</div>`:'';last=r.d;return h+`<button type="button" class="lgIt" data-e="${esc(r.id)}"><span class="e">${ledEmo(k,r.c)}</span><span class="t"><b>${esc(r.t||r.c)}</b><small>${esc(r.c)}${r.fx?'・固定支出':''}</small></span><b class="a">${k==='inc'?'+':'-'}${money(r.a)}</b></button>`}).join('')}</div>`
+  const rows=[...mine].sort((a,b)=>b.d.localeCompare(a.d)||b.ts-a.ts),miss=rows.filter(r=>r.na);let last='';
+  $('#lgList').innerHTML=rows.length?`${miss.length?`<button type="button" class="lgMiss" data-e="${esc(miss[miss.length-1].id)}">⚠️ 還有 ${miss.length} 筆金額待補，點這裡補上</button>`:''}<div class="lgList"><p class="lgTip">點任何一筆可以修改或刪除</p>${rows.map(r=>{const h=r.d!==last?`<div class="lgDay">${+r.d.slice(5,7)}/${+r.d.slice(8)}（${'日一二三四五六'[new Date(r.d+'T12:00').getDay()]}）</div>`:'';last=r.d;return h+`<button type="button" class="lgIt" data-e="${esc(r.id)}"><span class="e">${ledEmo(k,r.c)}</span><span class="t"><b>${esc(r.t||r.c)}</b><small>${esc(r.c)}${r.fx?'・固定支出':''}</small></span>${r.na?'<b class="a na">金額待補</b>':`<b class="a">${k==='inc'?'+':'-'}${money(r.a)}</b>`}<span class="ed">✏️</span></button>`}).join('')}</div>`
     :`<div class="lgEmpty">${k==='inc'?godSvg():catSvg()}<p>${ymTxt(LD.m)}還沒有${k==='inc'?'入帳':'記帳'}紀錄，記第一筆吧！</p></div>`}
 function ledDue(ym,rows){const mon=+ym.slice(5),paid=new Map();rows.forEach(r=>{if(r.fx&&r.k==='out')paid.set(r.fx,(paid.get(r.fx)||0)+r.a)});return ledCfg().fixed.filter(f=>f&&f.t&&(!+f.m||+f.m===mon)).map(f=>({...f,paid:paid.has(f.id),pa:paid.get(f.id)||0}))}
 async function ledPut(id,x,oldYM){const ref=F.doc(fs,'users',id||('lg_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)));
   await F.setDoc(ref,{lg:true,lgm:x.d.slice(0,7),ts:Date.now(),x});ledNoteSoon(x.d.slice(0,7));if(oldYM&&oldYM!==x.d.slice(0,7))ledNoteSoon(oldYM);return ref.id}
 async function ledAdd(){const k=LD.k,d=$('#lgD').value||todayStr(),c=LD.cat[k],t=$('#lgT').value.trim(),a=numIn($('#lgA').value);
-  if(!c){toast('先點一個分類');return}if(!(a>0)){toast('請輸入金額');$('#lgA').focus();return}
-  const b=$('#lgAdd');b.disabled=true;try{await ledPut(null,{k,d,c,t,a});$('#lgT').value='';$('#lgA').value='';coinFx(k);toast(k==='inc'?`入帳 ${money(a)} 💰 財源滾滾！`:`記好了 ${money(a)} 💸`);
+  if(!c){toast('先點一個分類');return}const blank=!$('#lgA').value.trim();if(!blank&&!(a>0)){toast('金額格式不對，可以先空白之後再補');$('#lgA').focus();return}if(blank&&!t){toast('金額先空白的話，請寫一下細項，之後比較好補');$('#lgT').focus();return}
+  const b=$('#lgAdd');b.disabled=true;try{await ledPut(null,{k,d,c,t,a:blank?'':a});$('#lgT').value='';$('#lgA').value='';coinFx(k);toast(blank?'已記下，金額之後再補 ✏️':k==='inc'?`入帳 ${money(a)} 💰 財源滾滾！`:`記好了 ${money(a)} 💸`);
     if(d.slice(0,7)!==LD.m)ledView(d.slice(0,7))}catch(e){fail(e)}finally{b.disabled=false}}
 function coinFx(k){const box=$('#lgCoins');if(!box)return;for(let i=0;i<12;i++){const s=document.createElement('span');s.textContent=k==='inc'?(i%3?'🪙':'💰'):(i%3?'🪙':'✨');s.style.left=(5+Math.random()*90)+'%';s.style.animationDelay=(Math.random()*.4)+'s';s.style.fontSize=(18+Math.random()*16)+'px';box.appendChild(s);setTimeout(()=>s.remove(),1800)}
   const n=document.querySelector('#ledg .lgTt .neko');n?.classList.remove('nwave2');void n?.offsetWidth;n?.classList.add('nwave2')}
-function ledEdit(id){const r=LD.list.find(x=>x.id===id);if(!r)return;const cats=ledCats(r.k);if(!cats.some(c=>c[0]===r.c))cats.push([r.c,'💠']);
-  openSheet({title:r.k==='inc'?'修改入帳':'修改記帳',right:'儲存',body:`<div class="lgRow"><label>日期</label><input type="date" id="leD" value="${esc(r.d)}"></div>
-    <select id="leC">${cats.map(([n,e])=>`<option value="${esc(n)}"${n===r.c?' selected':''}>${e} ${esc(n)}</option>`).join('')}</select>
-    <input id="leT" maxlength="40" value="${esc(r.t)}" placeholder="細項"><input id="leA" inputmode="decimal" value="${r.a}" placeholder="金額">
-    <button type="button" class="del" id="leDel">刪除這筆</button>`,
-    onRight:async()=>{const a=numIn($('#leA').value);if(!(a>0)){toast('請輸入金額');return false}const d=$('#leD').value||r.d;
-      try{await ledPut(r.id,{k:r.k,d,c:$('#leC').value,t:$('#leT').value.trim(),a,...(r.fx?{fx:r.fx}:{})},r.d.slice(0,7));toast('已修改')}catch(e){fail(e);return false}}});
+function ledEdit(id){const r=LD.list.find(x=>x.id===id);if(!r)return;
+  const opts=k=>{const cats=ledCats(k);if(k===r.k&&!cats.some(c=>c[0]===r.c))cats.push([r.c,'💠']);return cats.map(([n,e])=>`<option value="${esc(n)}"${n===r.c?' selected':''}>${e} ${esc(n)}</option>`).join('')};
+  openSheet({title:'修改這筆',right:'儲存',body:`<div class="lgSeg lgSegS"><button type="button" data-ek="out" class="${r.k==='out'?'on':''}">💸 記帳（支出）</button><button type="button" data-ek="inc" class="${r.k==='inc'?'on':''}">💰 入帳（收入）</button></div>
+    <div class="lgRow"><label>日期</label><input type="date" id="leD" value="${esc(r.d)}"></div>
+    <div class="lgRow"><label>分類</label><select id="leC">${opts(r.k)}</select></div>
+    <div class="lgRow"><label>細項</label><input id="leT" maxlength="40" value="${esc(r.t)}" placeholder="細項"></div>
+    <div class="lgRow"><label>金額</label><input id="leA" inputmode="decimal" value="${r.na?'':r.a}" placeholder="還不知道可以先空白"></div>
+    ${r.fx?'<p style="margin:0;font-size:12.5px;color:var(--mute)">📌 這筆是固定支出，刪除後會變回「待繳」。</p>':''}
+    <button type="button" class="del" id="leDel">🗑️ 刪除這筆</button>`,
+    onRight:async()=>{const k=document.querySelector('#sheet [data-ek].on')?.dataset.ek||r.k,raw=$('#leA').value.trim(),a=numIn(raw);if(raw&&!(a>0)){toast('金額格式不對');return false}const d=$('#leD').value||r.d;
+      try{await ledPut(r.id,{k,d,c:$('#leC').value,t:$('#leT').value.trim(),a:raw?a:'',...(r.fx&&k==='out'?{fx:r.fx}:{})},r.d.slice(0,7));toast(raw?'已修改 ✅':'已修改，金額之後再補');if(k!==LD.k){LD.k=k}if(d.slice(0,7)!==LD.m)ledView(d.slice(0,7));else ledRender()}catch(e){fail(e);return false}}});
+  document.querySelectorAll('#sheet [data-ek]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#sheet [data-ek]').forEach(x=>x.classList.toggle('on',x===b));$('#leC').innerHTML=opts(b.dataset.ek)});
+  if(r.na)setTimeout(()=>$('#leA')?.focus(),350);
   $('#leDel').onclick=async()=>{if(!confirm('確定刪除這筆？'))return;try{await F.deleteDoc(F.doc(fs,'users',r.id));ledNoteSoon(r.d.slice(0,7));closeSheet();toast('已刪除')}catch(e){fail(e)}}}
 function askAmount(f){return new Promise(res=>{let done=false;
-  openSheet({title:f.t,right:'記下',body:`<p style="margin:0;color:var(--mute)">${esc(f.c)}・這筆每次金額不一樣，請輸入這次的金額：</p><input id="lgAsk" inputmode="decimal" placeholder="金額">`,onRight:()=>{const v=numIn($('#lgAsk').value);if(!(v>0)){toast('請輸入金額');return false}done=true;res(v)}});
+  openSheet({title:f.t,right:'記下',body:`<p style="margin:0;color:var(--mute)">${esc(f.c)}・這筆每次金額不一樣，請輸入這次的金額：</p><input id="lgAsk" inputmode="decimal" placeholder="金額"><button type="button" class="del" style="color:var(--mute)" id="lgLater">還不知道金額，先記「已繳」之後再補</button>`,onRight:()=>{const v=numIn($('#lgAsk').value);if(!(v>0)){toast('請輸入金額，或按下面「之後再補」');return false}done=true;res(v)}});
+  $('#lgLater').onclick=()=>{done=true;res(-1);closeSheet()};
   setTimeout(()=>$('#lgAsk')?.focus(),350);const iv=setInterval(()=>{if(!$('#ov').classList.contains('in')){clearInterval(iv);if(!done)res(0)}},400)})}
-async function ledPay(fid){const f=ledCfg().fixed.find(x=>x.id===fid);if(!f)return;let a=numIn(f.a);if(!(a>0)){a=await askAmount(f);if(!(a>0))return}
-  try{await ledPut(null,{k:'out',d:todayStr(),c:f.c,t:f.t,a,fx:f.id});coinFx('out');toast(`已記下 ${f.t} ${money(a)} ✅`)}catch(e){fail(e)}}
+async function ledPay(fid){const f=ledCfg().fixed.find(x=>x.id===fid);if(!f)return;let a=numIn(f.a);if(!(a>0)){a=await askAmount(f);if(!a)return}
+  try{await ledPut(null,{k:'out',d:todayStr(),c:f.c,t:f.t,a:a>0?a:'',fx:f.id});coinFx('out');toast(a>0?`已記下 ${f.t} ${money(a)} ✅`:`已記下 ${f.t}，金額之後再補 ✏️`)}catch(e){fail(e)}}
 function ledNewCat(k){openSheet({title:k==='inc'?'新增入帳分類':'新增記帳分類',right:'新增',body:`<div class="wrow"><input class="we" id="ncE" maxlength="4" placeholder="✨" aria-label="圖案"><input class="wt" id="ncN" maxlength="8" placeholder="分類名稱"></div><p style="margin:0;color:var(--mute);font-size:13px">${aiUrl()?'打完名稱，AI 會自動配一個適合的圖案，也可以自己改。':'圖案可以自己選，留空會用 💠。'}</p>`,
   onRight:async()=>{const n=$('#ncN').value.trim();if(!n){toast('請輸入分類名稱');return false}if(ledCats(k).some(c=>c[0]===n)){toast('已經有這個分類了');return false}
     let e=$('#ncE').value.trim().replace('⏳','');if(!e&&aiUrl()){const m=await aiEmoji([n]);e=m[n]||''}
@@ -2392,7 +2399,7 @@ async function ledNoteSync(ym){const room=ledCfg().room||S.room;if(!room)return;
   for(const k of ['out','inc']){const L=rows.filter(r=>r.k===k).sort((a,b)=>a.d.localeCompare(b.d)||a.ts-b.ts),ref=F.doc(fs,'rooms',room,'notes',`led-${ym}-${k}`),name=k==='inc'?'入帳':'記帳';
     if(!L.length){try{await F.deleteDoc(ref)}catch{}continue}
     const tot=L.reduce((s,r)=>s+r.a,0),by={};L.forEach(r=>by[r.c]=(by[r.c]||0)+r.a);
-    const body=[`${ymTxt(ym)}${name}紀錄（共 ${L.length} 筆）`,'',...L.map(r=>`${+r.d.slice(5,7)}/${+r.d.slice(8)}｜${r.c}｜${r.t||'—'}｜${money(r.a)}`),'──────────',`合計：${money(tot)}`,'','分類小計：',...Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`${ledEmo(k,c)} ${c}：${money(v)}`)].join('\n');
+    const body=[`${ymTxt(ym)}${name}紀錄（共 ${L.length} 筆）`,'',...L.map(r=>`${+r.d.slice(5,7)}/${+r.d.slice(8)}｜${r.c}｜${r.t||'—'}｜${r.na?'金額待補':money(r.a)}`),'──────────',`合計：${money(tot)}${L.some(r=>r.na)?`（另有 ${L.filter(r=>r.na).length} 筆金額待補）`:''}`,'','分類小計：',...Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`${ledEmo(k,c)} ${c}：${money(v)}`)].join('\n');
     await F.setDoc(ref,{uid:S.uid,title:`${+ym.slice(5)}月${name}紀錄`,body,ts:Date.now(),led:1})}}
 /* Excel（.xlsx）：A 日期、B 分類、C 細項、D 金額 */
 function crc32(u){let crc=-1;for(let i=0;i<u.length;i++){let c=(crc^u[i])&255;for(let k=0;k<8;k++)c=c&1?(c>>>1)^0xEDB88320:c>>>1;crc=(crc>>>8)^c}return (crc^-1)>>>0}
@@ -2413,7 +2420,7 @@ function xlsxBlob(sheets){const X=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;
     ...sheets.map(([,rows],i)=>[`xl/worksheets/sheet${i+1}.xml`,sh(rows)])];
   return zipStore(files,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
 async function ledExport(){const ym=LD.m,rows=LD.list;
-  const mk=k=>{const L=rows.filter(r=>r.k===k).sort((a,b)=>a.d.localeCompare(b.d)||a.ts-b.ts),tot=L.reduce((s,r)=>s+r.a,0);return [['日期','分類','細項','金額'],...L.map(r=>[r.d.replace(/-/g,'/'),r.c,r.t,r.a]),...(L.length?[['合計','','',tot]]:[])]};
+  const mk=k=>{const L=rows.filter(r=>r.k===k).sort((a,b)=>a.d.localeCompare(b.d)||a.ts-b.ts),tot=L.reduce((s,r)=>s+r.a,0);return [['日期','分類','細項','金額'],...L.map(r=>[r.d.replace(/-/g,'/'),r.c,r.t,r.na?'':r.a]),...(L.length?[['合計','','',tot]]:[])]};
   const blob=xlsxBlob([['記帳',mk('out')],['入帳',mk('inc')]]),name=`${ymTxt(ym)}記帳本.xlsx`;
   try{const file=new File([blob],name,{type:blob.type});if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e?.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);toast('已匯出 '+name)}
@@ -2422,7 +2429,7 @@ async function ledAiSum(ym,manual){const room=ledCfg().room||S.room;if(!room)ret
   const rows=(await F.getDocs(ledQ(ym))).docs.map(ledRow).filter(Boolean);if(!rows.length){if(manual)toast(`${ymTxt(ym)}還沒有紀錄喔`);return}
   const out=rows.filter(r=>r.k==='out'),inc=rows.filter(r=>r.k==='inc'),sum=l=>l.reduce((s,r)=>s+r.a,0),so=sum(out),si=sum(inc);
   const by=l=>{const o={};l.forEach(r=>o[r.c]=(o[r.c]||0)+r.a);return Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`${c} ${Math.round(v)} 元`).join('、')};
-  const big=[...out].sort((a,b)=>b.a-a.a).slice(0,3).map(r=>`${r.t||r.c}（${r.c}）${Math.round(r.a)} 元`).join('、');
+  const big=[...out].filter(r=>!r.na).sort((a,b)=>b.a-a.a).slice(0,3).map(r=>`${r.t||r.c}（${r.c}）${Math.round(r.a)} 元`).join('、');
   const prompt=`你是住在一對夫妻記帳本裡的「財神爺」和「招財貓」。請用台灣口語、開心幽默又溫暖的口吻，幫他們寫${ymTxt(ym)}的記帳月總結，大約 6～8 句，可以穿插 emoji，可以讓財神爺和招財貓一搭一唱。內容要提到總支出、總入帳、結餘、花最多的分類，最後給一個下個月的小建議和一句祝福。不要用 markdown、不要條列、不要編造沒給你的數字。\n本月支出 ${Math.round(so)} 元（${out.length} 筆）：${by(out)||'無'}。\n本月入帳 ${Math.round(si)} 元（${inc.length} 筆）：${by(inc)||'無'}。\n結餘 ${Math.round(si-so)} 元。最大筆支出：${big||'無'}。`;
   const btn=$('#lgAi');if(manual){toast('財神爺正在撥算盤… 🧮');if(btn){btn.disabled=true;btn.textContent='🧮 計算中…'}}
   let txt='';try{txt=String(await ai('ask',prompt)||'').replace(/\*\*/g,'').trim()}catch{}
@@ -2840,8 +2847,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.09a';
+const APP_VER='2026.12.09b';
 const CHANGES=[
+  ['2026.12.09b',['✏️ 記帳本每一筆都能修改：日期、分類、細項、金額，記錯成記帳或入帳也能直接切換；也可以刪除','💡 還不知道金額可以先空白，之後點那筆補上；有待補的會在上方提醒「還有 N 筆金額待補」','📌 固定支出按「已繳」時，金額不確定也可以先記、之後再補']],
   ['2026.12.09a',['💰 新功能「記帳本」：在輸入框左邊的＋裡，可以記帳（支出）和入帳（收入），兩個人一起記、自動加總','📌 固定支出提醒：每月 1～5 號每天提醒還沒繳的項目，按「已繳」一鍵記帳','📒 每月紀錄自動整理到記事本，也可以匯出 Excel（A 日期、B 分類、C 細項、D 金額）','🧧 AI 財神爺月總結：每個月第一次打開 App 時，財神爺和招財貓會幫上個月做一份開心的總結']],
   ['2026.12.08t',['🎯 轉轉樂設定按儲存後會立刻關閉、靶馬上換成新選項，另一半的畫面也會同時更新（AI 配圖案改在背景完成）']],
   ['2026.12.08s',['🎯 轉轉樂靶放大，選項文字改用標楷體，字和圖案會依文字長短自動縮放，長的會分兩行，不會再超出格子','🎯 轉轉樂其他文字和按鈕縮小，讓出空間給靶']],
@@ -2883,7 +2891,7 @@ const HELP=[
   ['⚙️','聊天室設定（右上 ⋯）',`<ul><li>修改聊天室名稱、更換聊天背景（也可以恢復預設）、傳送「想你」、📞 通話紀錄。</li><li><b>💾 匯出聊天紀錄：</b>把全部對話（可含照片）存成一個網頁檔，存到「檔案」或 iCloud 當備份。</li><li>🤖 AI 整理最近 50 則對話。</li></ul>`],
   ['📒','記事本與相簿',`<ul><li>聊天室上方可以切換「聊天／記事本／相簿」。</li><li><b>記事本：</b>按「＋ 新增」，或長按訊息「加入記事本」。</li><li><b>自動記事：</b>訊息裡有時間、日期、「記得」這類字時，下面會出現「📒 記到記事本」，點一下 AI 會整理成一筆記事。</li><li><b>相簿：</b>聊天裡的照片、影片會自動收進來，也可以按「＋ 上傳」。</li></ul>`],
   ['💞','情侶功能',`<ul><li><b>在一起天數＋紀念日倒數：</b>聊天列表上方的粉紅卡片 →「📅 紀念日」。</li><li><b>🕰️ 時光軸：</b>卡片上的「時光軸」，自動列出在一起第一天、週年、每 1000 天和紀念日；按右上「＋ 新增」可以記下回憶（可加照片）。</li><li><b>想你：</b>卡片上的「💗 想你」或「＋ → 傳送想你」。</li><li><b>心情：</b>卡片上的「心情」選今天的心情，對方看得到。</li><li><b>💬 每日一問：</b>每天一個問題，<b>自己回答之後</b>才看得到對方的答案。</li><li><b>📅 回憶：</b>如果一年前、半年前或一個月前的今天有照片，首頁會出現回憶卡片，可以一鍵傳給對方。</li></ul>`],
-  ['💰','記帳本',`<ul><li>輸入框左邊的「＋」→「💰 記帳本」。上方切換「記帳（支出）」和「入帳（收入）」，兩邊分開記錄。</li><li>日期預設今天，可以自己改；點一個分類（也可以按「＋自訂」新增，AI 會幫忙配圖案），再輸入細項和金額，按「記一筆」。</li><li>兩個人記的會加在一起，不分誰記的；點一筆可以修改或刪除。</li><li>上方 ◀ ▶ 可以看以前的月份，每個月自動從新月份開始。</li><li>📌 固定支出：每月 1～5 號，App 裡會跳出提醒，手機也會在早上 9 點推播（要先設定 Cloudflare KV）。繳完按「已繳」就會記一筆；金額空白的會先問你金額。右上 ⚙️ 可以新增、修改、刪除提醒項目和自訂分類。</li><li>📒 每筆都會自動整理到記事本的「○月記帳紀錄」和「○月入帳紀錄」。</li><li>📤 匯出 Excel：一個月一個檔，「記帳」「入帳」各一頁，欄位是 A 日期、B 分類、C 細項、D 金額。</li><li>🧧 AI 月總結：每月第一次打開 App 會自動幫上個月做總結並存到記事本，也可以隨時按「🤖 AI 月總結」。</li><li>記帳內容會跟聊天一樣用小窩鑰匙加密。</li></ul>`],
+  ['💰','記帳本',`<ul><li>輸入框左邊的「＋」→「💰 記帳本」。上方切換「記帳（支出）」和「入帳（收入）」，兩邊分開記錄。</li><li>日期預設今天，可以自己改；點一個分類（也可以按「＋自訂」新增，AI 會幫忙配圖案），再輸入細項和金額，按「記一筆」。</li><li>兩個人記的會加在一起，不分誰記的；點一筆（有 ✏️ 的地方）可以修改日期、分類、細項、金額，記錯成記帳或入帳也能在裡面切換，也可以刪除。</li><li>還不知道金額可以先空白，之後點那筆補上；有待補的會在上方出現「還有 N 筆金額待補」。</li><li>上方 ◀ ▶ 可以看以前的月份，每個月自動從新月份開始。</li><li>📌 固定支出：每月 1～5 號，App 裡會跳出提醒，手機也會在早上 9 點推播（要先設定 Cloudflare KV）。繳完按「已繳」就會記一筆；金額空白的會先問你金額。右上 ⚙️ 可以新增、修改、刪除提醒項目和自訂分類。</li><li>📒 每筆都會自動整理到記事本的「○月記帳紀錄」和「○月入帳紀錄」。</li><li>📤 匯出 Excel：一個月一個檔，「記帳」「入帳」各一頁，欄位是 A 日期、B 分類、C 細項、D 金額。</li><li>🧧 AI 月總結：每月第一次打開 App 會自動幫上個月做總結並存到記事本，也可以隨時按「🤖 AI 月總結」。</li><li>記帳內容會跟聊天一樣用小窩鑰匙加密。</li></ul>`],
   ['🎯','轉轉樂',`<ul><li>輸入框左邊的「＋」→「🎯 轉轉樂」，飛鏢靶會出現在聊天室上方，另一半打開聊天室也會同步看到（也會收到通知）。</li><li>按「開始轉動」，靶開始旋轉；按「🎯 射飛鏢！」或點一下靶，飛鏢會從畫面外飛進來，射中的位置每次都是隨機的。</li><li>射中的那一格會發光，顯示「恭喜你！今天吃○○」，結果也會自動傳成一則訊息。</li><li>有 20% 機率正中紅心，會出現金色「BINGO!」，然後再射一次。</li><li>兩個人誰都可以按開始或射飛鏢。按 ✕ 只會收起自己的畫面。</li><li>按 ✏️ 可以改主題和選項（2～16 個），有幾個選項就分幾格。輸入選項後 AI 會自動配一個適合的圖案，也可以自己改。</li></ul>`],
   ['📆','共同行事曆',`<ul><li>首頁的「📆 行事曆」卡片、或「＋ → 行事曆」。按右上「＋ 新增」填行程、日期、時間（留空＝整天）和提醒時間。</li><li>兩個人都看得到，時間到會<b>推播提醒兩支手機</b>。</li><li>聊天裡長按訊息 →「更多…」→「📆 加到行事曆」，AI 會自動抓日期和時間。</li><li><b>加到手機／Outlook：</b>打開一個行程 →「📅 加到手機／Outlook 行事曆」，會下載 .ics 檔，打開就加進去。</li><li><b>自動同步：</b>行事曆最上面「🔗 同步到 Outlook／Google／iPhone 行事曆」→ 產生訂閱網址，貼到 Outlook（新增行事曆 → 從網際網路訂閱）或按「加到 iPhone 行事曆」。需要先開啟 KV（下面的步驟），行程標題會存在 Cloudflare，網址請不要分享給別人。</li><li><b>開啟提醒推播（只做一次，免費、不用綁卡）：</b><ol><li>Cloudflare 左邊「Storage & databases」→「KV」→ 建立，名稱 love-jobs。</li><li>love-ai → 設定 → 繫結 → 新增 →「KV 命名空間」，變數名稱 <b>JOBS</b>，選 love-jobs → 部署。</li><li>love-ai → 設定 →「Trigger events 觸發事件」→ 新增 →「Cron 觸發條件」→ 每分鐘（<b>* * * * *</b>）→ 新增。</li><li>打開 love-ai 網址加 ?diag=1，看到「預約推播 JOBS：有」就完成了。這也會讓預約訊息到時間推播。</li></ol></li></ul>`],
   ['🏅','我們的成就',`<ul><li>首頁小卡片最右邊、或「我的 → 我的資料 → 我們的成就」。</li><li>21 個成就：一起聊天的訊息數、想你次數、每日一問連續天數、在一起天數和週年、照片數、通話時數、行程、時光軸、自製貼圖、開啟加密。</li><li>還沒解鎖的會顯示進度條；解鎖時兩支手機都會放特效並跳出通知。</li></ul>`],
