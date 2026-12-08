@@ -2135,7 +2135,7 @@ function whPad(){requestAnimationFrame(()=>{if(!WG.open)return;msgsEl.style.padd
 /* 收到另一半的動作（聊天室資料更新時呼叫） */
 function whSync(){if(WG.open&&WG.room!==S.room)whClose();const g=curGame();if(!g)return;const fresh=Date.now()-(g.ts||0)<30*60e3;
   if(g.id!==WG.gid){if(fresh)whShow(g);else{WG.gid=g.id;WG.shotN=g.shot?.n||0;WG.spinAt=g.sp||0}return}
-  if((WG.state==='idle'||WG.state==='done')&&JSON.stringify(g.items)!==WG.itemsKey){WG.items=whIcons(g.items.map(x=>[x.t,x.e]));WG.itemsKey=JSON.stringify(g.items);WG.lay=null;kaiLoad();WG.title=g.title;$('#gTitle').textContent=`🎯 ${whQ(g.title)}`;WG.state='idle';WG.hit=-1;WG.dart=null;$('#gRes').innerHTML='';$('#gGo').textContent='開始轉動'}
+  if(JSON.stringify(g.items)!==WG.itemsKey){WG.lay=null;kaiLoad();WG.w=0;$('#gBingo').classList.add('hide');WG.items=whIcons(g.items.map(x=>[x.t,x.e]));WG.itemsKey=JSON.stringify(g.items);WG.lay=null;kaiLoad();WG.title=g.title;$('#gTitle').textContent=`🎯 ${whQ(g.title)}`;WG.state='idle';WG.hit=-1;WG.dart=null;$('#gRes').innerHTML='';$('#gGo').textContent='開始轉動'}
   if(g.sp&&g.sp!==WG.spinAt){WG.spinAt=g.sp;if(!WG.open){if(!fresh)return;whShow(g)}whSpinLocal()}
   if(g.shot&&g.shot.n>WG.shotN){WG.shotN=g.shot.n;if(WG.open)whFire(g.shot)}}
 setInterval(()=>{if(S.room)whSync()},1500);
@@ -2213,6 +2213,13 @@ $('#gCv').onclick=()=>{if(WG.state==='spin')whShoot()};
 $('#gClose').onclick=whClose;
 $('#gEdit').onclick=()=>whEdit();
 addEventListener('resize',()=>{if(WG.open){whSize();whDraw();whPad()}});
+/* 儲存設定：本機立刻換上新選項，同時同步給另一半 */
+async function whSave(title,rows){S.wheel={title,items:rows.map(x=>[x.t,x.e])};
+  const g=curGame(),nd=whData(),items=nd.items.map(([t,e])=>({t,e}));
+  if(WG.open){WG.items=nd.items;WG.title=nd.title;WG.itemsKey=JSON.stringify(items);WG.lay=null;kaiLoad();WG.state='idle';WG.hit=-1;WG.dart=null;WG.w=0;$('#gRes').innerHTML='';$('#gBingo').classList.add('hide');$('#gGo').textContent='開始轉動';$('#gGo').disabled=false;$('#gTitle').textContent=`🎯 ${whQ(nd.title)}`;whDraw()}
+  toast('已儲存 🎯');
+  await F.setDoc(F.doc(fs,'users','__wheel'),{title,items:rows,ts:Date.now()});
+  if(WG.open&&g&&g.id===WG.gid)await whPut({...g,title:nd.title,items,st:'idle',sp:0,shot:null})}
 function whEdit(){const d=S.wheel&&S.wheel.items.length>=2?S.wheel:WH_DEF;
   const row=(t='',e='')=>`<div class="wrow"><input class="we" maxlength="4" value="${esc(e)}" placeholder="✨" aria-label="圖案"><input class="wt" maxlength="12" value="${esc(t)}" placeholder="選項內容"><button type="button" class="wdel" aria-label="刪除">✕</button></div>`;
   openSheet({title:'轉轉樂設定',right:'儲存',body:`<p style="margin:0;font-size:14px;color:var(--mute)">結果會顯示「恭喜你！<b>主題</b><b>選項</b>」，例如「恭喜你！今天吃拉麵」。${aiUrl()?'輸入選項後，<b>AI 會自動幫你配一個適合的圖案</b>，也可以自己改。':'圖案可以自己換，留空會自動配一個。'}</p>
@@ -2222,10 +2229,10 @@ function whEdit(){const d=S.wheel&&S.wheel.items.length>=2?S.wheel:WH_DEF;
     <button class="del" style="color:var(--mute)" id="wReset" type="button">恢復預設（今天吃什麼）</button><p style="color:var(--mute);font-size:12.5px;margin:0">最少 2 個、最多 16 個選項，兩個人共用這組設定。</p>`,
     onRight:async()=>{let rows=[...document.querySelectorAll('#wList .wrow')].map(r=>({t:r.querySelector('.wt').value.trim(),e:r.querySelector('.we').value.trim().replace('⏳','')})).filter(x=>x.t);
       if(rows.length<2){toast('至少要 2 個選項');return false}if(rows.length>16){toast('最多 16 個選項');return false}
-      const miss=rows.filter(x=>!x.e).map(x=>x.t);if(miss.length&&aiUrl()){toast('AI 正在幫忙找圖案…');const m=await aiEmoji(miss);rows=rows.map(x=>x.e?x:{...x,e:m[x.t]||''})}
       const title=$('#wTitle').value.trim()||'今天吃';
-      try{await F.setDoc(F.doc(fs,'users','__wheel'),{title,items:rows,ts:Date.now()});S.wheel={title,items:rows.map(x=>[x.t,x.e])};toast('已儲存 🎯');
-        const g=curGame();if(WG.open&&g&&g.id===WG.gid&&WG.state!=='spin'&&WG.state!=='fly'&&WG.state!=='stop'){const nd=whData();whPut({...g,title:nd.title,items:nd.items.map(([t,e])=>({t,e})),st:'idle',shot:null})}}catch(e){fail(e);return false}}});
+      try{await whSave(title,rows)}catch(e){fail(e);return false}
+      const miss=rows.filter(x=>!x.e).map(x=>x.t);
+      if(miss.length&&aiUrl())aiEmoji(miss).then(m=>{if(!Object.keys(m).length)return;const cur=S.wheel;if(!cur||cur.title!==title||cur.items.length!==rows.length)return;whSave(title,rows.map(x=>x.e?x:{...x,e:m[x.t]||''})).catch(()=>{})})}});
   const aiFill=async inp=>{const we=inp.closest('.wrow').querySelector('.we'),t=inp.value.trim();if(!t||we.dataset.ai==='__user')return;
     if(t===(inp.dataset.last??inp.defaultValue.trim())&&we.value)return;inp.dataset.last=t;
     const kw=WH_KW.find(([re])=>re.test(t));we.value='⏳';const m=aiUrl()?await aiEmoji([t]):{};if(inp.dataset.last!==t)return;we.value=m[t]||(kw?kw[1]:'')};
@@ -2623,8 +2630,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.08s';
+const APP_VER='2026.12.08t';
 const CHANGES=[
+  ['2026.12.08t',['🎯 轉轉樂設定按儲存後會立刻關閉、靶馬上換成新選項，另一半的畫面也會同時更新（AI 配圖案改在背景完成）']],
   ['2026.12.08s',['🎯 轉轉樂靶放大，選項文字改用標楷體，字和圖案會依文字長短自動縮放，長的會分兩行，不會再超出格子','🎯 轉轉樂其他文字和按鈕縮小，讓出空間給靶']],
   ['2026.12.08r',['🎯 轉轉樂改在聊天室裡玩：兩個人會同步看到轉動、射飛鏢和結果，結果也會自動變成一則訊息','🎯 飛鏢按下去才從畫面外飛進來，射中的位置每次都不一樣','🎉 20% 機率正中紅心：出現金色「BINGO!」，然後再射一次','🤖 新增選項時 AI 會自動幫你配適合的圖案']],
   ['2026.12.08q',['🎬 現在不用另外設定也能傳影片了：15MB 以下直接傳，比較大的會先在手機上壓縮再傳（最長 3 分鐘）','📷 照片上傳更穩定，失敗時會說明原因','💬「正在輸入」提示移到輸入框正上方，不會再擋住訊息','🗺️ 點開即時位置會進入全螢幕卡通地圖，可以看到小人在跑、拖曳地圖、放大縮小；要導航再按 Google 地圖']],
