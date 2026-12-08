@@ -110,6 +110,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
     <div class="nav" style="border-bottom:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none"><div class="navrow"><span style="flex:1"></span><button class="nb" id="newRoom" aria-label="新增聊天室"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button></div></div>
     <h1 class="big">聊天 <svg width="26" height="26" viewBox="0 0 24 24" style="vertical-align:-2px" fill="#ff4f8b"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.3 4.5 6 4.5c2.2 0 3.6 1.3 4.3 2.5h3.4C14.4 5.8 15.8 4.5 18 4.5c3.7 0 5.6 3.9 4 7.2C19.5 16.4 12 21 12 21z"/></svg></h1>
     <div class="cpcard" id="coupleCard"></div>
+    <div class="morning" id="morning"></div>
     <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="搜尋" type="search"></label>
     <div id="roomList" style="background:var(--card)"></div>
     <div class="pad"></div>
@@ -126,6 +127,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
       <button class="cell" id="editAv"><span class="t">更換頭像</span><span class="chev">›</span></button>
       <button class="cell" id="moodCell"><span class="t">今天的心情</span><span class="v" id="moodState"></span><span class="chev">›</span></button>
       <button class="cell" id="daysCell"><span class="t">在一起・紀念日</span><span class="chev">›</span></button>
+      <button class="cell" id="vocabCell"><span class="t">我的單字本</span><span class="chev">›</span></button>
+      <button class="cell" id="aiCell"><span class="t">AI 設定</span><span class="v" id="aiState">未開啟</span><span class="chev">›</span></button>
       <button class="cell" id="editName"><span class="t">修改暱稱</span><span class="chev">›</span></button>
       <button class="cell" id="ntCell"><span class="t">訊息通知</span><span class="v" id="ntState">未開啟</span><span class="chev">›</span></button>
       <button class="cell" id="pwCell"><span class="t">App 密碼</span><span class="v" id="pwState">未設定</span><span class="chev">›</span></button>
@@ -254,7 +257,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
 </style>
 <style>
 #sLock{z-index:30;background:var(--bg)}
-.lk{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:clamp(6px,1.4dvh,14px);padding:calc(clamp(12px,5dvh,56px) + var(--sat)) 24px calc(16px + var(--sab));overflow-y:auto}
+.lk{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:clamp(6px,1.4dvh,14px);padding:calc(12px + var(--sat)) 24px calc(16px + var(--sab));overflow-y:auto}
+.lk::before,.lk::after{content:"";flex:1 1 0}.lk::after{flex-grow:1.15}
 .lk>img{width:clamp(48px,8dvh,72px)!important;height:clamp(48px,8dvh,72px)!important}
 .lk h1{font-size:22px;font-weight:600;margin:4px 0 0}
 .lk p{margin:0;color:var(--mute);font-size:15px;min-height:20px}
@@ -379,6 +383,24 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .fxbig{position:absolute;left:50%;top:45%;font-size:120px;transform:translate(-50%,-50%) scale(0);animation:bigh 1.8s ease-out forwards}
 @keyframes bigh{0%{transform:translate(-50%,-50%) scale(0);opacity:0}25%{transform:translate(-50%,-50%) scale(1.25);opacity:1}45%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-50%) scale(1.1);opacity:0}}
 </style>
+<style>
+.morning{margin:0 16px 12px}.morning:empty{display:none}
+.mpref{margin-left:auto;font-size:13px;color:var(--brand);padding:2px 8px;border-radius:8px;background:var(--fill)}
+.mempty{width:100%;text-align:start;background:var(--card);border-radius:14px;padding:14px;color:var(--mute);font-size:14px}
+.mph{aspect-ratio:1;border-radius:14px;background:var(--card);display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mute);font-size:14px}
+.spin{width:18px;height:18px;border:3px solid var(--fill);border-top-color:var(--brand);border-radius:50%;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.merr{color:#ff3b30;font-size:13px;margin:6px 2px 0}
+.fxc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+body.fxshake{animation:fsh .7s}@keyframes fsh{10%,50%,90%{transform:translateX(-8px)}30%,70%{transform:translateX(8px)}}
+body.fxwobble{animation:fwb 1.2s}@keyframes fwb{25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
+.mhead{display:flex;align-items:baseline;gap:8px;font-weight:600;font-size:15px;margin:0 2px 6px}.mhead small{color:var(--mute);font-weight:400;font-size:12px}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mrow button{border-radius:14px;overflow:hidden;aspect-ratio:1;box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.mrow img{width:100%;height:100%;object-fit:cover;display:block}
+.en{margin-top:5px;padding-top:5px;border-top:1px dashed currentColor;font-size:14px;opacity:.85;cursor:pointer}
+.en span{font-size:12px}
+.dots3{display:inline-block;animation:bl 1.2s infinite}
+</style>
 <section class="screen hide" id="sCall">
   <video id="vRemote" autoplay playsinline class="hide"></video><video id="vLocal" autoplay playsinline muted class="hide"></video>
   <div class="callinfo"><span id="callAv"></span><h2 id="callName"></h2><p id="callState"></p></div>
@@ -480,10 +502,10 @@ stkSet('y');
 const COLORS=['#ff4f8b','#ff2d55','#af52de','#007aff','#34aadc','#ff9500','#5856d6','#a2845e'];
 const okColor=c=>COLORS.includes(c)?c:'#8e8e93';
 const hashColor=id=>{let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))|0;return COLORS[Math.abs(h)%COLORS.length]};
-const uName=id=>id===S.uid?(S.me?.name||'我'):(S.users[id]?.name||'朋友');
+const uName=id=>id==='ai'?'小窩 AI':id===S.uid?(S.me?.name||'我'):(S.users[id]?.name||'朋友');
 const uColor=id=>hashColor(id);
 const uObj=id=>id===S.uid?(S.me||S.users[id]):S.users[id];
-const av=(id,cls='')=>{const src=safeSrc(uObj(id)?.avatar);return src?`<span class="av ${cls}"><img src="${src}" alt=""></span>`:`<span class="av ${cls}" style="background:${uColor(id)}">${esc(uName(id).slice(0,1))}</span>`};
+const av=(id,cls='')=>{if(id==='ai')return `<span class="av ${cls}" style="background:linear-gradient(135deg,#a78bfa,#ff4f8b)">🤖</span>`;const src=safeSrc(uObj(id)?.avatar);return src?`<span class="av ${cls}"><img src="${src}" alt=""></span>`:`<span class="av ${cls}" style="background:${uColor(id)}">${esc(uName(id).slice(0,1))}</span>`};
 const roomAv=r=>`<span class="av" style="background:${hashColor(r.id)}">${esc((r.name||'聊').slice(0,1))}</span>`;
 const pad=n=>String(n).padStart(2,'0');
 const hm=t=>{const d=new Date(t);const h=d.getHours();return `${h<12?'上午':'下午'}${h%12||12}:${pad(d.getMinutes())}`};
@@ -578,7 +600,8 @@ function bodyOf(m,pm){
     return `<a class="bub loc" href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noopener">${mapHtml(lat,lng)}<span class="lt">📍 ${esc(uName(m.uid))}的位置</span></a>`}
   if(m.type==='miss')return `<div class="bub missb"><span>💗</span>想你了</div>`;
   if(m.type==='call')return `<div class="bub callmsg">${m.video?'🎥':'📞'} ${m.missed?'未接來電':(m.video?'視訊通話 ':'語音通話 ')+fmtDur(m.dur)}</div>`;
-  return `<div class="bub">${esc(m.text)}</div>`;
+  const en=bilingual()&&m.en?`<div class="en" data-en="${esc(m.id)}">${esc(m.en)} <span>🔊</span></div>`:'';
+  return `<div class="bub">${esc(m.text)}${en}</div>`;
 }
 function renderPin(){
   const p=curRoom()?.pin,b=$('#pinbar');
@@ -605,12 +628,15 @@ function renderChat(){
     const isRead=mine&&t&&t<=otherRead,fresh=isRead&&!S.seenRead.has(m.id);if(isRead)S.seenRead.add(m.id);const meta=pend?`<b class="sch">預約 ${esc(fmtWhen(t))}</b>`:(isRead?`<b class="rd"${fresh&&S.readInit?'':' style="animation:none"'}>愛你唷</b>`:'')+(m.edited?'<i class="ed">已編輯</i>':'')+esc(hm(t));
     out+=`<div class="m${mine?' me':''}${cont?' cont':''}${pend?' pend':''}" data-mid="${esc(m.id)}">${mine?'':cont?'<span class="avsp"></span>':`<span class="cpav sm">${av(m.uid,'s')}${moodOf(m.uid)?`<em>${moodOf(m.uid)}</em>`:''}</span>`}<div class="col">${!mine&&!cont?`<span class="who">${esc(uName(m.uid))}</span>`:''}${q}${bodyOf(m,pm)}${rx}</div><span class="tm">${meta}</span></div>`;
   }
+  if(S.aiThinking)out+=`<div class="m"><span class="av s" style="background:linear-gradient(135deg,#a78bfa,#ff4f8b)">🤖</span><div class="col"><span class="who">小窩 AI</span><div class="bub">思考中<span class="dots3">…</span></div></div></div>`;
   msgsEl.innerHTML=out;S.readInit=true;
 }
 async function send(fields,preview,at){
   if(!S.room)return;const ts=at||Date.now();
   if(S.mode?.type==='reply'&&!at){const rm=S.mode.m;fields.reply={mid:rm.id,uid:rm.uid,prev:previewOf(rm)};clearMode()}
-  try{await F.addDoc(F.collection(fs,'rooms',S.room,'msgs'),{uid:S.uid,ts,...fields});if(!at){touchRoom(preview,ts);toBottom()}}catch(e){fail(e)}
+  const room=S.room;
+  try{const ref=await F.addDoc(F.collection(fs,'rooms',room,'msgs'),{uid:S.uid,ts,...fields});if(!at){touchRoom(preview,ts);toBottom()}
+    if(fields.type==='text'&&!at){if(aiOn()&&/^\s*@ai\b/i.test(fields.text))aiAsk(room,fields.text.replace(/^\s*@ai\b[:：]?\s*/i,'')||'你好');else translateMsg(room,{id:ref.id,uid:S.uid,type:'text',text:fields.text})}}catch(e){fail(e)}
 }
 /* 回覆 / 編輯 模式 */
 function setMode(type,m){S.mode={type,m};$('#rbWho').textContent=type==='edit'?'編輯訊息':'回覆 '+uName(m.uid);$('#rbText').textContent=previewOf(m);$('#replybar').classList.remove('hide');
@@ -639,6 +665,8 @@ function msgMenu(m,x,y){
   if(mine&&m.type==='text'&&!pend)items.push(['edit','編輯']);
   if(!pend)items.push(['pin','設為公告']);
   if(['text','image','loc'].includes(m.type))items.push(['note','加入記事本']);
+  if(aiOn()&&!mine&&!pend&&m.uid!=='ai')items.push(['aireply','🤖 AI 建議回覆']);
+  if(m.type==='text'&&m.en)items.push(['vocab','📒 加入單字本']);
   if(mine)items.push(['unsend',pend?'取消預約':'收回','red']);
   menuEl=document.createElement('div');menuEl.className='menu';
   menuEl.innerHTML=(pend?'':`<div class="rxbar">${REACTS.map(e=>`<button data-r="${e}" class="${m.reacts?.[S.uid]===e?'on':''}">${e}</button>`).join('')}</div>`)+items.map(i=>`<button data-a="${i[0]}" class="${i[2]||''}">${i[1]}</button>`).join('');
@@ -650,6 +678,8 @@ function msgMenu(m,x,y){
     try{
       if(r){await F.updateDoc(ref,{['reacts.'+S.uid]:m.reacts?.[S.uid]===r?null:r});return}
       if(a==='reply')setMode('reply',m);
+      if(a==='aireply')aiReply(m);
+      if(a==='vocab'){const enS=hasLatin(m.en)?m.en:m.text,zhS=hasLatin(m.en)?m.text:m.en;await addVocab(enS,zhS)}
       if(a==='edit')setMode('edit',m);
       if(a==='copy'){try{await navigator.clipboard.writeText(m.text||'');toast('已複製')}catch{toast('無法複製')}}
       if(a==='pin'){await F.updateDoc(F.doc(fs,'rooms',S.room),{pin:{mid:m.id,prev:previewOf(m),uid:S.uid,ts:Date.now()}});toast('已設為公告')}
@@ -665,6 +695,7 @@ msgsEl.addEventListener('pointerdown',e=>{const b=e.target.closest('.bub');if(!b
 msgsEl.addEventListener('contextmenu',e=>{if(e.target.closest('.bub'))e.preventDefault()});
 msgsEl.addEventListener('click',e=>{if(menuEl)return;
   const pl=e.target.closest('[data-play]');if(pl){playVoice(pl.dataset.play);return}
+  const en=e.target.closest('[data-en]');if(en){const m=S.msgs.find(z=>z.id===en.dataset.en);if(m?.en)say(hasLatin(m.en)?m.en:m.text);return}
   const j=e.target.closest('[data-jump]');if(j){jumpTo(j.dataset.jump);return}
   const img=e.target.closest('img[data-pid]');if(img)openViewer(S.photos.findIndex(p=>p.id===img.dataset.pid))});
 /* 往左滑回覆 */
@@ -805,9 +836,11 @@ function noteSheet(n){
 }
 
 /* ---------- me ---------- */
-function renderMe(){ntState();$('#moodState').textContent=moodOf(S.uid)||'未設定';$('#meAv').innerHTML=av(S.uid);$('#meName').textContent=S.me?.name||'';$('#pwState').textContent=lockHash?'已開啟':'未設定'}
+function renderMe(){ntState();$('#aiState').textContent=aiOn()?'已開啟':'未開啟';$('#moodState').textContent=moodOf(S.uid)||'未設定';$('#meAv').innerHTML=av(S.uid);$('#meName').textContent=S.me?.name||'';$('#pwState').textContent=lockHash?'已開啟':'未設定'}
 document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>{show(b.dataset.go);if(b.dataset.go==='sMe')renderMe()});
 $('#moodCell').onclick=()=>moodSheet();
+$('#vocabCell').onclick=()=>vocabSheet();
+$('#aiCell').onclick=()=>aiSheet();
 $('#daysCell').onclick=()=>daysSheet();
 $('#editName').onclick=()=>{openSheet({title:'修改暱稱',right:'儲存',body:`<input id="en" maxlength="20" value="${esc(S.me?.name||'')}">`,onRight:async()=>{const name=$('#en').value.trim();if(!name){toast('請輸入暱稱');return false}try{await saveMe({name});renderMe();renderRooms()}catch(e){fail(e);return false}}})};
 const meAvIn=document.createElement('input');meAvIn.type='file';meAvIn.accept='image/*';
@@ -816,49 +849,81 @@ meAvIn.onchange=async()=>{const f=meAvIn.files[0];meAvIn.value='';if(!f)return;t
 $('#shareApp').onclick=async()=>{const url=location.origin+location.pathname;try{if(navigator.share){await navigator.share({title:'愛情小窩',text:'來我們的「愛情小窩」聊天吧 ♥',url});return}await navigator.clipboard.writeText(url);toast('連結已複製，貼到 LINE 傳給另一半吧')}catch{}};
 $('#howInstall').onclick=()=>openSheet({title:'加入主畫面',left:'關閉',body:`<ol><li>如果是從 LINE 點開的，按右下角「⋯」或分享鍵，選擇<b>「用 Safari 開啟」</b>。</li><li>在 Safari 按下方的<b>分享</b>按鈕（方框加箭頭）。</li><li>往下滑，點<b>「加入主畫面」</b>，再按「新增」。</li><li>之後從主畫面的「愛情小窩」圖示打開，就會像一般 App 一樣全螢幕。</li></ol><p style="color:var(--mute);font-size:15px">加入主畫面後第一次開啟，需要再輸入一次暱稱。</p>`});
 
-/* ---------- App 密碼鎖 ---------- */
+/* ---------- App 密碼鎖（4 位數／6 位數＋Face ID） ---------- */
 const LOCK_ID='__lock';
-let lockHash=null,lockMode=null,lockBuf='',lockFirst='',lockResolve=null,hiddenAt=0;
+let lockHash=null,lockLen=4,lockMode=null,lockBuf='',lockFirst='',lockResolve=null,hiddenAt=0,newLen=4;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('liaoliao:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
-function dots(){$('#lkDots').innerHTML=[0,1,2,3].map(i=>`<span class="${i<lockBuf.length?'on':''}"></span>`).join('')}
+const curLen=()=>lockMode==='new'?newLen:lockLen;
+function dots(){$('#lkDots').innerHTML=Array.from({length:curLen()},(_,i)=>`<span class="${i<lockBuf.length?'on':''}"></span>`).join('')}
 function lockUI(title,sub){$('#lkTitle').textContent=title;$('#lkSub').textContent=sub||'';lockBuf='';dots();$('#sLock').classList.remove('hide')}
-function askCode(mode){
-  lockMode=mode;lockFirst='';
-  $('#lkCancel').style.visibility=mode==='unlock'?'hidden':'visible';
-  lockUI(mode==='new'?'設定新密碼':'輸入密碼',mode==='new'?'請輸入 4 位數字':mode==='verify'?'請先輸入目前的密碼':'');
+/* Face ID：用 iPhone 內建的通行密鑰（WebAuthn）驗證，每支手機各自設定 */
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
+const fidGet=()=>{try{return localStorage.getItem('liaoliao-fid')}catch{return null}};
+const fidSet=v=>{try{v?localStorage.setItem('liaoliao-fid',v):localStorage.removeItem('liaoliao-fid')}catch{}};
+async function fidAvailable(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch{return false}}
+async function fidRegister(){
+  const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'愛情小窩'},
+    user:{id:crypto.getRandomValues(new Uint8Array(16)),name:(S.me?.name||'me')+'@愛情小窩',displayName:S.me?.name||'愛情小窩'},
+    pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});
+  fidSet(b64u(cred.rawId));
+}
+async function fidVerify(){
+  const id=fidGet();if(!id)return false;
+  await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64u(id)}],userVerification:'required',timeout:60000}});
+  return true;
+}
+async function tryFace(){if(lockMode!=='unlock'||!fidGet())return;try{if(await fidVerify())lockDone(true)}catch(e){$('#lkSub').textContent=e?.name==='NotAllowedError'?'按左下角的 Face ID 再試一次，或輸入密碼':'Face ID 無法使用，請輸入密碼'}}
+function askCode(mode,len){
+  lockMode=mode;lockFirst='';if(len)newLen=len;
+  const face=mode==='unlock'&&!!fidGet();
+  const cb=$('#lkCancel');cb.style.visibility=mode==='unlock'&&!face?'hidden':'visible';cb.innerHTML=face?'<span style="font-size:30px">🙂</span><small style="display:block;font-size:11px">Face ID</small>':'取消';cb.dataset.face=face?'1':'';
+  lockUI(mode==='new'?'設定新密碼':'輸入密碼',mode==='new'?`請輸入 ${newLen} 位數字`:mode==='verify'?'請先輸入目前的密碼':'');
+  if(face)setTimeout(tryFace,350);
   return new Promise(r=>lockResolve=r);
 }
 function lockDone(ok){$('#sLock').classList.add('hide');const r=lockResolve;lockResolve=null;if(r)r(ok);if(ok)markRead()}
 function shake(msg){const d=$('#lkDots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');$('#lkSub').textContent=msg;lockBuf='';setTimeout(dots,350)}
 let busy=false;
 async function lockKey(k){
-  if(busy)return;
+  if(busy)return;const L=curLen();
   if(k==='del'){lockBuf=lockBuf.slice(0,-1);dots();return}
-  if(lockBuf.length>=4)return;
-  lockBuf+=k;dots();if(lockBuf.length<4)return;
+  if(lockBuf.length>=L)return;
+  lockBuf+=k;dots();if(lockBuf.length<L)return;
   const code=lockBuf;busy=true;
   try{
     if(lockMode==='unlock'||lockMode==='verify'){if(await sha(code)===lockHash){await wait(120);lockDone(true)}else{navigator.vibrate?.(60);shake('密碼錯誤，請再試一次')}return}
     if(!lockFirst){lockFirst=code;await wait(150);lockUI('再輸入一次','確認新密碼');return}
     if(code!==lockFirst){lockFirst='';shake('兩次輸入不一樣，請重新設定');$('#lkTitle').textContent='設定新密碼';return}
-    const h=await sha(code);await F.setDoc(F.doc(fs,'users',LOCK_ID),{hash:h,ts:Date.now()});lockHash=h;lockDone(true);toast('App 密碼已設定');
+    const h=await sha(code);await F.setDoc(F.doc(fs,'users',LOCK_ID),{hash:h,len:newLen,ts:Date.now()});lockHash=h;lockLen=newLen;lockDone(true);toast(`已設定 ${newLen} 位數密碼`);
   }catch(e){fail(e);lockDone(false)}finally{busy=false}
 }
 $('#lkPad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)lockKey(b.dataset.k)});
-$('#lkCancel').onclick=()=>lockDone(false);
+$('#lkCancel').onclick=()=>{if($('#lkCancel').dataset.face)tryFace();else lockDone(false)};
 document.addEventListener('keydown',e=>{if($('#sLock').classList.contains('hide'))return;if(/^\d$/.test(e.key))lockKey(e.key);else if(e.key==='Backspace')lockKey('del')});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){hiddenAt=Date.now();return}
   if(lockHash&&started&&!lockResolve&&hiddenAt&&Date.now()-hiddenAt>60000)askCode('unlock');
   markRead();
 });
-$('#pwCell').onclick=async()=>{
-  if(!lockHash){await askCode('new');renderMe();return}
-  openSheet({title:'App 密碼',left:'關閉',body:`<p>開啟後，每次打開 App（或離開超過 1 分鐘再回來）都要輸入 4 位數密碼。你們兩個人共用同一組密碼。</p><button class="del" style="color:var(--brand)" id="pwChange" type="button">更改密碼</button><button class="del" id="pwOff" type="button">關閉密碼</button>`});
-  $('#pwChange').onclick=async()=>{closeSheet();await wait(320);if(await askCode('verify'))await askCode('new');renderMe()};
-  $('#pwOff').onclick=async()=>{closeSheet();await wait(320);if(await askCode('verify')){try{await F.deleteDoc(F.doc(fs,'users',LOCK_ID));lockHash=null;toast('已關閉 App 密碼')}catch(e){fail(e)}}renderMe()};
-};
+function pickLen(){return new Promise(res=>{openSheet({title:'密碼長度',left:'取消',body:`<button class="del" style="color:var(--ink)" data-len="4" type="button">4 位數密碼</button><button class="del" style="color:var(--ink)" data-len="6" type="button">6 位數密碼（更安全）</button>`});
+  $('#sheet').querySelectorAll('[data-len]').forEach(b=>b.onclick=()=>{closeSheet();setTimeout(()=>res(+b.dataset.len),330)});
+  const x=$('#sheet [data-x]');if(x)x.addEventListener('click',()=>res(0),{once:true})})}
+async function pwSheet(){
+  const fa=await fidAvailable(),on=!!fidGet();
+  openSheet({title:'App 密碼',left:'關閉',body:`<p>${lockHash?`目前是 <b>${lockLen} 位數</b>密碼。`:''}開啟後，每次打開 App（或離開超過 1 分鐘再回來）都要解鎖。密碼是你們兩個人共用的。</p>
+    ${lockHash?`<button class="del" style="color:var(--brand)" id="pwChange" type="button">更改密碼（可改成 4 或 6 位數）</button>
+    ${fa?`<button class="del" style="color:var(--ink)" id="pwFace" type="button">${on?'✅ 已開啟 Face ID（點這裡關閉）':'🙂 開啟 Face ID 解鎖'}</button>`:'<p style="color:var(--mute);font-size:14px">這台裝置目前無法使用 Face ID（要先把 App 加到主畫面，並在 iPhone 設定好 Face ID）。</p>'}
+    <button class="del" id="pwOff" type="button">關閉密碼</button>`:`<button class="del" style="color:var(--brand)" id="pwNew" type="button">設定密碼</button>`}
+    <p style="color:var(--mute);font-size:13px">Face ID 是每支手機各自開啟的；用 Face ID 失敗時，一樣可以輸入密碼。</p>`});
+  $('#pwNew')?.addEventListener('click',async()=>{closeSheet();await wait(320);const L=await pickLen();if(L){await askCode('new',L)}renderMe()});
+  $('#pwChange')?.addEventListener('click',async()=>{closeSheet();await wait(320);if(await askCode('verify')){const L=await pickLen();if(L)await askCode('new',L)}renderMe()});
+  $('#pwOff')?.addEventListener('click',async()=>{closeSheet();await wait(320);if(await askCode('verify')){try{await F.deleteDoc(F.doc(fs,'users',LOCK_ID));lockHash=null;fidSet(null);toast('已關閉 App 密碼')}catch(e){fail(e)}}renderMe()});
+  $('#pwFace')?.addEventListener('click',async()=>{if(on){fidSet(null);closeSheet();toast('已關閉 Face ID');renderMe();return}
+    try{await fidRegister();closeSheet();toast('Face ID 已開啟 🙂');renderMe()}catch(e){toast(e?.name==='NotAllowedError'?'已取消':'無法開啟 Face ID')}});
+}
+$('#pwCell').onclick=pwSheet;
 
 /* ---------- onboarding ---------- */
 let obAvatar=null;
@@ -876,7 +941,7 @@ $('#obName').oninput=()=>$('#obGo').disabled=!$('#obName').value.trim();
 $('#obName').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#obGo').click()};
 $('#obGo').onclick=async()=>{const n=$('#obName').value.trim();if(!n)return;$('#obGo').disabled=true;
   try{
-    const snap=await F.getDocs(F.query(F.collection(fs,'users'),F.limit(200)));const same=[];
+    const snap=await F.getDocs(F.query(F.collection(fs,'users'),F.where('name','==',n),F.limit(50)));const same=[];
     snap.docs.forEach(d=>{const u=d.data();if(!d.id.startsWith('__')&&u.name&&u.name.trim()===n)same.push({id:d.id,...u})});
     same.sort((x,y)=>(y.avatar?1:0)-(x.avatar?1:0)||(y.seen||y.ts||0)-(x.seen||x.ts||0));
     if(same.length){S.uid=same[0].id;S.me=same[0];saveUid(S.uid);if(obAvatar)await saveMe({avatar:obAvatar});toast('歡迎回來，'+n+' ♥')}
@@ -911,7 +976,7 @@ function syncWatch(){
       s.docs.forEach(d=>{const c=d.data();if(c.status==='ringing'&&c.from!==S.uid&&Date.now()-(c.ts||0)<45000&&!call&&!S.declined?.has(d.id))incoming(id,d.id,c)})},()=>{});
   }
 }
-setInterval(()=>{if(S.rooms.length)updateBadges();renderCouple()},30000);
+setInterval(()=>{if(S.rooms.length)updateBadges();renderCouple();if(started&&S.morning.day!==mdayNo())loadMorning()},30000);
 let bt;
 function notifyNew(roomId,m){
   const viewing=!document.hidden&&S.room===roomId&&S.pane==='chat';if(viewing)return;
@@ -1059,19 +1124,131 @@ async function sendMiss(roomId){
   if(S.room!==id)fx('miss');navigator.vibrate?.([40,60,40]);toast('已傳送想你 💗');
 }
 
-/* 全螢幕特效：訊息裡有關鍵字就會播放 */
-const FX=[[/生日快樂|happy\s*birthday/i,'bday'],[/新年快樂|新年好|happy\s*new\s*year/i,'newyear'],[/我愛你|愛你|love\s*you|ily/i,'love'],[/想你|miss\s*you/i,'miss'],[/晚安|good\s*night/i,'night'],[/恭喜|congrat/i,'yay'],[/哈哈哈|笑死/,'lol']];
-const FXSET={bday:['🎂','🎉','🎈','🎁','✨'],newyear:['🎆','🎇','🧧','✨','🎉'],love:['❤️','💕','💖','💗','💘'],miss:['💗','🥺','💞','💓'],night:['🌙','⭐','✨','💤'],yay:['🎉','🎊','✨','👏'],lol:['😂','🤣','😆']};
-let fxBusy=0;
-function fx(kind){
-  if(!FXSET[kind]||matchMedia('(prefers-reduced-motion: reduce)').matches||fxBusy>2)return;fxBusy++;
-  const box=document.createElement('div');box.className='fx';const set=FXSET[kind],rise=kind==='love'||kind==='miss',N=kind==='lol'?18:34;
-  for(let i=0;i<N;i++){const s=document.createElement('span');s.textContent=set[i%set.length];const d=2.6+Math.random()*2.2,size=22+Math.random()*26;
-    s.style.cssText=`left:${Math.random()*100}%;font-size:${size}px;animation:${rise?'fxup':'fxdown'} ${d}s ${Math.random()*1.2}s ease-in forwards;--dx:${(Math.random()-.5)*120}px`;box.appendChild(s)}
-  if(kind==='love'||kind==='miss'){const big=document.createElement('b');big.textContent='❤️';big.className='fxbig';box.appendChild(big)}
-  document.body.appendChild(box);setTimeout(()=>{box.remove();fxBusy--},5600);
+/* ---------- 全螢幕特效（常用語 20 組＋節慶 20 組，每組動態都不一樣） ---------- */
+const RND=Math.random,PI2=Math.PI*2,pick=a=>a[(RND()*a.length)|0];
+function hpath(c,x,y,s){c.beginPath();c.moveTo(x,y+s*.35);c.bezierCurveTo(x-s*1.1,y-s*.35,x-s*.55,y-s*1.05,x,y-s*.45);c.bezierCurveTo(x+s*.55,y-s*1.05,x+s*1.1,y-s*.35,x,y+s*.35);c.closePath()}
+function spath(c,x,y,r,n=5,ir=.45){c.beginPath();for(let i=0;i<n*2;i++){const a=i*Math.PI/n-Math.PI/2,rr=i%2?r*ir:r;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}c.closePath()}
+let fxRun=0;
+function runFx(def){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||fxRun>1)return;fxRun++;
+  const cv=document.createElement('canvas');cv.className='fxc';const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
+  const c=cv.getContext('2d');c.scale(dpr,dpr);document.body.appendChild(cv);
+  const P=[],st={c,W,H,P,t:0,dt:16,x:{},add(o){P.push(Object.assign({x:W/2,y:H/2,vx:0,vy:0,ax:0,ay:0,drag:1,rot:0,vr:0,s:30,ds:0,age:0,life:3000,g:'❤️',sway:0,sf:.004,ph:RND()*6,fadeIn:200,fadeOut:600,kind:'g'},o))},
+    every(ms,fn,from=0,to=1e9){if(this.t>=from&&this.t<=to&&Math.floor(this.t/ms)!==Math.floor((this.t-this.dt)/ms))fn()}};
+  const dur=def.dur||4500;let t0=null,last=null;
+  def.init&&def.init(st);
+  function frame(now){
+    if(t0===null){t0=now;last=now}st.dt=Math.min(40,now-last);last=now;st.t=now-t0;const k=st.dt/16;
+    c.clearRect(0,0,W,H);def.bg&&def.bg(st);def.tick&&def.tick(st);
+    for(let i=P.length-1;i>=0;i--){const p=P[i];p.age+=st.dt;if(p.age>p.life||p.y>H+150||p.y<-260||p.x<-260||p.x>W+260){if(p.age>p.life||!p.keep){P.splice(i,1);continue}}
+      if(p.upd)p.upd(p,st);
+      p.vx+=p.ax*k;p.vy+=p.ay*k;p.vx*=Math.pow(p.drag,k);p.vy*=Math.pow(p.drag,k);p.x+=(p.vx+(p.sway?Math.cos(p.age*p.sf+p.ph)*p.sway:0))*k;p.y+=p.vy*k;p.rot+=p.vr*k;p.s=Math.max(0,p.s+p.ds*k);
+      if(p.floor&&p.y>H-p.floor){p.y=H-p.floor;p.vy*=-p.bounce;p.vx*=.8;p.vr*=.7}
+      const a=Math.min(1,p.age/p.fadeIn)*Math.min(1,(p.life-p.age)/p.fadeOut)*(p.alpha??1);if(a<=0)continue;
+      c.save();c.globalAlpha=a;c.translate(p.x,p.y);c.rotate(p.rot);if(p.flip)c.scale(Math.cos(p.age*p.flip),1);
+      if(p.kind==='g'){c.font=`${p.s}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(p.g,0,0)}
+      else if(p.kind==='rect'){c.fillStyle=p.col;c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2)}
+      else if(p.kind==='dot'){c.fillStyle=p.col;if(p.glow){c.shadowColor=p.col;c.shadowBlur=p.glow}c.beginPath();c.arc(0,0,p.s,0,PI2);c.fill()}
+      else if(p.kind==='star'){c.fillStyle=p.col;c.shadowColor=p.col;c.shadowBlur=12;spath(c,0,0,p.s);c.fill()}
+      else if(p.kind==='heart'){c.fillStyle=p.col;hpath(c,0,0,p.s);c.fill()}
+      else if(p.kind==='ring'){c.strokeStyle=p.col;c.lineWidth=p.lw||3;c.beginPath();c.arc(0,0,p.s,0,PI2);c.stroke()}
+      else if(p.kind==='line'){c.strokeStyle=p.col;c.lineWidth=p.lw||2;c.beginPath();c.moveTo(0,0);c.lineTo(-p.vx*p.len,-p.vy*p.len);c.stroke()}
+      else if(p.kind==='text'){c.font=p.font;c.textAlign='center';c.textBaseline='middle';c.fillStyle=p.col;c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=14;c.fillText(p.g,0,0)}
+      else if(p.kind==='draw')p.draw(c,p,st);
+      c.restore();
+    }
+    def.fg&&def.fg(st);
+    if(st.t<dur||(P.length&&st.t<dur+3500))requestAnimationFrame(frame);else{cv.remove();fxRun--}
+  }
+  requestAnimationFrame(frame);
 }
+/* 小工具 */
+const fade=(st,col,from,to,max=1)=>{const t=st.t,a=Math.min(1,t/from)*Math.min(1,Math.max(0,(to-t)/600))*max;if(a>0){st.c.fillStyle=col.replace('A',a.toFixed(3));st.c.fillRect(0,0,st.W,st.H)}};
+const banner=(st,txt,at,col='#fff',size=56,yr=.24)=>st.add({kind:'text',g:txt,font:`900 ${size}px "PingFang TC",sans-serif`,col,x:st.W/2,y:st.H*yr,s:1,life:2600,fadeIn:250,fadeOut:500,age:-at,upd:p=>{p.rot=0;const q=Math.min(1,Math.max(0,p.age/350));c2(p,q)}});
+function c2(p,q){p.alpha=q;p.x=p.x}
+const glyphs=(st,o)=>st.add(o);
+const FXDEF={
+  /* ---- 常用語 ---- */
+  morning:{dur:4600,bg:st=>{const c=st.c,t=st.t,p=Math.min(1,t/1800),y=st.H*(1.05-.55*p);const g=c.createRadialGradient(st.W/2,y,10,st.W/2,y,st.H*.9);g.addColorStop(0,`rgba(255,220,120,${.75*Math.min(1,(4600-t)/800)})`);g.addColorStop(.4,`rgba(255,170,120,${.35*Math.min(1,(4600-t)/800)})`);g.addColorStop(1,'rgba(255,170,120,0)');c.fillStyle=g;c.fillRect(0,0,st.W,st.H);
+    c.save();c.translate(st.W/2,y);c.rotate(t/2500);c.fillStyle=`rgba(255,230,140,${.35*Math.min(1,(4600-t)/800)})`;for(let i=0;i<12;i++){c.rotate(PI2/12);c.beginPath();c.moveTo(0,0);c.lineTo(-30,-st.H);c.lineTo(30,-st.H);c.fill()}c.restore();c.font='110px serif';c.textAlign='center';c.globalAlpha=Math.min(1,(4600-t)/800);c.fillText('☀️',st.W/2,y);c.globalAlpha=1},
+    tick:st=>st.every(260,()=>st.add({g:pick(['🐦','🕊️']),x:-40,y:st.H*(.15+RND()*.35),vx:3+RND()*2,sway:0,s:28,life:4000,upd:p=>{p.y+=Math.sin(p.age/180)*1.2}}),300,2600)},
+  night:{dur:5000,bg:st=>fade(st,'rgba(10,8,40,A)',700,5000,.72),init:st=>{st.add({g:'🌙',x:st.W*.72,y:-80,vy:3,drag:.975,s:110,life:4800,fadeIn:400});for(let i=0;i<45;i++)st.add({kind:'star',col:'#fff7c2',x:RND()*st.W,y:RND()*st.H*.7,s:2+RND()*4,life:4600,fadeIn:400+RND()*1500,upd:p=>{p.alpha=.4+.6*Math.abs(Math.sin(p.age/300+p.ph))}})},
+    tick:st=>st.every(500,()=>st.add({g:'💤',x:st.W*(.2+RND()*.6),y:st.H*.85,vy:-1.4,sway:1,s:26+RND()*16,life:2600}),600,3800)},
+  miss:{dur:4800,init:st=>{st.add({g:'🥺',s:90,life:4600,upd:p=>{p.s=90+Math.sin(p.age/160)*10}});for(let i=0;i<10;i++)st.add({g:pick(['💗','💞','💓']),s:34,life:4600,a0:i/10*PI2,upd:p=>{const r=110+Math.max(0,p.age-2200)*.25,a=p.a0+p.age/600;p.x=st.W/2+Math.cos(a)*r;p.y=st.H/2+Math.sin(a)*r-Math.max(0,p.age-2200)*.2}})}},
+  love:{dur:4800,init:st=>{st.add({kind:'heart',col:'#ff2d55',s:90,life:4600,upd:p=>{const b=(p.age%900)/900;p.s=90*(1+(b<.15?b*2:b<.3?.3-(b-.15)*2:0))}})},
+    tick:st=>st.every(900,()=>{st.add({kind:'ring',col:'rgba(255,45,85,.7)',lw:4,s:90,ds:6,life:1100,fadeIn:1,fadeOut:900});for(let i=0;i<14;i++){const a=RND()*PI2,v=4+RND()*5;st.add({kind:'heart',col:pick(['#ff4f8b','#ff8fab','#ff2d55']),s:10+RND()*10,vx:Math.cos(a)*v,vy:Math.sin(a)*v,drag:.96,ay:.05,life:1600})}},0,3800)},
+  thanks:{dur:4500,tick:st=>st.every(140,()=>st.add({g:pick(['🙏','💐','🌷','🌼']),x:RND()*st.W,y:-40,vy:2+RND()*3,ay:.25,vr:(RND()-.5)*.1,s:30+RND()*20,floor:40,bounce:.55,life:4200}),0,2600)},
+  angry:{dur:3600,init:st=>{document.body.classList.add('fxshake');setTimeout(()=>document.body.classList.remove('fxshake'),700)},
+    tick:st=>{st.every(220,()=>st.add({g:'💢',x:st.W*(.15+RND()*.7),y:st.H*(.15+RND()*.6),s:10,ds:3.2,life:700,fadeIn:1,fadeOut:300,upd:p=>{if(p.s>70)p.ds=0}}),0,2400);st.every(90,()=>{const L=RND()<.5;st.add({kind:'dot',col:'rgba(180,180,190,.6)',x:L?30:st.W-30,y:st.H-20,vx:(L?1:-1)*(1+RND()),vy:-3-RND()*2,s:10,ds:.5,life:1400})},0,2600)}},
+  haha:{dur:4000,init:st=>{document.body.classList.add('fxwobble');setTimeout(()=>document.body.classList.remove('fxwobble'),1200)},
+    tick:st=>st.every(110,()=>st.add({g:pick(['😂','🤣','😆']),x:st.W/2+(RND()-.5)*80,y:st.H+30,vx:(RND()-.5)*9,vy:-15-RND()*6,ay:.45,vr:(RND()-.5)*.4,s:34+RND()*16,life:3200}),0,2200)},
+  hug:{dur:4200,init:st=>{st.add({g:'🧸',x:-60,y:st.H/2,s:80,life:4000,upd:p=>{p.x=Math.min(st.W/2-40,-60+p.age*.35)}});st.add({g:'🧸',x:st.W+60,y:st.H/2,s:80,life:4000,flipX:1,upd:p=>{p.x=Math.max(st.W/2+40,st.W+60-p.age*.35)}})},
+    tick:st=>st.every(4000,()=>{},0,0),fg:st=>{if(st.t>1300&&!st.x.b){st.x.b=1;for(let i=0;i<24;i++){const a=i/24*PI2;st.add({kind:'heart',col:'#ff4f8b',x:st.W/2,y:st.H/2-20,vx:Math.cos(a)*5,vy:Math.sin(a)*5-2,ay:.08,s:14,life:1800})}st.add({g:'🤗',y:st.H/2-110,s:10,ds:3,life:2500,upd:p=>{if(p.s>70)p.ds=0}})}}},
+  kiss:{dur:4200,tick:st=>st.every(260,()=>st.add({g:'💋',x:st.W*(.12+RND()*.76),y:st.H*(.12+RND()*.7),rot:(RND()-.5)*.8,s:120,ds:-9,life:1800,fadeIn:1,upd:p=>{if(p.s<46)p.ds=0}}),0,2800)},
+  fight:{dur:4200,init:st=>banner(st,'加油！',300,'#ff5a1f',72),tick:st=>st.every(60,()=>st.add({g:pick(['🔥','💪','⚡']),x:st.W/2,y:st.H+20,vx:(RND()-.5)*6,vy:-14-RND()*5,ay:.32,s:26+RND()*14,life:2400}),0,2600)},
+  tired_ok:{dur:5200,tick:st=>st.every(260,()=>st.add({g:pick(['☕','🍵','🍰','🧁']),x:RND()*st.W,y:-30,vy:1+RND(),sway:1.6,sf:.003,vr:.01,s:26+RND()*14,life:5200}),0,3400)},
+  hungry:{dur:4200,tick:st=>st.every(70,()=>{const a=st.t/220,r=2+st.t/900;st.add({g:pick(['🍜','🍣','🍕','🍔','🥟','🍗']),vx:Math.cos(a)*r*2,vy:Math.sin(a)*r*2,vr:.08,s:30,life:2400})},0,2600)},
+  rain:{dur:4400,bg:st=>fade(st,'rgba(40,60,90,A)',500,4400,.35),tick:st=>{for(let i=0;i<4;i++)st.add({kind:'line',col:'rgba(170,200,255,.8)',lw:2,len:2.2,x:RND()*st.W*1.2,y:-20,vx:-3,vy:18,life:900,fadeIn:1,upd:p=>{if(p.y>st.H-30){p.age=p.life;st.add({kind:'ring',col:'rgba(170,200,255,.7)',lw:1.5,x:p.x,y:st.H-30,s:2,ds:1.2,life:400,fadeIn:1})}}});st.every(4400,()=>{},0,0);if(!st.x.u){st.x.u=1;st.add({g:'☔',y:st.H*.75,s:20,ds:4,life:4000,upd:p=>{if(p.s>100)p.ds=0}})}}},
+  sleepy:{dur:4800,tick:st=>st.every(160,()=>st.add({kind:'draw',x:RND()*st.W,y:st.H+20,vy:-1.6-RND()*1.2,sway:.8,s:14+RND()*22,life:2400+RND()*1200,draw:(c,p)=>{c.strokeStyle='rgba(160,190,255,.9)';c.lineWidth=2;c.fillStyle='rgba(200,220,255,.25)';c.beginPath();c.arc(0,0,p.s,0,PI2);c.fill();c.stroke();c.font=`${p.s}px serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('💤',0,0)}}),0,3200)},
+  great:{dur:4600,init:st=>st.add({g:'👍',s:10,ds:5,y:st.H*.45,life:3600,upd:p=>{if(p.s>120)p.ds=0;p.rot=Math.sin(p.age/120)*.15}}),
+    tick:st=>st.every(40,()=>{for(const L of [1,-1])st.add({kind:'rect',col:pick(['#ff4f8b','#ffd43b','#4dabf7','#69db7c','#9775fa']),x:L>0?0:st.W,y:st.H,vx:L*(5+RND()*7),vy:-16-RND()*8,ay:.35,drag:.99,vr:(RND()-.5)*.5,s:10+RND()*8,flip:.02,life:3200})},0,900)},
+  sorry:{dur:4600,init:st=>{for(let i=0;i<9;i++)st.add({g:i%2?'🙏':'🥺',x:-60-i*62,y:st.H*.55,s:44,life:4600,i,keep:1,upd:p=>{p.x+=4.2;p.y=st.H*.55+Math.sin(p.x/50)*30}})}},
+  date:{dur:5000,tick:st=>st.every(90,()=>st.add({g:pick(['🌹','🥀','🌸']),x:st.W+40,y:RND()*st.H*.9,vx:-4-RND()*3,vy:1,sway:1.5,flip:.01,vr:.03,s:22+RND()*14,life:4200}),0,3400),
+    init:st=>st.add({g:'🍷',y:st.H*.42,s:10,ds:4,life:4600,upd:p=>{if(p.s>90)p.ds=0;p.rot=Math.sin(p.age/400)*.2}})},
+  seeyou:{dur:4400,tick:st=>st.every(240,()=>st.add({kind:'draw',x:st.W*(.3+RND()*.9),y:-30,vx:-8,vy:8,s:3,life:1400,draw:(c,p)=>{const g=c.createLinearGradient(0,0,-p.vx*14,-p.vy*14);g.addColorStop(0,'#fff');g.addColorStop(1,'rgba(255,255,255,0)');c.strokeStyle=g;c.lineWidth=3;c.beginPath();c.moveTo(0,0);c.lineTo(-p.vx*14,-p.vy*14);c.stroke();c.fillStyle='#fff8c8';spath(c,0,0,9);c.fill()}}),0,3200),bg:st=>fade(st,'rgba(20,20,60,A)',500,4400,.45)},
+  baby:{dur:4600,init:st=>{st.add({g:'👑',y:-80,vy:9,ay:.3,s:100,floor:st.H/2,bounce:.35,life:4400})},tick:st=>st.every(70,()=>st.add({kind:'star',col:pick(['#ffd43b','#fff3bf','#ffa94d']),x:st.W/2+(RND()-.5)*260,y:st.H/2+(RND()-.5)*260,s:3+RND()*6,life:900,fadeIn:150,fadeOut:500,vr:.1}),500,3600)},
+  home:{dur:4200,init:st=>st.add({g:'🏠',s:10,ds:4,life:4000,upd:p=>{if(p.s>110)p.ds=0}}),tick:st=>st.every(420,()=>st.add({kind:'ring',col:'rgba(255,79,139,.75)',lw:5,s:60,ds:4.5,life:1400,fadeIn:1,fadeOut:1000}),300,3000)},
+  /* ---- 節慶 ---- */
+  newyear:{dur:5600,bg:st=>fade(st,'rgba(8,8,30,A)',500,5600,.55),tick:st=>st.every(420,()=>{const x=st.W*(.15+RND()*.7),col=pick(['#ff6b6b','#ffd43b','#69db7c','#4dabf7','#f783ac','#fff']);st.add({kind:'dot',col,glow:12,x,y:st.H,vy:-11-RND()*3,ay:.18,s:3,life:900,fadeIn:1,upd:p=>{if(p.vy>-1.2&&!p.boom){p.boom=1;p.age=p.life;for(let i=0;i<40;i++){const a=i/40*PI2,v=2+RND()*3.5;st.add({kind:'dot',col,glow:10,x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,ay:.05,drag:.97,s:2.4,life:1400+RND()*400,fadeIn:1})}}}})},0,4200)},
+  countdown:{dur:6000,bg:st=>fade(st,'rgba(8,8,30,A)',400,6000,.6),init:st=>{['3','2','1'].forEach((n,i)=>st.add({kind:'text',g:n,font:'900 160px sans-serif',col:'#fff',age:-i*800,life:800,fadeIn:80,fadeOut:250,upd:p=>{p.s=1}}));banner(st,'新年快樂！',2400,'#ffd43b',60,.42)},
+    tick:st=>st.every(300,()=>{const x=st.W*(.1+RND()*.8),y=st.H*(.15+RND()*.4),col=pick(['#ff6b6b','#ffd43b','#4dabf7','#f783ac']);for(let i=0;i<34;i++){const a=RND()*PI2,v=1+RND()*4;st.add({kind:'line',col,lw:2,len:3,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,ay:.04,drag:.97,life:1100,fadeIn:1})}},2400,5200)},
+  cny:{dur:5200,init:st=>st.add({kind:'text',g:'福',font:'900 150px "PingFang TC",serif',col:'#ffd43b',y:st.H*.42,life:5000,rot:Math.PI,upd:p=>{p.rot=Math.max(Math.PI*0,Math.PI-p.age/300);if(p.rot<=0)p.rot=Math.sin(p.age/250)*.06}}),
+    tick:st=>{st.every(160,()=>st.add({g:'🧧',x:RND()*st.W,y:-40,vy:2.5,sway:2.2,sf:.005,flip:.006,s:34,life:4600}),0,3600);st.every(700,()=>{for(let i=0;i<16;i++){const a=RND()*PI2,v=3+RND()*5;st.add({kind:'draw',x:st.W/2,y:st.H*.42,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,ay:.25,s:11,vr:.1,flip:.02,life:2200,draw:(c,p)=>{c.fillStyle='#ffc43d';c.strokeStyle='#b8860b';c.lineWidth=2;c.beginPath();c.arc(0,0,p.s,0,PI2);c.fill();c.stroke();c.fillStyle='#b8860b';c.fillRect(-3,-3,6,6)}})}},600,3600)}},
+  lantern:{dur:6000,bg:st=>fade(st,'rgba(30,10,10,A)',600,6000,.55),tick:st=>st.every(260,()=>st.add({kind:'draw',x:RND()*st.W,y:st.H+60,vy:-1.1-RND()*.8,sway:.7,sf:.002,s:.6+RND()*.7,life:6000,draw:(c,p)=>{const s=p.s,fl=.85+Math.sin(p.age/90+p.ph)*.15;c.shadowColor='#ffb347';c.shadowBlur=30*fl;c.fillStyle=`rgba(255,${90+60*fl|0},40,.95)`;c.beginPath();c.ellipse(0,0,26*s,34*s,0,0,PI2);c.fill();c.shadowBlur=0;c.fillStyle='#ffd43b';c.fillRect(-10*s,-38*s,20*s,6*s);c.fillRect(-10*s,32*s,20*s,6*s);c.strokeStyle='rgba(120,30,0,.5)';c.lineWidth=1.5;for(const dx of[-12,0,12]){c.beginPath();c.ellipse(dx*s,0,4*s,32*s,0,0,PI2);c.stroke()}}}),0,4200)},
+  valentine:{dur:5200,init:st=>{const n=80,cx=st.W/2,cy=st.H*.45,R=Math.min(st.W,st.H)*.016;for(let i=0;i<n;i++){const t=i/n*PI2,tx=cx+16*Math.pow(Math.sin(t),3)*R,ty=cy-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*R;
+      st.add({kind:'heart',col:pick(['#ff2d55','#ff4f8b','#ff8fab']),x:RND()*st.W,y:RND()*st.H,s:9,life:5000,tx,ty,upd:(p,s)=>{if(p.age<2600){p.x+=(p.tx-p.x)*.06;p.y+=(p.ty-p.y)*.06}else if(!p.go){p.go=1;const a=Math.atan2(p.y-cy,p.x-cx);p.vx=Math.cos(a)*6;p.vy=Math.sin(a)*6}}})}}},
+  whiteday:{dur:5200,bg:st=>fade(st,'rgba(255,255,255,A)',600,5200,.35),tick:st=>{st.every(60,()=>st.add({kind:'dot',col:'#fff',glow:6,x:RND()*st.W,y:-10,vy:1+RND()*1.5,sway:1,s:2+RND()*3,life:5000}),0,4000);st.every(400,()=>st.add({g:pick(['🍬','🍭','🤍']),x:RND()*st.W,y:-30,vy:1.4,sway:1.4,vr:.02,s:34,life:5000}),0,3600)}},
+  d520:{dur:5000,init:st=>['5','2','0'].forEach((n,i)=>st.add({kind:'text',g:n,font:'900 130px sans-serif',col:'#ff4f8b',x:st.W/2+(i-1)*95,y:st.H*.42,age:-i*350,life:4400,fadeIn:150,upd:p=>{p.y=st.H*.42+Math.sin(p.age/250+i)*10}})),
+    tick:st=>st.every(50,()=>{const a=st.t/150;st.add({kind:'heart',col:'#ff8fab',x:st.W/2,y:st.H*.42,vx:Math.cos(a)*4,vy:Math.sin(a)*4,s:10,life:1800})},1200,3800)},
+  womens:{dur:4600,tick:st=>st.every(120,()=>st.add({g:pick(['🌸','🌺','🌷','💐']),x:st.W*(.1+RND()*.8),y:st.H*(.55+RND()*.4),s:2,ds:1.6,vr:.06,life:2200,fadeIn:1,upd:p=>{if(p.s>46)p.ds=0;p.vy-=.04}}),0,3000)},
+  kids:{dur:5600,tick:st=>st.every(260,()=>{const col=pick(['#ff6b6b','#ffd43b','#4dabf7','#69db7c','#f783ac','#9775fa']);st.add({kind:'draw',x:RND()*st.W,y:st.H+80,vy:-2.2-RND()*1.2,sway:.8,s:1,life:5600,col,draw:(c,p)=>{c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=1.5;c.beginPath();c.moveTo(0,36);c.quadraticCurveTo(8,70,0,110);c.stroke();c.fillStyle=p.col;c.beginPath();c.ellipse(0,0,28,36,0,0,PI2);c.fill();c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.ellipse(-9,-12,7,10,-.4,0,PI2);c.fill()}})},0,3800)},
+  mothers:{dur:5200,tick:st=>st.every(60,()=>{const a=RND()*PI2;st.add({g:pick(['🌸','💮','🌷']),x:st.W/2,y:-20,s:26,life:4200,a0:a,r0:0,upd:p=>{const r=p.age*.11,ang=p.a0+p.age/500;p.x=st.W/2+Math.cos(ang)*r;p.y=-20+p.age*.18+Math.sin(ang)*r*.3}})},0,3200)},
+  fathers:{dur:4600,bg:st=>{const c=st.c,a=Math.min(1,st.t/500)*Math.min(1,(4600-st.t)/700);c.save();c.translate(st.W/2,st.H*.42);c.rotate(st.t/1800);c.fillStyle=`rgba(255,215,90,${.28*a})`;for(let i=0;i<16;i++){c.rotate(PI2/16);c.beginPath();c.moveTo(0,0);c.lineTo(-24,-st.H);c.lineTo(24,-st.H);c.fill()}c.restore()},
+    init:st=>{st.add({g:'🏅',y:st.H*.42,s:10,ds:5,life:4400,upd:p=>{if(p.s>120)p.ds=0;p.rot=Math.sin(p.age/300)*.2}});banner(st,'爸爸辛苦了',900,'#fff',44)}},
+  dragon:{dur:6000,init:st=>{for(let i=0;i<16;i++)st.add({kind:i?'dot':'g',g:'🐉',col:i%2?'#2f9e44':'#ffd43b',s:i?16-i*.5:64,life:6000,i,keep:1,upd:p=>{const T=p.age-p.i*110,x=-80+T*.24;p.x=x;p.y=st.H*.45+Math.sin(x/70)*60;p.alpha=T<0?0:1}})},
+    tick:st=>st.every(500,()=>st.add({g:'🌊',x:RND()*st.W,y:st.H-30,s:40,vy:-.2,life:1500}),0,5000)},
+  qixi:{dur:5600,bg:st=>fade(st,'rgba(15,10,45,A)',500,5600,.65),init:st=>{for(let i=0;i<60;i++)st.add({kind:'dot',col:'#e7f5ff',x:RND()*st.W,y:RND()*st.H,s:RND()*1.8,life:5400,upd:p=>{p.alpha=.3+.7*Math.abs(Math.sin(p.age/400+p.ph))}});
+      st.add({kind:'star',col:'#ffd43b',x:-20,y:st.H*.4,s:12,life:5200,upd:p=>{p.x=Math.min(st.W/2-30,-20+p.age*.16)}});st.add({kind:'star',col:'#a5d8ff',x:st.W+20,y:st.H*.4,s:12,life:5200,upd:p=>{p.x=Math.max(st.W/2+30,st.W+20-p.age*.16)}});
+      for(let i=0;i<9;i++)st.add({g:'🐦',s:24,life:5000,age:-1200-i*120,i,upd:p=>{const a=Math.PI*(p.i/8);p.x=st.W/2-Math.cos(a)*120;p.y=st.H*.4-Math.sin(a)*70}})}},
+  midautumn:{dur:5600,bg:st=>{fade(st,'rgba(10,15,40,A)',500,5600,.6);const c=st.c,p=Math.min(1,st.t/2200),y=st.H*(.9-.6*p),a=Math.min(1,(5600-st.t)/700);c.save();c.globalAlpha=a;c.shadowColor='#ffe066';c.shadowBlur=60;c.fillStyle='#fff3bf';c.beginPath();c.arc(st.W/2,y,90,0,PI2);c.fill();c.restore()},
+    tick:st=>st.every(700,()=>st.add({g:pick(['🐰','🥮','🐇']),x:-40,y:st.H-60,vx:3.2,vy:-7,ay:.35,floor:60,bounce:.9,s:42,life:4200}),1500,4200)},
+  halloween:{dur:5200,bg:st=>fade(st,'rgba(20,0,30,A)',400,5200,.6),tick:st=>{st.every(160,()=>st.add({g:'🦇',x:RND()<.5?-30:st.W+30,y:RND()*st.H*.6,s:30,life:3200,upd:p=>{p.vx+=(RND()-.5)*1.4;p.vy+=(RND()-.5)*1.4;p.vx*=.95;p.vy*=.95;p.vx+=(st.W/2-p.x)*.0008}}),0,3600);
+      st.every(900,()=>st.add({g:'👻',x:st.W*(.2+RND()*.6),y:st.H*.7,vy:-.8,sway:1.4,s:50,life:2400,fadeIn:500,fadeOut:900}),300,3800);if(!st.x.p){st.x.p=1;st.add({g:'🎃',y:-60,vy:4,ay:.4,floor:70,bounce:.6,s:80,life:5000})}}},
+  xmas:{dur:6000,tick:st=>{st.every(50,()=>st.add({kind:'dot',col:'#fff',x:RND()*st.W,y:-10,vy:1.2+RND()*1.4,sway:1.2,s:1.5+RND()*3,life:6000}),0,4800);if(!st.x.t){st.x.t=1;st.add({g:'🎄',y:st.H-90,s:10,ds:3,life:5800,upd:p=>{if(p.s>120)p.ds=0}})}
+      st.every(6000,()=>{},0,0);if(st.t>1200&&!st.x.s){st.x.s=1;st.add({g:'🛷🦌',x:st.W+80,y:st.H*.2,vx:-5,vy:.6,s:44,life:3000,upd:p=>{for(let i=0;i<2;i++)st.add({kind:'star',col:'#ffd43b',x:p.x+40,y:p.y+(RND()-.5)*14,s:2+RND()*3,life:700,fadeIn:1})}})}}},
+  dongzhi:{dur:5000,init:st=>st.add({g:'🥣',y:st.H*.6,s:10,ds:4,life:4800,upd:p=>{if(p.s>120)p.ds=0}}),
+    tick:st=>{st.every(200,()=>st.add({kind:'draw',x:st.W/2+(RND()-.5)*80,y:st.H*.52,vy:-1.4,s:1,life:2200,draw:(c,p)=>{c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=4;c.beginPath();for(let k=0;k<40;k++)c.lineTo(Math.sin(k/6+p.age/200)*8,-k*2);c.stroke()}}),600,3800);
+      st.every(260,()=>st.add({kind:'dot',col:pick(['#fff','#ffc9de']),x:st.W/2+(RND()-.5)*70,y:st.H*.6,vy:-4,ay:.16,s:9,life:1500}),600,3600)}},
+  thanks_day:{dur:5200,tick:st=>{const gust=Math.sin(st.t/600)*3;st.every(70,()=>st.add({g:pick(['🍂','🍁']),x:-30,y:RND()*st.H*.9,vx:5+RND()*3,vy:.6,flip:.012,vr:.06,s:24+RND()*14,life:3600,upd:p=>{p.vy+=Math.sin(st.t/600+p.ph)*.05}}),0,3800)}},
+  birthday:{dur:5600,init:st=>{st.add({g:'🎂',y:st.H*.48,s:10,ds:5,life:5400,upd:p=>{if(p.s>130)p.ds=0}});banner(st,'生日快樂！',700,'#ff4f8b',58)},
+    tick:st=>st.every(70,()=>st.add({kind:'draw',x:RND()*st.W,y:-20,vy:2.5+RND()*2,sway:2.5,sf:.006,s:1,col:pick(['#ff4f8b','#ffd43b','#4dabf7','#69db7c']),life:4000,draw:(c,p)=>{c.strokeStyle=p.col;c.lineWidth=4;c.beginPath();for(let k=0;k<5;k++)c.lineTo(Math.sin(k*1.4+p.age/120)*7,k*7);c.stroke()}}),0,3800)},
+  anniv:{dur:5600,init:st=>{st.add({g:'💍',y:st.H*.42,s:100,life:5400,upd:p=>{p.flip=0;p.rot=0;p.s=100+Math.sin(p.age/300)*6}});banner(st,'週年快樂',900,'#fff',48)},
+    tick:st=>{st.every(60,()=>{const a=RND()*PI2,r=70+RND()*60;st.add({kind:'star',col:pick(['#fff','#ffe066','#ffc9de']),x:st.W/2+Math.cos(a)*r,y:st.H*.42+Math.sin(a)*r,s:2+RND()*4,life:800,fadeIn:200,fadeOut:500})},0,4200);st.every(150,()=>st.add({g:'🌹',x:RND()*st.W,y:-30,vy:2.5,ay:.03,vr:.04,sway:1,s:26,life:4600}),400,4000)}},
+};
+/* 觸發字（節慶優先比對） */
+const FX=[
+  [/倒數|跨年/,'countdown'],[/新年快樂|新年好|happy\s*new\s*year/i,'newyear'],[/過年|春節|恭喜發財|新春快樂|紅包拿來|拜年/,'cny'],[/元宵|燈會|提燈/,'lantern'],
+  [/白色情人節/,'whiteday'],[/情人節|valentine/i,'valentine'],[/^\s*520\s*$|五二零/,'d520'],[/婦女節|女神節/,'womens'],[/兒童節/,'kids'],[/母親節|媽媽辛苦/,'mothers'],[/父親節|爸爸辛苦/,'fathers'],
+  [/端午|粽子|龍舟/,'dragon'],[/七夕/,'qixi'],[/中秋|月餅|賞月/,'midautumn'],[/萬聖節|halloween|不給糖/i,'halloween'],[/聖誕|merry\s*christmas|xmas/i,'xmas'],[/冬至|湯圓/,'dongzhi'],[/感恩節|thanksgiving/i,'thanks_day'],
+  [/生日快樂|happy\s*birthday/i,'birthday'],[/紀念日|週年快樂|anniversary/i,'anniv'],
+  [/早安|早阿|早啊|good\s*morning/i,'morning'],[/晚安|good\s*night|去睡了/i,'night'],[/想你|想妳|miss\s*you/i,'miss'],[/愛你|愛妳|love\s*you|\bily\b/i,'love'],
+  [/謝謝|感謝|thank/i,'thanks'],[/生氣|氣死|哼/,'angry'],[/哈哈哈|笑死|xd/i,'haha'],[/抱抱|抱一下|\bhug\b/i,'hug'],[/親親|親一個|mua|啾/i,'kiss'],[/加油|fighting/i,'fight'],
+  [/辛苦了|辛苦啦/,'tired_ok'],[/好餓|吃飯|吃什麼|開飯/,'hungry'],[/下雨|雨好大|帶傘/,'rain'],[/好累|想睡|累死/,'sleepy'],[/好棒|太棒|厲害|讚/,'great'],
+  [/對不起|抱歉|sorry/i,'sorry'],[/約會|燭光|晚餐/,'date'],[/想見你|快回來|等你/,'seeyou'],[/寶貝|親愛的|baby/i,'baby'],[/到家了|我回來了|回到家/,'home'],
+];
+function fx(kind){const d=FXDEF[kind];if(d)runFx(d)}
 function fxFor(m){if(m.type==='miss')return 'miss';if(m.type!=='text')return null;for(const [re,k] of FX)if(re.test(m.text||''))return k;return null}
+
 S.fxSeen=new Set();
 function fxCheck(list){const now=Date.now();for(const m of list){if(S.fxSeen.has(m.id))continue;S.fxSeen.add(m.id);
   if(isPending(m)||now-(m.ts||0)>60000)continue;const k=fxFor(m);if(k){fx(k);if(m.type==='miss'&&m.uid!==S.uid)navigator.vibrate?.([60,80,60,80,60])}}}
@@ -1104,12 +1281,126 @@ $('#roomMore').onclick=()=>{const r=curRoom();if(!r)return;
   $('#rmBgOff')?.addEventListener('click',async()=>{closeSheet();try{const old=r.bgPid;await F.updateDoc(F.doc(fs,'rooms',S.room),{bgPid:null});if(old)F.deleteDoc(F.doc(fs,'rooms',S.room,'photos',old)).catch(()=>{});toast('已恢復預設背景')}catch(e){fail(e)}});
 };
 
+/* ---------- 每日早安圖（由 AI 依照你們的喜好畫，每天兩張） ---------- */
+function mdayNo(t=Date.now()){const d=new Date(t);return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
+const mId=(day,k)=>`__m${day}_${k}`;
+S.morning={day:null,imgs:[null,null],state:'idle',err:''};
+async function loadMorning(){
+  const day=mdayNo();if(S.morning.day!==day){S.morning={day,imgs:[null,null],state:'idle',err:''}}
+  try{for(const k of [0,1]){if(S.morning.imgs[k])continue;const d=await F.getDoc(F.doc(fs,'users',mId(day,k)));const src=d.exists()?safeSrc(d.data().src):'';if(src)S.morning.imgs[k]=src}}catch(e){console.warn(e)}
+  renderMorning();maybeGenMorning();
+}
+async function maybeGenMorning(){
+  if(!aiOn()||S.morning.state==='busy'||new Date().getHours()<5)return;
+  const day=mdayNo(),need=[0,1].filter(k=>!S.morning.imgs[k]);if(!need.length)return;
+  /* 避免兩支手機同時畫：先登記「我在畫」，2 分鐘內別人就不會重複畫 */
+  try{const c=await F.getDoc(F.doc(fs,'users','__mclaim'));const v=c.exists()?c.data():null;
+    if(v&&v.day===day&&v.by!==S.uid&&Date.now()-(v.ts||0)<120000){S.morning.state='other';renderMorning();setTimeout(loadMorning,30000);return}
+    await F.setDoc(F.doc(fs,'users','__mclaim'),{day,by:S.uid,ts:Date.now()})}catch{}
+  for(const k of need)await genMorning(k);
+  for(let d=day-7;d>day-21;d--)for(const k of [0,1])F.deleteDoc(F.doc(fs,'users',mId(d,k))).catch(()=>{});
+}
+function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
+async function composeMorning(b64,line){
+  const mime=b64.startsWith('/9j/')?'image/jpeg':b64.startsWith('iVBOR')?'image/png':'image/jpeg';
+  const img=await loadImg(`data:${mime};base64,${b64}`),S2=1024,cv=document.createElement('canvas');cv.width=cv.height=S2;const c=cv.getContext('2d');
+  const sc=Math.max(S2/img.naturalWidth,S2/img.naturalHeight);c.drawImage(img,(S2-img.naturalWidth*sc)/2,(S2-img.naturalHeight*sc)/2,img.naturalWidth*sc,img.naturalHeight*sc);
+  const g=c.createLinearGradient(0,0,0,420);g.addColorStop(0,'rgba(30,10,25,.55)');g.addColorStop(1,'rgba(30,10,25,0)');c.fillStyle=g;c.fillRect(0,0,S2,420);
+  const d=new Date(),ds=`${d.getMonth()+1}月${d.getDate()}日 星期${'日一二三四五六'[d.getDay()]}`;
+  c.textAlign='center';c.fillStyle='#fff';c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=18;
+  c.font='bold 128px "PingFang TC","Noto Sans TC",sans-serif';c.fillText('早安',S2/2,150);
+  c.font='600 36px "PingFang TC","Noto Sans TC",sans-serif';c.fillText(ds,S2/2,205);
+  if(line){c.font='600 46px "PingFang TC","Noto Sans TC",sans-serif';const lines=[];let cur='';for(const ch of line){if(c.measureText(cur+ch).width>S2-180){lines.push(cur);cur=''}cur+=ch}if(cur)lines.push(cur);lines.slice(0,2).forEach((l,i)=>c.fillText(l,S2/2,275+i*58))}
+  let q=.86,out=cv.toDataURL('image/jpeg',q);while(out.length>760000&&q>.5){q-=.08;out=cv.toDataURL('image/jpeg',q)}return out;
+}
+async function genMorning(k,custom){
+  S.morning.state='busy';S.morning.err='';renderMorning();
+  try{
+    const r=await fetch(aiUrl(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'image',text:new Date().toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'long'}),history:custom||S.couple.mpref||''})});
+    const j=await r.json().catch(()=>({}));if(!r.ok||!j.image)throw new Error(j.error||('畫圖失敗（'+r.status+'）'));
+    const src=await composeMorning(j.image,j.line||'');const day=mdayNo();
+    await F.setDoc(F.doc(fs,'users',mId(day,k)),{day,k,src,line:j.line||'',by:S.uid,ts:Date.now()});
+    if(S.morning.day===day)S.morning.imgs[k]=src;
+  }catch(e){S.morning.err=e.message||'畫圖失敗';console.warn(e)}
+  S.morning.state='idle';renderMorning();
+}
+function renderMorning(){
+  const el=$('#morning');if(!el)return;
+  if(!aiOn()){el.innerHTML=`<div class="mhead">☀️ 每日早安圖</div><button class="mempty" type="button" data-mset>開啟 AI 後，每天早上會依照你們的喜好畫兩張專屬早安圖 →</button>`;return}
+  const busy=S.morning.state==='busy',other=S.morning.state==='other';
+  el.innerHTML=`<div class="mhead">☀️ 今日早安圖<small>${busy?'AI 正在畫…':other?'另一半正在畫…':'AI 專屬繪製'}</small><button type="button" data-mpref class="mpref">🎨 喜好</button></div>
+  <div class="mrow">${[0,1].map(k=>S.morning.imgs[k]?`<button type="button" data-mi="${k}"><img src="${S.morning.imgs[k]}" alt="早安圖 ${k+1}"></button>`:`<div class="mph">${busy||other?'<span class="spin"></span>畫圖中':'<span>尚未產生</span>'}</div>`).join('')}</div>
+  ${S.morning.err?`<p class="merr">${esc(S.morning.err)}</p>`:''}`;
+}
+function mprefSheet(){openSheet({title:'早安圖喜好',right:'儲存',body:`<p>描述你們喜歡的畫面、風格或主題，AI 每天會照這個方向畫，例如：「水彩風、海邊、貓咪、溫暖的晨光、日系插畫」。</p><textarea id="mpT" maxlength="200" style="min-height:22dvh" placeholder="水彩風、海邊、貓咪…">${esc(S.couple.mpref||'')}</textarea>`,
+  onRight:async()=>{try{await saveCouple({mpref:$('#mpT').value.trim()});toast('已儲存喜好，明天起照這個方向畫')}catch(e){fail(e);return false}}})}
+$('#morning').addEventListener('click',e=>{
+  if(e.target.closest('[data-mset]'))return aiSheet();
+  if(e.target.closest('[data-mpref]'))return mprefSheet();
+  const b=e.target.closest('[data-mi]');if(!b)return;const k=+b.dataset.mi,src=S.morning.imgs[k];
+  openSheet({title:'早安圖',left:'關閉',body:`<img src="${src}" alt="" style="width:100%;border-radius:14px"><button class="del" style="color:var(--brand)" id="mSend" type="button">💌 傳給對方</button><button class="del" style="color:var(--ink)" id="mSave" type="button">📥 存到手機</button>
+    <button class="del" style="color:var(--ink)" id="mRe" type="button">🔄 重畫這張</button><button class="del" style="color:var(--ink)" id="mCus" type="button">✏️ 照我的描述畫這張</button><p style="color:var(--mute);font-size:13px;text-align:center">也可以長按圖片直接儲存</p>`});
+  $('#mSend').onclick=async()=>{const id=S.room||S.rooms[0]?.id;if(!id)return toast('先建立一個聊天室吧');closeSheet();const prev=S.room;S.room=id;
+    try{const ref=await F.addDoc(F.collection(fs,'rooms',id,'photos'),{uid:S.uid,ts:Date.now(),src});await send({type:'image',pid:ref.id},'☀️ 早安')}catch(er){fail(er)}finally{S.room=prev}toast('已傳送早安圖 ☀️')};
+  $('#mSave').onclick=async()=>{try{const blob=await (await fetch(src)).blob(),file=new File([blob],'早安.jpg',{type:'image/jpeg'});if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return}}catch(er){if(er?.name==='AbortError')return}toast('請長按圖片，選「加入照片」')};
+  $('#mRe').onclick=()=>{closeSheet();S.morning.imgs[k]=null;genMorning(k)};
+  $('#mCus').onclick=()=>{closeSheet();setTimeout(()=>openSheet({title:'描述這張早安圖',right:'開始畫',body:`<textarea id="mcT" maxlength="200" style="min-height:22dvh" placeholder="例如：兩隻小貓在窗邊曬太陽，旁邊有咖啡和花，溫暖色調"></textarea><p style="color:var(--mute);font-size:13px">大約 10～20 秒會畫好</p>`,
+    onRight:()=>{const t=$('#mcT').value.trim();if(!t){toast('請描述想要的畫面');return false}S.morning.imgs[k]=null;genMorning(k,t)}}),330)};
+});
+
+/* ---------- AI：中英對照、發音、單字本、@AI 小助手、回覆建議、AI 早安語 ---------- */
+const aiUrl=()=>{const u=S.couple.aiUrl;return typeof u==='string'&&/^https:\/\/[a-z0-9.-]+\.workers\.dev\/?$/i.test(u)?u:''};
+const aiOn=()=>!!aiUrl();
+const bilingual=()=>aiOn()&&S.couple.bilingual!==false;
+async function ai(task,text,history=''){
+  const r=await fetch(aiUrl(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,text,history})});
+  const j=await r.json().catch(()=>({}));if(!r.ok||!j.text)throw new Error(j.error||('AI 無法回應（'+r.status+'）'));return j.text;
+}
+const hasCJK=s=>/[一-鿿]/.test(s||''),hasLatin=s=>/[A-Za-z]{2,}/.test(s||'');
+const histText=(n=14)=>visibleMsgs().filter(m=>m.type==='text'||m.type==='miss').slice(-n).map(m=>`${uName(m.uid)}：${m.type==='miss'?'想你了':m.text}`).join('\n');
+const trBusy=new Set();
+async function translateMsg(room,m){
+  if(!bilingual()||m.en||trBusy.has(m.id)||m.type!=='text'||m.uid==='ai')return;if(!hasCJK(m.text)&&!hasLatin(m.text))return;
+  trBusy.add(m.id);try{const en=(await ai('translate',m.text)).slice(0,2000);await F.updateDoc(F.doc(fs,'rooms',room,'msgs',m.id),{en})}catch(e){console.warn(e)}
+}
+/* 自己傳的訊息馬上翻；對方的訊息如果 20 秒後還沒翻，就幫忙翻 */
+function trSweep(){if(!bilingual()||!S.room)return;const now=Date.now();for(const m of visibleMsgs().slice(-30))if(!m.en&&m.type==='text'&&m.uid!=='ai'&&(m.uid===S.uid||now-(m.ts||0)>20000))translateMsg(S.room,m)}
+setInterval(trSweep,10000);
+function say(text){try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{toast('這台裝置不支援語音朗讀')}}
+async function addVocab(en,zh){const list=[...(S.me?.vocab||[])].filter(v=>v.en!==en);list.unshift({en:en.slice(0,300),zh:String(zh||'').slice(0,300),ts:Date.now()});await saveMe({vocab:list.slice(0,300)});toast('已加入單字本 📒')}
+function vocabSheet(){const v=S.me?.vocab||[];
+  openSheet({title:'我的單字本',left:'關閉',body:v.length?`<div id="vb">${v.map((x,i)=>`<div class="cpev"><span><b>${esc(x.en)}</b><small>${esc(x.zh)}</small></span><button type="button" data-say="${i}" style="color:var(--brand)">🔊</button><button type="button" data-vdel="${i}">刪除</button></div>`).join('')}</div>`:'<p style="color:var(--mute)">還沒有單字。在聊天中點英文翻譯可以聽發音，長按就能加入單字本。</p>'});
+  $('#vb')?.addEventListener('click',async e=>{const s=e.target.closest('[data-say]'),d=e.target.closest('[data-vdel]');if(s)say(v[+s.dataset.say].en);if(d){const list=v.filter((_,i)=>i!==+d.dataset.vdel);await saveMe({vocab:list});closeSheet();setTimeout(vocabSheet,330)}})}
+async function aiAsk(room,q){
+  const id=room;S.aiThinking=true;renderChat();
+  try{const ans=(await ai('ask',q,histText())).slice(0,3000);await F.addDoc(F.collection(fs,'rooms',id,'msgs'),{uid:'ai',ts:Date.now(),type:'text',text:ans});touchRoom('🤖 '+ans.slice(0,40),Date.now())}
+  catch(e){toast(e.message||'AI 暫時無法回應')}finally{S.aiThinking=false;renderChat()}
+}
+async function aiReply(m){
+  openSheet({title:'AI 建議回覆',left:'關閉',body:'<p style="color:var(--mute)">思考中…</p>'});
+  try{const raw=await ai('reply',m.type==='text'?m.text:previewOf(m),histText());let arr=[];try{arr=JSON.parse(raw.replace(/^```(json)?|```$/g,'').trim())}catch{arr=raw.split('\n').filter(Boolean)}
+    arr=arr.slice(0,3).map(String);$('#sheet .body').innerHTML=arr.map((t,i)=>`<button class="del" style="color:var(--ink);height:auto;padding:12px;text-align:start" data-pick="${i}">${esc(t)}</button>`).join('')+'<p style="color:var(--mute);font-size:13px">點一個放進輸入框，可以再修改後傳送</p>';
+    $('#sheet .body').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b)return;txt.value=arr[+b.dataset.pick];grow();closeSheet();txt.focus()}}
+  catch(e){$('#sheet .body').innerHTML=`<p>${esc(e.message||'AI 暫時無法回應')}</p>`}
+}
+function aiSheet(){
+  openSheet({title:'AI 設定',left:'關閉',body:`<p>貼上 Cloudflare Worker 的網址（以 <b>.workers.dev</b> 結尾），兩支手機會一起開啟 AI 功能。</p><input id="aiU" placeholder="https://xxxx.workers.dev" value="${esc(S.couple.aiUrl||'')}" autocapitalize="off" autocorrect="off">
+    <label style="display:flex;gap:8px;align-items:center"><input id="aiBi" type="checkbox" ${S.couple.bilingual!==false?'checked':''} style="width:auto"> 中英對照（自動翻譯訊息）</label>
+    <button class="del" style="color:var(--brand)" id="aiSave" type="button">儲存並測試</button><p id="aiMsg" style="color:var(--mute);font-size:14px"></p>
+    <p style="color:var(--mute);font-size:13px">開啟後：訊息會自動中英對照；在訊息開頭打「@AI」就能問小窩 AI；長按對方訊息可以選「AI 建議回覆」。</p>`});
+  $('#aiSave').onclick=async()=>{const u=$('#aiU').value.trim().replace(/\/+$/,'');if(u&&!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(u)){$('#aiMsg').textContent='網址格式不對，要是 https://….workers.dev';return}
+    try{await saveCouple({aiUrl:u||null,bilingual:$('#aiBi').checked});if(!u){$('#aiMsg').textContent='已關閉 AI 功能';renderMe();return}
+      $('#aiMsg').textContent='測試中…';const t=await ai('translate','早安，我愛你');$('#aiMsg').textContent='✅ 連線成功：「早安，我愛你」→ '+t;renderMe();loadMorning()}catch(e){$('#aiMsg').textContent='❌ '+(e.message||'連線失敗')}};
+}
+
 /* ---------- boot ---------- */
 let started=false;
 function enterApp(){
   if(started)return;started=true;show('sRooms');
   F.onSnapshot(F.query(F.collection(fs,'rooms'),F.orderBy('lastTs','desc'),F.limit(200)),s=>{S.rooms=s.docs.map(d=>({id:d.id,...d.data()}));renderRooms();syncWatch();updateBadges();if(S.room){const nb=nearBottom();renderChat();if(nb)toBottom();applyBg()}},fail);
-  F.onSnapshot(F.query(F.collection(fs,'users'),F.limit(1000)),s=>{S.users={};let lk=null;let cp={};s.docs.forEach(d=>{if(d.id===LOCK_ID)lk=d.data().hash||null;else if(d.id===COUPLE_ID)cp=d.data()||{};else if(!d.id.startsWith('__'))S.users[d.id]=d.data()});lockHash=lk;S.couple=cp;if(!$('#sMe').classList.contains('hide'))renderMe();if(S.users[S.uid])S.me=S.users[S.uid];renderCouple();if(S.room){renderChat();renderNotes()}},fail);
+  F.onSnapshot(F.doc(fs,'users',LOCK_ID),d=>{const v=d.exists()?d.data():null;lockHash=v?.hash||null;lockLen=v?.len===6?6:4;if(!$('#sMe').classList.contains('hide'))renderMe()},()=>{});
+  F.onSnapshot(F.doc(fs,'users',COUPLE_ID),d=>{const was=aiOn();S.couple=d.exists()?(d.data()||{}):{};renderCouple();if(aiOn()!==was||S.morning.day!==mdayNo())loadMorning();else renderMorning()},()=>{});
+  F.onSnapshot(F.query(F.collection(fs,'users'),F.where('name','!=',''),F.limit(500)),s=>{S.users={};s.docs.forEach(d=>{if(!d.id.startsWith('__'))S.users[d.id]=d.data()});if(!$('#sMe').classList.contains('hide'))renderMe();if(S.users[S.uid])S.me=S.users[S.uid];renderCouple();if(S.room){renderChat();renderNotes()}},fail);
   saveMe({seen:Date.now()}).catch(()=>{});
 }
 (async()=>{
@@ -1124,7 +1415,7 @@ function enterApp(){
     try{fs=store.initializeFirestore(a,{localCache:store.persistentLocalCache()})}catch{fs=store.getFirestore(a)}
     /* 每支手機一個固定的身分代碼，存在這台裝置上 */
     S.uid=loadUid();
-    try{const l=await store.getDoc(store.doc(fs,'users',LOCK_ID));if(l.exists())lockHash=l.data().hash||null}catch{}
+    try{const l=await store.getDoc(store.doc(fs,'users',LOCK_ID));if(l.exists()){lockHash=l.data().hash||null;lockLen=l.data().len===6?6:4}}catch{}
     if(lockHash){clearTimeout(slow);await askCode('unlock')}
     try{clearTimeout(slow);if(S.uid){const d=await store.getDoc(store.doc(fs,'users',S.uid));if(d.exists()&&d.data().name){S.me=d.data();enterApp();return}}await showOnboard()}
     catch(e){clearTimeout(slow);console.error(e);$('#loadMsg').textContent='無法讀取資料，請檢查網路後重新開啟。'}
