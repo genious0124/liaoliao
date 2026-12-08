@@ -260,7 +260,7 @@ div.bub.voice{display:block}.vrow{display:flex;align-items:center;gap:8px}.sttb{
 .sumchip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(64px + var(--sab));z-index:5;background:var(--brand);color:#fff;font-weight:600;font-size:14px;border-radius:999px;padding:9px 16px;box-shadow:0 6px 18px rgba(255,79,139,.35)}
 .aifind{display:block;width:100%;text-align:start;padding:12px 16px;color:var(--brand);font-weight:600;border-bottom:.5px solid var(--sep)}
 .sending{font-style:normal;font-size:10px;color:var(--mute)}
-.typing{position:absolute;left:14px;bottom:calc(60px + var(--sab));z-index:4;background:var(--card);color:var(--mute);font-size:13px;border-radius:999px;padding:6px 12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}.tdots{display:inline-flex;gap:3px;margin-left:5px;vertical-align:middle}.tdots i{width:5px;height:5px;border-radius:50%;background:var(--brand);animation:td 1.2s infinite}.tdots i:nth-child(2){animation-delay:.2s}.tdots i:nth-child(3){animation-delay:.4s}@keyframes td{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.typing{position:absolute;left:12px;bottom:calc(56px + var(--sab));z-index:4;background:var(--card);color:var(--mute);font-size:12.5px;border-radius:999px;padding:4px 11px;opacity:.95;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.08)}.tdots{display:inline-flex;gap:3px;margin-left:5px;vertical-align:middle}.tdots i{width:5px;height:5px;border-radius:50%;background:var(--brand);animation:td 1.2s infinite}.tdots i:nth-child(2){animation-delay:.2s}.tdots i:nth-child(3){animation-delay:.4s}@keyframes td{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
 .lnk{color:inherit;text-decoration:underline;word-break:break-all}
 .lp{display:flex;flex-direction:column;margin-top:8px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.85);color:#222;text-decoration:none;max-width:260px;white-space:normal}.lp img{width:100%;max-height:150px;object-fit:cover;display:block}.lp span{display:grid;gap:2px;padding:8px 10px}.lp b{font-size:14px;line-height:1.35}.lp small{font-size:12px;color:#666;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.lp em{font-style:normal;font-size:11px;color:#999}
 .updbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + var(--sat));z-index:95;background:var(--brand);color:#fff;font-weight:600;font-size:14px;border-radius:999px;padding:9px 18px;box-shadow:0 6px 18px rgba(255,79,139,.4)}
@@ -289,6 +289,21 @@ div.bub.voice{display:block}.vrow{display:flex;align-items:center;gap:8px}.sttb{
 @keyframes gpop{from{transform:scale(.4);opacity:0}}
 .gbtns{display:grid;gap:8px;width:min(100%,360px)}.gbtns .btn{font-size:18px;padding:14px}.gtip{color:#7a1f45;opacity:.7;font-size:12.5px;margin:8px 0 0;text-align:center}
 .wrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}.wrow .we{width:52px;text-align:center;font-size:20px;padding:8px 4px}.wrow .wt{flex:1}.wrow .wdel{width:36px;height:36px;border-radius:50%;background:var(--fill);color:var(--mute)}
+.vpost{position:relative}.vpost .vplay{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;pointer-events:none;padding-left:3px;box-sizing:border-box}.vpost em{position:absolute;right:8px;bottom:8px;font-style:normal;font-size:12px;color:#fff;background:rgba(0,0,0,.5);border-radius:6px;padding:1px 6px;pointer-events:none}
+.vt img{width:100%;height:100%;object-fit:cover}
+.vprog{height:10px;border-radius:99px;background:var(--fill);overflow:hidden}.vprog i{display:block;height:100%;width:0;background:var(--brand);transition:width .4s}
+.lmv{position:fixed;inset:0;z-index:28;background:#bfe6ff;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.lmMap{position:absolute;inset:0;cursor:grab}.lmTiles img{position:absolute;left:0;top:0;width:256px;height:256px;max-width:none;filter:saturate(1.9) contrast(1.12) brightness(1.06) hue-rotate(-8deg);pointer-events:none}
+.lmMap::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 45%,rgba(255,190,225,.45) 100%);pointer-events:none}
+.lmMk{position:absolute;inset:0;pointer-events:none;z-index:2}.lmP{position:absolute;transition:left 1.6s linear,top 1.6s linear}.lmMk.drag .lmP{transition:none}
+.lmP .runner{left:0;top:0}.lmP .runner i{font-size:54px}.lmP>span:last-child{position:absolute;left:0;top:14px;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#e0336f;font-weight:700;font-size:13px;border-radius:999px;padding:2px 10px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.lmP.me i{position:absolute;left:0;top:0;transform:translate(-50%,-85%);font-style:normal;font-size:36px;filter:drop-shadow(0 2px 0 #fff)}.lmP.me>span{color:#2b7de9}
+.lmv .tcloud{font-size:34px;z-index:3}.lmv .tcloud.c1{top:18%}.lmv .tcloud.c2{top:40%;font-size:26px}.lmv .tcloud.c3{top:63%;left:-40px;animation-duration:26s;animation-delay:-4s}
+.lmTop{position:absolute;z-index:4;top:calc(var(--sat) + 10px);left:12px;right:12px;display:flex;align-items:center;gap:10px}.lmTop button{width:42px;height:42px;border-radius:50%;background:#fff;font-size:18px;color:#7a1f45;box-shadow:0 3px 10px rgba(0,0,0,.18);flex:none}.lmTop b{background:rgba(255,255,255,.92);border-radius:999px;padding:9px 16px;color:#7a1f45;font-size:16px;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.lmZ{position:absolute;z-index:4;right:12px;top:calc(var(--sat) + 70px);display:grid;gap:10px}.lmZ button{width:46px;height:46px;border-radius:50%;background:#fff;font-size:22px;color:#e0336f;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.lmCard{position:absolute;z-index:4;left:12px;right:12px;bottom:calc(var(--sab) + 14px);background:#fff;color:#333;border-radius:22px;padding:14px 16px 10px;box-shadow:0 8px 28px rgba(122,31,69,.25);display:grid;gap:8px;max-width:520px;margin:0 auto}
+.lmCard #lmInfo{display:grid;gap:2px}.lmCard #lmInfo b{font-size:17px;color:#7a1f45}.lmCard #lmInfo span{font-size:14px;color:#777}.lmGo{display:block;text-align:center;background:var(--brand);color:#fff!important;border-radius:14px;padding:12px;font-weight:700;text-decoration:none}.lmCard small{font-size:10px;color:#999;text-align:right}
+.bub.loc.live{cursor:pointer}
 .older{display:block;margin:6px auto 10px;background:var(--card);color:var(--brand);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600}
 .ctxm{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;background:var(--card);max-width:85%}.ctxm.me{align-self:flex-end;background:var(--fill)}.ctxm.on{outline:2px solid var(--brand)}.ctxm small{color:var(--mute);font-size:12px}
 .bub.pic video{display:block;max-width:240px;max-height:320px;border-radius:16px;background:#000}
@@ -493,7 +508,8 @@ div.bub.voice{display:block}.vrow{display:flex;align-items:center;gap:8px}.sttb{
 .missb{display:flex;align-items:center;gap:6px;font-weight:600}.missb span{font-size:22px;animation:beat 1s infinite}
 @keyframes beat{0%,100%{transform:scale(1)}30%{transform:scale(1.25)}}
 .chatbg{position:absolute;inset:0;background:center/cover no-repeat;z-index:0;pointer-events:none}
-#pChat>*{position:relative;z-index:1}#pChat>.chatbg{position:absolute;z-index:0}#pChat>.rec{position:absolute;z-index:6}
+#pChat>*{position:relative;z-index:1}
+#pChat>.typing,#pChat>.sumchip{position:absolute;z-index:5}#pChat>.chatbg{position:absolute;z-index:0}#pChat>.rec{position:absolute;z-index:6}
 #pChat.hasbg .msgs{background-image:none!important}
 #pChat.hasbg .chatbg::after{content:"";position:absolute;inset:0;background:light-dark(rgba(255,255,255,.18),rgba(0,0,0,.35))}
 #pChat.hasbg .day,#pChat.hasbg .who,#pChat.hasbg .tm{background:rgba(255,255,255,.75);color:#333;border-radius:8px;padding:1px 6px}
@@ -712,7 +728,7 @@ $('#sumChip').onclick=()=>{const n=S.unreadOpen;S.unreadOpen=0;sumChip();summari
 function subHistory(id){
   (S.subH||[]).forEach(u=>u());const base=['rooms',id];
   S.subH=[F.onSnapshot(F.query(F.collection(fs,...base,'msgs'),F.orderBy('ts','desc'),F.limit(S.lim)),{includeMetadataChanges:true},s=>{const nb=!S.keepH&&(nearBottom()||!S.msgs.length);S.msgs=s.docs.map(d=>({id:d.id,...d.data(),_p:!!d.metadata?.hasPendingWrites})).reverse();if(!S.fxPrimed){S.msgs.forEach(m=>S.fxSeen.add(m.id));S.fxPrimed=true}else fxCheck(S.msgs);renderChat();if(S.keepH){msgsEl.scrollTop=msgsEl.scrollHeight-S.keepH;S.keepH=0}else if(nb)toBottom();markRead()},fail),
-    F.onSnapshot(F.query(F.collection(fs,...base,'photos'),F.orderBy('ts','desc'),F.limit(S.lim)),s=>{S.photos=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>!p.bg);renderAlbum();const nb=nearBottom();const h=msgsEl.scrollHeight-msgsEl.scrollTop;renderChat();if(nb)toBottom();else msgsEl.scrollTop=msgsEl.scrollHeight-h},fail)];
+    F.onSnapshot(F.query(F.collection(fs,...base,'photos'),F.where('ts','>',0),F.orderBy('ts','desc'),F.limit(S.lim)),s=>{S.photos=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>!p.bg);renderAlbum();const nb=nearBottom();const h=msgsEl.scrollHeight-msgsEl.scrollTop;renderChat();if(nb)toBottom();else msgsEl.scrollTop=msgsEl.scrollHeight-h},fail)];
 }
 function olderHistory(){if(!S.room)return;S.keepH=msgsEl.scrollHeight-msgsEl.scrollTop;S.lim+=400;subHistory(S.room)}
 function closeRoom(){if(S.sel)selEnd();const r=$('#sRoom');r.classList.remove('in');$('#stks').classList.add('hide');setTimeout(()=>{r.classList.add('hide');S.subs.forEach(u=>u());S.subs=[];(S.subH||[]).forEach(u=>u());S.subH=[];S.room=null},350)}
@@ -753,7 +769,7 @@ function mapHtml(lat,lng,toon){
 }
 function bodyOf(m,pm){
   if(m.type==='sticker')return safeSrc(m.src)?`<div class="bub stk"><img src="${m.src}" alt="貼圖"></div>`:`<div class="bub stk">${stk(m.stk)}</div>`;
-  if(m.type==='image'){const p=pm.get(m.pid),src=p&&photoSrc(p);return src?(isVid(p)?`<div class="bub pic"><video src="${src}#t=0.1" controls playsinline preload="metadata"></video></div>`:`<div class="bub pic"><img src="${src}" alt="照片" data-pid="${esc(m.pid)}" loading="lazy"></div>`):`<div class="bub">${p===undefined&&S.msgs.length>=S.lim?'（較早的照片）':'（照片已刪除）'}</div>`}
+  if(m.type==='image'){const p=pm.get(m.pid),src=p&&photoSrc(p);return src?(isVid(p)?(p.vk?`<div class="bub pic vpost"><img src="${src}" alt="影片" data-pid="${esc(m.pid)}" loading="lazy"><span class="vplay">▶</span>${p.dur?`<em>${fmtDur(p.dur)}</em>`:''}</div>`:`<div class="bub pic"><video src="${src}#t=0.1" controls playsinline preload="metadata"></video></div>`):`<div class="bub pic"><img src="${src}" alt="照片" data-pid="${esc(m.pid)}" loading="lazy"></div>`):`<div class="bub">${p===undefined&&S.msgs.length>=S.lim?'（較早的照片）':'（照片已刪除）'}</div>`}
   if(m.type==='voice'){const vs=S.tr['v'+m.id];return `<div class="bub voice"><div class="vrow"><button class="play" type="button" data-play="${esc(m.vid)}" aria-label="播放">${S.playing===m.vid?'❚❚':'▶'}</button><span class="wave"></span><span>${fmtDur(m.dur)}</span>${S.playing===m.vid?`<button type="button" class="sttb" data-rate>${S.vrate}x</button>`:''}${!m.stt&&aiOn()&&!vs?`<button type="button" class="sttb" data-stt="${esc(m.id)}">轉文字</button>`:''}</div>${m.stt?`<div class="en stt">📝 ${esc(m.stt)}</div>`:vs?.st==='busy'?'<div class="en tre">轉文字中…</div>':vs?.st==='err'?`<div class="en tre" data-stt="${esc(m.id)}">⚠️ ${esc(vs.msg)}・點這裡重試</div>`:''}</div>`}
   if(m.type==='live')return liveBubble(m);
   if(m.type==='loc'){const lat=+m.lat,lng=+m.lng;if(!isFinite(lat)||!isFinite(lng)||Math.abs(lat)>85)return `<div class="bub">［位置］</div>`;
@@ -887,6 +903,7 @@ msgsEl.addEventListener('click',e=>{if(menuEl)return;
   if(S.sel){const row=e.target.closest('.m[data-mid]');if(row){const id=row.dataset.mid;S.sel.has(id)?S.sel.delete(id):S.sel.add(id);renderSel();renderChat()}e.preventDefault();return}
   if(e.target.closest('[data-older]'))return olderHistory();
   if(e.target.closest('[data-livestop]')){liveStop();toast('已停止分享位置');return}
+  const lmb=e.target.closest('[data-livemap]');if(lmb){liveMapOpen(lmb.dataset.livemap);return}
   if(e.target.closest('[data-rate]')){S.vrate=S.vrate===1?1.5:S.vrate===1.5?2:1;if(curAudio)curAudio.playbackRate=S.vrate;renderChat();return}
   const sb=e.target.closest('[data-stt]');if(sb){const m=S.msgs.find(z=>z.id===sb.dataset.stt);if(m){delete S.tr['v'+m.id];sttMsg(m)}return}
   const td=e.target.closest('[data-todo]');if(td){const m=S.msgs.find(z=>z.id===td.dataset.todo);if(m)todoAdd(m);return}
@@ -963,7 +980,7 @@ const MORE=[['cam','📸','拍照'],['pic','📷','照片／影片'],['miss','�
 $('#moreBtn').onclick=()=>{txt.blur();openSheet({title:'更多功能',left:'關閉',body:`<div class="mgrid">${MORE.map(([k,i,l])=>`<button type="button" data-mo="${k}"><span>${i}</span>${l}</button>`).join('')}</div>`});
   $('#sheet .body').onclick=e=>{const b=e.target.closest('[data-mo]');if(!b)return;const k=b.dataset.mo;closeSheet();
     if(k==='pic'){$('#picBtn').click()}
-    else if(k==='cam'){const i=document.createElement('input');i.type='file';i.accept='image/*';i.capture='environment';i.onchange=()=>upload(i.files,true);i.click()}
+    else if(k==='cam'){const i=document.createElement('input');i.type='file';i.accept='image/*';i.capture='environment';i.className='hide';document.body.appendChild(i);i.onchange=()=>{upload(i.files,true);setTimeout(()=>i.remove(),1000)};i.click()}
     else if(k==='miss')sendMiss();
     else if(k==='loc')sendLoc();
     else if(k==='sch')setTimeout(schedSheet,330);
@@ -1001,17 +1018,18 @@ setInterval(()=>{if(!S.room)return;const due=S.msgs.some(m=>m.sched&&m.ts<=Date.
 async function shrink(file){
   const url=URL.createObjectURL(file);
   try{
-    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+    let img;try{img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('照片格式讀不出來'));i.src=url})}catch(er){if(!window.createImageBitmap)throw er;const b=await createImageBitmap(file);img={naturalWidth:b.width,naturalHeight:b.height,_b:b}}
     let max=1600,q=.85,out='';
-    for(let k=0;k<9;k++){const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*sc));c.height=Math.max(1,Math.round(img.naturalHeight*sc));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<(SEC.ek?560000:700000))break;max*=.82;q=Math.max(.5,q-.07)}
+    for(let k=0;k<9;k++){const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*sc));c.height=Math.max(1,Math.round(img.naturalHeight*sc));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img._b||img,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<(SEC.ek?560000:700000))break;max*=.82;q=Math.max(.5,q-.07)}
     return out;
   }finally{URL.revokeObjectURL(url)}
 }
 async function upload(files,toChat){
   if(!S.room)return;
   const r2=r2On();
-  const list=[...files].filter(f=>f.type.startsWith('image/')||/\.(heic|heif|jpe?g|png|webp|gif)$/i.test(f.name)||(r2&&(f.type.startsWith('video/')||/\.(mp4|mov)$/i.test(f.name)))).slice(0,10);
-  if(!r2&&[...files].some(f=>f.type.startsWith('video/')))toast('傳影片需要先設定照片儲存空間（我的 → 照片儲存空間）');
+  const all=[...files].slice(0,10),vq=r2?[]:all.filter(isVidFile);
+  const list=all.filter(f=>!vq.includes(f)&&(f.type.startsWith('image/')||/\.(heic|heif|jpe?g|png|webp|gif)$/i.test(f.name)||(r2&&isVidFile(f))));
+  if(!list.length&&!vq.length&&all.length)toast('這種檔案不能傳，只能傳照片或影片');
   for(const [i,f] of list.entries()){
     toast(`上傳中 ${i+1}/${list.length}…`);
     try{const ts=Date.now(),vid=f.type.startsWith('video/')||/\.(mp4|mov)$/i.test(f.name);let doc;
@@ -1019,30 +1037,31 @@ async function upload(files,toChat){
       else if(r2){try{doc={uid:S.uid,ts,url:await putFile(await shrinkBlob(f),'image/jpeg')}}catch(er){console.warn(er);doc={uid:S.uid,ts,src:await shrink(f)}}}
       else doc={uid:S.uid,ts,src:await shrink(f)};
       const ref=await F.addDoc(F.collection(fs,'rooms',S.room,'photos'),doc);if(toChat)await send({type:'image',pid:ref.id},vid?'傳送了影片':'傳送了照片');else touchRoom(vid?'在相簿新增了影片':'在相簿新增了照片',ts)}
-    catch(e){e?.code?fail(e):toast(e?.message&&/上傳|檔案|R2/.test(e.message)?e.message:'這個檔案無法讀取')}
+    catch(e){console.warn('upload',e);e?.code?fail(e):toast(e?.message&&/上傳|檔案|R2|太大/.test(e.message)?e.message:'這張照片無法讀取（'+String(e?.message||e||'未知錯誤').slice(0,40)+'）')}
   }
   if(list.length)toast('照片已上傳');
+  if(vq.length)await vidQueue(vq,toChat);
 }
-$('#picBtn').onclick=()=>{$('#picIn').accept=r2On()?'image/*,video/*':'image/*';$('#picIn').click()};
+$('#picBtn').onclick=()=>{$('#picIn').accept='image/*,video/*';$('#picIn').click()};
 $('#picIn').onchange=e=>{upload(e.target.files,true);e.target.value=''};
-$('#addPhoto').onclick=()=>{$('#albumIn').accept=r2On()?'image/*,video/*':'image/*';$('#albumIn').click()};
+$('#addPhoto').onclick=()=>{$('#albumIn').accept='image/*,video/*';$('#albumIn').click()};
 $('#albumIn').onchange=e=>{upload(e.target.files,false);e.target.value=''};
 
 /* ---------- album + viewer ---------- */
 function renderAlbum(){
   const el=$('#album');
   if(!S.photos.length){el.innerHTML=`<div class="emptyst" style="grid-column:1/-1">${stk('wow')}<p>相簿還是空的</p></div>`;return}
-  el.innerHTML=S.photos.map((p,i)=>{const s=photoSrc(p);return s?(isVid(p)?`<button data-i="${i}" aria-label="影片" class="vt"><video src="${s}#t=0.1" muted playsinline preload="metadata"></video><span>▶</span></button>`:`<button data-i="${i}" aria-label="照片"><img src="${s}" alt="" loading="lazy"></button>`):''}).join('');
+  el.innerHTML=S.photos.map((p,i)=>{const s=photoSrc(p);return s?(isVid(p)?`<button data-i="${i}" aria-label="影片" class="vt">${p.vk?`<img src="${s}" alt="">`:`<video src="${s}#t=0.1" muted playsinline preload="metadata"></video>`}<span>▶</span></button>`:`<button data-i="${i}" aria-label="照片"><img src="${s}" alt="" loading="lazy"></button>`):''}).join('');
 }
 $('#album').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)openViewer(+b.dataset.i)});
-function openViewer(i){const p=S.photos[i];if(!p)return;S.vi=i;const vv=$('#vVid'),vd=isVid(p);vv.pause?.();$('#vImg').classList.toggle('hide',vd);vv.classList.toggle('hide',!vd);if(vd){vv.src=photoSrc(p);$('#vImg').removeAttribute('src')}else{vv.removeAttribute('src');$('#vImg').src=photoSrc(p)}$('#vInfo').textContent=`${uName(p.uid)}・${dl(p.ts||0)}`;$('#vCount').textContent=`${i+1} / ${S.photos.length}`;$('#vDel').style.visibility=p.uid===S.uid?'visible':'hidden';$('#viewer').classList.remove('hide')}
+function openViewer(i){const p=S.photos[i];if(!p)return;S.vi=i;const vv=$('#vVid'),vd=isVid(p);vv.pause?.();$('#vImg').classList.toggle('hide',vd);vv.classList.toggle('hide',!vd);if(vd){if(p.vk){vv.removeAttribute('src');vv.poster=p.src||'';toast('影片載入中…');vidUrl(p).then(u=>{if(S.vi===i&&u){vv.src=u;vv.play().catch(()=>{})}}).catch(e=>toast(e?.message||'影片載入失敗'))}else{vv.removeAttribute('poster');vv.src=photoSrc(p)}$('#vImg').removeAttribute('src')}else{vv.removeAttribute('src');$('#vImg').src=photoSrc(p)}$('#vInfo').textContent=`${uName(p.uid)}・${dl(p.ts||0)}`;$('#vCount').textContent=`${i+1} / ${S.photos.length}`;$('#vDel').style.visibility=p.uid===S.uid?'visible':'hidden';$('#viewer').classList.remove('hide')}
 $('#vDraw').onclick=()=>{const p=S.photos[S.vi];if(!p||isVid(p))return toast('影片不能塗鴉');const s=photoSrc(p);$('#vClose').click();drawEditor(s)};
 $('#vClose').onclick=()=>{$('#vVid').pause?.();$('#viewer').classList.add('hide');S.vi=-1};
 $('#vPrev').onclick=()=>openViewer((S.vi-1+S.photos.length)%S.photos.length);
 $('#vNext').onclick=()=>openViewer((S.vi+1)%S.photos.length);
 let vx=null;$('#vImg').addEventListener('touchstart',e=>vx=e.touches[0].clientX,{passive:true});
 $('#vImg').addEventListener('touchend',e=>{if(vx===null)return;const d=e.changedTouches[0].clientX-vx;if(d>60)$('#vPrev').click();if(d<-60)$('#vNext').click();vx=null});
-$('#vDel').onclick=()=>{const p=S.photos[S.vi];if(!p)return;openSheet({title:'刪除照片',body:'<p>確定要刪除這張照片嗎？聊天中的這張照片也會一起消失。</p><button class="del" data-ok>刪除照片</button>',onRight:async()=>{try{await F.deleteDoc(F.doc(fs,'rooms',S.room,'photos',p.id));$('#vClose').click();toast('已刪除')}catch(e){fail(e);return false}}})};
+$('#vDel').onclick=()=>{const p=S.photos[S.vi];if(!p)return;openSheet({title:'刪除照片',body:'<p>確定要刪除這張照片嗎？聊天中的這張照片也會一起消失。</p><button class="del" data-ok>刪除照片</button>',onRight:async()=>{try{await F.deleteDoc(F.doc(fs,'rooms',S.room,'photos',p.id));if(p.vk&&(p.vroom||S.room)===S.room)vidDelParts(p);$('#vClose').click();toast('已刪除')}catch(e){fail(e);return false}}})};
 
 /* ---------- notes ---------- */
 function renderNotes(){
@@ -1086,7 +1105,7 @@ const curLen=()=>lockMode==='new'?newLen:lockLen;
 function dots(){$('#lkDots').innerHTML=Array.from({length:curLen()},(_,i)=>`<span class="${i<lockBuf.length?'on':''}"></span>`).join('')}
 function lockUI(title,sub){$('#lkTitle').textContent=title;$('#lkSub').textContent=sub||'';lockBuf='';dots();$('#sLock').classList.remove('hide')}
 /* Face ID：用 iPhone 內建的通行密鑰（WebAuthn）驗證，每支手機各自設定 */
-const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64u=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
 const fidGet=()=>{try{return localStorage.getItem('liaoliao-fid')}catch{return null}};
 const fidSet=v=>{try{v?localStorage.setItem('liaoliao-fid',v):localStorage.removeItem('liaoliao-fid')}catch{}};
@@ -1829,7 +1848,10 @@ function typingPing(){if(!S.room||!txt.value.trim())return;const now=Date.now();
 function typingStop(){if(!typSent)return;typSent=0;F.setDoc(F.doc(fs,'users',S.uid),{typing:null},{merge:true}).catch(()=>{})}
 function renderTyping(){const el=$('#typing');if(!el)return;const now=Date.now();
   const who=Object.entries(S.users).filter(([id,u])=>id!==S.uid&&u.typing&&u.typing.room===S.room&&now-(u.typing.ts||0)<9000).map(([id])=>uName(id));
-  el.classList.toggle('hide',!who.length||!S.room);if(who.length)el.innerHTML=`${esc(who[0])}正在輸入<span class="tdots"><i></i><i></i><i></i></span>`}
+  const show=!!(who.length&&S.room),was=!el.classList.contains('hide');el.classList.toggle('hide',!show);
+  if(show!==was){const nb=nearBottom();msgsEl.style.paddingBottom=show?'34px':'';if(nb)toBottom()}
+  if(show){const c=$('#comp');el.style.bottom=(c?c.offsetHeight+2:60)+'px'}
+  if(who.length)el.innerHTML=`${esc(who[0])}正在輸入<span class="tdots"><i></i><i></i><i></i></span>`}
 setInterval(renderTyping,2000);
 /* 網址：可以點，第一個網址自動產生預覽卡 */
 const URL_RE=/\bhttps?:\/\/[^\s<>"'，。！？、）」』]+/gi;
@@ -1905,7 +1927,7 @@ async function copyMsg(m,to){const base={uid:S.uid,ts:Date.now(),fwd:true};
   if(m.type==='text')return {...base,type:'text',text:m.text};
   if(m.type==='sticker')return {...base,type:'sticker',stk:m.stk,...(m.src?{src:m.src}:{})};
   if(m.type==='loc')return {...base,type:'loc',lat:m.lat,lng:m.lng,acc:m.acc||0};
-  if(m.type==='image'){if(to===S.room)return {...base,type:'image',pid:m.pid};const p=S.photos.find(x=>x.id===m.pid);if(!p)return null;const r=await F.addDoc(F.collection(fs,'rooms',to,'photos'),{uid:S.uid,ts:Date.now(),...(p.url?{url:p.url,kind:p.kind||null}:{src:p.src})});return {...base,type:'image',pid:r.id}}
+  if(m.type==='image'){if(to===S.room)return {...base,type:'image',pid:m.pid};const p=S.photos.find(x=>x.id===m.pid);if(!p)return null;const r=await F.addDoc(F.collection(fs,'rooms',to,'photos'),{uid:S.uid,ts:Date.now(),...(p.url?{url:p.url,kind:p.kind||null}:p.vk?{src:p.src,kind:'video',vk:p.vk,parts:p.parts||0,vroom:p.vroom||S.room,mime:p.mime||'video/mp4',dur:p.dur||0}:{src:p.src})});return {...base,type:'image',pid:r.id}}
   if(m.type==='voice'){const v=S.voices.get(m.vid);if(!v)return null;const r=await F.addDoc(F.collection(fs,'rooms',to,'voices'),{uid:S.uid,ts:Date.now(),src:v.src});return {...base,type:'voice',vid:r.id,dur:m.dur}}
   return null}
 async function forwardTo(to){const list=selMsgs();selEnd();let n=0;const prev=S.room;
@@ -1940,7 +1962,7 @@ function liveStop(keep){if(liveWatch!==null){navigator.geolocation.clearWatch(li
 function liveBubble(m){const L=uObj(m.uid)?.live,now=Date.now(),on=L&&L.until>now&&(m.until||0)>now&&Math.abs((L.until||0)-(m.until||0))<5000;
   if(!on)return `<div class="bub">🧭 即時位置分享已結束</div>`;
   const ago=Math.max(0,Math.round((now-(L.ts||now))/60000)),left=Math.max(1,Math.round((L.until-now)/60000));
-  return `<a class="bub loc live" href="https://maps.google.com/?q=${+L.lat},${+L.lng}" target="_blank" rel="noopener">${mapHtml(+L.lat,+L.lng,L.dir==='r'?'r':'l')}<span class="lt">🧭 ${esc(uName(m.uid))}的即時位置・${ago?ago+' 分鐘前更新':'剛剛更新'}・還剩 ${left} 分鐘</span></a>${m.uid===S.uid?'<button type="button" class="sttb" data-livestop style="margin-top:4px">停止分享</button>':''}`}
+  return `<div class="bub loc live" role="button" tabindex="0" data-livemap="${esc(m.uid)}">${mapHtml(+L.lat,+L.lng,L.dir==='r'?'r':'l')}<span class="lt">🧭 ${esc(uName(m.uid))}的即時位置・${ago?ago+' 分鐘前更新':'剛剛更新'}・還剩 ${left} 分鐘・點開看地圖</span></div>${m.uid===S.uid?'<button type="button" class="sttb" data-livestop style="margin-top:4px">停止分享</button>':''}`}
 /* 照片塗鴉 */
 const DRAW_COLORS=['#ff4f8b','#ffffff','#111111','#ffcc00','#34c759','#0a84ff'];
 function drawEditor(src){const ov=document.createElement('div');ov.className='drw';
@@ -2150,6 +2172,107 @@ function whEdit(){const d=S.wheel&&S.wheel.items.length>=2?S.wheel:WH_DEF;
   $('#wAdd').onclick=()=>{const l=$('#wList');if(l.children.length>=16)return toast('最多 16 個選項');l.insertAdjacentHTML('beforeend',row());l.lastElementChild.querySelector('.wt').focus()};
   $('#wReset').onclick=()=>{$('#wTitle').value=WH_DEF.title;$('#wList').innerHTML=WH_DEF.items.map(([t,e])=>row(t,e)).join('')};
   $('#wList').addEventListener('click',e=>{const b=e.target.closest('.wdel');if(!b)return;if($('#wList').children.length<=2)return toast('至少要 2 個選項');b.parentElement.remove()})}
+
+/* ---------- 🎬 影片：沒有 R2 也能傳（分段加密存在資料庫） ---------- */
+const VCH=480000,VMAX=25e6,VRAW=15e6;
+const b64ab=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const ab64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const isVidFile=f=>f.type.startsWith('video/')||/\.(mp4|mov|m4v|webm)$/i.test(f.name);
+async function vidPoster(blob){const u=URL.createObjectURL(blob),v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=u;
+  try{await new Promise(ok=>{v.onloadeddata=ok;v.onerror=ok;setTimeout(ok,5000)});
+    try{if(v.duration>0.5){v.currentTime=Math.min(0.5,v.duration/2);await new Promise(ok=>{v.onseeked=ok;setTimeout(ok,2500)})}}catch{}
+    const w=v.videoWidth||640,h=v.videoHeight||360,sc=Math.min(1,560/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*sc);c.height=Math.round(h*sc);
+    const x=c.getContext('2d');x.fillStyle='#2a1f2b';x.fillRect(0,0,c.width,c.height);try{x.drawImage(v,0,0,c.width,c.height)}catch{}
+    return {src:c.toDataURL('image/jpeg',.72),dur:isFinite(v.duration)?v.duration:0}}
+  finally{v.removeAttribute('src');URL.revokeObjectURL(u)}}
+/* 影片太大時：在手機上重新錄成較小的檔案（需要和影片一樣長的時間） */
+function vidCompress(file,onP){
+  const mime=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>{try{return window.MediaRecorder&&MediaRecorder.isTypeSupported(t)}catch{return false}});
+  if(!mime||!HTMLCanvasElement.prototype.captureStream)return Promise.reject(new Error('這支手機不支援壓縮影片，請先在「照片」App 把影片剪短再傳'));
+  const u=URL.createObjectURL(file),v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=u;
+  v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.appendChild(v);
+  let ad=null;try{acUnlock();const src=AC.createMediaElementSource(v);ad=AC.createMediaStreamDestination();src.connect(ad)}catch{ad=null;v.muted=true}
+  const first=v.play();
+  return new Promise((ok,no)=>{let rec=null,stop=false;const clean=()=>{stop=true;try{v.pause()}catch{}v.remove();URL.revokeObjectURL(u)};
+    const bad=e=>{clean();no(e instanceof Error?e:new Error('這個影片無法讀取'))};
+    v.onerror=()=>bad();
+    Promise.resolve(first).then(()=>{v.pause();
+      const dur=v.duration;if(dur>180)return bad(new Error('影片太長了（最多 3 分鐘），請剪短一點'));
+      const w=v.videoWidth||640,h=v.videoHeight||360,sc=Math.min(1,854/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*sc/2)*2;c.height=Math.round(h*sc/2)*2;
+      const x=c.getContext('2d'),st=c.captureStream(30);if(ad)ad.stream.getAudioTracks().forEach(t=>st.addTrack(t));
+      const parts=[];try{rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:1400000,audioBitsPerSecond:96000})}catch(e){return bad(new Error('這支手機不支援壓縮影片'))}
+      rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+      rec.onstop=()=>{clean();ok({blob:new Blob(parts,{type:mime.split(';')[0]}),mime:mime.split(';')[0]})};
+      const draw=()=>{if(stop)return;try{x.drawImage(v,0,0,c.width,c.height)}catch{}onP?.(dur?Math.min(1,v.currentTime/dur):0);if(!v.ended)requestAnimationFrame(draw)};
+      v.onended=()=>{try{x.drawImage(v,0,0,c.width,c.height)}catch{}setTimeout(()=>{try{rec.state!=='inactive'&&rec.stop()}catch{}},250)};
+      v.currentTime=0;rec.start(1000);v.play().then(draw).catch(()=>bad(new Error('影片無法播放，請再試一次')))
+    }).catch(()=>bad(new Error('影片無法播放，請再試一次')))})}
+async function vidStore(blob,mime,toChat){
+  if(blob.size>VMAX)throw new Error(`影片還是太大（${(blob.size/1e6).toFixed(0)}MB），請剪短一點（最多約 25MB）`);
+  const ts=Date.now(),buf=await blob.arrayBuffer(),n=Math.ceil(buf.byteLength/VCH),vk='v'+ts.toString(36)+Math.random().toString(36).slice(2,7);
+  const pv=await vidPoster(blob);
+  for(let i=0;i<n;i++){toast(`影片上傳中 ${Math.round(i/n*100)}%`);await F.setDoc(F.doc(fs,'rooms',S.room,'photos',vk+'_'+i),{uid:S.uid,ts:0,vk,i,src:b64ab(buf.slice(i*VCH,(i+1)*VCH))})}
+  const now=Date.now(),ref=await F.addDoc(F.collection(fs,'rooms',S.room,'photos'),{uid:S.uid,ts:now,kind:'video',vk,parts:n,vroom:S.room,mime:(mime||'video/mp4').split(';')[0],src:pv.src,dur:Math.round(pv.dur)});
+  if(toChat)await send({type:'image',pid:ref.id},'傳送了影片');else touchRoom('在相簿新增了影片',now);toast('影片已傳送 🎬')}
+async function decBig(s){if(!SEC.ek)throw new Error('需要小窩鑰匙才能看這個影片');const b=unb64u(s.slice(3));return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},SEC.ek,b.slice(12)))}
+const VURL=new Map();
+async function vidUrl(p){if(p.url)return p.url;if(!p.vk)return '';if(VURL.has(p.vk))return VURL.get(p.vk);const R=F._raw||F,room=p.vroom||S.room;
+  const ds=await Promise.all(Array.from({length:p.parts||0},(_,i)=>R.getDoc(R.doc(fs,'rooms',room,'photos',p.vk+'_'+i))));
+  const bufs=[];for(const d of ds){if(!d.exists())throw new Error('影片有片段遺失了');let s=d.data().src||'';if(s.startsWith('e1:'))s=await decBig(s);bufs.push(ab64(s))}
+  const u=URL.createObjectURL(new Blob(bufs,{type:p.mime||'video/mp4'}));VURL.set(p.vk,u);return u}
+function vidDelParts(p){if(!p?.vk)return;const room=p.vroom||S.room;for(let i=0;i<(p.parts||0);i++)F.deleteDoc(F.doc(fs,'rooms',room,'photos',p.vk+'_'+i)).catch(()=>{})}
+/* 一次處理一支影片；太大的話先問要不要壓縮（按鈕＝使用者手勢，iPhone 才能播放來壓縮） */
+async function vidQueue(list,toChat){for(const f of list){try{
+    if(f.size<=VRAW){toast('影片準備中…');await vidStore(f,f.type||'video/mp4',toChat);continue}
+    const go=await new Promise(res=>{openSheet({title:'傳送影片',left:'取消',body:`<p style="margin:0">這支影片 ${(f.size/1e6).toFixed(0)}MB，比較大，需要先在手機上壓縮。</p><p style="margin:0;color:var(--mute);font-size:14px">壓縮需要和影片一樣長的時間，過程中請停在這個畫面、不要鎖螢幕。最長 3 分鐘。</p><div class="vprog hide" id="vProg"><i id="vBar"></i></div><button class="btn" type="button" id="vGo">🎬 壓縮並傳送</button>`});
+      let started=false;$('#vGo').onclick=()=>{if(started)return;started=true;$('#vGo').disabled=true;$('#vGo').textContent='壓縮中…';$('#vProg').classList.remove('hide');
+        res({p:vidCompress(f,p=>{const b=$('#vBar');if(b)b.style.width=Math.round(p*100)+'%';const g=$('#vGo');if(g)g.textContent=`壓縮中… ${Math.round(p*100)}%`})})};
+      const iv=setInterval(()=>{if(!$('#ov').classList.contains('in')&&!started){clearInterval(iv);res(null)}else if(started)clearInterval(iv)},400)});
+    if(!go)continue;const out=await go.p;closeSheet();toast('壓縮完成，上傳中…');await vidStore(out.blob,out.mime,toChat)}
+  catch(e){closeSheet();e?.code?fail(e):toast(e?.message||'影片傳送失敗')}}}
+
+/* ---------- 🗺️ 即時位置：點進去是全螢幕卡通地圖，小人在跑 ---------- */
+const LM={open:false,uid:null,z:17,cx:0,cy:0,follow:true,t:0,tiles:new Map(),drag:null};
+const lmProj=(lat,lng,z)=>{const n=256*2**z,r=lat*Math.PI/180;return [(lng+180)/360*n,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n]};
+const kmBetween=(a,b)=>{const R=6371,d=x=>x*Math.PI/180,dl=d(b.lat-a.lat),dg=d(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(d(a.lat))*Math.cos(d(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const liveOf=uid=>{const L=uObj(uid)?.live;return L&&L.until>Date.now()&&isFinite(+L.lat)&&isFinite(+L.lng)?L:null};
+function liveMapOpen(uid){if(!liveOf(uid))return toast('即時位置分享已結束');
+  LM.open=true;LM.uid=uid;LM.follow=true;LM.z=17;LM.tiles=new Map();
+  let el=$('#lmv');if(!el){el=document.createElement('div');el.id='lmv';el.className='lmv';document.body.appendChild(el)}
+  el.innerHTML=`<div class="lmMap" id="lmMap"><div class="lmTiles" id="lmTiles"></div><div class="lmMk" id="lmMk"></div><span class="tcloud c1">☁️</span><span class="tcloud c2">☁️</span><span class="tcloud c3">☁️</span></div>
+    <div class="lmTop"><button type="button" id="lmX" aria-label="關閉">✕</button><b id="lmT"></b></div>
+    <div class="lmZ"><button type="button" id="lmIn" aria-label="放大">＋</button><button type="button" id="lmOut" aria-label="縮小">－</button><button type="button" id="lmC" aria-label="回到對方位置">🎯</button></div>
+    <div class="lmCard"><div id="lmInfo"></div><a id="lmG" class="lmGo" target="_blank" rel="noopener">🧭 用 Google 地圖導航過去</a><small>© OpenStreetMap © CARTO</small></div>`;
+  el.classList.remove('hide');lmCenter();lmRender();
+  $('#lmX').onclick=liveMapClose;$('#lmIn').onclick=()=>lmZoom(1);$('#lmOut').onclick=()=>lmZoom(-1);$('#lmC').onclick=()=>{LM.follow=true;lmCenter();lmRender()};
+  const m=$('#lmMap');
+  m.onpointerdown=e=>{LM.drag={x:e.clientX,y:e.clientY,id:e.pointerId,moved:0};try{m.setPointerCapture(e.pointerId)}catch{}};
+  m.onpointermove=e=>{const d=LM.drag;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;d.x=e.clientX;d.y=e.clientY;d.moved+=Math.abs(dx)+Math.abs(dy);LM.cx-=dx;LM.cy-=dy;if(d.moved>6)LM.follow=false;lmRender(true)};
+  m.onpointerup=m.onpointercancel=()=>{LM.drag=null};
+  m.ondblclick=()=>lmZoom(1);
+  m.onwheel=e=>{e.preventDefault();lmZoom(e.deltaY<0?1:-1)};
+  clearInterval(LM.t);LM.t=setInterval(()=>{if(!LM.open)return clearInterval(LM.t);if(LM.follow)lmCenter();lmRender()},2000)}
+function liveMapClose(){LM.open=false;clearInterval(LM.t);$('#lmv')?.classList.add('hide')}
+function lmCenter(){const L=liveOf(LM.uid);if(!L)return;[LM.cx,LM.cy]=lmProj(+L.lat,+L.lng,LM.z)}
+function lmZoom(d){const z=Math.max(12,Math.min(18,LM.z+d));if(z===LM.z)return;const f=2**(z-LM.z);LM.cx*=f;LM.cy*=f;LM.z=z;LM.tiles.forEach(i=>i.remove());LM.tiles.clear();lmRender()}
+function lmRender(dragging){const map=$('#lmMap');if(!map)return;const W=map.clientWidth,H=map.clientHeight,z=LM.z,n=2**z,ox=LM.cx-W/2,oy=LM.cy-H/2,box=$('#lmTiles');
+  const need=new Set();
+  for(let tx=Math.floor(ox/256);tx<=Math.floor((ox+W)/256);tx++)for(let ty=Math.floor(oy/256);ty<=Math.floor((oy+H)/256);ty++){if(ty<0||ty>=n)continue;const k=z+'/'+tx+'/'+ty;need.add(k);let im=LM.tiles.get(k);
+    if(!im){const X=((tx%n)+n)%n;im=document.createElement('img');im.alt='';im.onerror=()=>im.remove();im.src=`https://${'abcd'[(X+ty)%4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${X}/${ty}.png`;box.appendChild(im);LM.tiles.set(k,im)}
+    im.style.transform=`translate(${Math.round(tx*256-ox)}px,${Math.round(ty*256-oy)}px)`}
+  for(const [k,im] of LM.tiles)if(!need.has(k)){im.remove();LM.tiles.delete(k)}
+  const L=liveOf(LM.uid),mine=LM.uid!==S.uid?liveOf(S.uid):null,mk=$('#lmMk');mk.classList.toggle('drag',!!dragging);
+  let h='';
+  if(mine){const [x,y]=lmProj(+mine.lat,+mine.lng,z);h+=`<div class="lmP me" style="left:${x-ox}px;top:${y-oy}px"><i>🙋</i><span>我</span></div>`}
+  if(L){const [x,y]=lmProj(+L.lat,+L.lng,z);h+=`<div class="lmP" style="left:${x-ox}px;top:${y-oy}px"><span class="runner${L.dir==='r'?' east':''}"><i>🏃</i><b class="dust"><em></em><em></em><em></em></b></span><span>${esc(uName(LM.uid))}</span></div>`}
+  mk.innerHTML=h;
+  const name=uName(LM.uid);$('#lmT').textContent=`${name}的即時位置`;
+  if(!L){$('#lmInfo').innerHTML='<b>即時位置分享已結束</b>';$('#lmG').classList.add('hide');return}
+  const now=Date.now(),ago=Math.max(0,Math.round((now-(L.ts||now))/60000)),left=Math.max(1,Math.round((L.until-now)/60000));
+  $('#lmInfo').innerHTML=`<b>🏃 ${esc(name)}${ago?`・${ago} 分鐘前更新`:'・剛剛更新'}</b><span>還會分享 ${left} 分鐘${mine?`・離你約 ${(d=>d<1?Math.round(d*1000)+' 公尺':d.toFixed(1)+' 公里')(kmBetween({lat:+mine.lat,lng:+mine.lng},{lat:+L.lat,lng:+L.lng}))}`:''}</span>`;
+  const g=$('#lmG');g.classList.toggle('hide',LM.uid===S.uid);g.href=`https://maps.google.com/?q=${+L.lat},${+L.lng}`}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&LM.open)liveMapClose()});
+addEventListener('resize',()=>{if(LM.open)lmRender()});
 
 /* ---------- 🔐 資料加密＋登入保護 ----------
    小窩鑰匙（只有你們知道的一句話）→ 兩把鑰匙：
@@ -2435,11 +2558,12 @@ function openFromUrl(u){try{const id=new URL(u,location.href).searchParams.get('
 function photoSheet(){
   const on=r2On();
   openSheet({title:'照片儲存空間',left:'關閉',body:on?`<p style="color:#34c759;font-weight:600">✅ 已開啟：照片存原圖畫質，也可以傳影片（每個最多約 95MB）</p><p style="color:var(--mute);font-size:14px">使用 Cloudflare R2，免費 10GB（大約 3,000～5,000 張照片）。</p>`
-    :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案，也<b>不能傳影片</b>。免費空間 1GB，大約可以存 1,500 張。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
+    :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.08p';
+const APP_VER='2026.12.08q';
 const CHANGES=[
+  ['2026.12.08q',['🎬 現在不用另外設定也能傳影片了：15MB 以下直接傳，比較大的會先在手機上壓縮再傳（最長 3 分鐘）','📷 照片上傳更穩定，失敗時會說明原因','💬「正在輸入」提示移到輸入框正上方，不會再擋住訊息','🗺️ 點開即時位置會進入全螢幕卡通地圖，可以看到小人在跑、拖曳地圖、放大縮小；要導航再按 Google 地圖']],
   ['2026.12.08p',['🎯 新遊戲「轉轉樂」：在輸入框左邊的＋裡。飛鏢靶會轉動，按「射飛鏢」把飛鏢射進去，射中的選項會發光並顯示「恭喜你！今天吃○○」','✏️ 選項、圖案和主題都可以自己設定（2～16 個），幾個選項就分幾格，結果還能一鍵傳到聊天室']],
   ['2026.12.08o',['📳 連續來電通知：對方手機鎖著或 App 在背景時，還沒接起來前每 8 秒會再響一次、震一次（最多 45 秒），像真的電話一樣，畫面上只會留一則來電通知']],
   ['2026.12.08n',['🔔 來電鈴聲：App 開著時會響鈴，頭像會搖晃、接聽鍵會閃；打的一方會聽到等待接通的嘟聲','📳 App 關著或在背景時，來電會跳推播通知，iPhone 會照系統設定響鈴和震動；沒接到會再通知「未接來電」']],
@@ -2468,11 +2592,11 @@ const HELP=[
   ['🔐','資料加密（小窩鑰匙）',`<ul><li><b>三個鎖：</b>小窩鑰匙＝家門鑰匙（每支手機輸入一次，要記住）；App 密碼＝房門鎖（每次打開用）；Face ID＝刷臉開房門。詳細請看「我的 → 安全 → 三個鎖有什麼不同？」</li><li><b>為什麼要開：</b>開啟後，訊息、記事、照片、語音會在手機上加密才上傳，雲端只存亂碼；而且只有輸入過「小窩鑰匙」的手機能讀寫資料，別人就算拿到網址或冒用暱稱也進不來。</li><li><b>事前準備（只做一次）：</b><ol><li>Firebase 主控台 → Authentication（驗證）→ 開始使用 → 登入方式 → <b>匿名</b> → 啟用 → 儲存。</li><li>Firebase → Firestore Database → 規則，貼上新的安全規則 → 發布。</li></ol></li><li><b>開啟：</b>我的 → 🔐 資料加密 → 設定小窩鑰匙（至少 8 個字，可以按「幫我產生一組」）→ 開啟加密。舊資料會自動加密。</li><li><b>另一半的手機：</b>下次打開 App 會要求輸入小窩鑰匙，輸入一次就好。</li><li>⚠️ <b>小窩鑰匙一定要記下來</b>（例如兩個人的備忘錄）。忘記的話，換手機後就讀不到加密內容，沒有人救得回來。</li></ul>`],
   ['🔔','推播通知',`<ul><li><b>開啟：</b>我的 → 訊息通知 →「開啟推播通知」→ 允許。<b>兩支手機都要各自開啟。</b></li><li>開啟後，就算 App 完全關掉，另一半傳訊息、回答每日一問時都會跳通知。</li><li>正在看 App 的時候不會重複推播，改成畫面上方的提示。</li><li><b>隱藏內容：</b>訊息通知裡取消「通知顯示訊息內容」，鎖定畫面只會顯示「傳了一則新訊息」。</li><li><b>🌙 勿擾時段：</b>訊息通知裡設定時間，這段時間不推播（「想你」除外）。</li><li>可以按「傳一則測試通知給自己」確認有沒有成功。</li><li>需要 iOS 16.4 以上，而且要從主畫面的圖示打開 App。</li></ul>`],
   ['💬','聊天',`<ul><li>輸入框左邊是 <b>＋（更多功能）</b>、<b>照片</b> 和 <b>笑臉（貼圖）</b>。</li><li><b>首頁小卡片：</b>聊天室上方的早安圖、行事曆、每日一問、回憶可以<b>左右滑</b>，點一下打開。</li><li><b>語音：</b>沒打字時右邊是麥克風，<b>按住</b>說話、放開傳送、往上滑取消。</li><li><b>已讀：</b>對方看到訊息時，會即時顯示「愛你唷」。</li><li><b>未讀：</b>聊天列表和主畫面圖示上的愛心數字，是還沒看的訊息數。</li><li><b>更早的訊息：</b>聊天室滑到最上面，按「⬆ 載入更早的訊息」。</li><li><b>正在輸入：</b>對方打字時，輸入框上方會出現「正在輸入…」。</li><li><b>傳送狀態：</b>自己的訊息旁邊顯示「傳送中…」或「⏳ 等待網路」，連上網路會自動補傳。</li><li><b>網址：</b>訊息裡的網址可以直接點，並自動產生標題和圖片的預覽卡。</li><li><b>語音：</b>播放時旁邊的「1x」可以切換 1.5、2 倍速；連續幾則語音會自動接著播。</li><li><b>字體大小：</b>我的 → 外觀 → 字體大小，整個 App 一起放大。</li></ul>`],
-  ['➕','更多功能（輸入框左邊的 ＋）',`<ul><li><b>📷 照片／影片：</b>一次最多 10 個（傳影片要先開啟照片儲存空間）。</li><li><b>📸 拍照：</b>直接開相機拍了就傳。</li><li><b>💗 傳送想你、📍 我的位置</b></li><li><b>⏰ 預約訊息：</b>寫好訊息、選時間，時間到才會出現在對方的聊天室；長按可以取消預約。</li><li><b>🤖 問小窩 AI、🔎 搜尋對話、💬 每日一問、📆 行事曆</b></li><li><b>🧭 即時位置：</b>選 15 分鐘～1 小時，對方會在卡通地圖上看到一個跑步的小人代表你，會面向移動的方向（App 開著時才會更新位置）。</li><li><b>🖌️ 塗鴉照片：</b>選一張照片，畫畫、加字再傳。相簿裡的照片也可以按「✏️ 塗鴉」。</li><li><b>⏰ 預約訊息</b>到時間會推播給對方（需要開啟預約推播，見「行事曆」說明）。</li></ul>`],
+  ['➕','更多功能（輸入框左邊的 ＋）',`<ul><li><b>📷 照片／影片：</b>一次最多 10 個（影片 15MB 以上會先壓縮再傳）。</li><li><b>📸 拍照：</b>直接開相機拍了就傳。</li><li><b>💗 傳送想你、📍 我的位置</b></li><li><b>⏰ 預約訊息：</b>寫好訊息、選時間，時間到才會出現在對方的聊天室；長按可以取消預約。</li><li><b>🤖 問小窩 AI、🔎 搜尋對話、💬 每日一問、📆 行事曆</b></li><li><b>🧭 即時位置：</b>選 15 分鐘～1 小時，對方會在卡通地圖上看到一個跑步的小人代表你，會面向移動的方向（App 開著時才會更新位置）。點地圖會打開全螢幕卡通地圖，可以拖曳、放大縮小，要導航再按「用 Google 地圖導航過去」。</li><li><b>🖌️ 塗鴉照片：</b>選一張照片，畫畫、加字再傳。相簿裡的照片也可以按「✏️ 塗鴉」。</li><li><b>⏰ 預約訊息</b>到時間會推播給對方（需要開啟預約推播，見「行事曆」說明）。</li></ul>`],
   ['👆','訊息操作',`<ul><li><b>回覆：</b>把訊息<b>往左滑</b>。</li><li><b>長按訊息：</b>第一層是表情回應、回覆、複製、編輯、收回；按「<b>更多…</b>」還有設為公告、加入記事本、記到記事本（AI 整理）、📆 加到行事曆、翻譯、AI 建議回覆、☑️ 多選、收回（自己的）。</li><li><b>☑️ 多選：</b>長按 →「多選」，再點其他訊息，下方可以一次<b>轉傳</b>（到其他聊天室或 LINE 等 App）、加入記事本、收回自己的訊息。</li><li><b>公告：</b>設為公告的訊息會固定在聊天室最上面。</li></ul>`],
   ['🔎','搜尋',`<ul><li>聊天室右上的放大鏡，或「＋ → 搜尋對話」。</li><li>會搜尋<b>全部的聊天紀錄</b>，比較早的訊息點了會顯示前後的對話。</li><li>想不起關鍵字時，按最上面的「🤖 問 AI」，用一句話問，例如「上次說要去哪家餐廳？」</li></ul>`],
   ['📞','語音／視訊通話',`<ul><li>聊天室右上的「通話」或「視訊」。按視訊會先問一次，避免不小心開鏡頭。兩個人都要打開 App，對方會看到來電畫面。</li><li><b>來電：</b>App 開著時會響鈴（iPhone 要先在 App 裡點過一下畫面才能出聲，解鎖時點一下就算）；App 關著或在背景時會跳推播通知，而且還沒接起來前<b>每 8 秒會再響、再震一次</b>（最多 45 秒），iPhone 照系統設定響鈴、震動。iPhone 的網頁 App 不能自己控制震動，震動是由推播通知帶出來的。</li><li><b>通話中：</b>可以 🔊 擴音／聽筒切換、靜音、關鏡頭、🔄 切換前後鏡頭。iPhone 規定通話一開始一定是擴音，按一下「擴音」按鈕就會切到聽筒（按鈕出現紅色 ✕），需要 iOS 18.4 以上。</li><li><b>⌄ 縮小：</b>左上角「縮小」可以一邊通話一邊用 App（傳訊息、看照片），小視窗可以<b>用手指拖到任何位置</b>，點一下就回到通話畫面。</li><li><b>沒有相機：</b>一樣可以接視訊，只會傳聲音，你還是看得到對方的畫面。</li><li><b>⚠️ 切到其他 App：</b>iPhone 對網頁 App 的限制是，離開愛情小窩後通話的麥克風和聲音會被系統暫停，回到愛情小窩才會恢復。要一邊用其他 App 一邊長時間通話，請用「改用 FaceTime」（兩個人都要先到「我的 → FaceTime 帳號」填好電話或 Apple ID）。</li><li><b>通話紀錄：</b>聊天室右上 ⋯ →「📞 通話紀錄」，也可以從這裡回撥。</li><li><b>4G 接不通？</b>到 Cloudflare 開啟 TURN 轉接（免費）：<ol><li>Cloudflare 左邊選單找「Realtime」（或 Calls）→「TURN Server」→ 建立，名稱填 love-call。</li><li>畫面會顯示 <b>Turn Token ID</b> 和 <b>API Token</b>（API Token 只顯示一次，先複製起來）。</li><li>到 Workers & Pages → love-ai → 設定 → 變數和密碼 → 新增，類型選「密碼」：名稱 <b>TURN_KEY_ID</b> 貼 Token ID；再新增一個 <b>TURN_KEY_TOKEN</b> 貼 API Token → 部署。</li><li>打開 love-ai 網址加上 <b>?diag=1</b>，看到「✅ TURN 連線憑證」就完成了。</li></ol></li></ul>`],
-  ['🖼️','照片與影片',`<ul><li>一般模式：照片會壓縮後存在資料庫（免費 1GB，約 1,500 張），不能傳影片。</li><li><b>開啟照片儲存空間（Cloudflare R2）</b>後：照片保留原圖、可以傳影片、免費 10GB。<b>開啟 R2 時 Cloudflare 會要求綁定信用卡，10GB 以內不收費。</b><ol><li>Cloudflare 左邊選單「R2 物件儲存」→ 依畫面開啟。</li><li>按「建立值區」，名稱填 love-photos → 建立。</li><li>Workers & Pages → love-ai → 設定 → 繫結 → 新增 →「R2 值區」，變數名稱填 <b>PHOTOS</b>，選 love-photos → 部署。</li><li>打開 love-ai 網址加 <b>?diag=1</b>，看到「照片 R2：有」就完成了。</li></ol></li><li>狀態可以在「我的 → 照片儲存空間」查看。</li></ul>`],
+  ['🖼️','照片與影片',`<ul><li>一般模式（不用設定）：照片會壓縮後存在資料庫（免費 1GB，約 1,500 張）。影片也能傳：15MB 以下直接傳；比較大的會跳出「壓縮並傳送」，在手機上重新壓縮（需要和影片一樣長的時間，過程中不要鎖螢幕，最長 3 分鐘、壓縮後最多約 25MB）。影片比較佔空間，建議傳短片。</li><li><b>開啟照片儲存空間（Cloudflare R2）</b>後：照片保留原圖、可以傳影片、免費 10GB。<b>開啟 R2 時 Cloudflare 會要求綁定信用卡，10GB 以內不收費。</b><ol><li>Cloudflare 左邊選單「R2 物件儲存」→ 依畫面開啟。</li><li>按「建立值區」，名稱填 love-photos → 建立。</li><li>Workers & Pages → love-ai → 設定 → 繫結 → 新增 →「R2 值區」，變數名稱填 <b>PHOTOS</b>，選 love-photos → 部署。</li><li>打開 love-ai 網址加 <b>?diag=1</b>，看到「照片 R2：有」就完成了。</li></ol></li><li>狀態可以在「我的 → 照片儲存空間」查看。</li></ul>`],
   ['⚙️','聊天室設定（右上 ⋯）',`<ul><li>修改聊天室名稱、更換聊天背景（也可以恢復預設）、傳送「想你」、📞 通話紀錄。</li><li><b>💾 匯出聊天紀錄：</b>把全部對話（可含照片）存成一個網頁檔，存到「檔案」或 iCloud 當備份。</li><li>🤖 AI 整理最近 50 則對話。</li></ul>`],
   ['📒','記事本與相簿',`<ul><li>聊天室上方可以切換「聊天／記事本／相簿」。</li><li><b>記事本：</b>按「＋ 新增」，或長按訊息「加入記事本」。</li><li><b>自動記事：</b>訊息裡有時間、日期、「記得」這類字時，下面會出現「📒 記到記事本」，點一下 AI 會整理成一筆記事。</li><li><b>相簿：</b>聊天裡的照片、影片會自動收進來，也可以按「＋ 上傳」。</li></ul>`],
   ['💞','情侶功能',`<ul><li><b>在一起天數＋紀念日倒數：</b>聊天列表上方的粉紅卡片 →「📅 紀念日」。</li><li><b>🕰️ 時光軸：</b>卡片上的「時光軸」，自動列出在一起第一天、週年、每 1000 天和紀念日；按右上「＋ 新增」可以記下回憶（可加照片）。</li><li><b>想你：</b>卡片上的「💗 想你」或「＋ → 傳送想你」。</li><li><b>心情：</b>卡片上的「心情」選今天的心情，對方看得到。</li><li><b>💬 每日一問：</b>每天一個問題，<b>自己回答之後</b>才看得到對方的答案。</li><li><b>📅 回憶：</b>如果一年前、半年前或一個月前的今天有照片，首頁會出現回憶卡片，可以一鍵傳給對方。</li></ul>`],
