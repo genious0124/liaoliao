@@ -130,22 +130,46 @@ button{border:0;background:none;padding:0;cursor:pointer}
     <div style="height:calc(44px + var(--sat))"></div>
     <h1 class="big">我的</h1>
     <div class="group"><div class="rc" style="padding:14px 16px"><span id="meAv"></span><div class="b" style="border:0;margin:0;padding:0"><b id="meName" style="font-size:20px;font-weight:600"></b><span class="l2">頭像和暱稱會顯示在對話中</span></div></div></div>
+    <div class="ghead">說明</div>
     <div class="group">
       <button class="cell" id="helpCell"><span class="t">📖 功能使用說明</span><span class="v">更新紀錄</span><span class="chev">›</span></button>
-      <button class="cell" id="editAv"><span class="t">更換頭像</span><span class="chev">›</span></button>
-      <button class="cell" id="moodCell"><span class="t">今天的心情</span><span class="v" id="moodState"></span><span class="chev">›</span></button>
-      <button class="cell" id="daysCell"><span class="t">在一起・紀念日</span><span class="chev">›</span></button>
-      <button class="cell" id="aiCell"><span class="t">AI 設定</span><span class="v" id="aiState">未開啟</span><span class="chev">›</span></button>
-      <button class="cell" id="editName"><span class="t">修改暱稱</span><span class="chev">›</span></button>
-      <button class="cell" id="ntCell"><span class="t">訊息通知</span><span class="v" id="ntState">未開啟</span><span class="chev">›</span></button>
-      <button class="cell" id="phCell"><span class="t">照片儲存空間</span><span class="v" id="phState">一般</span><span class="chev">›</span></button>
-      <button class="cell" id="fxCell"><span class="t">全螢幕特效</span><span class="v" id="fxState"></span><span class="chev">›</span></button>
-      <button class="cell" id="secCell"><span class="t">🔐 資料加密</span><span class="v" id="secState"></span><span class="chev">›</span></button>
-      <button class="cell" id="fzCell"><span class="t">字體大小</span><span class="v" id="fzState"></span><span class="chev">›</span></button>
-      <button class="cell" id="ftCell"><span class="t">FaceTime 帳號</span><span class="v" id="ftState"></span><span class="chev">›</span></button>
-      <button class="cell" id="pwCell"><span class="t">App 密碼</span><span class="v" id="pwState">未設定</span><span class="chev">›</span></button>
-      <button class="cell" id="shareApp"><span class="t">邀請另一半（分享 App 連結）</span><span class="chev">›</span></button>
-      <button class="cell" id="howInstall"><span class="t">加入主畫面的方法</span><span class="chev">›</span></button>
+    </div>
+    <div class="ghead">我的資料</div>
+    <div class="group">
+      <button class="cell" id="editAv"><span class="t">🖼️ 更換頭像</span><span class="chev">›</span></button>
+      <button class="cell" id="editName"><span class="t">✏️ 修改暱稱</span><span class="chev">›</span></button>
+      <button class="cell" id="moodCell"><span class="t">🙂 今天的心情</span><span class="v" id="moodState"></span><span class="chev">›</span></button>
+      <button class="cell" id="daysCell"><span class="t">💞 在一起・紀念日</span><span class="chev">›</span></button>
+    </div>
+    <div class="ghead">安全</div>
+    <div class="group">
+      <button class="cell" id="lockHelp"><span class="t">🔑 三個鎖有什麼不同？</span><span class="chev">›</span></button>
+      <button class="cell" id="secCell"><span class="t">🏠 小窩鑰匙（資料加密）</span><span class="v" id="secState"></span><span class="chev">›</span></button>
+      <button class="cell" id="pwCell"><span class="t">🔒 打開 App 的密碼／Face ID</span><span class="v" id="pwState">未設定</span><span class="chev">›</span></button>
+    </div>
+    <div class="ghead">通知</div>
+    <div class="group">
+      <button class="cell" id="ntCell"><span class="t">🔔 通知與勿擾時段</span><span class="v" id="ntState">未開啟</span><span class="chev">›</span></button>
+    </div>
+    <div class="ghead">外觀</div>
+    <div class="group">
+      <button class="cell" id="fzCell"><span class="t">🔤 字體大小</span><span class="v" id="fzState"></span><span class="chev">›</span></button>
+      <button class="cell" id="fxCell"><span class="t">✨ 全螢幕特效</span><span class="v" id="fxState"></span><span class="chev">›</span></button>
+    </div>
+    <div class="ghead">AI</div>
+    <div class="group">
+      <button class="cell" id="aiCell"><span class="t">🤖 AI 小幫手（翻譯、語氣提醒…）</span><span class="v" id="aiState">未開啟</span><span class="chev">›</span></button>
+    </div>
+    <div class="ghead">通話與照片</div>
+    <div class="group">
+      <button class="cell" id="callQ"><span class="t">📶 通話品質（4G 加強）</span><span class="v" id="callQState"></span><span class="chev">›</span></button>
+      <button class="cell" id="ftCell"><span class="t">📱 FaceTime 帳號（通話備用）</span><span class="v" id="ftState"></span><span class="chev">›</span></button>
+      <button class="cell" id="phCell"><span class="t">🖼️ 照片畫質</span><span class="v" id="phState">一般</span><span class="chev">›</span></button>
+    </div>
+    <div class="ghead">分享</div>
+    <div class="group">
+      <button class="cell" id="shareApp"><span class="t">💌 邀請另一半（分享 App 連結）</span><span class="chev">›</span></button>
+      <button class="cell" id="howInstall"><span class="t">📲 加入主畫面的方法</span><span class="chev">›</span></button>
     </div>
     <div class="ghead">對話、記事本、相簿都會即時存到雲端，兩個人的手機同步更新 ♥</div>
     <div class="pad"></div>
@@ -242,6 +266,7 @@ div.bub.voice{display:block}.vrow{display:flex;align-items:center;gap:8px}.sttb{
 .selmode .m{position:relative;padding-left:34px!important}.selmode .m::before{content:'';position:absolute;left:8px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;border:2px solid var(--mute)}.selmode .m.picked::before{background:var(--brand);border-color:var(--brand);box-shadow:inset 0 0 0 3px var(--bg,#fff)}.selmode .comp{visibility:hidden}
 .drw{position:fixed;inset:0;z-index:96;background:#000;display:flex;flex-direction:column;color:#fff}.drwtop{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + var(--sat)) 12px 10px}.drwtop button{color:#fff;font-size:15px;padding:6px 10px}.drwtop .go{background:var(--brand);border-radius:999px;font-weight:600}.drwtop span{display:flex;gap:4px}.drwc{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.drwc canvas{max-width:100%;max-height:100%;touch-action:none}.drwbar{display:flex;gap:10px;align-items:center;justify-content:center;padding:12px 12px calc(12px + var(--sab))}.drwbar button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.4)}.drwbar button.on{outline:3px solid #fff;outline-offset:2px}.drwbar input{width:90px}.drwtip{position:absolute;left:50%;top:calc(64px + var(--sat));transform:translateX(-50%);background:rgba(0,0,0,.7);padding:6px 12px;border-radius:999px;font-size:13px;margin:0}
 .viewer .foot #vDraw{color:#fff}
+.screen:not(#sCall),#ov .sheet,.tabbar{zoom:var(--zm,1)}
 .older{display:block;margin:6px auto 10px;background:var(--card);color:var(--brand);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600}
 .ctxm{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;background:var(--card);max-width:85%}.ctxm.me{align-self:flex-end;background:var(--fill)}.ctxm.on{outline:2px solid var(--brand)}.ctxm small{color:var(--mute);font-size:12px}
 .bub.pic video{display:block;max-width:240px;max-height:320px;border-radius:16px;background:#000}
@@ -249,9 +274,9 @@ div.bub.voice{display:block}.vrow{display:flex;align-items:center;gap:8px}.sttb{
 <section class="screen push hide" id="sRoom">
   <div class="nav">
     <div class="navrow"><button class="nb" id="back" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="roomTitle"></h2>
-      <button class="nb" id="roomSearch" aria-label="搜尋"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
-      <button class="nb" id="callA" aria-label="語音通話"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button>
-      <button class="nb" id="callV" aria-label="視訊通話"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M16.5 10.5 22 7v10l-5.5-3.5z"/></svg></button><button class="nb" id="roomMore" aria-label="聊天室設定"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
+      <button class="nb lbl" data-l="搜尋" id="roomSearch" aria-label="搜尋"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+      <button class="nb lbl" data-l="通話" id="callA" aria-label="語音通話"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button>
+      <button class="nb lbl" data-l="視訊" id="callV" aria-label="視訊通話"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M16.5 10.5 22 7v10l-5.5-3.5z"/></svg></button><button class="nb lbl" data-l="更多" id="roomMore" aria-label="聊天室設定"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
     <div class="seg" id="seg"><button data-p="chat" class="on">聊天</button><button data-p="notes">記事本</button><button data-p="album">相簿</button></div>
   </div>
   <div class="pane" id="pChat">
@@ -336,6 +361,8 @@ div.bub.voice{display:block}.vrow{display:flex;align-items:center;gap:8px}.sttb{
 <style>
 .nb.icon{min-width:40px}
 #sRoom .navrow .nb{min-width:38px;padding:0 6px}
+#sRoom .navrow .nb.lbl{flex-direction:column;justify-content:center;gap:0;min-width:40px}#sRoom .navrow .nb.lbl::after{content:attr(data-l);font-size:9.5px;font-weight:600;line-height:1;margin-top:1px}#sRoom .navrow .nb.lbl svg{width:20px;height:20px}
+.lockcard{background:var(--card);border-radius:14px;padding:12px 14px;display:grid;gap:4px}.lockcard b{font-size:16px}.lockcard p{margin:0;font-size:14.5px;line-height:1.55}.lockcard .warn{color:#ff3b30;font-size:13px}.lockcard small{color:var(--mute);font-size:12.5px}
 .hb{position:relative;display:inline-grid;place-items:center;width:26px;height:24px;flex:none}
 .hb svg{position:absolute;inset:0;width:100%;height:100%;fill:#ff2d55}
 .hb i{position:relative;font-style:normal;color:#fff;font-size:11px;font-weight:700;margin-top:-2px}
@@ -979,7 +1006,7 @@ function noteSheet(n){
 }
 
 /* ---------- me ---------- */
-function renderMe(){ntState();$('#aiState').textContent=aiOn()?'已開啟':'未開啟';$('#moodState').textContent=moodOf(S.uid)||'未設定';$('#meAv').innerHTML=av(S.uid);$('#meName').textContent=S.me?.name||'';$('#pwState').textContent=lockHash?'已開啟':'未設定';$('#ftState').textContent=S.me?.ft?'已設定':'未設定';$('#fzState').textContent=(FZ[fzGet()]||FZ.m)[0];$('#secState').textContent=SEC.setup&&SEC.ek?'已開啟':'未開啟';$('#fxState').textContent={hour:'1 小時一次',all:'每次都播',off:'關閉'}[fxMode()];$('#phState').textContent=r2On()?'原圖＋影片':'一般';$('#ntState').textContent=pushOK()&&Notification.permission==='granted'&&S.me?.push?.endpoint?'推播已開啟':$('#ntState').textContent}
+function renderMe(){ntState();$('#aiState').textContent=aiOn()?'已開啟':'未開啟';$('#moodState').textContent=moodOf(S.uid)||'未設定';$('#meAv').innerHTML=av(S.uid);$('#meName').textContent=S.me?.name||'';$('#pwState').textContent=lockHash?'已開啟':'未設定';$('#ftState').textContent=S.me?.ft?'已設定':'未設定';$('#fzState').textContent=(FZ[fzGet()]||FZ.m)[0];$('#secState').textContent=SEC.setup&&SEC.ek?'已開啟 ✅':'未開啟';$('#fxState').textContent={hour:'1 小時一次',all:'每次都播',off:'關閉'}[fxMode()];$('#phState').textContent=r2On()?'原圖＋影片':'一般（壓縮）';$('#callQState').textContent=S.cfg.turn?'已加強':'一般';$('#ntState').textContent=pushOK()&&Notification.permission==='granted'&&S.me?.push?.endpoint?'推播已開啟':$('#ntState').textContent}
 document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>{show(b.dataset.go);if(b.dataset.go==='sMe')renderMe()});
 $('#moodCell').onclick=()=>moodSheet();
 $('#aiCell').onclick=()=>aiSheet();
@@ -1256,7 +1283,7 @@ async function endCall(tellOther,remote){
   }
 }
 $('#callA').onclick=()=>startCall(false);
-$('#callV').onclick=()=>startCall(true);
+$('#callV').onclick=()=>{openSheet({title:'要開視訊嗎？',left:'取消',body:`<button class="btn" id="cvGo" type="button">🎥 開始視訊通話</button><button class="del" style="color:var(--ink)" id="caGo" type="button">📞 改打語音通話</button>`});$('#cvGo').onclick=()=>{closeSheet();startCall(true)};$('#caGo').onclick=()=>{closeSheet();startCall(false)}};
 $('#cAcc').onclick=acceptCall;
 /* 擴音／聽筒切換（iPhone 要 iOS 18 以上才支援切換） */
 async function applyRoute(c){if(!c||call!==c)return false;const v=$('#vRemote');
@@ -1698,11 +1725,11 @@ function lpCard(m){const p=m.lp;if(!p||!p.t)return '';const safe=/^https:\/\//.t
 async function makePreview(room,id,text){const u=(String(text).match(URL_RE)||[])[0];if(!u||!aiUrl())return;
   try{const j=await wk('og',{url:u});if(j&&j.t)await F.updateDoc(F.doc(fs,'rooms',room,'msgs',id),{lp:{t:j.t,d:j.d||'',img:j.img||'',site:j.site||'',url:j.url||u}})}catch{}}
 /* 字體大小 */
-const FZ={s:['小',.88],m:['標準',1],l:['大',1.15],xl:['特大',1.32]};
+const FZ={s:['小',.94,.95],m:['標準',1,1],l:['大',1.07,1.08],xl:['特大',1.14,1.17]};
 const fzGet=()=>{try{return localStorage.getItem('fz')||'m'}catch{return 'm'}};
-function fzApply(){document.documentElement.style.setProperty('--fz',(FZ[fzGet()]||FZ.m)[1])}
+function fzApply(){const f=FZ[fzGet()]||FZ.m;document.documentElement.style.setProperty('--fz',f[1]);document.documentElement.style.setProperty('--zm',f[2])}
 fzApply();
-function fzSheet(){const cur=fzGet();openSheet({title:'字體大小',left:'關閉',body:`<div class="bub" id="fzDemo" style="align-self:flex-start;max-width:80%">早安，今天也愛你 ♥</div>`+Object.entries(FZ).map(([k,[l]])=>`<button class="del" style="color:var(--ink);text-align:start" data-fz="${k}" type="button">${cur===k?'✅ ':'　 '}${l}</button>`).join('')+'<p style="color:var(--mute);font-size:13px">只影響這支手機的聊天文字大小。</p>'});
+function fzSheet(){const cur=fzGet();openSheet({title:'字體大小',left:'關閉',body:`<div class="bub" id="fzDemo" style="align-self:flex-start;max-width:80%">早安，今天也愛你 ♥</div>`+Object.entries(FZ).map(([k,[l]])=>`<button class="del" style="color:var(--ink);text-align:start" data-fz="${k}" type="button">${cur===k?'✅ ':'　 '}${l}</button>`).join('')+'<p style="color:var(--mute);font-size:13px">整個 App 的文字和按鈕都會一起放大（只影響這支手機）。</p>'});
   $('#sheet .body').onclick=e=>{const b=e.target.closest('[data-fz]');if(!b)return;try{localStorage.setItem('fz',b.dataset.fz)}catch{}fzApply();closeSheet();renderMe();if(S.room)renderChat()}}
 /* 語音：倍速、自動播放下一則 */
 S.vrate=1;
@@ -2135,8 +2162,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案，也<b>不能傳影片</b>。免費空間 1GB，大約可以存 1,500 張。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.08f';
+const APP_VER='2026.12.08g';
 const CHANGES=[
+  ['2026.12.08g',['⚙️ 「我的」頁面分組整理，名稱改成看得懂的白話','🔑 新增說明：小窩鑰匙、App 密碼、Face ID 三個鎖有什麼不同','🔍 聊天室上方的圖示加上文字（搜尋、通話、視訊、更多），按視訊會先確認，避免按錯','🔤 字體大小改成整個 App 一起放大']],
   ['2026.12.08f',['🏠 首頁變簡潔：聊天室移到上面，早安圖、行事曆、每日一問、回憶變成可以左右滑的小卡片','📷 照片按鈕回到輸入框，傳照片只要一步','👆 長按訊息的選單變短：常用的在第一層，其他在「更多…」','➕ 「＋」選單照常用程度重新排列','📒 「記到記事本」提示只出現在最新的一則相關訊息']],
   ['2026.12.08e',['📞 通話新增「擴音／聽筒」切換：語音通話預設用聽筒，視訊預設擴音（需要 iOS 18 以上）','⌄ 通話可以「縮小」，一邊通話一邊用 App，右上角小視窗點一下就回到通話','🎥 沒有相機也能接視訊：只傳聲音，對方的畫面照樣看得到','🔁 切回 App 時自動把通話聲音接回來','📱 新增「改用 FaceTime」：需要切到其他 App 長時間通話時使用（我的 → FaceTime 帳號）']],
   ['2026.12.08d',['🔐 資料加密＋登入保護：設定「小窩鑰匙」後，訊息、記事、照片、語音都加密；沒有鑰匙的手機讀不到（我的 → 資料加密）','⌨️ 對方正在輸入…、傳送中狀態、網址可以點並自動產生預覽卡','⏰ 預約訊息到時間會推播、🔤 字體大小、🎙️ 語音 1.5／2 倍速並自動播下一則、🆕 新版本提示','📆 共同行事曆＋推播提醒、☑️ 多選轉傳／收回、🌙 勿擾時段、通知可隱藏內容','🧭 即時位置分享、🖌️ 照片塗鴉、🕘 最近使用的貼圖、📞 通話紀錄、🔄 視訊切換鏡頭、💾 匯出聊天紀錄']],
@@ -2152,13 +2180,13 @@ const FX_HELP=[
 const HELP=[
   ['🚀','開始使用',`<ul><li><b>安裝：</b>用 Safari 打開網址 → 分享鍵 →「加入主畫面」。（我的 → 加入主畫面的方法）</li><li><b>登入：</b>輸入暱稱就能進入。換手機或重裝時，輸入<b>一樣的暱稱</b>就會回到原本的帳號。</li><li><b>頭像、暱稱：</b>我的 → 更換頭像／修改暱稱。</li><li><b>邀請另一半：</b>我的 → 邀請另一半，把連結傳到 LINE。</li><li><b>更新：</b>有新功能時，把 App 完全關掉（從底部往上滑掉）再打開就會更新，並跳出「🆕 新功能」。</li></ul>`],
   ['🔒','密碼與 Face ID',`<ul><li><b>設定：</b>我的 → App 密碼，可選 4 位數或 6 位數，並開啟 Face ID。</li><li><b>解鎖：</b>打開 App 後<b>點一下畫面</b>，就會直接用 Face ID 辨識。</li><li>Face ID <b>連續兩次</b>沒通過，會換成密碼鍵盤；按左下 🙂 可以再試 Face ID。</li><li>離開 App <b>3 分鐘內</b>回來，不用再解鎖。</li><li>密碼兩支手機共用；Face ID 每支手機各自開啟。</li></ul>`],
-  ['🔐','資料加密（小窩鑰匙）',`<ul><li><b>為什麼要開：</b>開啟後，訊息、記事、照片、語音會在手機上加密才上傳，雲端只存亂碼；而且只有輸入過「小窩鑰匙」的手機能讀寫資料，別人就算拿到網址或冒用暱稱也進不來。</li><li><b>事前準備（只做一次）：</b><ol><li>Firebase 主控台 → Authentication（驗證）→ 開始使用 → 登入方式 → <b>匿名</b> → 啟用 → 儲存。</li><li>Firebase → Firestore Database → 規則，貼上新的安全規則 → 發布。</li></ol></li><li><b>開啟：</b>我的 → 🔐 資料加密 → 設定小窩鑰匙（至少 8 個字，可以按「幫我產生一組」）→ 開啟加密。舊資料會自動加密。</li><li><b>另一半的手機：</b>下次打開 App 會要求輸入小窩鑰匙，輸入一次就好。</li><li>⚠️ <b>小窩鑰匙一定要記下來</b>（例如兩個人的備忘錄）。忘記的話，換手機後就讀不到加密內容，沒有人救得回來。</li></ul>`],
+  ['🔐','資料加密（小窩鑰匙）',`<ul><li><b>三個鎖：</b>小窩鑰匙＝家門鑰匙（每支手機輸入一次，要記住）；App 密碼＝房門鎖（每次打開用）；Face ID＝刷臉開房門。詳細請看「我的 → 安全 → 三個鎖有什麼不同？」</li><li><b>為什麼要開：</b>開啟後，訊息、記事、照片、語音會在手機上加密才上傳，雲端只存亂碼；而且只有輸入過「小窩鑰匙」的手機能讀寫資料，別人就算拿到網址或冒用暱稱也進不來。</li><li><b>事前準備（只做一次）：</b><ol><li>Firebase 主控台 → Authentication（驗證）→ 開始使用 → 登入方式 → <b>匿名</b> → 啟用 → 儲存。</li><li>Firebase → Firestore Database → 規則，貼上新的安全規則 → 發布。</li></ol></li><li><b>開啟：</b>我的 → 🔐 資料加密 → 設定小窩鑰匙（至少 8 個字，可以按「幫我產生一組」）→ 開啟加密。舊資料會自動加密。</li><li><b>另一半的手機：</b>下次打開 App 會要求輸入小窩鑰匙，輸入一次就好。</li><li>⚠️ <b>小窩鑰匙一定要記下來</b>（例如兩個人的備忘錄）。忘記的話，換手機後就讀不到加密內容，沒有人救得回來。</li></ul>`],
   ['🔔','推播通知',`<ul><li><b>開啟：</b>我的 → 訊息通知 →「開啟推播通知」→ 允許。<b>兩支手機都要各自開啟。</b></li><li>開啟後，就算 App 完全關掉，另一半傳訊息、回答每日一問時都會跳通知。</li><li>正在看 App 的時候不會重複推播，改成畫面上方的提示。</li><li><b>隱藏內容：</b>訊息通知裡取消「通知顯示訊息內容」，鎖定畫面只會顯示「傳了一則新訊息」。</li><li><b>🌙 勿擾時段：</b>訊息通知裡設定時間，這段時間不推播（「想你」除外）。</li><li>可以按「傳一則測試通知給自己」確認有沒有成功。</li><li>需要 iOS 16.4 以上，而且要從主畫面的圖示打開 App。</li></ul>`],
-  ['💬','聊天',`<ul><li>輸入框左邊是 <b>＋（更多功能）</b>、<b>照片</b> 和 <b>笑臉（貼圖）</b>。</li><li><b>首頁小卡片：</b>聊天室上方的早安圖、行事曆、每日一問、回憶可以<b>左右滑</b>，點一下打開。</li><li><b>語音：</b>沒打字時右邊是麥克風，<b>按住</b>說話、放開傳送、往上滑取消。</li><li><b>已讀：</b>對方看到訊息時，會即時顯示「愛你唷」。</li><li><b>未讀：</b>聊天列表和主畫面圖示上的愛心數字，是還沒看的訊息數。</li><li><b>更早的訊息：</b>聊天室滑到最上面，按「⬆ 載入更早的訊息」。</li><li><b>正在輸入：</b>對方打字時，輸入框上方會出現「正在輸入…」。</li><li><b>傳送狀態：</b>自己的訊息旁邊顯示「傳送中…」或「⏳ 等待網路」，連上網路會自動補傳。</li><li><b>網址：</b>訊息裡的網址可以直接點，並自動產生標題和圖片的預覽卡。</li><li><b>語音：</b>播放時旁邊的「1x」可以切換 1.5、2 倍速；連續幾則語音會自動接著播。</li><li><b>字體大小：</b>我的 → 字體大小。</li></ul>`],
+  ['💬','聊天',`<ul><li>輸入框左邊是 <b>＋（更多功能）</b>、<b>照片</b> 和 <b>笑臉（貼圖）</b>。</li><li><b>首頁小卡片：</b>聊天室上方的早安圖、行事曆、每日一問、回憶可以<b>左右滑</b>，點一下打開。</li><li><b>語音：</b>沒打字時右邊是麥克風，<b>按住</b>說話、放開傳送、往上滑取消。</li><li><b>已讀：</b>對方看到訊息時，會即時顯示「愛你唷」。</li><li><b>未讀：</b>聊天列表和主畫面圖示上的愛心數字，是還沒看的訊息數。</li><li><b>更早的訊息：</b>聊天室滑到最上面，按「⬆ 載入更早的訊息」。</li><li><b>正在輸入：</b>對方打字時，輸入框上方會出現「正在輸入…」。</li><li><b>傳送狀態：</b>自己的訊息旁邊顯示「傳送中…」或「⏳ 等待網路」，連上網路會自動補傳。</li><li><b>網址：</b>訊息裡的網址可以直接點，並自動產生標題和圖片的預覽卡。</li><li><b>語音：</b>播放時旁邊的「1x」可以切換 1.5、2 倍速；連續幾則語音會自動接著播。</li><li><b>字體大小：</b>我的 → 外觀 → 字體大小，整個 App 一起放大。</li></ul>`],
   ['➕','更多功能（輸入框左邊的 ＋）',`<ul><li><b>📷 照片／影片：</b>一次最多 10 個（傳影片要先開啟照片儲存空間）。</li><li><b>📸 拍照：</b>直接開相機拍了就傳。</li><li><b>💗 傳送想你、📍 我的位置</b></li><li><b>⏰ 預約訊息：</b>寫好訊息、選時間，時間到才會出現在對方的聊天室；長按可以取消預約。</li><li><b>🤖 問小窩 AI、🔎 搜尋對話、💬 每日一問、📆 行事曆</b></li><li><b>🧭 即時位置：</b>選 15 分鐘～1 小時，對方可以在地圖上看到你在哪裡（App 開著時才會更新位置）。</li><li><b>🖌️ 塗鴉照片：</b>選一張照片，畫畫、加字再傳。相簿裡的照片也可以按「✏️ 塗鴉」。</li><li><b>⏰ 預約訊息</b>到時間會推播給對方（需要開啟預約推播，見「行事曆」說明）。</li></ul>`],
   ['👆','訊息操作',`<ul><li><b>回覆：</b>把訊息<b>往左滑</b>。</li><li><b>長按訊息：</b>第一層是表情回應、回覆、複製、編輯、收回；按「<b>更多…</b>」還有設為公告、加入記事本、記到記事本（AI 整理）、📆 加到行事曆、翻譯、AI 建議回覆、☑️ 多選、收回（自己的）。</li><li><b>☑️ 多選：</b>長按 →「多選」，再點其他訊息，下方可以一次<b>轉傳</b>（到其他聊天室或 LINE 等 App）、加入記事本、收回自己的訊息。</li><li><b>公告：</b>設為公告的訊息會固定在聊天室最上面。</li></ul>`],
   ['🔎','搜尋',`<ul><li>聊天室右上的放大鏡，或「＋ → 搜尋對話」。</li><li>會搜尋<b>全部的聊天紀錄</b>，比較早的訊息點了會顯示前後的對話。</li><li>想不起關鍵字時，按最上面的「🤖 問 AI」，用一句話問，例如「上次說要去哪家餐廳？」</li></ul>`],
-  ['📞','語音／視訊通話',`<ul><li>聊天室右上的電話（語音）或攝影機（視訊）圖示。兩個人都要打開 App，對方會看到來電畫面。</li><li><b>通話中：</b>可以 🔊 擴音／聽筒切換、靜音、關鏡頭、🔄 切換前後鏡頭。語音通話預設用聽筒，視訊預設擴音。擴音切換需要 iOS 18 以上。</li><li><b>⌄ 縮小：</b>左上角「縮小」可以一邊通話一邊用 App（傳訊息、看照片），右上角的小視窗點一下就回到通話畫面。</li><li><b>沒有相機：</b>一樣可以接視訊，只會傳聲音，你還是看得到對方的畫面。</li><li><b>⚠️ 切到其他 App：</b>iPhone 對網頁 App 的限制是，離開愛情小窩後通話的麥克風和聲音會被系統暫停，回到愛情小窩才會恢復。要一邊用其他 App 一邊長時間通話，請用「改用 FaceTime」（兩個人都要先到「我的 → FaceTime 帳號」填好電話或 Apple ID）。</li><li><b>通話紀錄：</b>聊天室右上 ⋯ →「📞 通話紀錄」，也可以從這裡回撥。</li><li><b>4G 接不通？</b>到 Cloudflare 開啟 TURN 轉接（免費）：<ol><li>Cloudflare 左邊選單找「Realtime」（或 Calls）→「TURN Server」→ 建立，名稱填 love-call。</li><li>畫面會顯示 <b>Turn Token ID</b> 和 <b>API Token</b>（API Token 只顯示一次，先複製起來）。</li><li>到 Workers & Pages → love-ai → 設定 → 變數和密碼 → 新增，類型選「密碼」：名稱 <b>TURN_KEY_ID</b> 貼 Token ID；再新增一個 <b>TURN_KEY_TOKEN</b> 貼 API Token → 部署。</li><li>打開 love-ai 網址加上 <b>?diag=1</b>，看到「✅ TURN 連線憑證」就完成了。</li></ol></li></ul>`],
+  ['📞','語音／視訊通話',`<ul><li>聊天室右上的「通話」或「視訊」。按視訊會先問一次，避免不小心開鏡頭。兩個人都要打開 App，對方會看到來電畫面。</li><li><b>通話中：</b>可以 🔊 擴音／聽筒切換、靜音、關鏡頭、🔄 切換前後鏡頭。語音通話預設用聽筒，視訊預設擴音。擴音切換需要 iOS 18 以上。</li><li><b>⌄ 縮小：</b>左上角「縮小」可以一邊通話一邊用 App（傳訊息、看照片），右上角的小視窗點一下就回到通話畫面。</li><li><b>沒有相機：</b>一樣可以接視訊，只會傳聲音，你還是看得到對方的畫面。</li><li><b>⚠️ 切到其他 App：</b>iPhone 對網頁 App 的限制是，離開愛情小窩後通話的麥克風和聲音會被系統暫停，回到愛情小窩才會恢復。要一邊用其他 App 一邊長時間通話，請用「改用 FaceTime」（兩個人都要先到「我的 → FaceTime 帳號」填好電話或 Apple ID）。</li><li><b>通話紀錄：</b>聊天室右上 ⋯ →「📞 通話紀錄」，也可以從這裡回撥。</li><li><b>4G 接不通？</b>到 Cloudflare 開啟 TURN 轉接（免費）：<ol><li>Cloudflare 左邊選單找「Realtime」（或 Calls）→「TURN Server」→ 建立，名稱填 love-call。</li><li>畫面會顯示 <b>Turn Token ID</b> 和 <b>API Token</b>（API Token 只顯示一次，先複製起來）。</li><li>到 Workers & Pages → love-ai → 設定 → 變數和密碼 → 新增，類型選「密碼」：名稱 <b>TURN_KEY_ID</b> 貼 Token ID；再新增一個 <b>TURN_KEY_TOKEN</b> 貼 API Token → 部署。</li><li>打開 love-ai 網址加上 <b>?diag=1</b>，看到「✅ TURN 連線憑證」就完成了。</li></ol></li></ul>`],
   ['🖼️','照片與影片',`<ul><li>一般模式：照片會壓縮後存在資料庫（免費 1GB，約 1,500 張），不能傳影片。</li><li><b>開啟照片儲存空間（Cloudflare R2）</b>後：照片保留原圖、可以傳影片、免費 10GB。<b>開啟 R2 時 Cloudflare 會要求綁定信用卡，10GB 以內不收費。</b><ol><li>Cloudflare 左邊選單「R2 物件儲存」→ 依畫面開啟。</li><li>按「建立值區」，名稱填 love-photos → 建立。</li><li>Workers & Pages → love-ai → 設定 → 繫結 → 新增 →「R2 值區」，變數名稱填 <b>PHOTOS</b>，選 love-photos → 部署。</li><li>打開 love-ai 網址加 <b>?diag=1</b>，看到「照片 R2：有」就完成了。</li></ol></li><li>狀態可以在「我的 → 照片儲存空間」查看。</li></ul>`],
   ['⚙️','聊天室設定（右上 ⋯）',`<ul><li>修改聊天室名稱、更換聊天背景（也可以恢復預設）、傳送「想你」、📞 通話紀錄。</li><li><b>💾 匯出聊天紀錄：</b>把全部對話（可含照片）存成一個網頁檔，存到「檔案」或 iCloud 當備份。</li><li>🤖 AI 整理最近 50 則對話。</li></ul>`],
   ['📒','記事本與相簿',`<ul><li>聊天室上方可以切換「聊天／記事本／相簿」。</li><li><b>記事本：</b>按「＋ 新增」，或長按訊息「加入記事本」。</li><li><b>自動記事：</b>訊息裡有時間、日期、「記得」這類字時，下面會出現「📒 記到記事本」，點一下 AI 會整理成一筆記事。</li><li><b>相簿：</b>聊天裡的照片、影片會自動收進來，也可以按「＋ 上傳」。</li></ul>`],
@@ -2187,6 +2215,11 @@ function whatsNew(){let seen='';try{seen=localStorage.getItem('seen-ver')||''}ca
   if(seen!==APP_VER)setTimeout(()=>logSheet(true),1200)}
 $('#helpCell').onclick=()=>helpSheet();
 $('#phCell').onclick=()=>photoSheet();
+$('#lockHelp').onclick=()=>openSheet({title:'🔑 三個鎖有什麼不同？',left:'知道了',body:`<div class="lockcard"><b>🏠 小窩鑰匙＝家門鑰匙</b><p>一句只有你們兩個知道的話。<b>每支手機只要輸入一次</b>，之後不用再輸入。它把對話鎖起來，別的手機沒有鑰匙就進不了家門。</p><p class="warn">⚠️ 要記下來（例如備忘錄）。忘了就打不開，沒有人救得回來。</p><small>現在：${SEC.setup&&SEC.ek?'已開啟 ✅':'未開啟'}</small></div>
+  <div class="lockcard"><b>🔒 App 密碼＝房門鎖</b><p>4 或 6 位數字。<b>每次打開 App</b> 要輸入，防止別人拿你的手機偷看。兩支手機共用同一組。</p><small>現在：${lockHash?'已設定 ✅':'未設定'}</small></div>
+  <div class="lockcard"><b>🙂 Face ID＝刷臉開房門</b><p>代替輸入 App 密碼，點一下畫面就解鎖。連續兩次沒通過，才需要輸入 App 密碼。每支手機自己開啟。</p><small>在「打開 App 的密碼／Face ID」裡設定</small></div>
+  <p style="color:var(--mute);font-size:13px;text-align:center;margin:0">簡單記：<b>家門鑰匙</b>記在心裡，<b>房門</b>每天刷臉就好。</p>`});
+$('#callQ').onclick=()=>openSheet({title:'📶 通話品質（4G 加強）',left:'關閉',body:S.cfg.turn?'<p style="color:#34c759;font-weight:600;margin:0">✅ 已加強</p><p>兩支手機都用 4G、或網路比較複雜時，通話會經過轉接伺服器，比較容易接通。</p>':'<p style="margin:0">目前是一般模式：用 Wi-Fi 通話大多沒問題，兩支手機都用 4G 時可能接不通。</p><p style="color:var(--mute);font-size:14px">開啟方法請看「功能使用說明 → 語音／視訊通話」。</p>'});
 $('#fxCell').onclick=()=>fxSheet();
 $('#secCell').onclick=()=>secSheet();
 $('#fzCell').onclick=()=>fzSheet();
