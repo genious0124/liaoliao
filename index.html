@@ -439,9 +439,10 @@ div.bub.voice{display:block}.vrow{display:flex;align-items:center;gap:8px}.sttb{
 .callinfo .av{width:110px;height:110px;font-size:44px}
 .callinfo h2{margin:6px 0 0;font-size:28px}.callinfo p{margin:0;opacity:.8}
 .callbtns{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:18px 22px;max-width:340px}
-.callbtns button{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.2);position:relative}.callbtns button small{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap;opacity:.85}.callbtns button.on{background:#fff;color:#1a0d14}
-.cmin{position:absolute;left:14px;top:calc(12px + var(--sat));z-index:3;color:#fff;background:rgba(255,255,255,.18);border-radius:999px;padding:7px 14px;font-size:14px}.cft{position:absolute;left:104px;top:calc(12px + var(--sat));z-index:3;color:#fff;background:rgba(255,255,255,.18);border-radius:999px;padding:7px 14px;font-size:13px}
-.cpill{position:fixed;right:10px;top:calc(var(--sat) + 54px);z-index:46;display:flex;align-items:center;gap:8px;background:#1a0d14;color:#fff;border-radius:22px;padding:6px 8px 6px 6px;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:calc(100vw - 20px)}.cpill video{width:84px;height:112px;object-fit:cover;border-radius:16px;background:#000}.cpill .av{width:36px;height:36px;font-size:15px}.cpill #pOpen{display:grid;text-align:start;color:#fff;min-width:64px}.cpill #pOpen b{font-size:14px}.cpill #pOpen em{font-style:normal;font-size:12px;color:#7dff9a}.cpill button{color:#fff}#pMute,#pEnd{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:15px}#pMute.off{background:#fff}#pEnd{background:#ff3b30}
+.callbtns button{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.2);position:relative}.callbtns button small{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap;opacity:.85}.callbtns button.on{background:#fff;color:#1a0d14}.callbtns button.off::before{content:'✕';position:absolute;right:-4px;top:-4px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:900;color:#fff;background:radial-gradient(circle at 35% 30%,#ff8a80 0%,#ff3b30 45%,#b3140b 100%);box-shadow:0 3px 0 #7a0c05,0 5px 10px rgba(0,0,0,.45),inset 0 -2px 3px rgba(0,0,0,.25),inset 0 2px 3px rgba(255,255,255,.45);text-shadow:0 1px 1px rgba(0,0,0,.4);z-index:2}.callbtns button.off{background:rgba(255,255,255,.12)}
+#pMute.off{position:relative}#pMute.off::after{content:'✕';position:absolute;right:-3px;top:-3px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:900;color:#fff;background:radial-gradient(circle at 35% 30%,#ff8a80,#ff3b30 45%,#b3140b);box-shadow:0 2px 0 #7a0c05,0 3px 6px rgba(0,0,0,.4)}
+.cmin{position:absolute;left:14px;top:calc(12px + var(--sat));z-index:3;color:#fff;background:rgba(255,255,255,.18);border-radius:50%;width:42px;height:42px;display:grid;place-items:center}.cft{position:absolute;left:66px;top:calc(12px + var(--sat));z-index:3;color:#fff;background:rgba(255,255,255,.18);border-radius:999px;padding:7px 14px;font-size:13px}
+.cpill{position:fixed;right:10px;top:calc(var(--sat) + 54px);z-index:46;display:flex;align-items:center;gap:8px;background:#1a0d14;color:#fff;border-radius:22px;padding:6px 8px 6px 6px;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:calc(100vw - 20px)}.cpill video{width:84px;height:112px;object-fit:cover;border-radius:16px;background:#000}.cpill .av{width:36px;height:36px;font-size:15px}.cpill #pOpen{display:grid;text-align:start;color:#fff;min-width:64px}.cpill #pOpen b{font-size:14px}.cpill #pOpen em{font-style:normal;font-size:12px;color:#7dff9a}.cpill button{color:#fff}#pMute,#pEnd{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:15px}#pMute.off{background:rgba(255,255,255,.18)}#pEnd{background:#ff3b30}
 .callbtns button svg{width:30px;height:30px}
 .callbtns .red{background:#ff3b30}.callbtns .green{background:#34c759}.callbtns .off{background:#fff;color:#000}
 </style>
@@ -503,8 +504,8 @@ body.fxwobble{animation:fwb 1.2s}@keyframes fwb{25%{transform:rotate(-1.5deg)}75
 .dots3{display:inline-block;animation:bl 1.2s infinite}
 </style>
 <section class="screen hide" id="sCall">
-  <button type="button" class="cmin" id="cMin" aria-label="縮小通話">⌄ 縮小</button><button type="button" class="cft hide" id="cFt">改用 FaceTime</button>
-  <video id="vRemote" autoplay playsinline class="hide"></video><video id="vLocal" autoplay playsinline muted class="hide"></video>
+  <button type="button" class="cmin" id="cMin" aria-label="縮小通話"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg></button><button type="button" class="cft hide" id="cFt">改用 FaceTime</button>
+  <video id="vRemote" autoplay playsinline class="hide"></video><audio id="aRemote" autoplay playsinline></audio><video id="vLocal" autoplay playsinline muted class="hide"></video>
   <div class="callinfo"><span id="callAv"></span><h2 id="callName"></h2><p id="callState"></p></div>
   <div class="callbtns">
     <button id="cSpk" class="hide" aria-label="擴音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><small>擴音</small></button>
@@ -732,7 +733,7 @@ function bodyOf(m,pm){
   if(m.type==='call')return `<div class="bub callmsg">${m.video?'🎥':'📞'} ${m.missed?'未接來電':(m.video?'視訊通話 ':'語音通話 ')+fmtDur(m.dur)}</div>`;
   const tr=S.tr&&S.tr[m.id],enTxt=m.en||(tr&&tr.en)||'';let en='';
   if(bilingual()&&m.uid!=='ai'){
-    if(enTxt)en=`<div class="en" data-en="${esc(m.id)}">${esc(enTxt)} <span>🔊</span>${tr&&tr.warn?`<small class="trw">⚠️ ${esc(tr.warn)}</small>`:''}</div>`;
+    const enC=enTxt?cleanTr(m.text,enTxt):'';if(enC)en=`<div class="en" data-en="${esc(m.id)}">${esc(enC)} <span>🔊</span>${tr&&tr.warn?`<small class="trw">⚠️ ${esc(tr.warn)}</small>`:''}</div>`;
     else if(tr&&tr.st==='busy')en='<div class="en tre">翻譯中…</div>';
     else if(tr&&tr.st==='err')en=`<div class="en tre" data-tr="${esc(m.id)}">⚠️ ${esc(tr.msg)}・點這裡重試</div>`;
   }
@@ -1234,7 +1235,7 @@ function callUI(state){const c=call;if(!c)return;
   $('#sCall').classList.remove('hide');$('#callAv').innerHTML=av(c.peer||'');$('#callName').textContent=c.peer?uName(c.peer):(curRoom()?.name||'');$('#callState').textContent=state;
   const live=state==='live';$('#cAcc').classList.toggle('hide',c.role!=='callee'||c.answered);$('#cMute').classList.toggle('hide',!c.ls);$('#cCam').classList.toggle('hide',!(c.ls&&c.video));$('#cFlip').classList.toggle('hide',!(c.ls&&c.video));
   const rv=c.video&&live&&c.rv;$('#vRemote').classList.toggle('hide',!rv);$('#vLocal').classList.toggle('hide',!(c.video&&c.ls?.getVideoTracks().length));
-  $('.callinfo').style.visibility=rv?'hidden':'visible';$('#cSpk').classList.toggle('hide',!c.ls);$('#cSpk').classList.toggle('on',!!c.spk);$('#cFt').classList.toggle('hide',!ftOf(c.peer));$('#cCam').classList.toggle('hide',!(c.ls&&c.ls.getVideoTracks().length));$('#cFlip').classList.toggle('hide',!(c.ls&&c.ls.getVideoTracks().length));
+  $('.callinfo').style.visibility=rv?'hidden':'visible';$('#cSpk').classList.toggle('hide',!c.ls);$('#cSpk').classList.toggle('on',!!c.spk);$('#cSpk').classList.toggle('off',!c.spk);$('#cFt').classList.toggle('hide',!ftOf(c.peer));$('#cCam').classList.toggle('hide',!(c.ls&&c.ls.getVideoTracks().length));$('#cFlip').classList.toggle('hide',!(c.ls&&c.ls.getVideoTracks().length));
   if(c.min)pillUI();
   if(live&&!c.tick){c.tick=setInterval(()=>{if(call&&call.t0){$('#callState').textContent=fmtDur((Date.now()-call.t0)/1000);if(call.min)$('#pTime').textContent=fmtDur((Date.now()-call.t0)/1000)}},500);$('#callState').textContent='0:00'}
   if(c.min)$('#sCall').classList.add('hide');
@@ -1299,7 +1300,7 @@ async function endCall(tellOther,remote){
   const c=call;if(!c)return;call=null;
   clearTimeout(c.ring);clearInterval(c.tick);c.unsub.forEach(u=>{try{u()}catch{}});
   try{c.pc?.close()}catch{}c.ls?.getTracks().forEach(t=>t.stop());
-  $('#vRemote').srcObject=null;$('#vLocal').srcObject=null;$('#pVid').srcObject=null;$('#sCall').classList.add('hide');$('#cPill').classList.add('hide');
+  $('#vRemote').srcObject=null;$('#vRemote').muted=false;$('#aRemote').srcObject=null;$('#vLocal').srcObject=null;$('#pVid').srcObject=null;$('#sCall').classList.add('hide');$('#cPill').classList.add('hide');
   try{navigator.audioSession&&(navigator.audioSession.type='auto')}catch{}
   if(c.role==='callee'&&!c.answered)S.declined.add(c.id);
   if(c.ref&&tellOther&&!remote)await F.updateDoc(c.ref,{status:c.t0?'ended':'missed'}).catch(()=>{});
@@ -1314,13 +1315,15 @@ $('#callA').onclick=()=>startCall(false);
 $('#callV').onclick=()=>{openSheet({title:'要開視訊嗎？',left:'取消',body:`<button class="btn" id="cvGo" type="button">🎥 開始視訊通話</button><button class="del" style="color:var(--ink)" id="caGo" type="button">📞 改打語音通話</button>`});$('#cvGo').onclick=()=>{closeSheet();startCall(true)};$('#caGo').onclick=()=>{closeSheet();startCall(false)}};
 $('#cAcc').onclick=acceptCall;
 /* 擴音／聽筒切換（iPhone 要 iOS 18 以上才支援切換） */
-async function applyRoute(c){if(!c||call!==c)return false;const v=$('#vRemote');
-  try{if(!v.setSinkId||!navigator.mediaDevices?.enumerateDevices)return false;const outs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audiooutput');if(!outs.length)return false;
-    const spk=outs.find(d=>/speaker|揚聲器|擴音|喇叭/i.test(d.label)),rcv=outs.find(d=>d!==spk&&/receiver|earpiece|聽筒|iphone/i.test(d.label))||outs.find(d=>d!==spk&&d.deviceId==='default')||outs.find(d=>d!==spk);
-    const tg=c.spk?spk:rcv;if(!tg)return false;
-    const ms=v.srcObject;if(ms instanceof MediaStream&&ms.getAudioTracks().length===1&&!c.pad){try{const ac=new (window.AudioContext||window.webkitAudioContext)(),g=ac.createGain();g.gain.value=0;const o=ac.createOscillator();o.connect(g);const d=ac.createMediaStreamDestination();g.connect(d);o.start();c.pad={ac,o};ms.addTrack(d.stream.getAudioTracks()[0])}catch{}}
-    await v.setSinkId(tg.deviceId);return true}catch(e){console.warn(e);return false}}
-$('#cSpk').onclick=async()=>{const c=call;if(!c)return;c.spk=!c.spk;$('#cSpk').classList.toggle('on',c.spk);const ok=await applyRoute(c);toast(ok?(c.spk?'🔊 擴音':'📱 聽筒'):'這支手機不支援切換聲音輸出，請把 iOS 更新到最新版（或接上耳機）')};
+async function applyRoute(c){if(!c||call!==c)return false;const v=$('#vRemote'),a=$('#aRemote'),ms=v.srcObject;if(!(ms instanceof MediaStream))return false;
+  try{navigator.audioSession&&(navigator.audioSession.type='play-and-record')}catch{}
+  /* iPhone：<audio> 播的通話聲音走聽筒，<video> 走喇叭 */
+  if(c.spk){a.pause?.();a.srcObject=null;v.muted=false;v.play?.().catch(()=>{})}
+  else{const at=ms.getAudioTracks();if(at.length){if(!(a.srcObject instanceof MediaStream)||a.srcObject.getAudioTracks()[0]!==at[0])a.srcObject=new MediaStream(at);a.muted=false;v.muted=true;a.play?.().catch(()=>{v.muted=false})}}
+  try{const el=c.spk?v:a;if(el.setSinkId&&navigator.mediaDevices?.enumerateDevices){const outs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audiooutput');
+    const spk=outs.find(d=>/speaker|揚聲器|擴音|喇叭/i.test(d.label)),rcv=outs.find(d=>d!==spk&&/receiver|earpiece|聽筒|iphone/i.test(d.label));const tg=c.spk?spk:rcv;if(tg)await el.setSinkId(tg.deviceId)}}catch(e){console.warn(e)}
+  return true}
+$('#cSpk').onclick=async()=>{const c=call;if(!c)return;c.spk=!c.spk;$('#cSpk').classList.toggle('on',c.spk);$('#cSpk').classList.toggle('off',!c.spk);await applyRoute(c);toast(c.spk?'🔊 擴音':'📱 聽筒：請把手機貼近耳朵')};
 /* 縮小通話：一邊通話一邊用 App */
 function pillUI(){const c=call;if(!c)return;$('#cPill').classList.remove('hide');$('#pName').textContent=c.peer?uName(c.peer):'通話中';$('#pAv').innerHTML=av(c.peer||'');
   const rv=c.video&&c.rv&&c.t0;$('#pVid').classList.toggle('hide',!rv);$('#pAv').classList.toggle('hide',!!rv);if(rv&&$('#pVid').srcObject!==$('#vRemote').srcObject){$('#pVid').srcObject=$('#vRemote').srcObject;$('#pVid').play?.().catch(()=>{})}
@@ -1333,7 +1336,7 @@ $('#pEnd').onclick=()=>$('#cEnd').click();
 /* 回到 App 時，把聲音和畫面接回來 */
 document.addEventListener('visibilitychange',()=>{const c=call;if(!c||document.hidden)return;
   try{navigator.audioSession&&(navigator.audioSession.type='play-and-record')}catch{}
-  $('#vRemote').play?.().catch(()=>{});if(c.min)$('#pVid').play?.().catch(()=>{});
+  $('#vRemote').play?.().catch(()=>{});if(!c.spk)$('#aRemote').play?.().catch(()=>{});if(c.min)$('#pVid').play?.().catch(()=>{});
   c.ls?.getTracks().forEach(t=>{if(t.readyState==='ended'&&t.kind==='audio'){navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(s=>{const nt=s.getAudioTracks()[0],snd=c.pc?.getSenders().find(x=>x.track?.kind==='audio'||x.track===t);snd?.replaceTrack(nt);c.ls.removeTrack(t);c.ls.addTrack(nt)}).catch(()=>{})}});
   setTimeout(()=>applyRoute(c),400);if(c.pc&&['disconnected','failed'].includes(c.pc.iceConnectionState)){try{c.pc.restartIce?.()}catch{}}});
 /* FaceTime：需要在背景長時間通話時用 */
@@ -1687,13 +1690,24 @@ async function ai(task,text,history=''){
   const j=await r.json().catch(()=>({}));if(!r.ok||!j.text)throw new Error(j.error||('AI 無法回應（'+r.status+'）'));return j.text;
 }
 const hasCJK=s=>/[一-鿿]/.test(s||''),hasLatin=s=>/[A-Za-z]{2,}/.test(s||'');
+/* 整理 AI 翻譯：拿掉多餘的說明、原文沒有的表情符號、中翻英時混進來的中文 */
+const EMO=/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*/gu;
+function cleanTr(src,out){let s=String(out||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim();
+  s=s.split(/\n+/).map(l=>l.trim()).filter(l=>l&&!/^(note|notes|explanation|註|備註|說明|解釋)\s*[:：]/i.test(l)&&!/^[（(].*[)）]$/.test(l)).join('\n');
+  s=s.replace(/^(translation|translated|英文翻譯|英文|english|中文翻譯|中文|譯文|翻譯)\s*[:：]\s*/i,'').replace(/^["“「『'](.*)["”」』']$/s,'$1').trim();
+  const have=new Set(String(src||'').match(EMO)||[]);s=s.replace(EMO,e=>have.has(e)?e:'');
+  if(hasCJK(src)&&hasLatin(s))s=s.replace(/[\u3000-\u303F\u3400-\u9FFF\uF900-\uFAFF\uFF00-\uFF65]+/g,' ');
+  if(hasCJK(src))s=s.replace(/\S*[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]\S*/g,'');
+  s=s.replace(/[（(][\s,，、]*[)）]/g,'').replace(/[ \t]{2,}/g,' ').replace(/ +([,.!?])/g,'$1').trim();
+  if(hasCJK(src)&&!hasLatin(s))return '';
+  return s.slice(0,2000)}
 const histText=(n=14)=>visibleMsgs().filter(m=>m.type==='text'||m.type==='miss').slice(-n).map(m=>`${uName(m.uid)}：${m.type==='miss'?'想你了':m.text}`).join('\n');
 const trBusy=new Set();S.tr={};
 async function translateMsg(room,m,force){
-  if(!bilingual()||m.en||m.type!=='text'||m.uid==='ai')return;if(!hasCJK(m.text)&&!hasLatin(m.text))return;
+  if(!bilingual()||m.en||m.type!=='text'||m.uid==='ai')return;if(!hasCJK(m.text)&&!hasLatin(m.text))return;if(String(m.text).replace(EMO,'').replace(/[\s\p{P}\p{S}\d]/gu,'').length<1)return;
   if(trBusy.has(m.id)&&!force)return;trBusy.add(m.id);S.tr[m.id]={st:'busy'};renderChat();
   let en='';
-  try{en=(await ai('translate',m.text)).slice(0,2000)}catch(e){S.tr[m.id]={st:'err',msg:friendly(e)};renderChat();return}
+  try{en=cleanTr(m.text,await ai('translate',m.text));if(!en)throw new Error('翻譯結果怪怪的，請再試一次')}catch(e){S.tr[m.id]={st:'err',msg:friendly(e)};renderChat();return}
   S.tr[m.id]={st:'ok',en};renderChat();
   try{await F.updateDoc(F.doc(fs,'rooms',room,'msgs',m.id),{en})}catch(e){S.tr[m.id]={st:'ok',en,warn:e?.code==='permission-denied'?'翻譯沒辦法存到雲端：請到 Firebase 更新安全規則':'翻譯暫時沒存到雲端'};renderChat()}
 }
@@ -2278,8 +2292,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案，也<b>不能傳影片</b>。免費空間 1GB，大約可以存 1,500 張。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.08i';
+const APP_VER='2026.12.08j';
 const CHANGES=[
+  ['2026.12.08j',['📱 關掉擴音時改用聽筒播放（語音通話預設聽筒）','🌐 翻譯更乾淨：拿掉 AI 多加的表情符號和說明文字，只有表情符號的訊息不再翻譯','❌ 通話中靜音、關掉擴音、關掉鏡頭時，按鈕上會出現紅色立體 X','🗗 通話「縮小」按鈕改成圖示']],
   ['2026.12.08i',['🏅 我們的成就：21 個成就徽章（聊天、想你、每日一問連續天數、在一起天數、通話時數…），解鎖時兩支手機都放特效','📅 行事曆可以加到 iPhone／Outlook／Google 行事曆：單一行程匯出 .ics，或產生訂閱網址自動同步']],
   ['2026.12.08h',['💗 傳想你會顯示「今天想你第 N 次」，對方看到後會出現「對方收到了 ♥」','🔥 每日一問顯示「連續 N 天一起回答」','⚡ 聊天室只更新有變動的訊息，比較順、比較省電；「正在輸入」和線上狀態的回報次數減半，比較省免費額度','💻 電腦版：寬畫面變成左邊聊天列表、右邊對話；Enter 送出、Shift＋Enter 換行、Ctrl＋F 搜尋、Esc 關閉','🧾 「我的」最下面顯示 App 和 AI 中繼站的版本，有檔案沒更新會提醒']],
   ['2026.12.08g',['⚙️ 「我的」頁面分組整理，名稱改成看得懂的白話','🔑 新增說明：小窩鑰匙、App 密碼、Face ID 三個鎖有什麼不同','🔍 聊天室上方的圖示加上文字（搜尋、通話、視訊、更多），按視訊會先確認，避免按錯','🔤 字體大小改成整個 App 一起放大']],
