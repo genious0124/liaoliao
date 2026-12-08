@@ -145,6 +145,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
       <button class="cell" id="fxCell"><span class="t">全螢幕特效</span><span class="v" id="fxState"></span><span class="chev">›</span></button>
       <button class="cell" id="secCell"><span class="t">🔐 資料加密</span><span class="v" id="secState"></span><span class="chev">›</span></button>
       <button class="cell" id="fzCell"><span class="t">字體大小</span><span class="v" id="fzState"></span><span class="chev">›</span></button>
+      <button class="cell" id="ftCell"><span class="t">FaceTime 帳號</span><span class="v" id="ftState"></span><span class="chev">›</span></button>
       <button class="cell" id="pwCell"><span class="t">App 密碼</span><span class="v" id="pwState">未設定</span><span class="chev">›</span></button>
       <button class="cell" id="shareApp"><span class="t">邀請另一半（分享 App 連結）</span><span class="chev">›</span></button>
       <button class="cell" id="howInstall"><span class="t">加入主畫面的方法</span><span class="chev">›</span></button>
@@ -395,8 +396,10 @@ div.bub.voice{display:block}.vrow{display:flex;align-items:center;gap:8px}.sttb{
 .callinfo{position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:40px}
 .callinfo .av{width:110px;height:110px;font-size:44px}
 .callinfo h2{margin:6px 0 0;font-size:28px}.callinfo p{margin:0;opacity:.8}
-.callbtns{position:relative;z-index:2;display:flex;gap:28px}
-.callbtns button{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.2)}
+.callbtns{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:18px 22px;max-width:340px}
+.callbtns button{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.2);position:relative}.callbtns button small{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap;opacity:.85}.callbtns button.on{background:#fff;color:#1a0d14}
+.cmin{position:absolute;left:14px;top:calc(12px + var(--sat));z-index:3;color:#fff;background:rgba(255,255,255,.18);border-radius:999px;padding:7px 14px;font-size:14px}.cft{position:absolute;left:104px;top:calc(12px + var(--sat));z-index:3;color:#fff;background:rgba(255,255,255,.18);border-radius:999px;padding:7px 14px;font-size:13px}
+.cpill{position:fixed;right:10px;top:calc(var(--sat) + 54px);z-index:46;display:flex;align-items:center;gap:8px;background:#1a0d14;color:#fff;border-radius:22px;padding:6px 8px 6px 6px;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:calc(100vw - 20px)}.cpill video{width:84px;height:112px;object-fit:cover;border-radius:16px;background:#000}.cpill .av{width:36px;height:36px;font-size:15px}.cpill #pOpen{display:grid;text-align:start;color:#fff;min-width:64px}.cpill #pOpen b{font-size:14px}.cpill #pOpen em{font-style:normal;font-size:12px;color:#7dff9a}.cpill button{color:#fff}#pMute,#pEnd{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:15px}#pMute.off{background:#fff}#pEnd{background:#ff3b30}
 .callbtns button svg{width:30px;height:30px}
 .callbtns .red{background:#ff3b30}.callbtns .green{background:#34c759}.callbtns .off{background:#fff;color:#000}
 </style>
@@ -458,9 +461,11 @@ body.fxwobble{animation:fwb 1.2s}@keyframes fwb{25%{transform:rotate(-1.5deg)}75
 .dots3{display:inline-block;animation:bl 1.2s infinite}
 </style>
 <section class="screen hide" id="sCall">
+  <button type="button" class="cmin" id="cMin" aria-label="縮小通話">⌄ 縮小</button><button type="button" class="cft hide" id="cFt">改用 FaceTime</button>
   <video id="vRemote" autoplay playsinline class="hide"></video><video id="vLocal" autoplay playsinline muted class="hide"></video>
   <div class="callinfo"><span id="callAv"></span><h2 id="callName"></h2><p id="callState"></p></div>
   <div class="callbtns">
+    <button id="cSpk" class="hide" aria-label="擴音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><small>擴音</small></button>
     <button id="cMute" class="hide" aria-label="靜音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button id="cFlip" class="hide" aria-label="切換鏡頭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3l2-3h8l2 3h3v12H3z"/><path d="M9 12a3 3 0 0 1 5.5-1.6M15 13a3 3 0 0 1-5.5 1.6M14.5 8.5v2h-2M9.5 15.5v-2h2"/></svg></button>
     <button id="cCam" class="hide" aria-label="關閉鏡頭"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M16.5 10.5 22 7v10l-5.5-3.5z"/></svg></button>
@@ -469,6 +474,7 @@ body.fxwobble{animation:fwb 1.2s}@keyframes fwb{25%{transform:rotate(-1.5deg)}75
   </div>
 </section>
 <button class="banner" id="banner" type="button"></button>
+<div class="cpill hide" id="cPill"><video id="pVid" autoplay playsinline muted class="hide"></video><span id="pAv"></span><button type="button" id="pOpen"><b id="pName"></b><em id="pTime"></em></button><button type="button" id="pMute" aria-label="靜音">🎙️</button><button type="button" id="pEnd" class="red" aria-label="掛斷">✕</button></div>
 <div class="ov hide" id="ov"><div class="sheet" id="sheet"></div></div>
 <div class="viewer hide" id="viewer"><div class="navrow"><button class="nb" id="vClose">完成</button><h2 id="vInfo" style="font-size:15px;font-weight:500"></h2><button class="nb" id="vDel" style="color:#ff453a">刪除</button></div><img id="vImg" alt=""><video id="vVid" class="hide" controls playsinline></video><div class="foot"><button class="nb" id="vPrev">‹ 上一張</button><span id="vCount"></span><button class="nb" id="vDraw">✏️ 塗鴉</button><button class="nb" id="vNext">下一張 ›</button></div></div>
 <div class="toast hide" id="toast"></div>
@@ -970,7 +976,7 @@ function noteSheet(n){
 }
 
 /* ---------- me ---------- */
-function renderMe(){ntState();$('#aiState').textContent=aiOn()?'已開啟':'未開啟';$('#moodState').textContent=moodOf(S.uid)||'未設定';$('#meAv').innerHTML=av(S.uid);$('#meName').textContent=S.me?.name||'';$('#pwState').textContent=lockHash?'已開啟':'未設定';$('#fzState').textContent=(FZ[fzGet()]||FZ.m)[0];$('#secState').textContent=SEC.setup&&SEC.ek?'已開啟':'未開啟';$('#fxState').textContent={hour:'1 小時一次',all:'每次都播',off:'關閉'}[fxMode()];$('#phState').textContent=r2On()?'原圖＋影片':'一般';$('#ntState').textContent=pushOK()&&Notification.permission==='granted'&&S.me?.push?.endpoint?'推播已開啟':$('#ntState').textContent}
+function renderMe(){ntState();$('#aiState').textContent=aiOn()?'已開啟':'未開啟';$('#moodState').textContent=moodOf(S.uid)||'未設定';$('#meAv').innerHTML=av(S.uid);$('#meName').textContent=S.me?.name||'';$('#pwState').textContent=lockHash?'已開啟':'未設定';$('#ftState').textContent=S.me?.ft?'已設定':'未設定';$('#fzState').textContent=(FZ[fzGet()]||FZ.m)[0];$('#secState').textContent=SEC.setup&&SEC.ek?'已開啟':'未開啟';$('#fxState').textContent={hour:'1 小時一次',all:'每次都播',off:'關閉'}[fxMode()];$('#phState').textContent=r2On()?'原圖＋影片':'一般';$('#ntState').textContent=pushOK()&&Notification.permission==='granted'&&S.me?.push?.endpoint?'推播已開啟':$('#ntState').textContent}
 document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>{show(b.dataset.go);if(b.dataset.go==='sMe')renderMe()});
 $('#moodCell').onclick=()=>moodSheet();
 $('#aiCell').onclick=()=>aiSheet();
@@ -1169,25 +1175,35 @@ const callSvc=()=>window.RTCPeerConnection&&navigator.mediaDevices?.getUserMedia
 function callUI(state){const c=call;if(!c)return;
   $('#sCall').classList.remove('hide');$('#callAv').innerHTML=av(c.peer||'');$('#callName').textContent=c.peer?uName(c.peer):(curRoom()?.name||'');$('#callState').textContent=state;
   const live=state==='live';$('#cAcc').classList.toggle('hide',c.role!=='callee'||c.answered);$('#cMute').classList.toggle('hide',!c.ls);$('#cCam').classList.toggle('hide',!(c.ls&&c.video));$('#cFlip').classList.toggle('hide',!(c.ls&&c.video));
-  $('#vRemote').classList.toggle('hide',!(c.video&&live));$('#vLocal').classList.toggle('hide',!(c.video&&c.ls));
-  $('.callinfo').style.visibility=c.video&&live?'hidden':'visible';
-  if(live){clearInterval(c.tick);c.tick=setInterval(()=>{if(call)$('#callState').textContent=fmtDur((Date.now()-call.t0)/1000)},500);$('#callState').textContent='0:00'}
+  const rv=c.video&&live&&c.rv;$('#vRemote').classList.toggle('hide',!rv);$('#vLocal').classList.toggle('hide',!(c.video&&c.ls?.getVideoTracks().length));
+  $('.callinfo').style.visibility=rv?'hidden':'visible';$('#cSpk').classList.toggle('hide',!c.ls);$('#cSpk').classList.toggle('on',!!c.spk);$('#cFt').classList.toggle('hide',!ftOf(c.peer));$('#cCam').classList.toggle('hide',!(c.ls&&c.ls.getVideoTracks().length));$('#cFlip').classList.toggle('hide',!(c.ls&&c.ls.getVideoTracks().length));
+  if(c.min)pillUI();
+  if(live&&!c.tick){c.tick=setInterval(()=>{if(call&&call.t0){$('#callState').textContent=fmtDur((Date.now()-call.t0)/1000);if(call.min)$('#pTime').textContent=fmtDur((Date.now()-call.t0)/1000)}},500);$('#callState').textContent='0:00'}
+  if(c.min)$('#sCall').classList.add('hide');
 }
-async function getMedia(video){await iceReady();return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:video?{facingMode:'user',width:{ideal:640},height:{ideal:480}}:false})}
-function wirePC(c){
+async function getMedia(video){await iceReady();try{navigator.audioSession&&(navigator.audioSession.type='play-and-record')}catch{}
+  const A={echoCancellation:true,noiseSuppression:true};
+  if(!video)return navigator.mediaDevices.getUserMedia({audio:A,video:false});
+  try{return await navigator.mediaDevices.getUserMedia({audio:A,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}})}
+  catch(e){const s=await navigator.mediaDevices.getUserMedia({audio:A,video:false});if(call)call.noCam=true;toast('沒有可用的相機，改成只傳聲音，對方的畫面你一樣看得到');return s}}
+function wirePC(c,later){
   const pc=new RTCPeerConnection(ICE);c.pc=pc;
-  c.ls.getTracks().forEach(t=>pc.addTrack(t,c.ls));
-  pc.ontrack=e=>{const v=$('#vRemote');if(v.srcObject!==e.streams[0]){v.srcObject=e.streams[0];v.play?.().catch(()=>{})}};
+  if(!later){c.ls.getTracks().forEach(t=>pc.addTrack(t,c.ls));if(c.video&&!c.ls.getVideoTracks().length)pc.addTransceiver('video',{direction:'recvonly'})}
+  pc.ontrack=e=>{const v=$('#vRemote');let ms=v.srcObject;if(!(ms instanceof MediaStream)){ms=new MediaStream();v.srcObject=ms}
+    if(!ms.getTracks().includes(e.track))ms.addTrack(e.track);
+    if(e.track.kind==='video'){const upd=()=>{c.rv=!e.track.muted;if(call===c)callUI(c.t0?'live':$('#callState').textContent)};e.track.onmute=upd;e.track.onunmute=upd;upd()}
+    v.play?.().catch(()=>{});if(e.track.kind==='audio')setTimeout(()=>applyRoute(c),300)};
   pc.onconnectionstatechange=()=>{const st=pc.connectionState;
     if(st==='connected'&&!c.t0){c.t0=Date.now();callUI('live')}
     if(st==='failed'){toast('連線失敗：可能是網路環境不支援，建議兩邊都連 Wi-Fi 再試一次');endCall(true)}};
   $('#vLocal').srcObject=c.ls;
   return pc;
 }
+function addLocal(c){const pc=c.pc;for(const t of c.ls.getTracks()){const tr=pc.getTransceivers().find(x=>x.receiver.track?.kind===t.kind&&!x.sender.track&&!x.stopped);if(tr){tr.sender.replaceTrack(t);tr.direction=tr.direction==='recvonly'?'sendrecv':tr.direction==='inactive'?'sendonly':tr.direction;try{tr.sender.setStreams?.(c.ls)}catch{}}else pc.addTrack(t,c.ls)}}
 async function startCall(video){
   if(call||!S.room)return;if(!callSvc())return toast('這台裝置不支援通話');
   const room=S.room,others=Object.keys(S.users).filter(u=>u!==S.uid);
-  call={room,video,role:'caller',unsub:[],peer:others.length===1?others[0]:null};callUI('正在撥號…');
+  call={room,video,role:'caller',unsub:[],peer:others.length===1?others[0]:null,spk:!!video};callUI('正在撥號…');
   try{call.ls=await getMedia(video)}catch{toast('請允許 App 使用麥克風'+(video?'和相機':''));call.unsub=[];endCall(false,true);return}
   if(!call)return;const c=call,ref=F.doc(F.collection(fs,'rooms',room,'calls'));c.id=ref.id;c.ref=ref;
   const pc=wirePC(c);
@@ -1204,7 +1220,7 @@ async function startCall(video){
   c.ring=setTimeout(()=>{if(call===c&&!c.t0){toast('對方沒有接聽');endCall(true)}},45000);
 }
 function incoming(room,id,d){
-  call={room,id,ref:F.doc(fs,'rooms',room,'calls',id),video:!!d.video,role:'callee',peer:d.from,offer:d.offer,unsub:[]};
+  call={room,id,ref:F.doc(fs,'rooms',room,'calls',id),video:!!d.video,role:'callee',peer:d.from,offer:d.offer,unsub:[],spk:!!d.video};
   callUI((d.video?'視訊':'語音')+'來電…');navigator.vibrate?.([300,200,300,200,300]);
   const c=call;
   c.unsub.push(F.onSnapshot(c.ref,s=>{const x=s.data?.();if(call!==c)return;if(!x||x.status==='ended'||x.status==='missed'){if(!c.t0)toast('對方已掛斷');endCall(false,true)}},()=>{}));
@@ -1213,9 +1229,9 @@ function incoming(room,id,d){
 async function acceptCall(){
   const c=call;if(!c||c.role!=='callee'||c.answered)return;c.answered=true;callUI('連線中…');
   try{c.ls=await getMedia(c.video)}catch{toast('請允許 App 使用麥克風'+(c.video?'和相機':''));declineCall();return}
-  const pc=wirePC(c);
+  const pc=wirePC(c,true);
   pc.onicecandidate=e=>{if(e.candidate)F.addDoc(F.collection(fs,'rooms',c.room,'calls',c.id,'b'),e.candidate.toJSON()).catch(()=>{})};
-  try{await pc.setRemoteDescription(c.offer);const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
+  try{await pc.setRemoteDescription(c.offer);addLocal(c);const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
     await F.updateDoc(c.ref,{answer:{type:ans.type,sdp:ans.sdp},status:'active'})}catch(e){fail(e);endCall(true);return}
   c.unsub.push(F.onSnapshot(F.collection(fs,'rooms',c.room,'calls',c.id,'a'),s=>s.docChanges().forEach(ch=>{if(ch.type==='added')pc.addIceCandidate(ch.doc.data()).catch(()=>{})}),()=>{}));
   callUI('連線中…');
@@ -1225,7 +1241,8 @@ async function endCall(tellOther,remote){
   const c=call;if(!c)return;call=null;
   clearTimeout(c.ring);clearInterval(c.tick);c.unsub.forEach(u=>{try{u()}catch{}});
   try{c.pc?.close()}catch{}c.ls?.getTracks().forEach(t=>t.stop());
-  $('#vRemote').srcObject=null;$('#vLocal').srcObject=null;$('#sCall').classList.add('hide');
+  $('#vRemote').srcObject=null;$('#vLocal').srcObject=null;$('#pVid').srcObject=null;$('#sCall').classList.add('hide');$('#cPill').classList.add('hide');
+  try{navigator.audioSession&&(navigator.audioSession.type='auto')}catch{}
   if(c.role==='callee'&&!c.answered)S.declined.add(c.id);
   if(c.ref&&tellOther&&!remote)await F.updateDoc(c.ref,{status:c.t0?'ended':'missed'}).catch(()=>{});
   if(c.ref&&c.role==='caller'){
@@ -1238,6 +1255,35 @@ async function endCall(tellOther,remote){
 $('#callA').onclick=()=>startCall(false);
 $('#callV').onclick=()=>startCall(true);
 $('#cAcc').onclick=acceptCall;
+/* 擴音／聽筒切換（iPhone 要 iOS 18 以上才支援切換） */
+async function applyRoute(c){if(!c||call!==c)return false;const v=$('#vRemote');
+  try{if(!v.setSinkId||!navigator.mediaDevices?.enumerateDevices)return false;const outs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audiooutput');if(!outs.length)return false;
+    const spk=outs.find(d=>/speaker|揚聲器|擴音|喇叭/i.test(d.label)),rcv=outs.find(d=>d!==spk&&/receiver|earpiece|聽筒|iphone/i.test(d.label))||outs.find(d=>d!==spk&&d.deviceId==='default')||outs.find(d=>d!==spk);
+    const tg=c.spk?spk:rcv;if(!tg)return false;
+    const ms=v.srcObject;if(ms instanceof MediaStream&&ms.getAudioTracks().length===1&&!c.pad){try{const ac=new (window.AudioContext||window.webkitAudioContext)(),g=ac.createGain();g.gain.value=0;const o=ac.createOscillator();o.connect(g);const d=ac.createMediaStreamDestination();g.connect(d);o.start();c.pad={ac,o};ms.addTrack(d.stream.getAudioTracks()[0])}catch{}}
+    await v.setSinkId(tg.deviceId);return true}catch(e){console.warn(e);return false}}
+$('#cSpk').onclick=async()=>{const c=call;if(!c)return;c.spk=!c.spk;$('#cSpk').classList.toggle('on',c.spk);const ok=await applyRoute(c);toast(ok?(c.spk?'🔊 擴音':'📱 聽筒'):'這支手機不支援切換聲音輸出，請把 iOS 更新到最新版（或接上耳機）')};
+/* 縮小通話：一邊通話一邊用 App */
+function pillUI(){const c=call;if(!c)return;$('#cPill').classList.remove('hide');$('#pName').textContent=c.peer?uName(c.peer):'通話中';$('#pAv').innerHTML=av(c.peer||'');
+  const rv=c.video&&c.rv&&c.t0;$('#pVid').classList.toggle('hide',!rv);$('#pAv').classList.toggle('hide',!!rv);if(rv&&$('#pVid').srcObject!==$('#vRemote').srcObject){$('#pVid').srcObject=$('#vRemote').srcObject;$('#pVid').play?.().catch(()=>{})}
+  $('#pTime').textContent=c.t0?fmtDur((Date.now()-c.t0)/1000):'連線中…';$('#pMute').classList.toggle('off',c.ls?.getAudioTracks()[0]?.enabled===false)}
+$('#cMin').onclick=()=>{if(!call)return;call.min=true;$('#sCall').classList.add('hide');pillUI()};
+$('#pOpen').onclick=()=>{if(!call)return;call.min=false;$('#cPill').classList.add('hide');$('#sCall').classList.remove('hide');callUI(call.t0?'live':$('#callState').textContent)};
+$('#pAv').onclick=$('#pVid').onclick=()=>$('#pOpen').click();
+$('#pMute').onclick=()=>{$('#cMute').click();pillUI()};
+$('#pEnd').onclick=()=>$('#cEnd').click();
+/* 回到 App 時，把聲音和畫面接回來 */
+document.addEventListener('visibilitychange',()=>{const c=call;if(!c||document.hidden)return;
+  try{navigator.audioSession&&(navigator.audioSession.type='play-and-record')}catch{}
+  $('#vRemote').play?.().catch(()=>{});if(c.min)$('#pVid').play?.().catch(()=>{});
+  c.ls?.getTracks().forEach(t=>{if(t.readyState==='ended'&&t.kind==='audio'){navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(s=>{const nt=s.getAudioTracks()[0],snd=c.pc?.getSenders().find(x=>x.track?.kind==='audio'||x.track===t);snd?.replaceTrack(nt);c.ls.removeTrack(t);c.ls.addTrack(nt)}).catch(()=>{})}});
+  setTimeout(()=>applyRoute(c),400);if(c.pc&&['disconnected','failed'].includes(c.pc.iceConnectionState)){try{c.pc.restartIce?.()}catch{}}});
+/* FaceTime：需要在背景長時間通話時用 */
+const ftOf=uid=>uid?String(S.users[uid]?.ft||'').trim():'';
+function openFt(uid,video){const f=ftOf(uid);if(!f)return toast('另一半還沒設定 FaceTime 帳號（我的 → FaceTime 帳號）');location.href=(video?'facetime://':'facetime-audio://')+encodeURIComponent(f)}
+$('#cFt').onclick=()=>{const c=call;if(!c)return;const p=c.peer,v=c.video;endCall(true);setTimeout(()=>openFt(p,v),300)};
+function ftSheet(){openSheet({title:'FaceTime 帳號',right:'儲存',body:`<p style="margin:0">填你的 FaceTime 電話號碼或 Apple ID Email。另一半通話時可以按「改用 FaceTime」直接打給你。</p><p style="color:var(--mute);font-size:13px;margin:0">FaceTime 是 iPhone 內建通話，切到其他 App 也不會斷，也能用聽筒。</p><input id="ftIn" maxlength="80" placeholder="例如 0912345678 或 name@icloud.com" value="${esc(S.me?.ft||'')}">`,
+  onRight:async()=>{try{await saveMe({ft:$('#ftIn').value.trim()});toast('已儲存')}catch(e){fail(e);return false}}})}
 $('#cEnd').onclick=()=>{if(call?.role==='callee'&&!call.answered)declineCall();else endCall(true)};
 $('#cMute').onclick=()=>{const t=call?.ls?.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;$('#cMute').classList.toggle('off',!t.enabled);toast(t.enabled?'已取消靜音':'已靜音')};
 $('#cFlip').onclick=flipCam;
@@ -1449,11 +1495,11 @@ bgIn.onchange=async()=>{const f=bgIn.files[0];bgIn.value='';if(!f||!S.room)retur
   try{const src=await bgFrom(f),old=curRoom()?.bgPid;const ref=await F.addDoc(F.collection(fs,'rooms',S.room,'photos'),{uid:S.uid,ts:Date.now(),src,bg:true});bgCache[ref.id]=src;
     await F.updateDoc(F.doc(fs,'rooms',S.room),{bgPid:ref.id});if(old)F.deleteDoc(F.doc(fs,'rooms',S.room,'photos',old)).catch(()=>{});toast('聊天背景已更新')}catch(e){e?.code?fail(e):toast('這張照片無法讀取')}};
 $('#roomMore').onclick=()=>{const r=curRoom();if(!r)return;
-  openSheet({title:'聊天室設定',left:'關閉',body:`<button class="del" style="color:var(--ink)" id="rmName" type="button">✏️ 聊天室名稱</button><button class="del" style="color:var(--ink)" id="rmBg" type="button">🖼️ 更換聊天背景</button>${r.bgPid?'<button class="del" id="rmBgOff" type="button">恢復預設背景</button>':''}<button class="del" style="color:var(--ink)" id="rmMiss" type="button">💗 傳送「想你」</button><button class="del" style="color:var(--ink)" id="rmCalls" type="button">📞 通話紀錄</button><button class="del" style="color:var(--ink)" id="rmExp" type="button">💾 匯出聊天紀錄（備份）</button>${aiOn()?'<button class="del" style="color:var(--ink)" id="rmSum" type="button">🤖 AI 整理最近 50 則對話</button>':''}`});
+  openSheet({title:'聊天室設定',left:'關閉',body:`<button class="del" style="color:var(--ink)" id="rmName" type="button">✏️ 聊天室名稱</button><button class="del" style="color:var(--ink)" id="rmBg" type="button">🖼️ 更換聊天背景</button>${r.bgPid?'<button class="del" id="rmBgOff" type="button">恢復預設背景</button>':''}<button class="del" style="color:var(--ink)" id="rmMiss" type="button">💗 傳送「想你」</button><button class="del" style="color:var(--ink)" id="rmCalls" type="button">📞 通話紀錄</button>${ftOf(partnerId())?'<button class="del" style="color:var(--ink)" id="rmFt" type="button">📱 用 FaceTime 打給另一半</button>':''}<button class="del" style="color:var(--ink)" id="rmExp" type="button">💾 匯出聊天紀錄（備份）</button>${aiOn()?'<button class="del" style="color:var(--ink)" id="rmSum" type="button">🤖 AI 整理最近 50 則對話</button>':''}`});
   $('#rmName').onclick=()=>{closeSheet();setTimeout(()=>roomSheet(r),330)};
   $('#rmBg').onclick=()=>{closeSheet();bgIn.click()};
   $('#rmMiss').onclick=()=>{closeSheet();sendMiss()};
-  $('#rmCalls').onclick=()=>{closeSheet();setTimeout(callLog,330)};$('#rmExp').onclick=()=>{closeSheet();setTimeout(exportSheet,330)};
+  $('#rmCalls').onclick=()=>{closeSheet();setTimeout(callLog,330)};$('#rmFt')?.addEventListener('click',()=>{closeSheet();openFt(partnerId(),false)});$('#rmExp').onclick=()=>{closeSheet();setTimeout(exportSheet,330)};
   $('#rmSum')?.addEventListener('click',()=>{closeSheet();setTimeout(()=>summarize(50,'最近 50 則對話'),330)});
   $('#rmBgOff')?.addEventListener('click',async()=>{closeSheet();try{const old=r.bgPid;await F.updateDoc(F.doc(fs,'rooms',S.room),{bgPid:null});if(old)F.deleteDoc(F.doc(fs,'rooms',S.room,'photos',old)).catch(()=>{});toast('已恢復預設背景')}catch(e){fail(e)}});
 };
@@ -2086,8 +2132,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案，也<b>不能傳影片</b>。免費空間 1GB，大約可以存 1,500 張。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.08d';
+const APP_VER='2026.12.08e';
 const CHANGES=[
+  ['2026.12.08e',['📞 通話新增「擴音／聽筒」切換：語音通話預設用聽筒，視訊預設擴音（需要 iOS 18 以上）','⌄ 通話可以「縮小」，一邊通話一邊用 App，右上角小視窗點一下就回到通話','🎥 沒有相機也能接視訊：只傳聲音，對方的畫面照樣看得到','🔁 切回 App 時自動把通話聲音接回來','📱 新增「改用 FaceTime」：需要切到其他 App 長時間通話時使用（我的 → FaceTime 帳號）']],
   ['2026.12.08d',['🔐 資料加密＋登入保護：設定「小窩鑰匙」後，訊息、記事、照片、語音都加密；沒有鑰匙的手機讀不到（我的 → 資料加密）','⌨️ 對方正在輸入…、傳送中狀態、網址可以點並自動產生預覽卡','⏰ 預約訊息到時間會推播、🔤 字體大小、🎙️ 語音 1.5／2 倍速並自動播下一則、🆕 新版本提示','📆 共同行事曆＋推播提醒、☑️ 多選轉傳／收回、🌙 勿擾時段、通知可隱藏內容','🧭 即時位置分享、🖌️ 照片塗鴉、🕘 最近使用的貼圖、📞 通話紀錄、🔄 視訊切換鏡頭、💾 匯出聊天紀錄']],
   ['2026.12.08c',['🔔 推播通知：App 關掉也收得到（我的 → 訊息通知 → 開啟推播）','📞 4G 通話更穩、📷 照片原圖＋可以傳影片（需要在 Cloudflare 多做設定）','🔎 搜尋全部聊天紀錄，聊天室最上面可以「載入更早的訊息」','➕ 輸入框變簡潔：照片、想你、位置、預約、問 AI 都收進「＋」','💡 第一次使用的小提示、看得懂的錯誤訊息、特效 1 小時只播一次（可在「我的」調整）','💬 每日一問、📅 回憶（一年前的今天）、🕰️ 我們的時光軸、⭐ 自製貼圖（照片或 AI 畫）','🤖 語音轉文字、未讀摘要、問 AI 找聊天紀錄、語氣提醒、自動記到記事本、可選「只翻譯我點的」']],
   ['2026.12.08b',['新增「功能使用說明」與「更新紀錄」','早安圖改成每天一張，可以「用 ChatGPT 畫」再上傳','解鎖改成點一下畫面就用 Face ID，3 分鐘內回來免解鎖']],
@@ -2107,7 +2154,7 @@ const HELP=[
   ['➕','更多功能（輸入框左邊的 ＋）',`<ul><li><b>📷 照片／影片：</b>一次最多 10 個（傳影片要先開啟照片儲存空間）。</li><li><b>📸 拍照：</b>直接開相機拍了就傳。</li><li><b>💗 傳送想你、📍 我的位置</b></li><li><b>⏰ 預約訊息：</b>寫好訊息、選時間，時間到才會出現在對方的聊天室；長按可以取消預約。</li><li><b>🤖 問小窩 AI、🔎 搜尋對話、💬 每日一問、📆 行事曆</b></li><li><b>🧭 即時位置：</b>選 15 分鐘～1 小時，對方可以在地圖上看到你在哪裡（App 開著時才會更新位置）。</li><li><b>🖌️ 塗鴉照片：</b>選一張照片，畫畫、加字再傳。相簿裡的照片也可以按「✏️ 塗鴉」。</li><li><b>⏰ 預約訊息</b>到時間會推播給對方（需要開啟預約推播，見「行事曆」說明）。</li></ul>`],
   ['👆','訊息操作',`<ul><li><b>回覆：</b>把訊息<b>往左滑</b>。</li><li><b>長按訊息：</b>表情回應、回覆、複製、編輯（自己的）、設為公告、加入記事本、記到記事本（AI 整理）、📆 加到行事曆、翻譯、AI 建議回覆、☑️ 多選、收回（自己的）。</li><li><b>☑️ 多選：</b>長按 →「多選」，再點其他訊息，下方可以一次<b>轉傳</b>（到其他聊天室或 LINE 等 App）、加入記事本、收回自己的訊息。</li><li><b>公告：</b>設為公告的訊息會固定在聊天室最上面。</li></ul>`],
   ['🔎','搜尋',`<ul><li>聊天室右上的放大鏡，或「＋ → 搜尋對話」。</li><li>會搜尋<b>全部的聊天紀錄</b>，比較早的訊息點了會顯示前後的對話。</li><li>想不起關鍵字時，按最上面的「🤖 問 AI」，用一句話問，例如「上次說要去哪家餐廳？」</li></ul>`],
-  ['📞','語音／視訊通話',`<ul><li>聊天室右上的電話（語音）或攝影機（視訊）圖示。兩個人都要打開 App，對方會看到來電畫面。</li><li><b>通話中：</b>可以靜音、關鏡頭、🔄 切換前後鏡頭。</li><li><b>通話紀錄：</b>聊天室右上 ⋯ →「📞 通話紀錄」，也可以從這裡回撥。</li><li><b>4G 接不通？</b>到 Cloudflare 開啟 TURN 轉接（免費）：<ol><li>Cloudflare 左邊選單找「Realtime」（或 Calls）→「TURN Server」→ 建立，名稱填 love-call。</li><li>畫面會顯示 <b>Turn Token ID</b> 和 <b>API Token</b>（API Token 只顯示一次，先複製起來）。</li><li>到 Workers & Pages → love-ai → 設定 → 變數和密碼 → 新增，類型選「密碼」：名稱 <b>TURN_KEY_ID</b> 貼 Token ID；再新增一個 <b>TURN_KEY_TOKEN</b> 貼 API Token → 部署。</li><li>打開 love-ai 網址加上 <b>?diag=1</b>，看到「✅ TURN 連線憑證」就完成了。</li></ol></li></ul>`],
+  ['📞','語音／視訊通話',`<ul><li>聊天室右上的電話（語音）或攝影機（視訊）圖示。兩個人都要打開 App，對方會看到來電畫面。</li><li><b>通話中：</b>可以 🔊 擴音／聽筒切換、靜音、關鏡頭、🔄 切換前後鏡頭。語音通話預設用聽筒，視訊預設擴音。擴音切換需要 iOS 18 以上。</li><li><b>⌄ 縮小：</b>左上角「縮小」可以一邊通話一邊用 App（傳訊息、看照片），右上角的小視窗點一下就回到通話畫面。</li><li><b>沒有相機：</b>一樣可以接視訊，只會傳聲音，你還是看得到對方的畫面。</li><li><b>⚠️ 切到其他 App：</b>iPhone 對網頁 App 的限制是，離開愛情小窩後通話的麥克風和聲音會被系統暫停，回到愛情小窩才會恢復。要一邊用其他 App 一邊長時間通話，請用「改用 FaceTime」（兩個人都要先到「我的 → FaceTime 帳號」填好電話或 Apple ID）。</li><li><b>通話紀錄：</b>聊天室右上 ⋯ →「📞 通話紀錄」，也可以從這裡回撥。</li><li><b>4G 接不通？</b>到 Cloudflare 開啟 TURN 轉接（免費）：<ol><li>Cloudflare 左邊選單找「Realtime」（或 Calls）→「TURN Server」→ 建立，名稱填 love-call。</li><li>畫面會顯示 <b>Turn Token ID</b> 和 <b>API Token</b>（API Token 只顯示一次，先複製起來）。</li><li>到 Workers & Pages → love-ai → 設定 → 變數和密碼 → 新增，類型選「密碼」：名稱 <b>TURN_KEY_ID</b> 貼 Token ID；再新增一個 <b>TURN_KEY_TOKEN</b> 貼 API Token → 部署。</li><li>打開 love-ai 網址加上 <b>?diag=1</b>，看到「✅ TURN 連線憑證」就完成了。</li></ol></li></ul>`],
   ['🖼️','照片與影片',`<ul><li>一般模式：照片會壓縮後存在資料庫（免費 1GB，約 1,500 張），不能傳影片。</li><li><b>開啟照片儲存空間（Cloudflare R2）</b>後：照片保留原圖、可以傳影片、免費 10GB。<b>開啟 R2 時 Cloudflare 會要求綁定信用卡，10GB 以內不收費。</b><ol><li>Cloudflare 左邊選單「R2 物件儲存」→ 依畫面開啟。</li><li>按「建立值區」，名稱填 love-photos → 建立。</li><li>Workers & Pages → love-ai → 設定 → 繫結 → 新增 →「R2 值區」，變數名稱填 <b>PHOTOS</b>，選 love-photos → 部署。</li><li>打開 love-ai 網址加 <b>?diag=1</b>，看到「照片 R2：有」就完成了。</li></ol></li><li>狀態可以在「我的 → 照片儲存空間」查看。</li></ul>`],
   ['⚙️','聊天室設定（右上 ⋯）',`<ul><li>修改聊天室名稱、更換聊天背景（也可以恢復預設）、傳送「想你」、📞 通話紀錄。</li><li><b>💾 匯出聊天紀錄：</b>把全部對話（可含照片）存成一個網頁檔，存到「檔案」或 iCloud 當備份。</li><li>🤖 AI 整理最近 50 則對話。</li></ul>`],
   ['📒','記事本與相簿',`<ul><li>聊天室上方可以切換「聊天／記事本／相簿」。</li><li><b>記事本：</b>按「＋ 新增」，或長按訊息「加入記事本」。</li><li><b>自動記事：</b>訊息裡有時間、日期、「記得」這類字時，下面會出現「📒 記到記事本」，點一下 AI 會整理成一筆記事。</li><li><b>相簿：</b>聊天裡的照片、影片會自動收進來，也可以按「＋ 上傳」。</li></ul>`],
@@ -2139,6 +2186,7 @@ $('#phCell').onclick=()=>photoSheet();
 $('#fxCell').onclick=()=>fxSheet();
 $('#secCell').onclick=()=>secSheet();
 $('#fzCell').onclick=()=>fzSheet();
+$('#ftCell').onclick=()=>ftSheet();
 function enterApp(){
   if(started)return;started=true;show('sRooms');whatsNew();setTimeout(checkVersion,8000);beat(true);
   loadDq();loadTl();loadCstk();loadEv();
