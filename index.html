@@ -296,7 +296,8 @@ div.bub.voice{display:block}.vrow{display:flex;align-items:center;gap:8px}.sttb{
 .missb .mrd{display:block;font-size:11px;opacity:.85;margin-top:2px;font-weight:500}
 .bds{display:grid;gap:8px}.bd{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px;opacity:.75}.bd.got{opacity:1;outline:2px solid rgba(255,79,139,.35)}.bd i{font-style:normal;font-size:30px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--fill);filter:grayscale(1)}.bd.got i{filter:none}.bd>div{display:grid;gap:2px;flex:1;min-width:0}.bd b{font-size:15px}.bd small{color:var(--mute);font-size:12.5px}.bd em{font-style:normal;font-size:12px;color:var(--brand)}.bd .bar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin-top:3px}.bd .bar span{display:block;height:100%;background:var(--brand);border-radius:3px}
 .game{position:absolute;left:6px;right:6px;top:4px;z-index:6;display:flex;flex-direction:column;align-items:center;background:radial-gradient(circle at 50% 30%,#ffeaf3,#ffc9de 70%,#ffb0cd);border-radius:20px;padding:6px 10px 8px;box-shadow:0 10px 30px rgba(122,31,69,.3);max-width:440px;margin:0 auto}
-#pChat>.game{position:absolute}
+#pChat>.game{position:absolute;z-index:7}
+#pChat.gameOn>.treeMini,#pChat.gameOn>.treePop{display:none}
 .gtop{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}.gtop b{font-size:14px;color:#7a1f45}.gtop span{display:flex;gap:6px}.gtop button{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.75);font-size:13px;color:#7a1f45}
 .gwrap{position:relative;margin:2px 0 4px;filter:drop-shadow(0 8px 16px rgba(122,31,69,.3))}.gwrap canvas{display:block;touch-action:manipulation}
 .bingo{position:absolute;left:50%;top:50%;font:900 58px/1 "Arial Rounded MT Bold","Hiragino Maru Gothic ProN","PingFang TC",sans-serif;letter-spacing:2px;white-space:nowrap;background:linear-gradient(180deg,#fffbd0 0%,#ffe14d 40%,#ffb300 70%,#ff8a00 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#ffd23f;-webkit-text-stroke:2.5px #9a4d00;filter:drop-shadow(0 4px 0 #7a3b00) drop-shadow(0 0 14px rgba(255,210,60,.9));pointer-events:none;transform:translate(-50%,-50%) rotate(-8deg) scale(0);animation:bng 2.2s ease-in-out forwards}
@@ -380,7 +381,7 @@ body.ledOn .ov{z-index:31}
 .tcQuick{display:flex;flex-wrap:wrap;gap:6px}.tcQuick button{background:var(--fill);border-radius:999px;padding:6px 12px;font-size:13px}
 .tcLetter{position:relative}.tcCap{font-size:64px;text-align:center}.tcLetter.anim .tcCap{animation:tcShake .9s ease-in-out}.tcPaper{background:#fffdf5;color:#4a3a2a;border-radius:14px;padding:16px;line-height:1.8;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.08);background-image:repeating-linear-gradient(transparent 0 28px,#f1e6cf 28px 29px)}.tcPaper small{color:#a08060}.tcPaper p{margin:6px 0 0}.tcLetter.anim .tcPaper{animation:tcUp .8s .6s both cubic-bezier(.2,1.2,.4,1)}
 @keyframes tcShake{20%,60%{transform:rotate(-12deg)}40%,80%{transform:rotate(12deg)}}@keyframes tcUp{from{transform:translateY(30px) scale(.9);opacity:0}}
-.treeMini{top:8px;right:10px;width:52px;height:52px;border-radius:16px;background:linear-gradient(180deg,#bfe6ff,#e8f7d8);box-shadow:0 4px 12px rgba(0,0,0,.15);display:grid;place-items:center;padding:0}.treeMini canvas{width:44px;height:44px}.treeMini i{position:absolute;right:-4px;top:-6px;font-style:normal;font-size:16px;display:none;animation:tmB 1.4s ease-in-out infinite}.treeMini.need i{display:block}@keyframes tmB{50%{transform:translateY(-4px)}}
+.treeMini{top:8px;right:10px;touch-action:none;cursor:grab;width:52px;height:52px;border-radius:16px;background:linear-gradient(180deg,#bfe6ff,#e8f7d8);box-shadow:0 4px 12px rgba(0,0,0,.15);display:grid;place-items:center;padding:0}.treeMini canvas{width:44px;height:44px}.treeMini i{position:absolute;right:-4px;top:-6px;font-style:normal;font-size:16px;display:none;animation:tmB 1.4s ease-in-out infinite}.treeMini.need i{display:block}.treeMini.drag{transform:scale(1.12);box-shadow:0 10px 24px rgba(0,0,0,.25)}@keyframes tmB{50%{transform:translateY(-4px)}}
 .treePop{top:66px;right:10px;width:min(340px,calc(100% - 20px));border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:gpop .4s cubic-bezier(.2,1.4,.4,1)}.treePop canvas{display:block;width:100%;height:210px}.tpBar{display:flex;align-items:center;gap:6px;padding:8px 10px}.tpBar>div{flex:1;display:flex;flex-direction:column;font-size:12px;color:#555}.tpBar b{font-size:13.5px;color:#2e6b2e}.tpBar button{font-size:13px;padding:6px 10px;border-radius:999px;background:#e8f5e9;color:#2e7d32;font-weight:700}.tpBar #tpX{background:transparent;color:#999}
 .treeV{position:fixed;inset:0;z-index:28;display:flex;flex-direction:column;background:#bfe6ff;padding-top:var(--sat)}.treeV canvas{flex:1;width:100%;min-height:0;display:block;touch-action:manipulation}
 .tvTop{position:absolute;top:calc(var(--sat) + 8px);left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;z-index:2}.tvTop b{background:rgba(255,255,255,.85);border-radius:999px;padding:7px 14px;font-size:15px;color:#2e6b2e}.tvTop button{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.85);font-size:15px}
@@ -805,6 +806,7 @@ function openRoom(id){
   S.subs.forEach(u=>u());S.subs=[];(S.subH||[]).forEach(u=>u());S.subH=[];S.room=id;S.msgs=[];S.photos=[];S.notes=[];S.voices=new Map();S.mode=null;S.readInit=false;S.fxPrimed=false;$('#chatBg').style.backgroundImage='';$('#pChat').classList.remove('hasbg');setTimeout(applyBg,0);$('#replybar').classList.add('hide');$('#sbar').classList.add('hide');$('#sres').classList.add('hide');
   setPane('chat');renderChat();renderNotes();renderAlbum();
   const r=$('#sRoom');r.classList.remove('hide');requestAnimationFrame(()=>requestAnimationFrame(()=>r.classList.add('in')));
+  setTimeout(()=>{try{treePlace();treeMini()}catch{}},380);
   S.unreadOpen=unreadOf(id);setTimeout(sumChip,50);
   const base=['rooms',id];S.lim=400;subHistory(id);setTimeout(showTips,900);
   S.subs.push(F.onSnapshot(F.query(F.collection(fs,...base,'voices'),F.orderBy('ts','desc'),F.limit(150)),s=>{S.voices=new Map(s.docs.map(d=>[d.id,d.data()]))},()=>{}));
@@ -2229,11 +2231,11 @@ function whStart(){if(!S.room)return;const d=whData(),g={id:'g'+Date.now().toStr
 function whShow(g){WG.lay=null;WG.gid=g.id;WG.room=S.room;WG.items=whIcons(g.items.map(x=>[String(x.t||''),String(x.e||'')]));WG.itemsKey=JSON.stringify(g.items);WG.title=g.title;
   WG.open=true;WG.state='idle';WG.hit=-1;WG.dart=null;WG.w=0;WG.shotN=g.shot?.n||0;WG.spinAt=g.sp||0;
   $('#gRes').innerHTML='';$('#gBingo').classList.add('hide');$('#gGo').textContent='開始轉動';$('#gGo').disabled=false;$('#gTitle').textContent=`🎯 ${whQ(g.title)}`;
-  $('#game').classList.remove('hide');whSize();whPad();kaiLoad();
+  $('#game').classList.remove('hide');$('#pChat').classList.add('gameOn');whSize();whPad();kaiLoad();
   if(g.shot&&!g.shot.bull&&g.st==='done'){WG.rot=Math.random()*Math.PI*2;whStick(g.shot,true);if(g.shot.ms)WG.dart=null;WG.state='done';whResult(g.shot,true)}
   else if(g.st==='spin'&&Date.now()-(g.sp||0)<120000){whSpinLocal()}
   whDraw();cancelAnimationFrame(WG.raf);WG.last=performance.now();WG.raf=requestAnimationFrame(whLoop)}
-function whClose(){WG.open=false;cancelAnimationFrame(WG.raf);$('#game').classList.add('hide');msgsEl.style.paddingTop=''}
+function whClose(){WG.open=false;cancelAnimationFrame(WG.raf);$('#game').classList.add('hide');$('#pChat').classList.remove('gameOn');treePlace();msgsEl.style.paddingTop=''}
 function whPad(){requestAnimationFrame(()=>{if(!WG.open)return;msgsEl.style.paddingTop=($('#game').offsetHeight+14)+'px';toBottom()})}
 /* 收到另一半的動作（聊天室資料更新時呼叫） */
 function whSync(){if(WG.open&&WG.room!==S.room)whClose();const g=curGame();if(!g)return;const fresh=Date.now()-(g.ts||0)<30*60e3;
@@ -2779,10 +2781,20 @@ function treeSet(){openSheet({title:'愛情樹設定',right:'儲存',body:`<inpu
 /* ---- 聊天室裡的小樹 ---- */
 function treeMini(){const b=$('#treeMini');if(!b)return;const cv=b.querySelector('canvas'),n=treeN(),dpr=Math.min(2,devicePixelRatio||1);cv.width=44*dpr;cv.height=44*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,44,44);
   c.drawImage(treeImg(n,44,44,season(),treeThirsty()),0,0,44,44);b.classList.toggle('need',!treeToday()[S.uid])}
-function tpOpen(){LT.pop=true;const p=$('#treePop');p.classList.remove('hide');tpInfo();wxBoth();LT.spawnAt=0;treeLoop();clearTimeout(LT.popT);LT.popT=setTimeout(tpClose,9000)}
+function tpOpen(){LT.pop=true;const p=$('#treePop');p.classList.remove('hide');requestAnimationFrame(tpPos);tpInfo();wxBoth();LT.spawnAt=0;treeLoop();clearTimeout(LT.popT);LT.popT=setTimeout(tpClose,9000)}
 function tpClose(){LT.pop=false;$('#treePop')?.classList.add('hide')}
 function tpInfo(){const n=treeN(),[st,se]=treeStage(n),td=treeToday();$('#tpTxt').innerHTML=`<b>${se} ${esc(treeName())}・Lv.${treeLv(n)} ${st}</b><span>${td[S.uid]?'今天已澆水 ✅':'今天還沒澆水'}・${Object.keys(td).length>=2?'兩個人都澆了 🌈':'一起澆了 '+n+' 次'}</span>`}
-$('#treeMini').onclick=async()=>{acUnlock();tpOpen();if(!treeToday()[S.uid]){try{await treeWater();tpInfo()}catch(e){fail(e)}}};
+/* 小樹可以拖到任何位置，位置會記住 */
+function treePlace(){const b=$('#treeMini'),pc=$('#pChat');if(!b||!pc)return;let p=null;try{p=JSON.parse(localStorage.getItem('tree-pos')||'null')}catch{}
+  const W=pc.clientWidth,H=pc.clientHeight;if(!W)return;const x=p?Math.max(4,Math.min(W-56,p.x*W)):W-62,y=p?Math.max(4,Math.min(H-120,p.y*H)):8;b.style.left=x+'px';b.style.top=y+'px';b.style.right='auto'}
+{const b=$('#treeMini');let d=null;b.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,l:b.offsetLeft,t:b.offsetTop,m:false,id:e.pointerId};try{b.setPointerCapture(e.pointerId)}catch{}});
+  b.addEventListener('pointermove',e=>{if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.m&&Math.hypot(dx,dy)<7)return;d.m=true;const pc=$('#pChat'),W=pc.clientWidth,H=pc.clientHeight;b.style.left=Math.max(4,Math.min(W-56,d.l+dx))+'px';b.style.top=Math.max(4,Math.min(H-120,d.t+dy))+'px';b.style.right='auto';b.classList.add('drag');if(LT.pop)tpPos()});
+  const up=()=>{if(!d)return;if(d.m){const pc=$('#pChat');try{localStorage.setItem('tree-pos',JSON.stringify({x:b.offsetLeft/pc.clientWidth,y:b.offsetTop/pc.clientHeight}))}catch{}b.dataset.dragged='1';setTimeout(()=>{delete b.dataset.dragged},50)}b.classList.remove('drag');d=null};
+  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)}
+addEventListener('resize',treePlace);
+function tpPos(){const b=$('#treeMini'),p=$('#treePop'),pc=$('#pChat');if(!b||!p||!pc)return;const W=pc.clientWidth,H=pc.clientHeight,pw=Math.min(340,W-20),ph=p.offsetHeight||270;
+  let top=b.offsetTop+b.offsetHeight+8;if(top+ph>H-70)top=Math.max(8,b.offsetTop-ph-8);const left=Math.max(10,Math.min(W-pw-10,b.offsetLeft+28-pw/2));p.style.top=top+'px';p.style.left=left+'px';p.style.right='auto'}
+$('#treeMini').onclick=async()=>{if($('#treeMini').dataset.dragged)return;acUnlock();tpOpen();tpPos();if(!treeToday()[S.uid]){try{await treeWater();tpInfo()}catch(e){fail(e)}}};
 $('#tpOpenFull').onclick=()=>{tpClose();treeOpen()};$('#tpX').onclick=tpClose;
 
 /* ---------- 💰 記帳本（記帳／入帳、固定支出提醒、Excel、AI 月總結） ---------- */
@@ -3357,8 +3369,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.09j';
+const APP_VER='2026.12.09k';
 const CHANGES=[
+  ['2026.12.09k',['🌳 聊天室裡的小愛情樹可以拖到任何位置，位置會記住','🎯 玩轉轉樂時小樹會先收起來，不會再擋住右上角的 ✕']],
   ['2026.12.09j',['🌾 愛情樹的草地會跟著四季變色：春天淺綠、夏天深綠、秋天金黃麥色、冬天白色雪地','💗 每澆滿 7 次長大的那一天，草地會變成粉紅色，還會冒出小愛心']],
   ['2026.12.09i',['💗 愛情樹換成愛心造型：粉紅色的愛心樹冠，越澆越大、越茂密，四季會換不同的粉紅色調']],
   ['2026.12.09h',['🌳 新遊戲「愛情樹」：每個人每天澆一次水，每澆 7 次就長大一次，沒有盡頭；聊天室右上角的小樹點一下就能快速澆水','🌤️ 雙城天空：左邊是老公所在城市、右邊是老婆的，依照真實天氣變化（下雨、大霧、寒冷、炎熱、颱風），早上 6 點出太陽、晚上 6 點出月亮','🦋 樹旁會不定時出現 50 種動物、昆蟲和鳥，點一下收進圖鑑；還有四季變化和節日裝飾','🎮「今天」頁新增遊戲館，轉轉樂也搬進去了'],[['🌳 去看愛情樹','tree']]],
@@ -3408,7 +3421,7 @@ const HELP=[
   ['⚙️','聊天室設定（右上 ⋯）',`<ul><li>修改聊天室名稱、更換聊天背景（也可以恢復預設）、傳送「想你」、📞 通話紀錄。</li><li><b>💾 匯出聊天紀錄：</b>把全部對話（可含照片）存成一個網頁檔，存到「檔案」或 iCloud 當備份。</li><li>🤖 AI 整理最近 50 則對話。</li></ul>`],
   ['📒','記事本與相簿',`<ul><li>聊天室上方可以切換「聊天／記事本／相簿」。</li><li><b>記事本：</b>按「＋ 新增」，或長按訊息「加入記事本」。</li><li><b>自動記事：</b>訊息裡有時間、日期、「記得」這類字時，下面會出現「📒 記到記事本」，點一下 AI 會整理成一筆記事。</li><li><b>相簿：</b>聊天裡的照片、影片會自動收進來，也可以按「＋ 上傳」。</li></ul>`],
   ['💞','情侶功能',`<ul><li><b>在一起天數＋紀念日倒數：</b>聊天列表上方的粉紅卡片 →「📅 紀念日」。</li><li><b>🕰️ 時光軸：</b>卡片上的「時光軸」，自動列出在一起第一天、週年、每 1000 天和紀念日；按右上「＋ 新增」可以記下回憶（可加照片）。</li><li><b>想你：</b>卡片上的「💗 想你」或「＋ → 傳送想你」。</li><li><b>心情：</b>卡片上的「心情」選今天的心情，對方看得到。</li><li><b>💬 每日一問：</b>每天一個問題，<b>自己回答之後</b>才看得到對方的答案。</li><li><b>📅 回憶：</b>如果一年前、半年前或一個月前的今天有照片，首頁會出現回憶卡片，可以一鍵傳給對方。</li></ul>`],
-  ['🌳','愛情樹（遊戲館）',`<ul><li>「今天」頁的「🎮 遊戲館」→「🌳 愛情樹」；聊天室右上角也有一棵小樹，點一下就能快速澆水，還會跳出小畫面看樹。</li><li>每個人每天可以澆一次水，兩個人都澆了會出現彩虹 🌈。每澆 7 次會播放長大動畫，聊天室也會收到「愛情樹長大了」。</li><li>愛情樹是一棵粉紅色的愛心樹，樹冠會越澆越大、越茂密。樹沒有盡頭，只會越來越茁壯：會開花、結果，之後出現鳥巢、鞦韆、小燈泡、樹屋。忘記澆水不會枯萎，只會有點口渴。</li><li>天空左邊是老公所在的城市、右邊是老婆的，照真實天氣變化：晴、多雲、陰、下雨、雷雨、大霧、寒冷、炎熱、颱風。早上 6 點出太陽、晚上 6 點出月亮（照真實月相），晚上有星星和螢火蟲。</li><li>📍 城市：打開 App 時會用定位自動判斷你在哪個城市（只存城市名稱），關掉 App 後維持最後的城市；也可以在「📍 我的城市」手動選。兩個人在同一個城市時，天空會合成一片。</li><li>🦋 樹旁會不定時出現 1～5 隻動物，共 50 種，依時間、天氣、季節出現，點一下就收進「📖 動物圖鑑」，稀有的要靠運氣。</li><li>草地跟著四季變色：春天淺綠、夏天深綠、秋天金黃麥色、冬天白色雪地；每澆滿 7 次長大的那一天，草地會變成粉紅色。四季的樹也會變色，紀念日、生日、過年、聖誕節、情人節會有裝飾。右上 ⚙️ 可以幫樹取名字。</li></ul>`],
+  ['🌳','愛情樹（遊戲館）',`<ul><li>「今天」頁的「🎮 遊戲館」→「🌳 愛情樹」；聊天室右上角也有一棵小樹（可以拖到任何位置），點一下就能快速澆水，還會跳出小畫面看樹。</li><li>每個人每天可以澆一次水，兩個人都澆了會出現彩虹 🌈。每澆 7 次會播放長大動畫，聊天室也會收到「愛情樹長大了」。</li><li>愛情樹是一棵粉紅色的愛心樹，樹冠會越澆越大、越茂密。樹沒有盡頭，只會越來越茁壯：會開花、結果，之後出現鳥巢、鞦韆、小燈泡、樹屋。忘記澆水不會枯萎，只會有點口渴。</li><li>天空左邊是老公所在的城市、右邊是老婆的，照真實天氣變化：晴、多雲、陰、下雨、雷雨、大霧、寒冷、炎熱、颱風。早上 6 點出太陽、晚上 6 點出月亮（照真實月相），晚上有星星和螢火蟲。</li><li>📍 城市：打開 App 時會用定位自動判斷你在哪個城市（只存城市名稱），關掉 App 後維持最後的城市；也可以在「📍 我的城市」手動選。兩個人在同一個城市時，天空會合成一片。</li><li>🦋 樹旁會不定時出現 1～5 隻動物，共 50 種，依時間、天氣、季節出現，點一下就收進「📖 動物圖鑑」，稀有的要靠運氣。</li><li>草地跟著四季變色：春天淺綠、夏天深綠、秋天金黃麥色、冬天白色雪地；每澆滿 7 次長大的那一天，草地會變成粉紅色。四季的樹也會變色，紀念日、生日、過年、聖誕節、情人節會有裝飾。右上 ⚙️ 可以幫樹取名字。</li></ul>`],
   ['📰','AI 週報',`<ul><li>每週日晚上 8 點以後第一次打開 App，「小窩記者」會用好笑的口吻幫你們回顧這一週（週一到週日）：聊天、照片、語音、想你、通話、轉轉樂、打卡、記帳。</li><li>週報會出現在「今天」頁，也會存到記事本，另一半會收到通知。</li><li>打開週報可以按「重新產生」。</li></ul>`],
   ['⏳','時光膠囊',`<ul><li>「今天」頁的時光膠囊卡片，或輸入框左邊的「＋」→「⏳ 時光膠囊」。</li><li>寫下標題和內容，選打開日期（1 個月後、半年後、一年後、下次紀念日，或自己選），按「封存」。</li><li>時間到之前誰都打不開（包括自己），只看得到是誰寫的、哪天打開；還沒打開前寫的人可以刪除。</li><li>那天早上 9 點兩個人都會收到通知，「今天」頁的卡片也會發光。打開時會有拆禮物的動畫，也可以傳到聊天室一起看。</li><li>內容會用小窩鑰匙加密。</li></ul>`],
   ['☀️','今天（第一頁）',`<ul><li>打開 App 第一頁就是「今天」：在一起天數、今日打卡、另一半的心情、每日一問、回憶、行程、記帳摘要和常用捷徑。</li><li>✅ 打卡：每天按一下「打卡」，兩個人都打卡才算一天，🔥 連續天數會一起累積。漏掉的日子按「補打卡」隨時都能補，補完連續天數會接起來。</li><li>👉 敲一敲：點另一半的頭像，她的手機會震動、收到通知，畫面上會有手指咚咚敲的動畫。</li><li>😊 心情：右邊「我的心情」可以選 8 種心情，也可以按「＋自訂」新增（AI 會幫忙配圖案），自訂的兩個人都能用。</li><li>📅 回憶只會顯示照片：一年前、兩年前、半年前、一個月前或一週前的今天拍的照片。</li></ul>`],
