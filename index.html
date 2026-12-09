@@ -113,12 +113,22 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .emptyst svg{width:120px;height:120px}
 .emptyst .btn{margin-top:14px}
 </style>
+<section class="screen hide" id="sToday">
+  <div class="scroll" id="todayScroll">
+    <div class="tdHead"><small id="tdDate"></small><h1 class="big" id="tdHi">今天</h1></div>
+    <div class="cpcard" id="coupleCard"></div>
+    <div class="homex" id="tdCi"></div>
+    <div class="homex" id="tdMood"></div>
+    <div class="hstrip" id="hstrip"><div class="morning hcard" id="morning"></div><div class="homex hcard" id="evCard"></div><div class="homex hcard" id="dqCard"></div><div class="homex hcard" id="memCard"></div><div class="homex hcard" id="bdCard"></div></div>
+    <div class="homex" id="tdLed"></div>
+    <div class="tdQuick"><button type="button" data-td="chat"><span>💬</span>聊天</button><button type="button" data-td="miss"><span>💗</span>想你</button><button type="button" data-td="wheel"><span>🎯</span>轉轉樂</button><button type="button" data-td="led"><span>💰</span>記帳本</button><button type="button" data-td="cal"><span>📆</span>行事曆</button><button type="button" data-td="tl"><span>🕰️</span>時光軸</button></div>
+    <div class="pad"></div>
+  </div>
+</section>
 <section class="screen hide" id="sRooms">
   <div class="scroll" id="roomsScroll">
     <div class="nav" style="border-bottom:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none"><div class="navrow"><span style="flex:1"></span><button class="nb" id="newRoom" aria-label="新增聊天室"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button></div></div>
     <h1 class="big">聊天 <svg width="26" height="26" viewBox="0 0 24 24" style="vertical-align:-2px" fill="#ff4f8b"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.3 4.5 6 4.5c2.2 0 3.6 1.3 4.3 2.5h3.4C14.4 5.8 15.8 4.5 18 4.5c3.7 0 5.6 3.9 4 7.2C19.5 16.4 12 21 12 21z"/></svg></h1>
-    <div class="cpcard" id="coupleCard"></div>
-    <div class="hstrip" id="hstrip"><div class="morning hcard" id="morning"></div><div class="homex hcard" id="evCard"></div><div class="homex hcard" id="dqCard"></div><div class="homex hcard" id="memCard"></div><div class="homex hcard" id="bdCard"></div></div>
     <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="搜尋" type="search"></label>
     <div id="roomList" style="background:var(--card)"></div>
     <div class="pad"></div>
@@ -180,7 +190,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
 </section>
 
 <nav class="tabbar hide" id="tabbar">
-  <button data-go="sRooms" class="on" style="position:relative"><span class="hb tabhb hide" id="tabBadge"><svg viewBox="0 0 24 22"><path d="M12 21.3S.6 14.4.6 7.1A5.9 5.9 0 0 1 12 4.5a5.9 5.9 0 0 1 11.4 2.6c0 7.3-11.4 14.2-11.4 14.2z"/></svg><i></i></span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.6 1.4 4.9 3.6 6.5L5 21.5l4-2.1c.9.2 1.9.3 3 .3 5.5 0 10-3.8 10-8.5S17.5 3 12 3z"/></svg>聊天</button>
+  <button data-go="sToday"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.3 4.5 6 4.5c2.2 0 3.6 1.3 4.3 2.5h3.4C14.4 5.8 15.8 4.5 18 4.5c3.7 0 5.6 3.9 4 7.2C19.5 16.4 12 21 12 21z"/></svg>今天</button>
+  <button data-go="sRooms" style="position:relative"><span class="hb tabhb hide" id="tabBadge"><svg viewBox="0 0 24 22"><path d="M12 21.3S.6 14.4.6 7.1A5.9 5.9 0 0 1 12 4.5a5.9 5.9 0 0 1 11.4 2.6c0 7.3-11.4 14.2-11.4 14.2z"/></svg><i></i></span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.6 1.4 4.9 3.6 6.5L5 21.5l4-2.1c.9.2 1.9.3 3 .3 5.5 0 10-3.8 10-8.5S17.5 3 12 3z"/></svg>聊天</button>
   <button data-go="sMe"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.5"/><path d="M3 21c0-4.4 4-7.5 9-7.5s9 3.1 9 7.5z"/></svg>我的</button>
 </nav>
 
@@ -191,7 +202,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .seg button.on{background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.12)}
 #sRoom{background:var(--chat)}
 .msgs{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23ff4f8b' fill-opacity='.09'%3E%3Cpath d='M30 44s-12-7.4-16-15c-2.6-5.3.5-11.5 6.4-11.5 3.5 0 5.8 2.1 6.9 4h5.4c1.1-1.9 3.4-4 6.9-4 5.9 0 9 6.2 6.4 11.5C42 36.6 30 44 30 44z'/%3E%3Cpath d='M90 104s-8-4.9-10.7-10c-1.7-3.5.3-7.7 4.3-7.7 2.3 0 3.9 1.4 4.6 2.7h3.6c.7-1.3 2.3-2.7 4.6-2.7 4 0 6 4.2 4.3 7.7C98 99.1 90 104 90 104z'/%3E%3C/g%3E%3C/svg%3E");background-attachment:local}
-#sRooms,#sMe,#sOnboard{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23ff4f8b' fill-opacity='.09'%3E%3Cpath d='M30 44s-12-7.4-16-15c-2.6-5.3.5-11.5 6.4-11.5 3.5 0 5.8 2.1 6.9 4h5.4c1.1-1.9 3.4-4 6.9-4 5.9 0 9 6.2 6.4 11.5C42 36.6 30 44 30 44z'/%3E%3Cpath d='M90 104s-8-4.9-10.7-10c-1.7-3.5.3-7.7 4.3-7.7 2.3 0 3.9 1.4 4.6 2.7h3.6c.7-1.3 2.3-2.7 4.6-2.7 4 0 6 4.2 4.3 7.7C98 99.1 90 104 90 104z'/%3E%3C/g%3E%3C/svg%3E")}
+#sToday,#sRooms,#sMe,#sOnboard{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23ff4f8b' fill-opacity='.09'%3E%3Cpath d='M30 44s-12-7.4-16-15c-2.6-5.3.5-11.5 6.4-11.5 3.5 0 5.8 2.1 6.9 4h5.4c1.1-1.9 3.4-4 6.9-4 5.9 0 9 6.2 6.4 11.5C42 36.6 30 44 30 44z'/%3E%3Cpath d='M90 104s-8-4.9-10.7-10c-1.7-3.5.3-7.7 4.3-7.7 2.3 0 3.9 1.4 4.6 2.7h3.6c.7-1.3 2.3-2.7 4.6-2.7 4 0 6 4.2 4.3 7.7C98 99.1 90 104 90 104z'/%3E%3C/g%3E%3C/svg%3E")}
 .pane{flex:1;display:flex;flex-direction:column;overflow:hidden}
 .msgs{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:2px;-webkit-overflow-scrolling:touch}
 .day{align-self:center;font-size:12px;color:var(--mute);font-weight:600;margin:14px 0 6px}
@@ -272,7 +283,7 @@ div.bub.voice{display:block}.vrow{display:flex;align-items:center;gap:8px}.sttb{
 .screen:not(#sCall),#ov .sheet,.tabbar{zoom:var(--zm,1)}
 .deskph{display:none}
 @media (min-width:900px){
-  #sRooms,#sMe,#sOnboard,.tabbar{right:auto;width:380px;border-right:.5px solid var(--sep)}
+  #sToday,#sRooms,#sMe,#sOnboard,.tabbar{right:auto;width:380px;border-right:.5px solid var(--sep)}
   #sRoom{left:380px;transform:none!important;box-shadow:none;transition:none}
   .deskph{display:flex;position:fixed;left:380px;right:0;top:0;bottom:0;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:var(--mute);font-size:15px;background:var(--chat,#fff0f5);z-index:1}
   .deskph b{font-size:44px}
@@ -341,6 +352,23 @@ body.ledOn .ov{z-index:31}
 .lgChips{display:flex;flex-wrap:wrap;gap:6px}.lgChip{display:inline-flex;align-items:center;gap:4px;background:var(--fill);border-radius:999px;padding:4px 6px 4px 10px;font-size:13.5px}.lgChip button{width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.08);font-size:11px}
 .lgAiTxt{background:linear-gradient(180deg,#fff7d1,#ffe9a3);border-radius:16px;padding:12px;color:#4a3000;line-height:1.7}.lgAiTxt svg{width:44px;height:44px}.lgAiTxt p{margin:4px 0 0;font-size:15.5px}
 .ledBan{position:fixed;z-index:35;left:10px;right:10px;top:calc(var(--sat) + 8px);display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#fff3b0,#ffd84d);border:2px solid #f5a800;border-radius:18px;padding:8px 10px;box-shadow:0 8px 24px rgba(160,100,0,.35);color:#4a2a00;animation:gpop .5s cubic-bezier(.2,1.6,.4,1);max-width:520px;margin:0 auto}.ledBan svg{width:44px;height:44px;flex:none}.ledBan div{flex:1;display:flex;flex-direction:column;font-size:13px}.ledBan b{font-size:15px;color:#b8300f}.ledBan button{background:#d7263d;color:#fff;border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px;flex:none}.ledBan i{font-style:normal;padding:4px;color:#8a5a00}
+.tdHead{padding:calc(var(--sat) + 14px) 20px 6px}.tdHead small{color:var(--brand);font-weight:700;font-size:13.5px}.tdHead .big{margin:2px 0 0;padding:0}
+#sToday .hstrip{display:grid;grid-template-columns:1fr;overflow:visible;padding:0 16px 0;gap:12px;margin-bottom:12px}#sToday .hcard{flex:none;width:auto}#sToday .hcard:empty{display:none}#sToday .hstrip .homex{margin:0}
+.tdCard{background:var(--card);border-radius:20px;padding:14px;box-shadow:0 4px 16px rgba(255,79,139,.1);display:block;width:100%;text-align:left}
+.ciTop{display:flex;justify-content:space-between;align-items:center}.ciTop b{font-size:16px}.ciStreak{font-size:13px;font-weight:700;color:#ff6b00;background:#fff1e0;border-radius:999px;padding:3px 10px}
+.ciRow{display:flex;align-items:center;gap:10px;margin:10px 0}.ciMid{flex:1;text-align:center;font-size:14px;color:var(--mute)}.ciFace{position:relative}.ciFace .av{width:46px;height:46px;filter:grayscale(.7);opacity:.6}.ciFace.on .av{filter:none;opacity:1}.ciFace i{position:absolute;right:-4px;bottom:-4px;font-style:normal;font-size:15px}
+.ciBtns{display:grid;gap:6px}.ciBtns .btn.ghost{background:var(--fill);color:var(--mute)}.ciLate{font-size:13.5px;color:var(--brand);font-weight:600;padding:4px}
+.ciList{display:grid;gap:6px}.ciList button{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:12px;padding:11px 14px;font-size:15px}.ciList button b{color:var(--brand);font-size:14px}.ciList button.done{opacity:.55}
+.tdCard.mood{display:flex;gap:8px;padding:10px}.mdP{flex:1;display:flex;align-items:center;gap:10px;text-align:left;padding:4px}.mdP .av{width:46px;height:46px}.mdP span{display:flex;flex-direction:column}.mdP small{font-size:12px;color:var(--mute)}.mdP b{font-size:16px}.mdP em{font-style:normal;font-size:12px;color:var(--brand)}
+.mdMe{flex:none;background:var(--fill);border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:86px}.mdMe small{font-size:11.5px;color:var(--mute)}.mdMe b{font-size:14px}
+.tdCard.led{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#fff7d1,#ffe08a);color:#4a3000}.tdCard.led svg{width:46px;height:46px;flex:none}.tdCard.led span{display:flex;flex-direction:column}.tdCard.led small{font-size:12px;color:#9a6a10}.tdCard.led b{font-size:17px}.tdCard.led em{font-style:normal;font-size:12.5px;color:#b8300f}
+.tdQuick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 16px 12px}.tdQuick button{background:var(--card);border-radius:16px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--ink)}.tdQuick span{font-size:26px}
+.mgh{margin:6px 0 8px;font-size:13px;color:var(--mute);font-weight:700}.mgh:first-child{margin-top:0}
+.moods button.cm{position:relative}.moods button.cm i{position:absolute;top:-4px;right:-4px;width:18px;height:18px;border-radius:50%;background:var(--mute);color:#fff;font-style:normal;font-size:10px;display:grid;place-items:center}.moods .madd{border:1.5px dashed var(--line);background:transparent}.moods .madd span{color:var(--brand)}.mnew{display:grid;gap:8px}
+.moods{grid-template-columns:repeat(4,1fr)}
+.poke{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}.poke span{font-size:110px;animation:pokeA 1.5s ease-in-out}.poke b{font-size:30px;color:var(--brand);font-weight:900;-webkit-text-stroke:1px #fff;animation:pokeB 1.5s ease-in-out forwards}.poke.mine span{transform:scaleX(-1)}
+@keyframes pokeA{0%{transform:translateX(-60vw) rotate(0)}30%{transform:translateX(0)}38%{transform:translateX(26px)}46%{transform:translateX(0)}54%{transform:translateX(26px)}62%{transform:translateX(0)}100%{transform:translateX(0);opacity:0}}
+@keyframes pokeB{0%,30%{opacity:0;transform:scale(.4)}40%{opacity:1;transform:scale(1.2)}80%{opacity:1;transform:scale(1)}100%{opacity:0}}
 .older{display:block;margin:6px auto 10px;background:var(--card);color:var(--brand);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600}
 .ctxm{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;background:var(--card);max-width:85%}.ctxm.me{align-self:flex-end;background:var(--fill)}.ctxm.on{outline:2px solid var(--brand)}.ctxm small{color:var(--mute);font-size:12px}
 .bub.pic video{display:block;max-width:240px;max-height:320px;border-radius:16px;background:#000}
@@ -714,7 +742,7 @@ function friendly(e){const m=String(e?.message||e||''),c=e?.code||'';
   if(/尚未連接|尚未加入|尚未設定/.test(m))return m.replace(/（.*?）/,'')+'，可以到「我的」設定';
   return m&&m.length<40&&/[一-鿿]/.test(m)?m:'發生了一點問題，請再試一次';}
 const fail=e=>{console.error(e);toast(friendly(e))};
-function show(id){['sSetup','sLoad','sKey','sOnboard','sRooms','sMe'].forEach(s=>$('#'+s).classList.toggle('hide',s!==id));$('#tabbar').classList.toggle('hide',!['sRooms','sMe'].includes(id));document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.go===id))}
+function show(id){['sSetup','sLoad','sKey','sOnboard','sToday','sRooms','sMe'].forEach(s=>$('#'+s).classList.toggle('hide',s!==id));$('#tabbar').classList.toggle('hide',!['sToday','sRooms','sMe'].includes(id));if(id==='sToday')setTimeout(renderToday,0);document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.go===id))}
 
 /* ---------- sheets ---------- */
 let sheetSave=null;
@@ -1015,8 +1043,12 @@ $('#micB').addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ＋選單：位置、預約訊息 */
 const MORE=[['cam','📸','拍照'],['pic','📷','照片／影片'],['miss','💗','傳送想你'],['loc','📍','我的位置'],['sch','⏰','預約訊息'],['cal','📆','行事曆'],['wheel','🎯','轉轉樂'],['led','💰','記帳本'],['q','💬','每日一問'],['find','🔎','搜尋對話'],['ai','🤖','問小窩 AI'],['live','🧭','即時位置'],['draw','🖌️','塗鴉照片']];
-$('#moreBtn').onclick=()=>{txt.blur();openSheet({title:'更多功能',left:'關閉',body:`<div class="mgrid">${MORE.map(([k,i,l])=>`<button type="button" data-mo="${k}"><span>${i}</span>${l}</button>`).join('')}</div>`});
-  $('#sheet .body').onclick=e=>{const b=e.target.closest('[data-mo]');if(!b)return;const k=b.dataset.mo;closeSheet();
+const MORE_G=[['傳送',['cam','pic','miss','loc','draw','sch']],['生活',['cal','led','live']],['好玩',['wheel','q']],['AI 與工具',['ai','find']]];
+function moCnt(){try{return JSON.parse(localStorage.getItem('mo-cnt')||'{}')}catch{return {}}}
+$('#moreBtn').onclick=()=>{txt.blur();const cnt=moCnt(),M=Object.fromEntries(MORE.map(x=>[x[0],x])),btn=k=>{const [,i,l]=M[k]||[];return M[k]?`<button type="button" data-mo="${k}"><span>${i}</span>${l}</button>`:''};
+  const top=Object.entries(cnt).filter(([k,v])=>M[k]&&v>0).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);
+  openSheet({title:'更多功能',left:'關閉',body:(top.length?`<h4 class="mgh">⭐ 最常用</h4><div class="mgrid">${top.map(btn).join('')}</div>`:'')+MORE_G.map(([g,ks])=>`<h4 class="mgh">${g}</h4><div class="mgrid">${ks.map(btn).join('')}</div>`).join('')});
+  $('#sheet .body').onclick=e=>{const b=e.target.closest('[data-mo]');if(!b)return;const k=b.dataset.mo;closeSheet();try{const c=moCnt();c[k]=(c[k]||0)+1;localStorage.setItem('mo-cnt',JSON.stringify(c))}catch{}
     if(k==='pic'){$('#picBtn').click()}
     else if(k==='cam'){const i=document.createElement('input');i.type='file';i.accept='image/*';i.capture='environment';i.className='hide';document.body.appendChild(i);i.onchange=()=>{upload(i.files,true);setTimeout(()=>i.remove(),1000)};i.click()}
     else if(k==='miss')sendMiss();
@@ -1480,8 +1512,8 @@ window.addEventListener('pagehide',()=>{if(call)endCall(true)});
 
 /* ---------- 情侶功能：在一起天數、紀念日、心情、想你、特效、聊天背景 ---------- */
 const COUPLE_ID='__couple';S.couple={};
-const MOODS=[['😊','開心'],['🥰','甜蜜'],['🥺','想你'],['😴','好累'],['🤒','不舒服'],['😢','難過'],['😤','生氣'],['🍜','好餓'],['💪','努力中'],['🎉','超興奮']];
-const moodOf=id=>{const m=uObj(id)?.mood;return m&&MOODS.some(x=>x[0]===m.e)&&Date.now()-(m.ts||0)<48*3600e3?m.e:''};
+const MOODS=[['😊','開心'],['🥰','甜蜜'],['🥺','想你'],['😴','好累'],['🤒','不舒服'],['😢','難過'],['😤','生氣'],['🍜','好餓']];
+const moodOf=id=>{const m=uObj(id)?.mood;return m&&m.e&&Date.now()-(m.ts||0)<48*3600e3?String(m.e):''};
 const partnerId=()=>{const myName=(S.me?.name||'').trim(),ids=Object.keys(S.users).filter(u=>u!==S.uid&&S.users[u].name&&S.users[u].name.trim()!==myName);ids.sort((a,b)=>(S.users[b].seen||S.users[b].ts||0)-(S.users[a].seen||S.users[a].ts||0));return ids[0]||null};
 const dayStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
 const parseDate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]).getTime():NaN};
@@ -1515,10 +1547,18 @@ function daysSheet(){
   $('#cpList').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;try{await saveCouple({events:(S.couple.events||[]).filter(x=>x.id!==b.dataset.del)});closeSheet();setTimeout(daysSheet,330)}catch(er){fail(er)}};
 }
 function moodSheet(){
-  const cur=moodOf(S.uid);
-  openSheet({title:'今天的心情',left:'關閉',body:`<div class="moods">${MOODS.map(([e,l])=>`<button type="button" data-mood="${e}" class="${cur===e?'on':''}"><span>${e}</span>${l}</button>`).join('')}</div><button class="del" id="moodClr" type="button" style="color:var(--mute)">清除心情</button>`});
-  $('.moods').onclick=async e=>{const b=e.target.closest('[data-mood]');if(!b)return;try{await saveMe({mood:{e:b.dataset.mood,ts:Date.now()}});closeSheet();renderCouple();toast('心情已更新 '+b.dataset.mood)}catch(er){fail(er)}};
-  $('#moodClr').onclick=async()=>{try{await saveMe({mood:null});closeSheet();renderCouple()}catch(er){fail(er)}};
+  const cur=moodOf(S.uid),custom=Array.isArray(S.couple.moods)?S.couple.moods:[];
+  openSheet({title:'今天的心情',left:'關閉',body:`<div class="moods">${MOODS.map(([e,l])=>`<button type="button" data-mood="${e}" data-ml="${esc(l)}" class="${cur===e?'on':''}"><span>${e}</span>${esc(l)}</button>`).join('')}${custom.map(([e,l],i)=>`<button type="button" data-mood="${esc(e)}" data-ml="${esc(l)}" class="cm${cur===e?' on':''}"><span>${esc(e)}</span>${esc(l)}<i data-mdel="${i}" aria-label="刪除">✕</i></button>`).join('')}<button type="button" class="madd" id="moodAdd"><span>＋</span>自訂</button></div>
+    <div class="mnew hide" id="moodNew"><div class="wrow"><input class="we" id="mnE" maxlength="4" placeholder="✨" aria-label="圖案"><input class="wt" id="mnT" maxlength="6" placeholder="心情名稱，例如：追劇中"></div><button class="btn" type="button" id="mnGo">新增這個心情</button><p style="margin:0;color:var(--mute);font-size:12.5px">${aiUrl()?'打完名稱，AI 會自動配一個圖案，也可以自己改。':'圖案可以自己選。'}自訂的心情兩個人都能用。</p></div>
+    <button class="del" id="moodClr" type="button" style="color:var(--mute)">清除心情</button>`});
+  $('.moods').onclick=async e=>{const d=e.target.closest('[data-mdel]');if(d){e.stopPropagation();const n=custom.filter((_,i)=>i!==+d.dataset.mdel);try{await saveCouple({moods:n});moodSheet()}catch(er){fail(er)}return}
+    if(e.target.closest('#moodAdd')){$('#moodNew').classList.remove('hide');$('#mnT').focus();return}
+    const b=e.target.closest('[data-mood]');if(!b)return;try{await saveMe({mood:{e:b.dataset.mood,t:b.dataset.ml,ts:Date.now()}});closeSheet();renderCouple();renderToday();toast('心情已更新 '+b.dataset.mood);const r=S.rooms[0]?.id;if(r)pushOthers(r,`現在的心情：${b.dataset.mood} ${b.dataset.ml}`)}catch(er){fail(er)}};
+  $('#mnT').addEventListener('blur',async()=>{const n=$('#mnT').value.trim(),we=$('#mnE');if(!n||we.value||!aiUrl())return;we.value='⏳';const m=await aiEmoji([n]);if(we.value==='⏳')we.value=m[n]||''});
+  $('#mnGo').onclick=async()=>{const l=$('#mnT').value.trim();let e=$('#mnE').value.trim().replace('⏳','');if(!l)return toast('請輸入心情名稱');
+    if(!e&&aiUrl()){const m=await aiEmoji([l]);e=m[l]||''}if(!e)return toast('請選一個圖案');if(moodList().some(x=>x[1]===l))return toast('已經有這個心情了');
+    try{await saveCouple({moods:[...custom,[e,l]]});toast('已新增心情 '+e);moodSheet()}catch(er){fail(er)}};
+  $('#moodClr').onclick=async()=>{try{await saveMe({mood:null});closeSheet();renderCouple();renderToday()}catch(er){fail(er)}};
 }
 function missReadTs(){const r=curRoom();let o=0;for(const [k,v] of Object.entries(r?.reads||{}))if(k!==S.uid&&typeof v==='number'&&v>o)o=v;return o}
 function missToday(){const d0=dayStart(Date.now());let n=0;try{const o=JSON.parse(localStorage.getItem('miss-cnt')||'{}');const k=String(d0);o[k]=(o[k]||0)+1;for(const x of Object.keys(o))if(+x<d0)delete o[x];localStorage.setItem('miss-cnt',JSON.stringify(o));n=o[k]}catch{n=1}return n}
@@ -2362,6 +2402,55 @@ function whEdit(){const d=S.wheel&&S.wheel.items.length>=2?S.wheel:WH_DEF;
   $('#wReset').onclick=()=>{$('#wTitle').value=WH_DEF.title;$('#wList').innerHTML=WH_DEF.items.map(([t,e])=>row(t,e)).join('')};
   $('#wList').addEventListener('click',e=>{const b=e.target.closest('.wdel');if(!b)return;if($('#wList').children.length<=2)return toast('至少要 2 個選項');b.parentElement.remove()})}
 
+/* ---------- ☀️ 今天（App 第一頁）：打卡、心情、敲一敲、記帳、捷徑 ---------- */
+const CI_ID='__ci';S.ci={};let ciUnsub=null;
+const ciKey=t=>{const d=new Date(t);return `d${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}`};
+const ciWho=k=>Object.keys(S.ci[k]||{});
+const ciBoth=k=>ciWho(k).length>=2;
+function ciStreak(){let t=dayStart(Date.now()),n=0;if(!ciBoth(ciKey(t)))t-=864e5;while(ciBoth(ciKey(t))){n++;t-=864e5}return n}
+function ciFirst(){const ks=Object.keys(S.ci).filter(k=>/^d\d{8}$/.test(k)).sort();if(!ks.length)return null;const k=ks[0];return new Date(+k.slice(1,5),+k.slice(5,7)-1,+k.slice(7,9)).getTime()}
+function ciMissed(){const f=ciFirst();if(!f)return [];const out=[],today=dayStart(Date.now());for(let t=today-864e5;t>=Math.max(f,today-365*864e5);t-=864e5){if(!(S.ci[ciKey(t)]||{})[S.uid])out.push(t)}return out}
+function loadCi(){if(ciUnsub)return;ciUnsub=F.onSnapshot(F.doc(fs,'users',CI_ID),d=>{const v=d.exists()?d.data():{};S.ci=v.d||{};renderToday()},()=>{})}
+async function ciMark(t,late){const k=ciKey(t),v={[S.uid]:Date.now()};S.ci={...S.ci,[k]:{...(S.ci[k]||{}),...v}};renderToday();
+  try{await F.updateDoc(F.doc(fs,'users',CI_ID),{[`d.${k}.${S.uid}`]:Date.now()})}catch{await F.setDoc(F.doc(fs,'users',CI_ID),{d:{[k]:v}},{merge:true})}
+  if(!late){const r=S.rooms[0]?.id,both=ciBoth(k);if(r)pushOthers(r,both?`打卡了！你們已經連續 ${ciStreak()} 天一起打卡 🔥`:'今天打卡了，換你囉 ✅')}}
+function ciSheet(){const miss=ciMissed();
+  openSheet({title:'補打卡',left:'關閉',body:miss.length?`<p style="margin:0;color:var(--mute);font-size:14px">沒打到卡的日子隨時都可以補，補完連續天數會接起來。</p><div class="ciList">${miss.slice(0,60).map(t=>{const d=new Date(t);return `<button type="button" data-ci="${t}"><span>${d.getMonth()+1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）</span><b>補打卡 ✅</b></button>`}).join('')}</div>${miss.length>60?`<p style="margin:0;color:var(--mute);font-size:13px">還有 ${miss.length-60} 天，補完上面的會再往前顯示。</p>`:''}`:'<p style="margin:0">沒有需要補打卡的日子，太棒了 🎉</p>'});
+  document.querySelectorAll('#sheet [data-ci]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await ciMark(+b.dataset.ci,true);b.innerHTML='<span>已補上</span><b>✅</b>';b.classList.add('done')}catch(e){fail(e);b.disabled=false}})}
+/* 心情：固定 8 種＋自訂 */
+const moodList=()=>[...MOODS,...(Array.isArray(S.couple.moods)?S.couple.moods.filter(x=>Array.isArray(x)&&x[0]):[])];
+const moodLabel=id=>{const m=uObj(id)?.mood;if(!m||Date.now()-(m.ts||0)>=48*3600e3)return '';return m.t||(moodList().find(x=>x[0]===m.e)||[])[1]||''};
+/* 敲一敲 */
+let knockAt=0;
+async function knock(){const p=partnerId();if(!p)return toast('另一半還沒加入喔');if(Date.now()-knockAt<4000)return toast('慢慢敲，別太用力 😆');knockAt=Date.now();
+  try{await saveMe({knock:{ts:Date.now(),to:p}});const r=S.rooms[0]?.id;if(r)pushOthers(r,'👉 敲了你一下',true);pokeFx(true);toast(`已經敲了${uName(p)}一下 👉`)}catch(e){fail(e)}}
+function knockCheck(){let seen=0;try{seen=+localStorage.getItem('knock-seen')||0}catch{}let hit=null;
+  for(const [id,u] of Object.entries(S.users)){const k=u.knock;if(id!==S.uid&&k&&k.to===S.uid&&k.ts>seen&&Date.now()-k.ts<120000&&(!hit||k.ts>hit.ts))hit={...k,id}}
+  if(!hit)return;try{localStorage.setItem('knock-seen',String(hit.ts))}catch{}pokeFx(false);toast(`${uName(hit.id)}敲了你一下 👉`);try{navigator.vibrate?.([60,80,60,80,120])}catch{}}
+function pokeFx(mine){const el=document.createElement('div');el.className='poke'+(mine?' mine':'');el.innerHTML='<span>👉</span><b>咚咚！</b>';document.body.appendChild(el);setTimeout(()=>el.remove(),1600)}
+function renderToday(){const sc=$('#sToday');if(!sc)return;const now=new Date(),h=now.getHours();
+  $('#tdDate').textContent=`${now.getMonth()+1}月${now.getDate()}日 星期${'日一二三四五六'[now.getDay()]}`;
+  $('#tdHi').textContent=`${h<5?'夜深了':h<11?'早安':h<14?'午安':h<18?'下午好':'晚安'}${S.me?.name?'，'+S.me.name:''}`;
+  /* 打卡 */const k=ciKey(Date.now()),who=S.ci[k]||{},p=partnerId(),mine=!!who[S.uid],theirs=p?!!who[p]:false,st=ciStreak(),miss=ciMissed().length;
+  const face=(id,on)=>`<span class="ciFace${on?' on':''}">${id?av(id):'<span class="av" style="background:var(--fill)"></span>'}<i>${on?'✅':'⏳'}</i></span>`;
+  $('#tdCi').innerHTML=`<div class="tdCard ci"><div class="ciTop"><b>✅ 今日打卡</b><span class="ciStreak">${st?`🔥 連續 ${st} 天`:'還沒開始連續'}</span></div>
+    <div class="ciRow">${face(S.uid,mine)}<div class="ciMid">${mine&&theirs?'兩個人都打卡了 💕':mine?`等${p?esc(uName(p)):'另一半'}打卡…`:theirs?`${esc(uName(p))}已經打卡了，換你！`:'今天還沒有人打卡'}</div>${face(p,theirs)}</div>
+    <div class="ciBtns">${mine?'<button type="button" class="btn ghost" disabled>今天已打卡 ✅</button>':'<button type="button" class="btn" data-td="ci">打卡 ✅</button>'}${miss?`<button type="button" class="ciLate" data-td="late">補打卡（${miss} 天）</button>`:''}</div></div>`;
+  /* 心情＋敲一敲 */const pm=p?moodOf(p):'',pl=p?moodLabel(p):'',mm=moodOf(S.uid),ml=moodLabel(S.uid);
+  $('#tdMood').innerHTML=`<div class="tdCard mood"><button type="button" class="mdP" data-td="knock">${p?av(p):''}<span><small>${p?esc(uName(p)):'另一半'}現在</small><b>${pm?`${pm} ${esc(pl)}`:'還沒設定心情'}</b><em>👉 點頭像敲一下</em></span></button>
+    <button type="button" class="mdMe" data-td="mood"><small>我的心情</small><b>${mm?`${mm} ${esc(ml)}`:'🙂 設定'}</b></button></div>`;
+  /* 記帳 */let led='';if(LD.cfgOk&&LD.curOk){const left=ledDue(thisYM(),LD.cur).filter(f=>!f.paid),out=LD.cur.filter(r=>r.k==='out').reduce((s,r)=>s+r.a,0),na=LD.cur.filter(r=>r.na).length;
+    led=`<button type="button" class="tdCard led" data-td="led">${catSvg('nwave')}<span><small>💰 記帳本・${+thisYM().slice(5)}月</small><b>本月支出 ${money(out)}</b><em>${left.length?`📌 還有 ${left.length} 筆固定支出待繳`:na?`⚠️ ${na} 筆金額待補`:'點這裡記一筆'}</em></span></button>`}
+  $('#tdLed').innerHTML=led}
+$('#sToday').addEventListener('click',e=>{const b=e.target.closest('[data-td]');if(!b)return;const a=b.dataset.td,room=S.rooms[0]?.id;
+  if(a==='ci'){b.disabled=true;ciMark(Date.now()).then(()=>{toast('打卡成功 ✅');fx('great')}).catch(er=>{fail(er);b.disabled=false})}
+  else if(a==='late')ciSheet();else if(a==='knock')knock();else if(a==='mood')moodSheet();
+  else if(a==='led'){LD.dueOpen=true;ledOpen()}
+  else if(a==='chat'){if(room){show('sRooms');openRoom(room)}else show('sRooms')}
+  else if(a==='wheel'){if(!room)return toast('先建立一個聊天室吧');show('sRooms');openRoom(room);setTimeout(whStart,600)}
+  else if(a==='miss')sendMiss(room);else if(a==='cal')evSheet();else if(a==='tl')tlSheet()});
+setInterval(()=>{if(!$('#sToday').classList.contains('hide'))renderToday()},60000);
+
 /* ---------- 💰 記帳本（記帳／入帳、固定支出提醒、Excel、AI 月總結） ---------- */
 const LED_OUT=[['交通','🚗'],['飲食','🍜'],['教育','📚'],['生活','🏠'],['投資','📈'],['交際','🥂'],['旅遊','🧳'],['醫療','💊'],['過年','🧧'],['軍團支援','🎖️'],['出國','✈️'],['司令部支援','🏛️'],['國防部支援','🛡️'],['郊遊','🏕️'],['繳稅','🧾'],['勒索','😈'],['工作','💼'],['詐騙','🎭']];
 const LED_INC=[['股票','📊'],['薪水','💰'],['補助','🎁'],['考績','🏅'],['年終','🧧'],['代購','🛍️'],['過年','🧨'],['軍團支援','🎖️'],['教育','📚'],['司令部支援','🏛️'],['生活','🏠'],['銀行','🏦'],['郵局','📮'],['政府','🏢']];
@@ -2532,7 +2621,7 @@ async function ledAutoSum(){const ym=ymAdd(thisYM(),-1),key='ledsum-'+ym;const r
 function ledCheck(){if(!LD.cfgOk||!LD.curOk)return;if(LD.curYM!==thisYM()){ledWatchCur();return}
   const left=ledDue(thisYM(),LD.cur).filter(f=>!f.paid),day=new Date().getDate();
   if(day<=5&&left.length&&!LD.open&&localStorage.getItem('ledban')!==todayStr()){localStorage.setItem('ledban',todayStr());ledBanner(left)}
-  clearTimeout(LD.st);LD.st=setTimeout(ledSched,2500);ledAutoSum()}
+  clearTimeout(LD.st);LD.st=setTimeout(ledSched,2500);ledAutoSum();renderToday()}
 function ledBanner(left){$('#ledBan')?.remove();const b=document.createElement('div');b.id='ledBan';b.className='ledBan';
   b.innerHTML=`${catSvg('nwave')}<div><b>財神爺提醒 💰</b><span>本月還有 ${left.length} 筆固定支出待繳：${esc(left.slice(0,3).map(f=>f.t).join('、'))}${left.length>3?'…':''}</span></div><button type="button">去看看</button><i role="button" aria-label="關閉">✕</i>`;
   document.body.appendChild(b);b.querySelector('button').onclick=()=>{b.remove();LD.dueOpen=true;ledOpen()};b.querySelector('i').onclick=()=>b.remove();setTimeout(()=>b.remove(),20000)}
@@ -2934,8 +3023,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.09e';
+const APP_VER='2026.12.09f';
 const CHANGES=[
+  ['2026.12.09f',['☀️ 新的「今天」頁：打開 App 第一頁就看到在一起天數、今日打卡、對方心情、每日一問、回憶、行程、記帳','✅ 雙人打卡：兩個人都打卡才算一天，連續天數一起累積；漏掉的日子隨時可以補打卡','👉 敲一敲：點另一半的頭像，她的手機會震動並收到通知','😊 心情改成 8 種，也可以自訂新的心情（AI 幫忙配圖案）','➕ 輸入框左邊的＋整理成分類，最常用的會排在最前面'],[['☀️ 去看看「今天」','today']]],
   ['2026.12.09e',['🚀 轉轉樂飛彈機率改成 20%；被炸到這次不算、沒有結果，5 秒動畫後重新再玩一次']],
   ['2026.12.09c',['🚀 轉轉樂新彩蛋：射出去的有機率射出去的會變成飛彈！10 種造型的飛彈、10 種不重複的爆炸，靶會被炸得焦黑冒煙，跳出紅色「BUMP」，5 秒後靶恢復並顯示抽獎結果']],
   ['2026.12.09b',['✏️ 記帳本每一筆都能修改：日期、分類、細項、金額，記錯成記帳或入帳也能直接切換；也可以刪除','💡 還不知道金額可以先空白，之後點那筆補上；有待補的會在上方提醒「還有 N 筆金額待補」','📌 固定支出按「已繳」時，金額不確定也可以先記、之後再補']],
@@ -2980,6 +3070,7 @@ const HELP=[
   ['⚙️','聊天室設定（右上 ⋯）',`<ul><li>修改聊天室名稱、更換聊天背景（也可以恢復預設）、傳送「想你」、📞 通話紀錄。</li><li><b>💾 匯出聊天紀錄：</b>把全部對話（可含照片）存成一個網頁檔，存到「檔案」或 iCloud 當備份。</li><li>🤖 AI 整理最近 50 則對話。</li></ul>`],
   ['📒','記事本與相簿',`<ul><li>聊天室上方可以切換「聊天／記事本／相簿」。</li><li><b>記事本：</b>按「＋ 新增」，或長按訊息「加入記事本」。</li><li><b>自動記事：</b>訊息裡有時間、日期、「記得」這類字時，下面會出現「📒 記到記事本」，點一下 AI 會整理成一筆記事。</li><li><b>相簿：</b>聊天裡的照片、影片會自動收進來，也可以按「＋ 上傳」。</li></ul>`],
   ['💞','情侶功能',`<ul><li><b>在一起天數＋紀念日倒數：</b>聊天列表上方的粉紅卡片 →「📅 紀念日」。</li><li><b>🕰️ 時光軸：</b>卡片上的「時光軸」，自動列出在一起第一天、週年、每 1000 天和紀念日；按右上「＋ 新增」可以記下回憶（可加照片）。</li><li><b>想你：</b>卡片上的「💗 想你」或「＋ → 傳送想你」。</li><li><b>心情：</b>卡片上的「心情」選今天的心情，對方看得到。</li><li><b>💬 每日一問：</b>每天一個問題，<b>自己回答之後</b>才看得到對方的答案。</li><li><b>📅 回憶：</b>如果一年前、半年前或一個月前的今天有照片，首頁會出現回憶卡片，可以一鍵傳給對方。</li></ul>`],
+  ['☀️','今天（第一頁）',`<ul><li>打開 App 第一頁就是「今天」：在一起天數、今日打卡、另一半的心情、每日一問、回憶、行程、記帳摘要和常用捷徑。</li><li>✅ 打卡：每天按一下「打卡」，兩個人都打卡才算一天，🔥 連續天數會一起累積。漏掉的日子按「補打卡」隨時都能補，補完連續天數會接起來。</li><li>👉 敲一敲：點另一半的頭像，她的手機會震動、收到通知，畫面上會有手指咚咚敲的動畫。</li><li>😊 心情：右邊「我的心情」可以選 8 種心情，也可以按「＋自訂」新增（AI 會幫忙配圖案），自訂的兩個人都能用。</li><li>📅 回憶只會顯示照片：一年前、兩年前、半年前、一個月前或一週前的今天拍的照片。</li></ul>`],
   ['💰','記帳本',`<ul><li>輸入框左邊的「＋」→「💰 記帳本」。上方切換「記帳（支出）」和「入帳（收入）」，兩邊分開記錄。</li><li>日期預設今天，可以自己改；點一個分類（也可以按「＋自訂」新增，AI 會幫忙配圖案），再輸入細項和金額，按「記一筆」。</li><li>兩個人記的會加在一起，不分誰記的；點一筆（有 ✏️ 的地方）可以修改日期、分類、細項、金額，記錯成記帳或入帳也能在裡面切換，也可以刪除。</li><li>還不知道金額可以先空白，之後點那筆補上；有待補的會在上方出現「還有 N 筆金額待補」。</li><li>上方 ◀ ▶ 可以看以前的月份，每個月自動從新月份開始。</li><li>📌 固定支出：每月 1～5 號，App 裡會跳出提醒，手機也會在早上 9 點推播（要先設定 Cloudflare KV）。繳完按「已繳」就會記一筆；金額空白的會先問你金額。右上 ⚙️ 可以新增、修改、刪除提醒項目和自訂分類。</li><li>📒 每筆都會自動整理到記事本的「○月記帳紀錄」和「○月入帳紀錄」。</li><li>📤 匯出 Excel：一個月一個檔，「記帳」「入帳」各一頁，欄位是 A 日期、B 分類、C 細項、D 金額。</li><li>🧧 AI 月總結：每月第一次打開 App 會自動幫上個月做總結並存到記事本，也可以隨時按「🤖 AI 月總結」。</li><li>記帳內容會跟聊天一樣用小窩鑰匙加密。</li></ul>`],
   ['🎯','轉轉樂',`<ul><li>輸入框左邊的「＋」→「🎯 轉轉樂」，飛鏢靶會出現在聊天室上方，另一半打開聊天室也會同步看到（也會收到通知）。</li><li>按「開始轉動」，靶開始旋轉；按「🎯 射飛鏢！」或點一下靶，飛鏢會從畫面外飛進來，射中的位置每次都是隨機的。</li><li>射中的那一格會發光，顯示「恭喜你！今天吃○○」，結果也會自動傳成一則訊息。</li><li>有 20% 機率正中紅心，會出現金色「BINGO!」，然後再射一次。</li><li>有 20% 機率射出去的會變成飛彈 🚀：靶會被炸得焦黑冒煙，跳出紅色「BUMP」，這次不算、沒有結果，5 秒後靶恢復，重新再玩一次。飛彈有 10 種造型、爆炸有 10 種，輪完一輪才會重複。</li><li>兩個人誰都可以按開始或射飛鏢。按 ✕ 只會收起自己的畫面。</li><li>按 ✏️ 可以改主題和選項（2～16 個），有幾個選項就分幾格。輸入選項後 AI 會自動配一個適合的圖案，也可以自己改。</li></ul>`],
   ['📆','共同行事曆',`<ul><li>首頁的「📆 行事曆」卡片、或「＋ → 行事曆」。按右上「＋ 新增」填行程、日期、時間（留空＝整天）和提醒時間。</li><li>兩個人都看得到，時間到會<b>推播提醒兩支手機</b>。</li><li>聊天裡長按訊息 →「更多…」→「📆 加到行事曆」，AI 會自動抓日期和時間。</li><li><b>加到手機／Outlook：</b>打開一個行程 →「📅 加到手機／Outlook 行事曆」，會下載 .ics 檔，打開就加進去。</li><li><b>自動同步：</b>行事曆最上面「🔗 同步到 Outlook／Google／iPhone 行事曆」→ 產生訂閱網址，貼到 Outlook（新增行事曆 → 從網際網路訂閱）或按「加到 iPhone 行事曆」。需要先開啟 KV（下面的步驟），行程標題會存在 Cloudflare，網址請不要分享給別人。</li><li><b>開啟提醒推播（只做一次，免費、不用綁卡）：</b><ol><li>Cloudflare 左邊「Storage & databases」→「KV」→ 建立，名稱 love-jobs。</li><li>love-ai → 設定 → 繫結 → 新增 →「KV 命名空間」，變數名稱 <b>JOBS</b>，選 love-jobs → 部署。</li><li>love-ai → 設定 →「Trigger events 觸發事件」→ 新增 →「Cron 觸發條件」→ 每分鐘（<b>* * * * *</b>）→ 新增。</li><li>打開 love-ai 網址加 ?diag=1，看到「預約推播 JOBS：有」就完成了。這也會讓預約訊息到時間推播。</li></ol></li></ul>`],
@@ -3001,7 +3092,9 @@ function helpSheet(){
 }
 function logSheet(onlyNew){
   const list=onlyNew?CHANGES.slice(0,1):CHANGES;
-  openSheet({title:onlyNew?'🆕 新功能':'更新紀錄',left:'關閉',body:list.map(([v,items])=>`<div class="hplog"><b>${v}</b><ul>${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')+`<button class="btn" id="hpOpen" type="button">看完整的功能使用說明</button>`});
+  const tries=onlyNew?(CHANGES[0][2]||[]):[];
+  openSheet({title:onlyNew?'🆕 新功能':'更新紀錄',left:'關閉',body:list.map(([v,items])=>`<div class="hplog"><b>${v}</b><ul>${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')+tries.map(([l,a])=>`<button class="btn" data-try="${a}" type="button">${esc(l)}</button>`).join('')+`<button class="${tries.length?'del':'btn'}" id="hpOpen" type="button">看完整的功能使用說明</button>`});
+  document.querySelectorAll('#sheet [data-try]').forEach(b=>b.onclick=()=>{closeSheet();const a=b.dataset.try;setTimeout(()=>{if(a==='today')show('sToday');else if(a==='mood')moodSheet();else if(a==='ci'){show('sToday')}},330)});
   $('#hpOpen').onclick=()=>{closeSheet();setTimeout(helpSheet,330)};
 }
 function whatsNew(){let seen='';try{seen=localStorage.getItem('seen-ver')||''}catch{}
@@ -3020,15 +3113,15 @@ $('#secCell').onclick=()=>secSheet();
 $('#fzCell').onclick=()=>fzSheet();
 $('#ftCell').onclick=()=>ftSheet();
 function enterApp(){
-  if(started)return;started=true;show('sRooms');whatsNew();setTimeout(checkVersion,8000);beat(true);
+  if(started)return;started=true;show('sToday');loadCi();whatsNew();setTimeout(checkVersion,8000);beat(true);
   loadDq();loadTl();loadCstk();loadEv();loadStats();loadWheel();loadLedger();if(/[?&]led=1/.test(location.search))setTimeout(()=>{LD.dueOpen=true;ledOpen();history.replaceState(null,'',location.pathname)},1500);
   {const L=S.me?.live;if(L&&L.until>Date.now()&&navigator.geolocation)liveWatchOn(L.until)}setTimeout(loadMemory,2500);
   loadCfg().then(()=>{if(pushOK()&&Notification.permission==='granted')pushSubscribe().catch(()=>{});iceReady()});
   {const q=new URLSearchParams(location.search).get('room');if(q){let n=0;const iv=setInterval(()=>{if(S.rooms.some(r=>r.id===q)||++n>20){clearInterval(iv);openFromUrl('./?room='+q)}},300)}}
   F.onSnapshot(F.query(F.collection(fs,'rooms'),F.orderBy('lastTs','desc'),F.limit(200)),s=>{S.rooms=s.docs.map(d=>({id:d.id,...d.data()}));renderRooms();syncWatch();updateBadges();if(S.room){const nb=nearBottom();renderChat();if(nb)toBottom();applyBg();whSync()}},fail);
   F.onSnapshot(F.doc(fs,'users',LOCK_ID),d=>{const v=d.exists()?d.data():null;lockHash=v?.hash||null;lockLen=v?.len===6?6:4;if(!$('#sMe').classList.contains('hide'))renderMe()},()=>{});
-  F.onSnapshot(F.doc(fs,'users',COUPLE_ID),d=>{const was=aiOn();S.couple=d.exists()?(d.data()||{}):{};renderCouple();if(aiOn()!==was)loadCfg();if(aiOn()!==was||S.morning.day!==mdayNo())loadMorning();else renderMorning()},()=>{});
-  F.onSnapshot(F.query(F.collection(fs,'users'),F.where('name','!=',''),F.limit(500)),s=>{S.users={};s.docs.forEach(d=>{if(!d.id.startsWith('__'))S.users[d.id]=d.data()});renderTyping();if(S.room&&S.msgs.some(m=>m.type==='live'))renderChat();if(!$('#sMe').classList.contains('hide'))renderMe();if(S.users[S.uid])S.me=S.users[S.uid];renderCouple();if(S.room){renderChat();renderNotes()}},fail);
+  F.onSnapshot(F.doc(fs,'users',COUPLE_ID),d=>{const was=aiOn();S.couple=d.exists()?(d.data()||{}):{};renderCouple();renderToday();if(aiOn()!==was)loadCfg();if(aiOn()!==was||S.morning.day!==mdayNo())loadMorning();else renderMorning()},()=>{});
+  F.onSnapshot(F.query(F.collection(fs,'users'),F.where('name','!=',''),F.limit(500)),s=>{S.users={};s.docs.forEach(d=>{if(!d.id.startsWith('__'))S.users[d.id]=d.data()});renderTyping();knockCheck();renderToday();if(S.room&&S.msgs.some(m=>m.type==='live'))renderChat();if(!$('#sMe').classList.contains('hide'))renderMe();if(S.users[S.uid])S.me=S.users[S.uid];renderCouple();if(S.room){renderChat();renderNotes()}},fail);
   saveMe({seen:Date.now()}).catch(()=>{});
 }
 (async()=>{
