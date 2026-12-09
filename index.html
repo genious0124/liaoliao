@@ -118,6 +118,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
     <div class="tdHead"><small id="tdDate"></small><h1 class="big" id="tdHi">今天</h1></div>
     <div class="cpcard" id="coupleCard"></div>
     <div class="homex" id="tdCi"></div>
+    <div class="homex" id="tdHs"></div>
     <div class="homex" id="tdMood"></div>
     <div class="hstrip" id="hstrip"><div class="morning hcard" id="morning"></div><div class="homex hcard" id="evCard"></div><div class="homex hcard" id="dqCard"></div><div class="homex hcard" id="memCard"></div><div class="homex hcard" id="bdCard"></div></div>
     <div class="homex" id="tdGame"></div>
@@ -394,6 +395,13 @@ body.ledOn .ov{z-index:31}
 .dexGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.dx{background:var(--card);border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;font-size:10.5px;color:var(--mute)}.dx span{font-size:24px;filter:grayscale(1);opacity:.4}.dx.on span{filter:none;opacity:1}.dx.on b{color:var(--ink)}.dx b{font-weight:600}
 .cityGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.cityGrid button{background:var(--card);border-radius:10px;padding:8px 0;font-size:14px}.cityGrid button.on{background:var(--brand);color:#fff;font-weight:700}
 .tdCard.gm>b{font-size:16px;display:block;margin-bottom:8px}.gmGrid{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}.gmGrid button{border-radius:16px;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:var(--fill);padding:0 0 8px}.gmGrid span{font-size:14px;font-weight:700;padding:6px 10px 0}.gmGrid small{font-size:11.5px;color:var(--mute);padding:0 10px}.gmTree canvas{width:100%;height:110px;display:block}.gmTree.need small{color:#1e88e5;font-weight:700}.gmWheel{justify-content:flex-end;background:linear-gradient(160deg,#ffe3ef,#ffc2d9)!important}.gmWheel em{font-style:normal;font-size:44px;padding:10px 10px 0;flex:1;display:flex;align-items:center}
+.tdCard.hs{background:linear-gradient(135deg,#f3e8ff,#ffe4f1)}.hsTop{display:flex;justify-content:space-between;align-items:center;gap:6px}.hsTop b{font-size:16px}.hsTop span{font-size:11.5px;color:var(--mute)}
+.hsRow{display:flex;align-items:center;gap:6px;margin:10px 0 6px}.hsP{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0}.hsP .av{width:38px;height:38px}.hsP b{font-size:13.5px}.hsP .st{color:#f5a623;font-size:13px;letter-spacing:1px}.hsP small{font-size:11.5px;color:var(--mute);line-height:1.3}
+.hsFit{display:flex;flex-direction:column;align-items:center;flex:none}.hsFit i,.hsFitBig i{--p:90;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#d81b60;font-size:16px;background:radial-gradient(closest-side,#fff 78%,transparent 80%),conic-gradient(#ff4f8b calc(var(--p)*1%),#f3d1e1 0)}.hsFit small{font-size:11px;color:var(--mute);margin-top:2px}
+.hsTip{margin:0;font-size:13px;color:#7a3d8f;background:rgba(255,255,255,.6);border-radius:10px;padding:6px 10px}
+.hsFitBig{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:12px}.hsFitBig i{width:74px;height:74px;font-size:19px}.hsFitBig div{display:flex;flex-direction:column;gap:2px}.hsFitBig span{font-size:14px;color:var(--mute)}
+.hsBox{background:var(--card);border-radius:16px;padding:12px;display:grid;gap:6px}.hsH{display:flex;align-items:center;gap:8px}.hsH .av{width:32px;height:32px}.hsL{display:grid;grid-template-columns:3em 6.2em 1fr;align-items:center;gap:6px;font-size:14px}.hsL b{color:#f5a623;letter-spacing:1px;font-weight:600}.hsL small{color:var(--mute);font-size:13px}
+.hsLucky{display:flex;justify-content:space-between;font-size:13.5px;padding-top:4px;border-top:1px dashed var(--line)}.hsLucky i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}.hsLink{font-size:13px;color:var(--brand);text-decoration:none;font-weight:600}.hsAst{margin:0;font-size:12px;color:var(--mute);line-height:1.6}
 .older{display:block;margin:6px auto 10px;background:var(--card);color:var(--brand);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600}
 .ctxm{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;background:var(--card);max-width:85%}.ctxm.me{align-self:flex-end;background:var(--fill)}.ctxm.on{outline:2px solid var(--brand)}.ctxm small{color:var(--mute);font-size:12px}
 .bub.pic video{display:block;max-width:240px;max-height:320px;border-radius:16px;background:#000}
@@ -2471,6 +2479,7 @@ function renderToday(){const sc=$('#sToday');if(!sc)return;const now=new Date(),
   /* 記帳 */let led='';if(LD.cfgOk&&LD.curOk){const left=ledDue(thisYM(),LD.cur).filter(f=>!f.paid),out=LD.cur.filter(r=>r.k==='out').reduce((s,r)=>s+r.a,0),na=LD.cur.filter(r=>r.na).length;
     led=`<button type="button" class="tdCard led" data-td="led">${catSvg('nwave')}<span><small>💰 記帳本・${+thisYM().slice(5)}月</small><b>本月支出 ${money(out)}</b><em>${left.length?`📌 還有 ${left.length} 筆固定支出待繳`:na?`⚠️ ${na} 筆金額待補`:'點這裡記一筆'}</em></span></button>`}
   $('#tdLed').innerHTML=led;
+  renderHs();
   /* 遊戲館 */const tn=treeN(),tdy=treeToday(),[tst,tse]=treeStage(tn);
   $('#tdGame').innerHTML=`<div class="tdCard gm"><b>🎮 遊戲館</b><div class="gmGrid"><button type="button" data-td="tree" class="gmTree${tdy[S.uid]?'':' need'}"><canvas id="tdTreeCv"></canvas><span>${tse} 愛情樹 Lv.${treeLv(tn)}</span><small>${tdy[S.uid]?(Object.keys(tdy).length>=2?'今天兩人都澆了 🌈':'今天已澆水 ✅'):'今天還沒澆水 💧'}</small></button><button type="button" data-td="wheel" class="gmWheel"><em>🎯</em><span>轉轉樂</span><small>一起抽今天吃什麼</small></button></div></div>`;
   {const cv=$('#tdTreeCv');if(cv)requestAnimationFrame(()=>{try{sceneDraw(cv,{still:true})}catch(e){console.warn(e)}})}
@@ -2484,7 +2493,7 @@ $('#sToday').addEventListener('click',e=>{const b=e.target.closest('[data-td]');
   else if(a==='led'){LD.dueOpen=true;ledOpen()}
   else if(a==='chat'){if(room){show('sRooms');openRoom(room)}else show('sRooms')}
   else if(a==='wheel'){if(!room)return toast('先建立一個聊天室吧');show('sRooms');openRoom(room);setTimeout(whStart,600)}
-  else if(a==='miss')sendMiss(room);else if(a==='cal')evSheet();else if(a==='tl')tlSheet();else if(a==='wk')wkShow();else if(a==='tc')tcSheet();else if(a==='tree')treeOpen()});
+  else if(a==='miss')sendMiss(room);else if(a==='cal')evSheet();else if(a==='tl')tlSheet();else if(a==='wk')wkShow();else if(a==='tc')tcSheet();else if(a==='tree')treeOpen();else if(a==='hs')hsSheet()});
 setInterval(()=>{if(!$('#sToday').classList.contains('hide'))renderToday()},60000);
 
 /* ---------- 📰 AI 週報（每週日晚上 8 點後第一次打開 App 時產生） ---------- */
@@ -2683,34 +2692,63 @@ function drawSide(c,W,H,w,t,side){const h=hourF(),[a,b]=skyCols(h,w.s),gr=c.crea
 /* ---- 動物 ---- */
 function zooPool(side,w){const night=isNight(),sea=season(),sunny=['clear','partly'].includes(w.s),rain=['rain','storm'].includes(w.s),cold=w.t!=null&&w.t<=14,hot=w.t!=null&&w.t>=30,warm=w.t==null||w.t>=20;
   return ZOO.map((z,i)=>[z,i]).filter(([z])=>{if(z[3]==='d'&&night||z[3]==='n'&&!night)return false;const x=z[4];if(x==='rain'&&!rain||x==='sunny'&&!sunny||x==='cold'&&!cold||x==='hot'&&!hot||x==='warm'&&!warm||x==='sp'&&sea!=='sp'&&sea!=='su'||x==='su'&&sea!=='su')return false;if(w.s==='typhoon'&&['fly','flutter'].includes(z[2]))return false;if(rain&&['flutter','fly'].includes(z[2]))return false;return true})}
+/* 動物的一生：跟著樹的等級進化（蛋 → 幼年 → 青年 → 中年 → 老年 → 死亡，再輪到下一代） */
+const LIFE=[['蛋',2],['幼年',3],['青年',3],['中年',4],['老年',4],['死亡',1]],LIFE_T=LIFE.reduce((s,x)=>s+x[1],0);
+function zooLife(n){const lv=treeLv(n)-1,gen=Math.floor(lv/LIFE_T)+1;let k=lv%LIFE_T,s=0;while(k>=LIFE[s][1]){k-=LIFE[s][1];s++}return {s,name:LIFE[s][0],gen}}
+const isBird=i=>i<19;
+/* 會飛的鳥用畫的：拍翅膀的樣子 */
+const BIRDC={麻雀:['#9c6b3c','#e9d3b0','#5b3b1f'],白頭翁:['#7b8a4a','#f2f2f2','#333'],綠繡眼:['#8bc34a','#e8f5c8','#5a7d2a'],台灣藍鵲:['#1e5bd6','#ffffff','#111'],五色鳥:['#2e9d4f','#ffd23f','#d32f2f'],喜鵲:['#1a1a2e','#ffffff','#1a1a2e'],鴿子:['#9aa4b1','#d9dee5','#6d7785'],燕子:['#1b2a4a','#f5f5f5','#c0392b'],翠鳥:['#00a8cc','#ff8a3d','#004e66'],老鷹:['#6d4c2f','#c9a27a','#3e2a17'],啄木鳥:['#3a3a3a','#f5f5f5','#d32f2f']};
+function birdDraw(c,name,x,y,s,age,dir,old){const [b,belly,acc]=BIRDC[name]||BIRDC.麻雀,f=Math.sin(age/(old?140:85)),big=name==='老鷹'?1.5:1;s*=big;c.save();c.translate(x,y);c.scale(dir>0?1:-1,1);
+  c.fillStyle=b;const wing=(up)=>{c.beginPath();c.moveTo(-s*0.1,-s*0.05);c.quadraticCurveTo(-s*0.2,-s*(0.2+up*0.6),-s*0.75,-s*(0.1+up*0.55));c.quadraticCurveTo(-s*0.35,-s*0.02,s*0.15,0);c.fill()};
+  c.globalAlpha*=0.85;wing(-f*0.9);c.globalAlpha/=0.85;
+  if(name==='台灣藍鵲'){c.fillStyle=b;c.beginPath();c.moveTo(-s*0.35,0);c.lineTo(-s*1.25,s*0.08);c.lineTo(-s*1.25,s*0.2);c.lineTo(-s*0.35,s*0.12);c.fill();c.fillStyle='#fff';c.fillRect(-s*1.27,s*0.06,s*0.12,s*0.15)}
+  else if(name==='燕子'){c.fillStyle=b;c.beginPath();c.moveTo(-s*0.3,0);c.lineTo(-s*0.85,-s*0.12);c.lineTo(-s*0.55,s*0.04);c.lineTo(-s*0.85,s*0.2);c.lineTo(-s*0.3,s*0.1);c.fill()}
+  else{c.fillStyle=b;c.beginPath();c.moveTo(-s*0.3,0);c.lineTo(-s*0.62,-s*0.06);c.lineTo(-s*0.62,s*0.14);c.lineTo(-s*0.3,s*0.1);c.fill()}
+  c.fillStyle=b;c.beginPath();c.ellipse(0,s*0.04,s*0.38,s*0.16,0,0,Math.PI*2);c.fill();c.fillStyle=belly;c.beginPath();c.ellipse(s*0.04,s*0.1,s*0.26,s*0.08,0,0,Math.PI*2);c.fill();
+  c.fillStyle=name==='白頭翁'?'#f2f2f2':name==='五色鳥'?'#3fa9f5':b;c.beginPath();c.arc(s*0.38,-s*0.03,s*0.14,0,Math.PI*2);c.fill();
+  if(name==='綠繡眼'){c.fillStyle='#fff';c.beginPath();c.arc(s*0.42,-s*0.05,s*0.055,0,Math.PI*2);c.fill()}
+  c.fillStyle='#111';c.beginPath();c.arc(s*0.43,-s*0.05,s*0.03,0,Math.PI*2);c.fill();c.fillStyle=name==='老鷹'?'#f5c542':acc;c.beginPath();c.moveTo(s*0.5,-s*0.06);c.lineTo(s*(name==='翠鳥'||name==='啄木鳥'?0.78:0.64),-s*0.01);c.lineTo(s*0.5,s*0.03);c.fill();
+  c.fillStyle=b;wing(f*0.9);c.restore()}
+function eggDraw(c,a,x,y,s,age){const i=a.idx,z=a.z,col=z[2]==='dragon'?(DRA[z[0]]||['#fff'])[0]:isBird(i)?'#cfe8ff':['crawl','flutter','glow','hang'].includes(z[2])?'#fffbe6':'#fff3e0',w=Math.sin(age/260+a.ph)*0.12;
+  c.save();c.translate(x,y);c.rotate(w);if(z[2]==='dragon'){c.shadowColor=col;c.shadowBlur=14}const e=z[2]==='crawl'||z[2]==='flutter'||z[2]==='glow'?s*0.45:z[2]==='dragon'?s*1.2:s;
+  c.fillStyle=col;c.beginPath();c.ellipse(0,-e*0.42,e*0.3,e*0.4,0,0,Math.PI*2);c.fill();c.shadowBlur=0;c.lineWidth=1.5;c.strokeStyle='rgba(120,90,60,.55)';c.stroke();c.fillStyle='rgba(0,0,0,.12)';for(let k=0;k<4;k++){c.beginPath();c.arc(((k*37)%7-3)*e*0.06,-e*(0.25+((k*13)%5)*0.1),e*0.04,0,Math.PI*2);c.fill()}c.restore()}
 function zooSpawn(Z,W,H,img,wl,wr){const now=performance.now();if(now<Z.spawnAt)return;Z.spawnAt=now+5000+Math.random()*9000;if(Math.random()<0.3)Z.target=1+Math.floor(Math.random()*5);
-  Z.anim=Z.anim.filter(a=>now-a.born<a.life);if(Z.anim.length>=Z.target)return;const side=Math.random()<.5?0:1,pool=zooPool(side,side?wr:wl);if(!pool.length)return;
-  let tot=pool.reduce((s,[z])=>s+z[5],0),k=Math.random()*tot,pk=pool[0];for(const p of pool){k-=p[0][5];if(k<=0){pk=p;break}}const [z,idx]=pk,gy=H*0.86;
-  const a={z,idx,side,born:now,life:14000+Math.random()*14000,ph:Math.random()*6,dir:Math.random()<.5?-1:1},L=img.leaves||[],tr=img.trunk;
+  Z.anim=Z.anim.filter(a=>now-a.born<a.life);const life=zooLife(treeN());Z.life=life;if(Z.anim.length>=Z.target)return;const gy=H*0.86;
+  if(life.s===5){if(Z.anim.filter(a=>a.k==='grave').length<3)Z.anim.push({k:'grave',born:now,life:30000,x:W*(0.08+Math.random()*0.84),y:gy+10+Math.random()*(H-gy-20),ph:Math.random()*6,z:['','🪦'],idx:-1});return}
+  const side=Math.random()<.5?0:1,pool=zooPool(side,side?wr:wl);if(!pool.length)return;
+  let tot=pool.reduce((s,[z])=>s+z[5],0),k=Math.random()*tot,pk=pool[0];for(const p of pool){k-=p[0][5];if(k<=0){pk=p;break}}const [z,idx]=pk;
+  const a={z,idx,side,born:now,life:14000+Math.random()*14000,ph:Math.random()*6,dir:Math.random()<.5?-1:1,st:life.s},L=img.leaves||[],tr=img.trunk;
   const onTree=()=>{if(tr&&(Math.random()<0.45||!L.length)){a.ax=tr[0]+(Math.random()-.5)*6;a.ay=tr[1]+(tr[2]-tr[1])*(0.15+Math.random()*0.75);a.tk=1}else if(L.length){const l=L[Math.floor(Math.random()*L.length)];a.ax=l[0];a.ay=l[1]}else{a.ax=W/2;a.ay=gy-10}};
   const ground=()=>{a.k='walk';a.y=gy+6+Math.random()*(H-gy-14);a.x=W*(side?0.58+Math.random()*0.36:0.06+Math.random()*0.36)};
-  if(z[2]==='dragon'){a.k='dragon';a.y=H*(0.26+Math.random()*0.16);a.life=16000+Math.random()*6000}
-  else if(z[2]==='fly'){a.k='fly';a.y=H*(0.2+Math.random()*0.3);a.x=a.dir>0?-30:W+30}
-  else if(z[2]==='perch'){if(L.length){const l=L[Math.floor(Math.random()*L.length)];a.x=l[0];a.y=l[1]-6;a.k='perch'}else ground()}
-  else if(z[2]==='hang'){if(L.length){const low=L.slice().sort((p,q)=>q[1]-p[1]).slice(0,Math.max(3,L.length/4|0));const l=low[Math.floor(Math.random()*low.length)];a.x=l[0];a.y=l[1]+10;a.k='hang'}else return}
-  else if(z[2]==='crawl'){onTree();a.k='crawl'}
-  else if(z[2]==='flutter'||z[2]==='glow'){a.k=z[2];onTree();a.cx=a.ax;a.cy=a.ay}
+  if(life.s===0){a.k='egg';if(isBird(idx)||['crawl','flutter','glow','hang'].includes(z[2])){if(L.length){const l=L[Math.floor(Math.random()*L.length)];a.x=l[0];a.y=l[1]+4}else ground();if(['crawl','flutter','glow'].includes(z[2])){onTree();a.x=a.ax;a.y=a.ay}}else{ground()}a.k='egg';Z.anim.push(a);return}
+  let kind=z[2];if(isBird(idx)&&kind==='perch'&&Math.random()<0.35)kind='fly';
+  if(kind==='dragon'){a.k='dragon';a.y=H*(0.26+Math.random()*0.16);a.life=16000+Math.random()*6000}
+  else if(kind==='fly'){a.k='fly';a.y=H*(0.2+Math.random()*0.3)+(life.s===1?H*0.15:0);a.x=a.dir>0?-30:W+30}
+  else if(kind==='perch'){if(L.length){const l=L[Math.floor(Math.random()*L.length)];a.x=l[0];a.y=l[1]-6;a.k='perch'}else ground()}
+  else if(kind==='hang'){if(L.length){const low=L.slice().sort((p,q)=>q[1]-p[1]).slice(0,Math.max(3,L.length/4|0));const l=low[Math.floor(Math.random()*low.length)];a.x=l[0];a.y=l[1]+10;a.k='hang'}else return}
+  else if(kind==='crawl'){onTree();a.k='crawl'}
+  else if(kind==='flutter'||kind==='glow'){a.k=kind;onTree();a.cx=a.ax;a.cy=a.ay}
   else ground();
   Z.anim.push(a)}
 function zooDraw(Z,c,W,H,t){const now=performance.now(),em=(s,x,y,flip,fs,rot)=>{c.save();c.translate(x,y);if(rot)c.rotate(rot);if(flip)c.scale(-1,1);c.font=`${fs}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`;c.textAlign='center';c.textBaseline='bottom';c.fillText(s,0,0);c.restore()};
   const base=Math.max(16,Math.min(30,W*0.06));
   for(const a of Z.anim){const age=now-a.born,fade=Math.min(1,age/600,(a.life-age)/600);if(fade<=0)continue;let x=a.x,y=a.y,flip=a.dir>0;c.globalAlpha=fade;
-    if(a.k==='dragon'){const k=age/a.life;x=a.dir>0?-60+k*(W+120):W+60-k*(W+120);y=a.y+Math.sin(age/700)*H*0.05;const [col,ic]=DRA[a.z[0]]||['#fff','✨'],fs=base*1.9;
+    const st=a.st??3,sc=[1,0.5,0.75,1,1,1][st],spd=[1,1.4,1.3,1,0.4,1][st],old=st===4,fsz=base*sc;
+    if(a.k==='grave'){em('🪦',x,y,false,base*0.9);const k=((age/4000)+a.ph)%1;c.globalAlpha=fade*(1-k);em('👼',x+Math.sin(age/600)*6,y-20-k*H*0.35,false,base*0.7);c.globalAlpha=fade;em('🌸',x+base*0.45,y,false,base*0.45);c.globalAlpha=1;continue}
+    if(a.k==='egg'){eggDraw(c,a,x,y,base*1.3,age);a.px=x;a.py=y-base*0.3;c.globalAlpha=1;continue}
+    if(a.k==='dragon'){const k=age/a.life;x=a.dir>0?-60+k*(W+120):W+60-k*(W+120);y=a.y+Math.sin(age/700)*H*0.05;const [col,ic]=DRA[a.z[0]]||['#fff','✨'],fs=base*1.9*sc;
       const g=c.createRadialGradient(x,y-fs*0.45,2,x,y-fs*0.45,fs*1.1);g.addColorStop(0,col+'cc');g.addColorStop(1,col+'00');c.fillStyle=g;c.beginPath();c.arc(x,y-fs*0.45,fs*1.1,0,Math.PI*2);c.fill();
       for(let i=1;i<6;i++){const tx=x-(a.dir>0?1:-1)*i*fs*0.45,ty=y-fs*0.4+Math.sin(age/250+i)*6;c.globalAlpha=fade*(1-i/6);em(ic,tx,ty,false,fs*0.38)}c.globalAlpha=fade;em(a.z[1],x,y,flip,fs);a.px=x;a.py=y-fs*0.3;continue}
-    if(a.k==='fly'){x=a.dir>0?-30+(age/a.life)*(W+60):W+30-(age/a.life)*(W+60);y=a.y+Math.sin(age/300)*8}
-    else if(a.k==='flutter'){x=a.cx+Math.sin(age/700+a.ph)*W*0.06;y=a.cy-8+Math.sin(age/430+a.ph)*H*0.04;flip=Math.cos(age/700+a.ph)>0}
-    else if(a.k==='glow'){x=a.cx+Math.sin(age/1500+a.ph)*W*0.08;y=a.cy+Math.sin(age/900+a.ph)*H*0.06;const g=(Math.sin(age/250+a.ph)+1)/2;c.globalAlpha=fade*(0.3+g*0.7);c.fillStyle='#fff59d';c.beginPath();c.arc(x,y,3,0,Math.PI*2);c.fill();c.fillStyle='rgba(255,245,157,.3)';c.beginPath();c.arc(x,y,9,0,Math.PI*2);c.fill();c.globalAlpha=1;a.px=x;a.py=y;continue}
-    else if(a.k==='crawl'){if(a.tk){x=a.ax+Math.sin(age/3000+a.ph)*2;y=a.ay+Math.sin(age/2600+a.ph)*14}else{x=a.ax+Math.sin(age/2200+a.ph)*7;y=a.ay+Math.cos(age/2600+a.ph)*5}em(a.z[1],x,y+base*0.28,Math.cos(age/2200+a.ph)>0,base*0.62,a.tk?-Math.PI/2*(Math.cos(age/2600+a.ph)>0?1:-1)*0.9:0);c.globalAlpha=1;a.px=x;a.py=y;continue}
-    else if(a.k==='hang'){em(a.z[1],x,y,false,base*0.85,Math.PI);c.globalAlpha=1;a.px=x;a.py=y-10;continue}
-    else if(a.k==='walk'){x=a.x+Math.sin(age*0.002+a.ph)*W*0.08;flip=Math.cos(age*0.002+a.ph)>0;y=a.y-Math.abs(Math.sin(age/180))*3}
+    if(a.k==='fly'){const k=Math.min(1,age/a.life*spd);x=a.dir>0?-30+k*(W+60):W+30-k*(W+60);y=a.y+Math.sin(age/300)*8;birdDraw(c,a.z[0],x,y,fsz*1.15,age,a.dir,old);a.px=x;a.py=y;c.globalAlpha=1;continue}
+    else if(a.k==='flutter'){x=a.cx+Math.sin(age*spd/700+a.ph)*W*0.06;y=a.cy-8+Math.sin(age*spd/430+a.ph)*H*0.04;flip=Math.cos(age/700+a.ph)>0}
+    else if(a.k==='glow'){x=a.cx+Math.sin(age/1500+a.ph)*W*0.08;y=a.cy+Math.sin(age/900+a.ph)*H*0.06;const g=(Math.sin(age/250+a.ph)+1)/2,r0=3*sc+1;c.globalAlpha=fade*(0.3+g*0.7);c.fillStyle='#fff59d';c.beginPath();c.arc(x,y,r0,0,Math.PI*2);c.fill();c.fillStyle='rgba(255,245,157,.3)';c.beginPath();c.arc(x,y,r0*3,0,Math.PI*2);c.fill();c.globalAlpha=1;a.px=x;a.py=y;continue}
+    else if(a.k==='crawl'){if(a.tk){x=a.ax+Math.sin(age/3000+a.ph)*2;y=a.ay+Math.sin(age*spd/2600+a.ph)*14}else{x=a.ax+Math.sin(age*spd/2200+a.ph)*7;y=a.ay+Math.cos(age*spd/2600+a.ph)*5}em(a.z[1],x,y+fsz*0.28,Math.cos(age/2200+a.ph)>0,fsz*0.62,a.tk?-Math.PI/2*(Math.cos(age/2600+a.ph)>0?1:-1)*0.9:0);c.globalAlpha=1;a.px=x;a.py=y;continue}
+    else if(a.k==='hang'){em(a.z[1],x,y,false,fsz*0.85,Math.PI);c.globalAlpha=1;a.px=x;a.py=y-10;continue}
+    else if(a.k==='walk'){x=a.x+Math.sin(age*0.002*spd+a.ph)*W*0.08;flip=Math.cos(age*0.002*spd+a.ph)>0;y=a.y-Math.abs(Math.sin(age*spd/180))*(st===1?5:3)}
     else{y=a.y+Math.sin(age/500)*1.5}
-    a.px=x;a.py=y;em(a.z[1],x,y,flip,base*(a.z[0]==='金剛'?1.5:1));c.globalAlpha=1}}
+    a.px=x;a.py=y;const fs=fsz*(a.z[0]==='金剛'?1.5:1);if(old)c.globalAlpha=fade*0.85;em(a.z[1],x,y,flip,fs);
+    if(old&&a.k==='walk'){c.strokeStyle='#8d6e63';c.lineWidth=2;c.beginPath();c.moveTo(x+(flip?-1:1)*fs*0.45,y);c.lineTo(x+(flip?-1:1)*fs*0.38,y-fs*0.55);c.stroke();if(Math.floor(age/1800)%3===0){c.font=`${fs*0.4}px serif`;c.fillText('💤',x+fs*0.3,y-fs*0.9)}}
+    c.globalAlpha=1}}
 /* ---- 整個畫面 ---- */
 function sceneDraw(cv,opt={}){const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth||cv.width/dpr,H=cv.clientHeight||cv.height/dpr;if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const t=performance.now(),[hus,wife]=treePair(),cl=cityOf(hus),cr=wife?cityOf(wife):cl,wl=LT.wx[cl[0]]||{s:'clear',t:null},wr=LT.wx[cr[0]]||{s:'clear',t:null};
@@ -2782,7 +2820,7 @@ function treeInfo(){if(!$('#treeV'))return;const n=treeN(),[st,se]=treeStage(n),
   const lab=(id,c)=>{const w=LT.wx[c[0]];const L=w?wxLabel(w):{e:'…',l:''};return `${id?av(id):''}<span><b>${c[0]} ${w&&w.t!=null?w.t+'°C':''}</b><small>${L.e} ${L.l}</small></span>`};
   $('#tvL').innerHTML=lab(hus,cl);$('#tvR').innerHTML=wife?lab(wife,cr):'';
   const days=S.tree.born?Math.floor((dayStart(Date.now())-dayStart(S.tree.born))/864e5)+1:0,next=7-n%7;
-  $('#tvStat').innerHTML=`<b>Lv.${treeLv(n)}・${st}</b><span>${days?`種下第 ${days} 天・`:''}一起澆了 ${n} 次・再 ${next} 次會長大</span>${treeThirsty()?'<em>🥵 愛情樹口渴了，快澆水！</em>':''}`;
+  const lf=zooLife(n);  $('#tvStat').innerHTML=`<b>Lv.${treeLv(n)}・${st}</b><span>${days?`種下第 ${days} 天・`:''}一起澆了 ${n} 次・再 ${next} 次會長大</span><span>🐾 動物：第 ${lf.gen} 代・${lf.name}${lf.s===5?'（走完了這一生，下一代的蛋快出現了）':lf.s===0?'（還在蛋裡，樹再長大就會孵化）':''}</span>${treeThirsty()?'<em>🥵 愛情樹口渴了，快澆水！</em>':''}`;
   $('#tvWho').innerHTML=[S.uid,partnerId()].filter(Boolean).map(id=>`<span class="${td[id]?'on':''}">${av(id)}<i>${td[id]?'💧':'⏳'}</i><small>${esc(uName(id))} ${treeBy(id)} 次</small></span>`).join('');
   const b=$('#tvWater');if(b){const done=!!td[S.uid];b.disabled=done;b.textContent=done?'今天已澆水 ✅ 明天再來':'💧 澆水'}}
 function zooTap(a){const z=a.z,id='a'+a.idx,isNew=!S.tree.dex[id];if(isNew){S.tree.dex={...S.tree.dex,[id]:Date.now()};F.updateDoc(F.doc(fs,'users',TREE_ID),{[`dex.${id}`]:Date.now()}).catch(()=>F.setDoc(F.doc(fs,'users',TREE_ID),{dex:{[id]:Date.now()}},{merge:true}).catch(()=>{}))}
@@ -2816,6 +2854,44 @@ function tpPos(){const b=$('#treeMini'),p=$('#treePop'),pc=$('#pChat');if(!b||!p
   let top=b.offsetTop+b.offsetHeight+8;if(top+ph>H-70)top=Math.max(8,b.offsetTop-ph-8);const left=Math.max(10,Math.min(W-pw-10,b.offsetLeft+28-pw/2));p.style.top=top+'px';p.style.left=left+'px';p.style.right='auto'}
 $('#treeMini').onclick=async()=>{if($('#treeMini').dataset.dragged)return;acUnlock();tpOpen();tpPos();if(!treeToday()[S.uid]){try{await treeWater();tpInfo()}catch(e){fail(e)}}};
 $('#tpOpenFull').onclick=()=>{tpClose();treeOpen()};$('#tpX').onclick=tpClose;
+
+/* ---------- 🔮 每日星座運勢（AI 依真實星象生成＋唐綺陽週報連結） ---------- */
+const ZOD=['牡羊','金牛','雙子','巨蟹','獅子','處女','天秤','天蠍','射手','魔羯','水瓶','雙魚'],ZE=['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+const zodOf=id=>{const z=uObj(id)?.zodiac;if(Number.isInteger(z)&&z>=0&&z<12)return z;return /婆/.test(uName(id)||'')?6:10};
+function astroOf(t){const d=(t-Date.UTC(2000,0,1,12))/864e5,R=Math.PI/180,N=x=>((x%360)+360)%360;
+  const moon=N(N(218.316+13.176396*d)+6.289*Math.sin(N(134.963+13.064993*d)*R)),g=N(357.529+0.98560028*d),sun=N(280.459+0.98564736*d+1.915*Math.sin(g*R)+0.02*Math.sin(2*g*R));
+  const hel=(L0,Ld,pe,e,a,dd)=>{const M=N(L0+Ld*dd-pe)*R,v=M+(2*e-e**3/4)*Math.sin(M)+1.25*e*e*Math.sin(2*M),r=a*(1-e*e)/(1+e*Math.cos(v)),l=v+pe*R;return [r*Math.cos(l),r*Math.sin(l)]};
+  const mer=dd=>{const [ex,ey]=hel(100.464,0.98560911,102.937,0.0167,1,dd),[mx,my]=hel(252.251,4.09233445,77.457,0.2056,0.3871,dd);return N(Math.atan2(my-ey,mx-ex)/R)};
+  const dm=((mer(d+1)-mer(d)+540)%360)-180,ph=moonPhase(),pn=['新月','眉月','上弦月','盈凸月','滿月','虧凸月','下弦月','殘月'][Math.floor(((ph+1/16)%1)*8)];
+  return {sun:ZOD[Math.floor(sun/30)],moon:ZOD[Math.floor(moon/30)],phase:pn,mr:dm<0}}
+S.hs=null;let hsDay='';
+const hsKey=()=>'__hs'+ymd(Date.now());
+function hsLocal(day,za,zb){const one=z=>{const r=rngOf(hstr(day+z));const st=()=>2+Math.floor(r()*4),P={o:['穩穩前進就會有收穫','好心情會帶來好運氣','適合整理思緒、重新出發','小驚喜正在路上'],l:['多說一句我愛你，甜度加倍','一起吃頓好吃的就很幸福','分享今天的小事會更貼近','對方的體貼要記得說謝謝'],w:['專注眼前的事效率最高','和同事溝通會有好點子','小細節多檢查一次','今天適合學新東西'],m:['小額花費要量力而為','可能有意外的小進帳','適合記帳、檢視支出','請客會換來好人緣']},pk=k=>P[k][Math.floor(r()*P[k].length)];
+    return {o:[st(),pk('o')],l:[st(),pk('l')],w:[st(),pk('w')],m:[st(),pk('m')],c:['粉紅','天空藍','薄荷綠','奶茶色','珍珠白','薰衣草紫','琥珀橘'][Math.floor(r()*7)],n:1+Math.floor(r()*9)}};
+  const r=rngOf(hstr(day+'fit'));return {a:one(za),b:one(zb),fit:82+Math.floor(r()*17),tip:['今晚視訊時一起說三件今天的開心事','傳一張今天的照片給對方','約好下次見面要吃什麼','睡前互道晚安，說一句謝謝'][Math.floor(r()*4)]}}
+async function hsLoad(){const day=ymd(Date.now());if(hsDay===day&&S.hs)return;hsDay=day;const [hus,wife]=treePair();const za=zodOf(hus),zb=wife?zodOf(wife):za;
+  try{const d=await F.getDoc(F.doc(fs,'users',hsKey()));if(d.exists()){const v=d.data();if(v.za===za&&v.zb===zb&&v.x){S.hs=v;renderToday();return}}}catch{}
+  const ast=astroOf(Date.now());let x=null;
+  if(aiUrl()){const nm=id=>uName(id)||'';const prompt=`你是溫暖又專業的台灣星座老師。根據今天（${day.slice(0,4)}/${+day.slice(4,6)}/${+day.slice(6)}）的真實星象：太陽在${ast.sun}座、月亮在${ast.moon}座、${ast.phase}、水星${ast.mr?'逆行':'順行'}，幫一對夫妻寫今日星座運勢。A 是${ZOD[za]}座（${nm(hus)}），B 是${ZOD[zb]}座（${nm(wife)}）。用台灣口語、正向溫暖、不要恐嚇。每句 20 字以內。只輸出 JSON，不要其他文字：{"a":{"o":[整體星數1到5,"一句話"],"l":[愛情星數,"一句話"],"w":[工作星數,"一句話"],"m":[財運星數,"一句話"],"c":"幸運色","n":幸運數字},"b":{同樣格式},"fit":兩人今日契合度60到99的整數,"tip":"今天的情侶小建議一句"}`;
+    try{const out=String(await ai('ask',prompt)||''),m=out.match(/\{[\s\S]*\}/);const j=m?JSON.parse(m[0]):null;const ok=p=>p&&['o','l','w','m'].every(k=>Array.isArray(p[k])&&p[k][0]>=1&&p[k][0]<=5&&typeof p[k][1]==='string');
+      if(j&&ok(j.a)&&ok(j.b)){j.fit=Math.max(60,Math.min(99,Math.round(+j.fit||88)));x=j}}catch{}}
+  if(!x)x=hsLocal(day,za,zb);const v={day,za,zb,x,ast,ts:Date.now(),ai:!!aiUrl()};S.hs=v;renderToday();try{await F.setDoc(F.doc(fs,'users',hsKey()),v)}catch{}}
+const stars=n=>'★'.repeat(Math.max(1,Math.min(5,n|0)))+'☆'.repeat(5-Math.max(1,Math.min(5,n|0)));
+const COLHEX={紅:'#e53935',粉:'#f48fb1',橘:'#ff9800',黃:'#fdd835',綠:'#66bb6a',藍:'#42a5f5',紫:'#ab47bc',白:'#f5f5f5',黑:'#333',灰:'#9e9e9e',金:'#d4af37',銀:'#c0c0c0',咖啡:'#8d6e63',棕:'#8d6e63',米:'#efe1c6',奶茶:'#c8a27c',薄荷:'#98e0c2',天空:'#7ec8f2',珍珠:'#f7f3ea',琥珀:'#ffb300',薰衣草:'#b39ddb'};
+const colHex=s=>{for(const [k,v] of Object.entries(COLHEX).sort((x,y)=>y[0].length-x[0].length||(x[0]==='紅'?1:y[0]==='紅'?-1:0)))if(String(s).includes(k))return v;return '#ddd'};
+function renderHs(){const el=$('#tdHs');if(!el)return;const h=S.hs;if(!h){el.innerHTML='';return}const [hus,wife]=treePair(),x=h.x;
+  const col=(id,z,p)=>`<div class="hsP">${id?av(id):''}<b>${ZE[z]} ${ZOD[z]}座</b><span class="st">${stars(p.o[0])}</span><small>${esc(p.o[1])}</small></div>`;
+  el.innerHTML=`<button type="button" class="tdCard hs" data-td="hs"><div class="hsTop"><b>🔮 今日星座運勢</b><span>月亮在${esc(h.ast?.moon||'')}座・${esc(h.ast?.phase||'')}</span></div>
+    <div class="hsRow">${col(hus,h.za,x.a)}<div class="hsFit"><i style="--p:${x.fit}">${x.fit}%</i><small>今日契合度</small></div>${wife?col(wife,h.zb,x.b):''}</div><p class="hsTip">💡 ${esc(x.tip||'')}</p></button>`}
+function hsSheet(){const h=S.hs;if(!h)return;const [hus,wife]=treePair(),x=h.x,row=(k,lab,p)=>`<div class="hsL"><span>${lab}</span><b>${stars(p[0])}</b><small>${esc(p[1])}</small></div>`;
+  const per=(id,z,p)=>`<div class="hsBox"><div class="hsH">${id?av(id):''}<b>${esc(uName(id)||'')}・${ZE[z]} ${ZOD[z]}座</b></div>${row('o','整體',p.o)}${row('l','愛情',p.l)}${row('w','工作',p.w)}${row('m','財運',p.m)}
+    <div class="hsLucky"><span><i style="background:${colHex(p.c)}"></i>幸運色：${esc(p.c||'')}</span><span>幸運數字：<b>${esc(String(p.n??''))}</b></span></div>
+    <a class="hsLink" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent('唐綺陽 星座運勢週報 '+ZOD[z])}">看唐綺陽本週${ZOD[z]}座運勢 ↗</a></div>`;
+  openSheet({title:'🔮 今日星座運勢',left:'關閉',body:`<div class="hsFitBig"><i style="--p:${x.fit}">${x.fit}%</i><div><b>今日契合度</b><span>💡 ${esc(x.tip||'')}</span></div></div>${per(hus,h.za,x.a)}${wife?per(wife,h.zb,x.b):''}
+    <p class="hsAst">今天的星象：太陽在${esc(h.ast?.sun||'')}座、月亮在${esc(h.ast?.moon||'')}座、${esc(h.ast?.phase||'')}、水星${h.ast?.mr?'逆行':'順行'}。${h.ai?'運勢由 AI 依今天的星象撰寫':'運勢依今天的星象產生'}，僅供娛樂參考；唐綺陽老師主要發布每週運勢，連結會開啟搜尋結果。</p>
+    <button class="del" style="color:var(--mute)" id="hsZod" type="button">更改我的星座（現在：${ZOD[zodOf(S.uid)]}座）</button>`});
+  $('#hsZod').onclick=()=>{openSheet({title:'我的星座',left:'取消',body:`<div class="cityGrid">${ZOD.map((z,i)=>`<button type="button" data-z="${i}" class="${i===zodOf(S.uid)?'on':''}">${ZE[i]} ${z}</button>`).join('')}</div>`});
+    document.querySelectorAll('#sheet [data-z]').forEach(b=>b.onclick=async()=>{try{await saveMe({zodiac:+b.dataset.z});closeSheet();hsDay='';S.hs=null;toast('星座已更新');hsLoad()}catch(e){fail(e)}})}}
 
 /* ---------- 💰 記帳本（記帳／入帳、固定支出提醒、Excel、AI 月總結） ---------- */
 const LED_OUT=[['交通','🚗'],['飲食','🍜'],['教育','📚'],['生活','🏠'],['投資','📈'],['交際','🥂'],['旅遊','🧳'],['醫療','💊'],['過年','🧧'],['軍團支援','🎖️'],['出國','✈️'],['司令部支援','🏛️'],['國防部支援','🛡️'],['郊遊','🏕️'],['繳稅','🧾'],['勒索','😈'],['工作','💼'],['詐騙','🎭']];
@@ -2998,7 +3074,7 @@ async function ledSched(){if(!S.cfg?.jobs||!aiUrl())return;const subs=subsFor({f
   mk(thisYM(),LD.cur);mk(ymAdd(thisYM(),1),[]);
   const sig=JSON.stringify(plan)+subs.map(s=>s.endpoint).sort().join('|');if(localStorage.getItem('ledsig')===sig)return;
   try{for(const p of plan){if(p.cancel)await wk('later-cancel',{id:p.cancel});else await wk('later',{id:p.id,at:p.at,title:'💰 記帳本',body:p.body,tag:p.id.split(':')[0],url:'./?led=1',subs})}localStorage.setItem('ledsig',sig)}catch(e){console.warn('led sched',e)}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LD.cfgOk){ledWatchCur();ledCheck();wkAuto()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LD.cfgOk){ledWatchCur();ledCheck();wkAuto();hsLoad()}});
 
 /* ---------- 🎬 影片：沒有 R2 也能傳（分段加密存在資料庫） ---------- */
 const VCH=480000,VMAX=25e6,VRAW=15e6;
@@ -3389,8 +3465,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.09l';
+const APP_VER='2026.12.09m';
 const CHANGES=[
+  ['2026.12.09m',['🔮 每日星座運勢：「今天」頁打卡下面，老公水瓶座、老婆天秤座的整體、愛情、工作、財運、幸運色、幸運數字，還有今日兩人契合度和情侶小建議；AI 依當天真實星象撰寫，也可以連到唐綺陽的每週運勢','🥚 愛情樹的動物會跟著樹長大：蛋 → 幼年 → 青年 → 中年 → 老年 → 走完一生，再換下一代','🐦 天上飛的鳥改成拍著翅膀飛翔的樣子']],
   ['2026.12.09l',['🐦 愛情樹的動物照習性出現：只有鳥會在天上飛，昆蟲在樹上爬，動物在草地上走，不會再看到狗在天上跑','🐉 新增稀有神獸：水、火、風、木、金、光明、黑暗七種元素龍和鳳凰，還有金剛，圖鑑變成 59 種','⛈️ 雷雨時會打雷閃電：天空劃過閃電、整個畫面一亮，還有隆隆雷聲']],
   ['2026.12.09k',['🌳 聊天室裡的小愛情樹可以拖到任何位置，位置會記住','🎯 玩轉轉樂時小樹會先收起來，不會再擋住右上角的 ✕']],
   ['2026.12.09j',['🌾 愛情樹的草地會跟著四季變色：春天淺綠、夏天深綠、秋天金黃麥色、冬天白色雪地','💗 每澆滿 7 次長大的那一天，草地會變成粉紅色，還會冒出小愛心']],
@@ -3442,7 +3519,8 @@ const HELP=[
   ['⚙️','聊天室設定（右上 ⋯）',`<ul><li>修改聊天室名稱、更換聊天背景（也可以恢復預設）、傳送「想你」、📞 通話紀錄。</li><li><b>💾 匯出聊天紀錄：</b>把全部對話（可含照片）存成一個網頁檔，存到「檔案」或 iCloud 當備份。</li><li>🤖 AI 整理最近 50 則對話。</li></ul>`],
   ['📒','記事本與相簿',`<ul><li>聊天室上方可以切換「聊天／記事本／相簿」。</li><li><b>記事本：</b>按「＋ 新增」，或長按訊息「加入記事本」。</li><li><b>自動記事：</b>訊息裡有時間、日期、「記得」這類字時，下面會出現「📒 記到記事本」，點一下 AI 會整理成一筆記事。</li><li><b>相簿：</b>聊天裡的照片、影片會自動收進來，也可以按「＋ 上傳」。</li></ul>`],
   ['💞','情侶功能',`<ul><li><b>在一起天數＋紀念日倒數：</b>聊天列表上方的粉紅卡片 →「📅 紀念日」。</li><li><b>🕰️ 時光軸：</b>卡片上的「時光軸」，自動列出在一起第一天、週年、每 1000 天和紀念日；按右上「＋ 新增」可以記下回憶（可加照片）。</li><li><b>想你：</b>卡片上的「💗 想你」或「＋ → 傳送想你」。</li><li><b>心情：</b>卡片上的「心情」選今天的心情，對方看得到。</li><li><b>💬 每日一問：</b>每天一個問題，<b>自己回答之後</b>才看得到對方的答案。</li><li><b>📅 回憶：</b>如果一年前、半年前或一個月前的今天有照片，首頁會出現回憶卡片，可以一鍵傳給對方。</li></ul>`],
-  ['🌳','愛情樹（遊戲館）',`<ul><li>「今天」頁的「🎮 遊戲館」→「🌳 愛情樹」；聊天室右上角也有一棵小樹（可以拖到任何位置），點一下就能快速澆水，還會跳出小畫面看樹。</li><li>每個人每天可以澆一次水，兩個人都澆了會出現彩虹 🌈。每澆 7 次會播放長大動畫，聊天室也會收到「愛情樹長大了」。</li><li>愛情樹是一棵粉紅色的愛心樹，樹冠會越澆越大、越茂密。樹沒有盡頭，只會越來越茁壯：會開花、結果，之後出現鳥巢、鞦韆、小燈泡、樹屋。忘記澆水不會枯萎，只會有點口渴。</li><li>天空左邊是老公所在的城市、右邊是老婆的，照真實天氣變化：晴、多雲、陰、下雨、雷雨、大霧、寒冷、炎熱、颱風。早上 6 點出太陽、晚上 6 點出月亮（照真實月相），晚上有星星和螢火蟲。</li><li>📍 城市：打開 App 時會用定位自動判斷你在哪個城市（只存城市名稱），關掉 App 後維持最後的城市；也可以在「📍 我的城市」手動選。兩個人在同一個城市時，天空會合成一片。</li><li>🦋 樹旁會不定時出現 1～5 隻動物，共 59 種：鳥在天上飛或停在樹上，昆蟲在樹上爬，動物在草地上走，還有元素龍、鳳凰和金剛等稀有神獸，依時間、天氣、季節出現，點一下就收進「📖 動物圖鑑」，稀有的要靠運氣。</li><li>草地跟著四季變色：春天淺綠、夏天深綠、秋天金黃麥色、冬天白色雪地；每澆滿 7 次長大的那一天，草地會變成粉紅色。四季的樹也會變色，紀念日、生日、過年、聖誕節、情人節會有裝飾。右上 ⚙️ 可以幫樹取名字。</li></ul>`],
+  ['🌳','愛情樹（遊戲館）',`<ul><li>「今天」頁的「🎮 遊戲館」→「🌳 愛情樹」；聊天室右上角也有一棵小樹（可以拖到任何位置），點一下就能快速澆水，還會跳出小畫面看樹。</li><li>每個人每天可以澆一次水，兩個人都澆了會出現彩虹 🌈。每澆 7 次會播放長大動畫，聊天室也會收到「愛情樹長大了」。</li><li>愛情樹是一棵粉紅色的愛心樹，樹冠會越澆越大、越茂密。樹沒有盡頭，只會越來越茁壯：會開花、結果，之後出現鳥巢、鞦韆、小燈泡、樹屋。忘記澆水不會枯萎，只會有點口渴。</li><li>天空左邊是老公所在的城市、右邊是老婆的，照真實天氣變化：晴、多雲、陰、下雨、雷雨、大霧、寒冷、炎熱、颱風。早上 6 點出太陽、晚上 6 點出月亮（照真實月相），晚上有星星和螢火蟲。</li><li>📍 城市：打開 App 時會用定位自動判斷你在哪個城市（只存城市名稱），關掉 App 後維持最後的城市；也可以在「📍 我的城市」手動選。兩個人在同一個城市時，天空會合成一片。</li><li>🦋 樹旁會不定時出現 1～5 隻動物，共 59 種：鳥在天上飛或停在樹上，昆蟲在樹上爬，動物在草地上走，還有元素龍、鳳凰和金剛等稀有神獸，依時間、天氣、季節出現。動物會跟著樹的等級長大：蛋 → 幼年 → 青年 → 中年 → 老年 → 走完一生，接著換下一代的蛋。點一下就收進「📖 動物圖鑑」，稀有的要靠運氣。</li><li>草地跟著四季變色：春天淺綠、夏天深綠、秋天金黃麥色、冬天白色雪地；每澆滿 7 次長大的那一天，草地會變成粉紅色。四季的樹也會變色，紀念日、生日、過年、聖誕節、情人節會有裝飾。右上 ⚙️ 可以幫樹取名字。</li></ul>`],
+  ['🔮','每日星座運勢',`<ul><li>在「今天」頁的打卡下面：兩個人各自的整體星數和一句話，中間是今日契合度和情侶小建議。</li><li>點開看完整內容：整體、愛情、工作、財運（1～5 顆星加一句話）、幸運色、幸運數字。</li><li>每天第一次打開 App 時，AI 會依當天真實的星象（太陽、月亮所在星座、月相、水星順逆行）撰寫，兩個人看到同一份。</li><li>下面有「看唐綺陽本週運勢」的連結（唐綺陽老師主要發布每週運勢），會開啟搜尋結果。</li><li>預設老公水瓶座、老婆天秤座，可以按「更改我的星座」。運勢僅供娛樂參考，不會推播。</li></ul>`],
   ['📰','AI 週報',`<ul><li>每週日晚上 8 點以後第一次打開 App，「小窩記者」會用好笑的口吻幫你們回顧這一週（週一到週日）：聊天、照片、語音、想你、通話、轉轉樂、打卡、記帳。</li><li>週報會出現在「今天」頁，也會存到記事本，另一半會收到通知。</li><li>打開週報可以按「重新產生」。</li></ul>`],
   ['⏳','時光膠囊',`<ul><li>「今天」頁的時光膠囊卡片，或輸入框左邊的「＋」→「⏳ 時光膠囊」。</li><li>寫下標題和內容，選打開日期（1 個月後、半年後、一年後、下次紀念日，或自己選），按「封存」。</li><li>時間到之前誰都打不開（包括自己），只看得到是誰寫的、哪天打開；還沒打開前寫的人可以刪除。</li><li>那天早上 9 點兩個人都會收到通知，「今天」頁的卡片也會發光。打開時會有拆禮物的動畫，也可以傳到聊天室一起看。</li><li>內容會用小窩鑰匙加密。</li></ul>`],
   ['☀️','今天（第一頁）',`<ul><li>打開 App 第一頁就是「今天」：在一起天數、今日打卡、另一半的心情、每日一問、回憶、行程、記帳摘要和常用捷徑。</li><li>✅ 打卡：每天按一下「打卡」，兩個人都打卡才算一天，🔥 連續天數會一起累積。漏掉的日子按「補打卡」隨時都能補，補完連續天數會接起來。</li><li>👉 敲一敲：點另一半的頭像，她的手機會震動、收到通知，畫面上會有手指咚咚敲的動畫。</li><li>😊 心情：右邊「我的心情」可以選 8 種心情，也可以按「＋自訂」新增（AI 會幫忙配圖案），自訂的兩個人都能用。</li><li>📅 回憶只會顯示照片：一年前、兩年前、半年前、一個月前或一週前的今天拍的照片。</li></ul>`],
@@ -3488,7 +3566,7 @@ $('#secCell').onclick=()=>secSheet();
 $('#fzCell').onclick=()=>fzSheet();
 $('#ftCell').onclick=()=>ftSheet();
 function enterApp(){
-  if(started)return;started=true;show('sToday');loadCi();loadTc();loadTree();setTimeout(()=>cityAuto(false),4000);setTimeout(wxBoth,5000);setTimeout(wkAuto,6000);if(/[?&]tc=1/.test(location.search))setTimeout(tcSheet,1800);whatsNew();setTimeout(checkVersion,8000);beat(true);
+  if(started)return;started=true;show('sToday');loadCi();loadTc();loadTree();setTimeout(()=>cityAuto(false),4000);setTimeout(hsLoad,3500);setTimeout(wxBoth,5000);setTimeout(wkAuto,6000);if(/[?&]tc=1/.test(location.search))setTimeout(tcSheet,1800);whatsNew();setTimeout(checkVersion,8000);beat(true);
   loadDq();loadTl();loadCstk();loadEv();loadStats();loadWheel();loadLedger();if(/[?&]led=1/.test(location.search))setTimeout(()=>{LD.dueOpen=true;ledOpen();history.replaceState(null,'',location.pathname)},1500);
   {const L=S.me?.live;if(L&&L.until>Date.now()&&navigator.geolocation)liveWatchOn(L.until)}setTimeout(loadMemory,2500);
   loadCfg().then(()=>{if(pushOK()&&Notification.permission==='granted')pushSubscribe().catch(()=>{});iceReady()});
