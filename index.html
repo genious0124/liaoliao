@@ -2697,9 +2697,14 @@ function sceneDraw(cv,opt={}){const dpr=Math.min(2,devicePixelRatio||1),W=cv.cli
   if(cr[0]!==cl[0]||wr.s!==wl.s){if(!LT.off)LT.off=document.createElement('canvas');const o=LT.off;o.width=cv.width;o.height=cv.height;const oc=o.getContext('2d');oc.setTransform(dpr,0,0,dpr,0,0);drawSide(oc,W,H,wr,t,2);
     oc.setTransform(1,0,0,1,0,0);oc.globalCompositeOperation='destination-in';const m=oc.createLinearGradient(o.width*0.4,0,o.width*0.6,0);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(1,'rgba(0,0,0,1)');oc.fillStyle=m;oc.fillRect(0,0,o.width,o.height);oc.globalCompositeOperation='source-over';c.setTransform(1,0,0,1,0,0);c.drawImage(o,0,0);c.setTransform(dpr,0,0,dpr,0,0)}
   /* 草地 */const sea=season(),night=isNight(),gy=H*0.86,cold=(wl.t!=null&&wl.t<=12)||(wr.t!=null&&wr.t<=12);
-  const gg=c.createLinearGradient(0,gy-20,0,H);gg.addColorStop(0,night?'#2f5d3a':sea==='au'?'#9cbf4f':sea==='wi'?'#7fae6a':'#6cc35a');gg.addColorStop(1,night?'#1d3a25':'#3f8f3a');c.fillStyle=gg;c.beginPath();c.moveTo(0,gy+10);c.quadraticCurveTo(W/2,gy-28,W,gy+10);c.lineTo(W,H);c.lineTo(0,H);c.fill();
-  const r=rngOf(99);c.strokeStyle=night?'rgba(120,180,120,.5)':'rgba(40,120,40,.55)';c.lineWidth=1.4;c.beginPath();for(let i=0;i<70;i++){const x=r()*W,y=gy+6+r()*(H-gy-6),hh=4+r()*7,sw=Math.sin(t/700+i)*2;c.moveTo(x,y);c.quadraticCurveTo(x+sw,y-hh*0.6,x+sw*1.6,y-hh)}c.stroke();
-  if(sea==='sp'||sea==='su')for(let i=0;i<14;i++){const x=r()*W,y=gy+8+r()*(H-gy-12);c.fillStyle=['#ff8fb5','#fff176','#ffffff','#b39ddb'][i%4];c.beginPath();c.arc(x,y,2.6,0,Math.PI*2);c.fill()}
+  const pinkDay=(()=>{const k=Object.keys(treeToday()).length,nn=treeN();return k>0&&Math.floor(nn/7)>Math.floor((nn-k)/7)&&nn>=7})(),gk=pinkDay?'pk':sea;
+  const GC={sp:['#b5e889','#86cc5e','#5aa63c'],su:['#3f9a3a','#2a7a2e','#1d5e22'],au:['#ead27a','#cfa548','#a8822c'],wi:['#f6f9fc','#e2e9f0','#b9c6d3'],pk:['#ffb0d6','#f27ab6','#d94c95']}[gk],nt=c2=>night?mix(c2,'#0d1a2a',0.45):c2;
+  const gg=c.createLinearGradient(0,gy-20,0,H);gg.addColorStop(0,nt(GC[0]));gg.addColorStop(1,nt(GC[1]));c.fillStyle=gg;c.beginPath();c.moveTo(0,gy+10);c.quadraticCurveTo(W/2,gy-28,W,gy+10);c.lineTo(W,H);c.lineTo(0,H);c.fill();
+  const r=rngOf(99);c.strokeStyle=nt(GC[2]);c.globalAlpha=gk==='wi'?0.45:0.7;c.lineWidth=1.4;c.beginPath();for(let i=0;i<70;i++){const x=r()*W,y=gy+6+r()*(H-gy-6),hh=(gk==='au'?7:4)+r()*7,sw=Math.sin(t/700+i)*2;c.moveTo(x,y);c.quadraticCurveTo(x+sw,y-hh*0.6,x+sw*1.6,y-hh)}c.stroke();c.globalAlpha=1;
+  if(gk==='sp'||gk==='su')for(let i=0;i<14;i++){const x=r()*W,y=gy+8+r()*(H-gy-12);c.fillStyle=['#ff8fb5','#fff176','#ffffff','#b39ddb'][i%4];c.beginPath();c.arc(x,y,2.6,0,Math.PI*2);c.fill()}
+  if(gk==='au'){c.fillStyle=nt('#c08a1e');for(let i=0;i<22;i++){const x=r()*W,y=gy+4+r()*(H-gy-10),sw=Math.sin(t/800+i)*1.5;for(let k=0;k<4;k++){c.beginPath();c.ellipse(x+sw,y-10-k*3,1.6,2.6,0.3,0,Math.PI*2);c.fill()}}}
+  if(gk==='wi'){c.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<30;i++){const x=r()*W,y=gy+r()*(H-gy),tw=(Math.sin(t/500+i)+1)/2;c.globalAlpha=0.4+tw*0.6;c.fillRect(x,y,2,2)}c.globalAlpha=1}
+  if(gk==='pk')for(let i=0;i<16;i++){const x=r()*W,y=gy+8+r()*(H-gy-12),s=4+r()*3;c.fillStyle=i%2?'#ff4f8b':'#ffffff';c.beginPath();c.moveTo(x,y+s*0.35);c.bezierCurveTo(x-s,y-s*0.3,x-s*0.4,y-s,x,y-s*0.45);c.bezierCurveTo(x+s*0.4,y-s,x+s,y-s*0.3,x,y+s*0.35);c.fill()}
   if(cold){c.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<40;i++)c.fillRect(r()*W,gy+r()*(H-gy),1.5,1.5)}
   /* 樹 */const n=opt.n??treeN(),th=treeThirsty(),TW=Math.min(W,H*1.1),TH=H*0.82,img=treeImg(n,TW,TH,sea,th);
   const typh=wl.s==='typhoon'||wr.s==='typhoon',wind=typh?0.06:['rain','storm'].includes(wl.s)||['rain','storm'].includes(wr.s)?0.018:0.008,sway=Math.sin(t/1300)*wind+(typh?0.04:0);
@@ -3352,8 +3357,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.09i';
+const APP_VER='2026.12.09j';
 const CHANGES=[
+  ['2026.12.09j',['🌾 愛情樹的草地會跟著四季變色：春天淺綠、夏天深綠、秋天金黃麥色、冬天白色雪地','💗 每澆滿 7 次長大的那一天，草地會變成粉紅色，還會冒出小愛心']],
   ['2026.12.09i',['💗 愛情樹換成愛心造型：粉紅色的愛心樹冠，越澆越大、越茂密，四季會換不同的粉紅色調']],
   ['2026.12.09h',['🌳 新遊戲「愛情樹」：每個人每天澆一次水，每澆 7 次就長大一次，沒有盡頭；聊天室右上角的小樹點一下就能快速澆水','🌤️ 雙城天空：左邊是老公所在城市、右邊是老婆的，依照真實天氣變化（下雨、大霧、寒冷、炎熱、颱風），早上 6 點出太陽、晚上 6 點出月亮','🦋 樹旁會不定時出現 50 種動物、昆蟲和鳥，點一下收進圖鑑；還有四季變化和節日裝飾','🎮「今天」頁新增遊戲館，轉轉樂也搬進去了'],[['🌳 去看愛情樹','tree']]],
   ['2026.12.09g',['📰 AI 週報：每週日晚上 8 點後，小窩記者會用好笑的口吻幫你們回顧這一週（聊天、照片、通話、打卡、記帳），放在「今天」頁和記事本','⏳ 時光膠囊：寫一封信給未來的你們，設定打開日期，時間到之前誰都打不開，那天兩個人都會收到通知'],[['⏳ 寫一顆時光膠囊','tc']]],
@@ -3402,7 +3408,7 @@ const HELP=[
   ['⚙️','聊天室設定（右上 ⋯）',`<ul><li>修改聊天室名稱、更換聊天背景（也可以恢復預設）、傳送「想你」、📞 通話紀錄。</li><li><b>💾 匯出聊天紀錄：</b>把全部對話（可含照片）存成一個網頁檔，存到「檔案」或 iCloud 當備份。</li><li>🤖 AI 整理最近 50 則對話。</li></ul>`],
   ['📒','記事本與相簿',`<ul><li>聊天室上方可以切換「聊天／記事本／相簿」。</li><li><b>記事本：</b>按「＋ 新增」，或長按訊息「加入記事本」。</li><li><b>自動記事：</b>訊息裡有時間、日期、「記得」這類字時，下面會出現「📒 記到記事本」，點一下 AI 會整理成一筆記事。</li><li><b>相簿：</b>聊天裡的照片、影片會自動收進來，也可以按「＋ 上傳」。</li></ul>`],
   ['💞','情侶功能',`<ul><li><b>在一起天數＋紀念日倒數：</b>聊天列表上方的粉紅卡片 →「📅 紀念日」。</li><li><b>🕰️ 時光軸：</b>卡片上的「時光軸」，自動列出在一起第一天、週年、每 1000 天和紀念日；按右上「＋ 新增」可以記下回憶（可加照片）。</li><li><b>想你：</b>卡片上的「💗 想你」或「＋ → 傳送想你」。</li><li><b>心情：</b>卡片上的「心情」選今天的心情，對方看得到。</li><li><b>💬 每日一問：</b>每天一個問題，<b>自己回答之後</b>才看得到對方的答案。</li><li><b>📅 回憶：</b>如果一年前、半年前或一個月前的今天有照片，首頁會出現回憶卡片，可以一鍵傳給對方。</li></ul>`],
-  ['🌳','愛情樹（遊戲館）',`<ul><li>「今天」頁的「🎮 遊戲館」→「🌳 愛情樹」；聊天室右上角也有一棵小樹，點一下就能快速澆水，還會跳出小畫面看樹。</li><li>每個人每天可以澆一次水，兩個人都澆了會出現彩虹 🌈。每澆 7 次會播放長大動畫，聊天室也會收到「愛情樹長大了」。</li><li>愛情樹是一棵粉紅色的愛心樹，樹冠會越澆越大、越茂密。樹沒有盡頭，只會越來越茁壯：會開花、結果，之後出現鳥巢、鞦韆、小燈泡、樹屋。忘記澆水不會枯萎，只會有點口渴。</li><li>天空左邊是老公所在的城市、右邊是老婆的，照真實天氣變化：晴、多雲、陰、下雨、雷雨、大霧、寒冷、炎熱、颱風。早上 6 點出太陽、晚上 6 點出月亮（照真實月相），晚上有星星和螢火蟲。</li><li>📍 城市：打開 App 時會用定位自動判斷你在哪個城市（只存城市名稱），關掉 App 後維持最後的城市；也可以在「📍 我的城市」手動選。兩個人在同一個城市時，天空會合成一片。</li><li>🦋 樹旁會不定時出現 1～5 隻動物，共 50 種，依時間、天氣、季節出現，點一下就收進「📖 動物圖鑑」，稀有的要靠運氣。</li><li>四季會變色，紀念日、生日、過年、聖誕節、情人節會有裝飾。右上 ⚙️ 可以幫樹取名字。</li></ul>`],
+  ['🌳','愛情樹（遊戲館）',`<ul><li>「今天」頁的「🎮 遊戲館」→「🌳 愛情樹」；聊天室右上角也有一棵小樹，點一下就能快速澆水，還會跳出小畫面看樹。</li><li>每個人每天可以澆一次水，兩個人都澆了會出現彩虹 🌈。每澆 7 次會播放長大動畫，聊天室也會收到「愛情樹長大了」。</li><li>愛情樹是一棵粉紅色的愛心樹，樹冠會越澆越大、越茂密。樹沒有盡頭，只會越來越茁壯：會開花、結果，之後出現鳥巢、鞦韆、小燈泡、樹屋。忘記澆水不會枯萎，只會有點口渴。</li><li>天空左邊是老公所在的城市、右邊是老婆的，照真實天氣變化：晴、多雲、陰、下雨、雷雨、大霧、寒冷、炎熱、颱風。早上 6 點出太陽、晚上 6 點出月亮（照真實月相），晚上有星星和螢火蟲。</li><li>📍 城市：打開 App 時會用定位自動判斷你在哪個城市（只存城市名稱），關掉 App 後維持最後的城市；也可以在「📍 我的城市」手動選。兩個人在同一個城市時，天空會合成一片。</li><li>🦋 樹旁會不定時出現 1～5 隻動物，共 50 種，依時間、天氣、季節出現，點一下就收進「📖 動物圖鑑」，稀有的要靠運氣。</li><li>草地跟著四季變色：春天淺綠、夏天深綠、秋天金黃麥色、冬天白色雪地；每澆滿 7 次長大的那一天，草地會變成粉紅色。四季的樹也會變色，紀念日、生日、過年、聖誕節、情人節會有裝飾。右上 ⚙️ 可以幫樹取名字。</li></ul>`],
   ['📰','AI 週報',`<ul><li>每週日晚上 8 點以後第一次打開 App，「小窩記者」會用好笑的口吻幫你們回顧這一週（週一到週日）：聊天、照片、語音、想你、通話、轉轉樂、打卡、記帳。</li><li>週報會出現在「今天」頁，也會存到記事本，另一半會收到通知。</li><li>打開週報可以按「重新產生」。</li></ul>`],
   ['⏳','時光膠囊',`<ul><li>「今天」頁的時光膠囊卡片，或輸入框左邊的「＋」→「⏳ 時光膠囊」。</li><li>寫下標題和內容，選打開日期（1 個月後、半年後、一年後、下次紀念日，或自己選），按「封存」。</li><li>時間到之前誰都打不開（包括自己），只看得到是誰寫的、哪天打開；還沒打開前寫的人可以刪除。</li><li>那天早上 9 點兩個人都會收到通知，「今天」頁的卡片也會發光。打開時會有拆禮物的動畫，也可以傳到聊天室一起看。</li><li>內容會用小窩鑰匙加密。</li></ul>`],
   ['☀️','今天（第一頁）',`<ul><li>打開 App 第一頁就是「今天」：在一起天數、今日打卡、另一半的心情、每日一問、回憶、行程、記帳摘要和常用捷徑。</li><li>✅ 打卡：每天按一下「打卡」，兩個人都打卡才算一天，🔥 連續天數會一起累積。漏掉的日子按「補打卡」隨時都能補，補完連續天數會接起來。</li><li>👉 敲一敲：點另一半的頭像，她的手機會震動、收到通知，畫面上會有手指咚咚敲的動畫。</li><li>😊 心情：右邊「我的心情」可以選 8 種心情，也可以按「＋自訂」新增（AI 會幫忙配圖案），自訂的兩個人都能用。</li><li>📅 回憶只會顯示照片：一年前、兩年前、半年前、一個月前或一週前的今天拍的照片。</li></ul>`],
