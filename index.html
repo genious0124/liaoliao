@@ -123,6 +123,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
     <div class="homex" id="tdMood"></div>
     <div class="hstrip" id="hstrip"><div class="morning hcard" id="morning"></div><div class="homex hcard" id="evCard"></div><div class="homex hcard" id="dqCard"></div><div class="homex hcard" id="memCard"></div><div class="homex hcard" id="bdCard"></div></div>
     <div class="homex" id="tdGame"></div>
+    <div class="homex" id="tdFood"></div>
     <div class="homex" id="tdWk"></div>
     <div class="homex" id="tdTc"></div>
     <div class="homex" id="tdLed"></div>
@@ -245,6 +246,27 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .stks button{padding:4px;border-radius:12px}.stks button:active{background:var(--fill)}
 
 
+
+/* 附近美食 */
+.fdv{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column;padding-top:var(--sat,0px)}.fdv.hide{display:none}
+.fdTop{display:flex;align-items:center;gap:10px;padding:10px 12px}.fdTop>b{flex:1;font-size:19px}.fdTop>button{width:36px;height:36px;border-radius:50%;background:var(--fill);font-size:16px}
+.fdSeg{display:flex;background:var(--fill);border-radius:10px;padding:2px}.fdSeg button{padding:6px 14px;border-radius:8px;font-size:14px;color:var(--mute)}.fdSeg button.on{background:var(--card);color:var(--brand);font-weight:700}
+.fdBar{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:4px 12px;scrollbar-width:none;font-size:12.5px;color:var(--mute)}.fdBar::-webkit-scrollbar{display:none}
+.fdBar>span{flex:none}.fdBar button{flex:none;padding:6px 11px;border-radius:99px;background:var(--card);font-size:13.5px;color:var(--ink);white-space:nowrap;border:.5px solid var(--sep)}.fdBar button.on{background:var(--brand);color:#fff;border-color:var(--brand)}.fdBar button small{margin-left:4px;opacity:.7;font-size:11px}.fdBar button:disabled{opacity:.45}
+.fdBody{flex:1;overflow-y:auto;padding:6px 12px calc(var(--sab,0px) + 80px);position:relative}.fdMsg{text-align:center;color:var(--mute);margin:40px 10px}
+.fdRow{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:10px;margin-bottom:8px}.fdRow.pk{outline:2px solid var(--brand)}.fdRow b{display:block;font-size:16px}.fdRow b em{font-style:normal;font-size:12px;color:var(--brand)}.fdRow small{color:var(--mute);font-size:12.5px}
+.fdE{font-size:28px}.fdChk input{width:22px;height:22px}.op{font-style:normal;color:#3d9a5a;font-weight:700}.cl{font-style:normal;color:#b0796c}
+.fdAi{background:linear-gradient(135deg,#fff1e4,#ffe7e0);border-radius:16px;padding:10px;margin-bottom:10px;display:grid;gap:6px}.fdAi>b{font-size:14px;color:#c0504a}.fdAi button{display:grid;grid-template-columns:36px 1fr;text-align:left;background:rgba(255,255,255,.75);border-radius:12px;padding:8px}.fdAi button span{grid-row:1/3;font-size:26px;align-self:center}.fdAi button small{color:var(--mute);font-size:12.5px}
+.fdAdd{width:100%;padding:10px;border-radius:12px;border:1.5px dashed var(--brand);color:var(--brand);font-weight:700;margin-bottom:10px;background:transparent}
+.fdSrc{font-size:11px;color:var(--mute);text-align:center}.fdPick{position:fixed;left:12px;right:12px;bottom:calc(var(--sab,0px) + 12px);z-index:8;background:#3a2a24;color:#fff;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px}.fdPick span{flex:1}.fdPick button{color:#fff;opacity:.8}.fdPick .go{opacity:1;background:var(--brand);padding:8px 14px;border-radius:12px;font-weight:700}
+.fdMapBox{position:absolute;inset:0;border-radius:0}.fdBody:has(.fdMapBox){padding:0}.fdCross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-style:normal;color:rgba(0,0,0,.35);font-size:22px;pointer-events:none}
+.fdAddMap{position:absolute;left:12px;right:12px;bottom:calc(var(--sab,0px) + 24px);width:auto;background:var(--card)}
+.fdP{position:absolute;transform:translate(-50%,-100%);background:#fff;border-radius:14px 14px 14px 3px;padding:3px 6px;font-size:20px;box-shadow:0 2px 6px rgba(0,0,0,.25);white-space:nowrap}.fdP small{font-size:11px;margin-left:3px;vertical-align:middle}.fdP.want{background:#ffe1e1}.fdP.pk{outline:2px solid var(--brand)}
+.fdMini{position:relative;height:150px;border-radius:14px;overflow:hidden;background:#eee}.fdMini img{position:absolute;width:256px;height:256px}.fdMini.sm{height:110px}.fdPin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);font-size:28px;font-style:normal}
+.fdBtns{display:flex;gap:8px}.fdBtns>*{flex:1;text-align:center;text-decoration:none;display:grid;place-items:center}.fdBtns .ghost2{background:var(--card);color:var(--brand);border:1px solid var(--brand)}
+.fdBub{padding:0!important;overflow:hidden;width:230px;background:var(--card)!important;color:var(--ink)!important;border:.5px solid var(--sep)}.fdBi{padding:8px 10px;display:grid;gap:2px}.fdBi small{color:var(--mute);font-size:12px}.fdBi span{display:flex;gap:12px}.fdBi a{color:var(--brand);font-weight:700;text-decoration:none;font-size:14px}
+.fdCard{display:flex!important;align-items:center;gap:12px;width:100%;text-align:left}.fdCe{font-size:34px}.fdCard>span:nth-child(2){flex:1}.fdCard b{display:block;font-size:17px}.fdCard small{color:var(--mute);font-size:13px}.fdCard em{font-style:normal;color:var(--mute);font-size:22px}
+#fdWantPill{position:fixed;left:12px;right:12px;top:calc(var(--sat,0px) + 10px);z-index:70;background:#fff;color:var(--ink);border-radius:16px;padding:12px 14px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.18);text-align:left;border-left:5px solid var(--brand)}
 /* 統一圖示 */
 .ic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--ic);color:#fff;flex:none;vertical-align:middle;margin-right:10px;box-shadow:0 1px 3px rgba(120,60,40,.18)}.ic svg{width:19px;height:19px}
 .cell .t{display:flex;align-items:center}.ics .ic{width:22px;height:22px;border-radius:7px;margin-right:6px}.ics .ic svg{width:15px;height:15px}.cpbtns .ics .ic,.cpbtns button.ics .ic{background:rgba(255,255,255,.28)}.icw .ic{margin:0;width:44px;height:44px;border-radius:13px}.icw .ic svg{width:25px;height:25px}
@@ -906,7 +928,7 @@ const isPending=m=>m.sched&&m.ts>Date.now();
 const visibleMsgs=()=>S.msgs.filter(m=>!(isPending(m)&&m.uid!==S.uid));
 const fmtDur=s=>{s=Math.max(0,Math.round(+s||0));return Math.floor(s/60)+':'+pad(s%60)};
 const fmtWhen=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
-function previewOf(m){if(!m)return '';switch(m.type){case 'sticker':return '［貼圖］';case 'image':return '［照片］';case 'voice':return '［語音訊息］';case 'loc':return '［位置］';case 'live':return '［即時位置］';case 'miss':return '💗 想你了';case 'call':return m.missed?'［未接來電］':(m.video?'［視訊通話］':'［語音通話］');default:return String(m.text||'').slice(0,60)}}
+function previewOf(m){if(!m)return '';switch(m.type){case 'sticker':return '［貼圖］';case 'food':return '［美食］'+String(m.food?.n||'');case 'image':return '［照片］';case 'voice':return '［語音訊息］';case 'loc':return '［位置］';case 'live':return '［即時位置］';case 'miss':return '💗 想你了';case 'call':return m.missed?'［未接來電］':(m.video?'［視訊通話］':'［語音通話］');default:return String(m.text||'').slice(0,60)}}
 function mapHtml(lat,lng,toon){
   const z=toon?17:16,n=2**z,x=(lng+180)/360*n,r=lat*Math.PI/180,y=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n;
   const tx=Math.floor(x),ty=Math.floor(y),fx=(x-tx)*256,fy=(y-ty)*256;let imgs='';
@@ -917,6 +939,7 @@ function mapHtml(lat,lng,toon){
   return `<div class="map">${imgs}<span class="pin"></span><small>© OpenStreetMap</small></div>`;
 }
 function bodyOf(m,pm){
+  if(m.type==='food')return foodBub(m);
   if(m.type==='sticker'){const an=/^[jshz]$/.test(m.anim||'')?' an-'+m.anim:'',hx=m.anim==='h'?'<i class="sh">💗</i><i class="sh">💕</i><i class="sh">💖</i>':'';return safeSrc(m.src)?`<div class="bub stk${an}"><img src="${m.src}" alt="貼圖">${hx}</div>`:`<div class="bub stk${an}">${stk(m.stk)}${hx}</div>`}
   if(m.type==='image'){const p=pm.get(m.pid),src=p&&photoSrc(p);return src?(isVid(p)?(p.vk?`<div class="bub pic vpost"><img src="${src}" alt="影片" data-pid="${esc(m.pid)}" loading="lazy"><span class="vplay">▶</span>${p.dur?`<em>${fmtDur(p.dur)}</em>`:''}</div>`:`<div class="bub pic"><video src="${src}#t=0.1" controls playsinline preload="metadata"></video></div>`):`<div class="bub pic"><img src="${src}" alt="照片" data-pid="${esc(m.pid)}" loading="lazy"></div>`):`<div class="bub">${p===undefined&&S.msgs.length>=S.lim?'（較早的照片）':'（照片已刪除）'}</div>`}
   if(m.type==='voice'){const vs=S.tr['v'+m.id];return `<div class="bub voice"><div class="vrow"><button class="play" type="button" data-play="${esc(m.vid)}" aria-label="播放">${S.playing===m.vid?'❚❚':'▶'}</button><span class="wave"></span><span>${fmtDur(m.dur)}</span>${S.playing===m.vid?`<button type="button" class="sttb" data-rate>${S.vrate}x</button>`:''}${!m.stt&&aiOn()&&!vs?`<button type="button" class="sttb" data-stt="${esc(m.id)}">轉文字</button>`:''}</div>${m.stt?`<div class="en stt">📝 ${esc(m.stt)}</div>`:vs?.st==='busy'?'<div class="en tre">轉文字中…</div>':vs?.st==='err'?`<div class="en tre" data-stt="${esc(m.id)}">⚠️ ${esc(vs.msg)}・點這裡重試</div>`:''}</div>`}
@@ -2647,7 +2670,7 @@ async function cityAuto(force){let on=true;try{on=localStorage.getItem('city-aut
   let st='prompt';try{st=(await navigator.permissions?.query({name:'geolocation'}))?.state||'prompt'}catch{}
   if(st==='denied')return;if(st!=='granted'&&!force){let asked='';try{asked=localStorage.getItem('city-asked')||''}catch{}if(asked)return}
   try{localStorage.setItem('city-asked','1')}catch{}
-  navigator.geolocation.getCurrentPosition(p=>{const c=nearCity(p.coords.latitude,p.coords.longitude),cur=S.me?.city?.n;if(c[0]!==cur){saveMe({city:{n:c[0],ts:Date.now(),auto:1}}).catch(()=>{});if(force||cur)toast(`📍 你現在在${c[0]}，愛情樹的天空已更新`)}else if(force)toast(`📍 你在${c[0]}`)},()=>{if(force)toast('沒辦法取得位置，可以手動選城市')},{maximumAge:30*60e3,timeout:9000,enableHighAccuracy:false})}
+  navigator.geolocation.getCurrentPosition(p=>{try{foodPos(p.coords)}catch{}const c=nearCity(p.coords.latitude,p.coords.longitude),cur=S.me?.city?.n;if(c[0]!==cur){saveMe({city:{n:c[0],ts:Date.now(),auto:1}}).catch(()=>{});if(force||cur)toast(`📍 你現在在${c[0]}，愛情樹的天空已更新`)}else if(force)toast(`📍 你在${c[0]}`)},()=>{if(force)toast('沒辦法取得位置，可以手動選城市')},{maximumAge:30*60e3,timeout:9000,enableHighAccuracy:false})}
 /* 真實天氣（Open-Meteo，免費、不用金鑰） */
 async function wxGet(c){const k=c[0],now=Date.now(),m=LT.wx[k];if(m&&now-m.ts<20*60e3)return m;
   try{const o=JSON.parse(localStorage.getItem('wx-'+k)||'null');if(o&&now-o.ts<20*60e3){LT.wx[k]=o;return o}}catch{}
@@ -3249,10 +3272,10 @@ async function decStr(s){if(typeof s!=='string'||!s.startsWith('e1:'))return s;c
   const M=s.length>20000?DCB:DC;M.set(s,out);if(M.size>(M===DCB?450:4000))M.delete(M.keys().next().value);return out}
 /* 哪些欄位要加密 */
 function encSpec(path){const p=String(path||'').split('/');
-  if(p[0]==='users')return p.length===2&&(p[1].startsWith('lg_')||p[1].startsWith('tc_')||p[1].startsWith('qs_')||p[1]==='__ledger')?{j:['x']}:null;
+  if(p[0]==='users')return p.length===2&&(p[1].startsWith('lg_')||p[1].startsWith('tc_')||p[1].startsWith('qs_')||p[1]==='__food'||p[1]==='__ledger')?{j:['x']}:null;
   if(p[0]!=='rooms')return null;
   if(p.length<=2)return {f:['lastText'],o:['pin'],j:['wheel']};
-  return {msgs:{f:['text','en','stt'],o:['reply'],j:['lp']},notes:{f:['title','body']},photos:{f:['src']},voices:{f:['src']}}[p[2]]||null}
+  return {msgs:{f:['text','en','stt'],o:['reply'],j:['lp','food']},notes:{f:['title','body']},photos:{f:['src']},voices:{f:['src']}}[p[2]]||null}
 async function encData(path,data){const sp=encSpec(path);if(!sp||!SEC.ek||!data)return data;const o={...data};
   for(const k of sp.f||[])if(typeof o[k]==='string')o[k]=await encStr(o[k]);
   for(const k of sp.o||[]){if(o[k]&&typeof o[k]==='object'&&typeof o[k].prev==='string')o[k]={...o[k],prev:await encStr(o[k].prev)};if(typeof o[k+'.prev']==='string')o[k+'.prev']=await encStr(o[k+'.prev'])}
@@ -3515,8 +3538,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.09p';
+const APP_VER='2026.12.09q';
 const CHANGES=[
+  ['2026.12.09q',['🍜 附近美食：「今天」頁 → 附近美食，列出 1／3／5／10 公里內的正餐、小吃、咖啡甜點、飲料店、便利商店，顯示距離、走路幾分鐘、營業中','🗺️ 清單／卡通地圖切換、⭐ 一鍵看 Google 評論、🧭 Google 導航、💬 分享店家卡片到聊天室','🎯 勾選幾家一起丟進轉轉樂抽、💗 想吃清單（打開 App 時在附近會提醒）、📌 自行加入店家、💑 查對方那邊（對方最後一次打開 App 的位置）、🤖 AI 每次推薦 3 家']],
   ['2026.12.09p',['🎨 全新溫馨配色和統一的線條圖示（記帳本的財神爺、招財貓風格保留）','📷 照片先傳小圖、點開再載原圖，南竿網路慢也很快看到','☝️ 長按訊息的選單會把你最常用的動作排在前面','☁️ 雲端空間：我的 → 雲端空間 看用量，超過 80% 會提醒','🐞 回報問題：出錯時會跳出「點這裡回報給老公」，或到 我的 → 回報問題給老公，自動附上錯誤紀錄和畫面截圖傳到聊天室']],
   ['2026.12.09o',['🔔 通知中心：聊天訊息一律即時；打卡、澆水、敲一敲、心情、每日一問、轉轉樂、新增行程、時光膠囊、記帳提醒、AI 週報可選「即時／晚上一則／關閉」，預設合併成晚上 9 點一則（我的 → 通知與勿擾時段）','👵 簡易模式：「今天」頁只留聊天、打卡、愛情樹、記帳四個大按鈕，字放大；其他功能在「📋 全部功能」（老婆預設開啟，我的 → 簡易模式 可關閉）']],
   ['2026.12.09n',['🎨 我們的 Q 版貼圖：依照片畫出老公、老婆的大頭小身角色，每人 40 種表情＋情侶合體 10 種，共 50 種（貼圖 → 💑 我們的）','💬 打字推薦貼圖：打「早安」「想你」「好累」時，輸入框上方跳出對應貼圖，點一下就送；可在貼圖 → ⚙️ 開關','✂️ 照片一鍵做貼圖：自動去背、加白邊和文字（聊天照片長按 → 更多 → 做成貼圖，或 ★ → ＋新增 → 自動去背）','✏️ 貼圖加字、⤴️ 會動的貼圖（跳、搖、冒愛心、縮放）、🧸 長按訊息用貼圖回應','🔠 大字分類：開心、想你、生氣、道歉、早安晚安、日常、情侶；🎉 節日限定貼圖；🔓 愛情樹、連續打卡、圖鑑達標解鎖貼圖']],
@@ -3582,6 +3606,7 @@ const HELP=[
   ['📆','共同行事曆',`<ul><li>首頁的「📆 行事曆」卡片、或「＋ → 行事曆」。按右上「＋ 新增」填行程、日期、時間（留空＝整天）和提醒時間。</li><li>兩個人都看得到，時間到會<b>推播提醒兩支手機</b>。</li><li>聊天裡長按訊息 →「更多…」→「📆 加到行事曆」，AI 會自動抓日期和時間。</li><li><b>加到手機／Outlook：</b>打開一個行程 →「📅 加到手機／Outlook 行事曆」，會下載 .ics 檔，打開就加進去。</li><li><b>自動同步：</b>行事曆最上面「🔗 同步到 Outlook／Google／iPhone 行事曆」→ 產生訂閱網址，貼到 Outlook（新增行事曆 → 從網際網路訂閱）或按「加到 iPhone 行事曆」。需要先開啟 KV（下面的步驟），行程標題會存在 Cloudflare，網址請不要分享給別人。</li><li><b>開啟提醒推播（只做一次，免費、不用綁卡）：</b><ol><li>Cloudflare 左邊「Storage & databases」→「KV」→ 建立，名稱 love-jobs。</li><li>love-ai → 設定 → 繫結 → 新增 →「KV 命名空間」，變數名稱 <b>JOBS</b>，選 love-jobs → 部署。</li><li>love-ai → 設定 →「Trigger events 觸發事件」→ 新增 →「Cron 觸發條件」→ 每分鐘（<b>* * * * *</b>）→ 新增。</li><li>打開 love-ai 網址加 ?diag=1，看到「預約推播 JOBS：有」就完成了。這也會讓預約訊息到時間推播。</li></ol></li></ul>`],
   ['🏅','我們的成就',`<ul><li>首頁小卡片最右邊、或「我的 → 我的資料 → 我們的成就」。</li><li>21 個成就：一起聊天的訊息數、想你次數、每日一問連續天數、在一起天數和週年、照片數、通話時數、行程、時光軸、自製貼圖、開啟加密。</li><li>還沒解鎖的會顯示進度條；解鎖時兩支手機都會放特效並跳出通知。</li></ul>`],
   ['👵','簡易模式',`<ul><li><b>開啟／關閉：</b>我的 → 👵 簡易模式。老婆的手機預設開啟。</li><li>開啟後「今天」頁只有聊天、打卡、愛情樹、記帳四個大按鈕，字也會放大一級。</li><li>其他功能都在「📋 全部功能」，每個功能都有一句說明，點了直接打開；「我的 → 📋 全部功能」也看得到。</li></ul>`],
+  ['🍜','附近美食',`<ul><li><b>打開：</b>「今天」頁的「🍜 附近美食」。第一次會問能不能使用位置，請按允許。</li><li><b>篩選：</b>上方切換中心（我這邊／另一半那邊）、範圍（1／3／5／10 公里）和類別（正餐、小吃、咖啡甜點、飲料店、便利商店、自行加入）。</li><li><b>另一半那邊：</b>用對方最後一次打開 App 時的位置（約 100 公尺內）。</li><li><b>店家：</b>點一下看小地圖、營業時間，可以「看 Google 評論」「Google 導航」「分享到聊天室」「加入想吃清單」。</li><li><b>轉轉樂：</b>勾選左邊的方框選幾家，按「🎯 一起抽」，兩個人一起看結果。</li><li><b>想吃清單：</b>打開 App 時如果在想吃的店 800 公尺內，會跳出提醒。</li><li><b>自行加入：</b>清單上方「＋ 自行加入一家店」，或在地圖把位置移到正中間再加；只存在小窩裡。</li><li><b>AI 推薦：</b>每次打開都會從真實的店家裡挑 3 家並寫一句理由（同一個地點 30 分鐘內不重挑）。</li><li>店家資料來自 OpenStreetMap，免費但沒有評分，小店和南竿的店可能比較少，可以自己加。</li></ul>`],
   ['⭐','貼圖',`<ul><li><b>打開：</b>輸入框左邊的笑臉。上面一排是「動作」和「✏️ 加字」，下面是分類：🕘 最近、💑 我們的、😊 開心、💗 想你、😠 生氣、🙏 道歉、🌞 早安晚安、☕ 日常、👫 情侶、🎉 節日、🔓 解鎖、● 圓圓、♥ 小丸、★ 我的。</li><li><b>我們的 Q 版貼圖：</b>💑 我們的 →「建立我們的 Q 版角色」→ 可用照片參考外型 → 按「儲存並開始畫」。每人 40 種＋情侶 10 種，一張約 5～10 秒，畫的時候 App 先別關；免費額度用完會提醒，隔天按「繼續畫」。不喜歡的可以在「管理貼圖」單張重畫或刪除。</li><li><b>打字推薦：</b>打「早安、晚安、想你、愛你、好累、好餓、謝謝、對不起…」時，輸入框上方出現推薦貼圖，點一下就送；按 ✕ 先收起。貼圖 → ⚙️ 可以關掉。</li><li><b>會動的貼圖：</b>先在上方選「跳、搖、愛心、縮放」再點貼圖；收到的人點貼圖可以再播一次。選「無」就恢復一般貼圖。</li><li><b>加字：</b>按「✏️ 加字」再點任何一張貼圖，打一句話、選顏色、字型、位置，可以直接傳送或存到 ★ 我的。</li><li><b>照片做貼圖：</b>聊天裡的照片長按 → 更多 →「✂️ 做成貼圖」，或 ★ →「＋ 新增」→「🪄 自動去背」。會自動去背（人物）、加白邊，可以加字。</li><li><b>貼圖回應：</b>長按訊息，按表情列最右邊的 🧸，選一張貼圖貼在那則訊息下面。</li><li><b>節日限定：</b>聖誕、元旦、情人節、白色情人節、520、過年、七夕、中秋、紀念日、生日當天會出現「🎉 節日」貼圖，有 Q 版角色的話還會自動畫節日版；過了也會留著。</li><li><b>解鎖：</b>愛情樹 Lv.2／5／10／20、連續打卡 3／7／14／30／100 天、圖鑑 5／15／30／全收集都會解鎖新貼圖；圖鑑收到的每種動物也會變成貼圖。</li><li><b>大字大圖：</b>貼圖 → ⚙️ → 大字大圖模式，一排 3 張並顯示文字。</li></ul>`],
   ['☀️','早安圖',`<ul><li>聊天列表上方每天有一張早安圖，點開可以<b>傳給對方</b>或<b>存到手機</b>。</li><li><b>🎨 用 ChatGPT 畫：</b>寫下想要的畫面 → 按「複製並打開 ChatGPT」→ 在 ChatGPT 送出（輸入框是空的就長按「貼上」）。</li><li>畫好後長按圖片「儲存到照片」，回到愛情小窩按<b>「📷 上傳早安圖」</b>選這張，會自動加上「早安＋日期＋問候語」。</li><li><b>🎨 喜好：</b>寫下你們喜歡的風格，用 ChatGPT 畫時會自動帶入。還沒上傳時，免費 AI 會先自動畫一張。</li></ul>`],
   ['🤖','AI 功能',`<ul><li><b>設定：</b>我的 → AI 設定（可以選中英對照方式、開關語氣提醒）。</li><li><b>中英對照：</b>可選「每則自動翻譯」或「只翻譯我點的」（長按訊息 → 翻譯）。點英文可以聽發音 🔊。</li><li><b>@AI 小助手：</b>訊息開頭打「@AI」再打問題，或「＋ → 問小窩 AI」。</li><li><b>AI 建議回覆：</b>長按對方的訊息 →「🤖 AI 建議回覆」。</li><li><b>語音轉文字：</b>語音訊息旁按「轉文字」。</li><li><b>未讀摘要：</b>有 5 則以上未讀時，聊天室下方會出現「🤖 幫我整理」。</li><li><b>語氣提醒：</b>訊息可能太衝時，送出前 AI 會建議比較溫和的說法，可以選用或照原本送出。</li><li><b>問 AI 找紀錄、自動記事、AI 畫貼圖：</b>請看上面「搜尋」「記事本」「貼圖」。</li></ul>`],
@@ -3621,7 +3646,7 @@ $('#fzCell').onclick=()=>fzSheet();
 $('#ftCell').onclick=()=>ftSheet();
 function enterApp(){
   if(started)return;started=true;show('sToday');loadCi();loadTc();loadTree();setTimeout(()=>cityAuto(false),4000);setTimeout(hsLoad,3500);setTimeout(wxBoth,5000);setTimeout(wkAuto,6000);if(/[?&]tc=1/.test(location.search))setTimeout(tcSheet,1800);whatsNew();setTimeout(checkVersion,8000);beat(true);
-  loadDq();loadTl();loadCstk();qLoad();loadEv();loadStats();loadWheel();loadLedger();if(/[?&]led=1/.test(location.search))setTimeout(()=>{LD.dueOpen=true;ledOpen();history.replaceState(null,'',location.pathname)},1500);
+  loadDq();loadTl();loadCstk();qLoad();foodLoad();loadEv();loadStats();loadWheel();loadLedger();if(/[?&]led=1/.test(location.search))setTimeout(()=>{LD.dueOpen=true;ledOpen();history.replaceState(null,'',location.pathname)},1500);
   {const L=S.me?.live;if(L&&L.until>Date.now()&&navigator.geolocation)liveWatchOn(L.until)}setTimeout(loadMemory,2500);
   loadCfg().then(()=>{if(pushOK()&&Notification.permission==='granted')pushSubscribe().catch(()=>{});iceReady()});
   {const q=new URLSearchParams(location.search).get('room');if(q){let n=0;const iv=setInterval(()=>{if(S.rooms.some(r=>r.id===q)||++n>20){clearInterval(iv);openFromUrl('./?room='+q)}},300)}}
@@ -4068,6 +4093,138 @@ function iconize(root=document){
   root.querySelectorAll?.('.cell .t:not(.ic-done),.ciTop>b:not(.ic-done),.hsTop>b:not(.ic-done),.mhead>b:not(.ic-done),.tdCard.gm>b:not(.ic-done),.hcard small:not(.ic-done),.cpbtns button:not(.ic-done),.mbtns button:not(.ic-done),.hsTip:not(.ic-done),h4.mgh:not(.ic-done)').forEach(t=>{t.classList.add('ic-done');if(t.closest('.led'))return;const sm=!t.matches('.cell .t');if(sm)t.classList.add('ics');const f=t.firstChild;if(!f||f.nodeType!==3)return;const mt=f.nodeValue.match(EMO_RE);if(!mt)return;const m=ICM[mt[1]]||ICM[mt[1].replace(/️/g,'')];if(!m)return;f.nodeValue=f.nodeValue.slice(mt[0].length);t.insertAdjacentHTML('afterbegin',icon(m[0],m[1]))})}
 let icT;new MutationObserver(()=>{clearTimeout(icT);icT=setTimeout(()=>iconize(),30)}).observe(document.body,{childList:true,subtree:true});iconize();
 setTimeout(()=>cloudCheck().catch(()=>{}),12000);
+
+
+/* ---------- 🍜 第六次會議：附近美食（OpenStreetMap 免費資料＋Google 評論連結） ---------- */
+const FCAT=[['all','全部','🍽️'],['meal','正餐','🍛'],['snack','小吃','🥟'],['cafe','咖啡甜點','🍰'],['drink','飲料店','🧋'],['conv','便利商店','🏪'],['mine','自行加入','📌']];
+const FD={view:'list',cat:'all',r:3,center:'me',list:[],pick:new Set(),pos:null,z:16,tiles:new Map(),cx:0,cy:0,ai:null,busy:false,sel:null};
+S.food={want:{},mine:{}};
+const fdist=(a,b,c,d)=>{const R=6371e3,t=Math.PI/180,x=Math.sin((c-a)*t/2)**2+Math.cos(a*t)*Math.cos(c*t)*Math.sin((d-b)*t/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const fmtD=m=>m<1000?Math.round(m/10)*10+' 公尺':(m/1000).toFixed(1)+' 公里';
+const walkMin=m=>Math.max(1,Math.round(m/75));
+function fcatOf(t){const a=t.amenity,s=t.shop,cu=String(t.cuisine||'');if(s==='convenience')return 'conv';if(s==='beverages'||s==='tea'||/bubble_tea|tea|juice|drink/.test(cu))return 'drink';
+  if(a==='cafe'||a==='ice_cream'||['bakery','pastry','confectionery','coffee'].includes(s)||/coffee|dessert|cake|ice_cream/.test(cu))return 'cafe';if(a==='fast_food'||a==='food_court'||/noodle|dumpling|street|snack|breakfast/.test(cu))return 'snack';return 'meal'}
+const FEMO={meal:'🍛',snack:'🥟',cafe:'🍰',drink:'🧋',conv:'🏪',mine:'📌'};
+function femo(f){const cu=String(f.cu||'');return /ramen|noodle/.test(cu)?'🍜':/hot_pot/.test(cu)?'🍲':/pizza/.test(cu)?'🍕':/burger/.test(cu)?'🍔':/sushi|japanese/.test(cu)?'🍣':/coffee/.test(cu)?'☕':/bubble_tea|tea/.test(cu)?'🧋':/ice_cream/.test(cu)?'🍦':/bakery|bread/.test(cu)?'🥐':/chicken/.test(cu)?'🍗':/korean/.test(cu)?'🥘':/breakfast/.test(cu)?'🥪':FEMO[f.cat]||'🍽️'}
+/* 營業時間：OpenStreetMap opening_hours 常見格式 */
+function fOpen(oh,now=new Date()){if(!oh)return null;oh=String(oh).trim();if(oh==='24/7')return true;const D=['Su','Mo','Tu','We','Th','Fr','Sa'],today=now.getDay(),min=now.getHours()*60+now.getMinutes();let res=null;
+  try{for(const rule of oh.split(';').map(s=>s.trim()).filter(Boolean)){const m=rule.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?,?\s*)+)?\s*(.*)$/);if(!m)continue;let days=null;
+      if(m[1]){days=new Set();for(const part of m[1].split(',').map(s=>s.trim()).filter(Boolean)){if(part==='PH')continue;const [a,b]=part.split('-');let i=D.indexOf(a),j=b?D.indexOf(b):i;if(i<0)continue;for(let k=0;k<8;k++){days.add(i);if(i===j)break;i=(i+1)%7}}}
+      const tp=m[2].trim();const yday=(today+6)%7;
+      if(/^off|closed$/i.test(tp)){if(!days||days.has(today))res=false;continue}
+      const ranges=[...tp.matchAll(/(\d{1,2}):(\d\d)\s*-\s*(\d{1,2}):(\d\d)/g)];if(!ranges.length)continue;let hit=false,applies=!days||days.has(today);
+      for(const r of ranges){const s=+r[1]*60+ +r[2];let e=+r[3]*60+ +r[4];if(e<=s){if(applies&&min>=s)hit=true;if((!days||days.has(yday))&&min<e)hit=true}else if(applies&&min>=s&&min<e)hit=true}
+      if(applies||hit)res=hit}}catch{return null}return res}
+/* 查資料 */
+async function fFetch(lat,lng,r){const key=`fd-${lat.toFixed(3)},${lng.toFixed(3)},${r}`;try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<12*3600e3)return c.d}catch{}
+  const R=r*1000,q=`[out:json][timeout:25];(nwr["amenity"~"^(restaurant|fast_food|cafe|food_court|ice_cream)$"]["name"](around:${R},${lat},${lng});nwr["shop"~"^(bakery|pastry|confectionery|beverages|tea|coffee|convenience)$"]["name"](around:${R},${lat},${lng}););out center tags ${r>=10?900:600};`;
+  let j=null,err;for(const u of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){try{const res=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});if(!res.ok)throw new Error('美食資料暫時連不上（'+res.status+'）');j=await res.json();break}catch(e){err=e}}
+  if(!j)throw err||new Error('美食資料暫時連不上');
+  const d=j.elements.map(e=>{const t=e.tags||{},la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;if(la==null||!t.name)return null;return [e.type[0]+e.id,t['name:zh']||t.name,+la.toFixed(6),+lo.toFixed(6),fcatOf(t),t.cuisine||'',t.opening_hours||'']}).filter(Boolean);
+  try{for(const k of Object.keys(localStorage))if(k.startsWith('fd-')&&k!==key)localStorage.removeItem(k);localStorage.setItem(key,JSON.stringify({t:Date.now(),d}))}catch{}return d}
+/* 我的位置、對方最後一次打開 App 的位置、想吃提醒 */
+let fWantDay='';
+function foodPos(c){const lat=+c.latitude.toFixed(3),lng=+c.longitude.toFixed(3),o=S.me?.loc;FD.pos={lat:c.latitude,lng:c.longitude};
+  if(!o||fdist(o.lat,o.lng,lat,lng)>200||Date.now()-(o.ts||0)>3600e3)saveMe({loc:{lat,lng,ts:Date.now()}}).catch(()=>{});fWantCheck()}
+function fWantCheck(){if(!FD.pos)return;const day=ymd(Date.now());let seen={};try{seen=JSON.parse(localStorage.getItem('fd-want-seen')||'{}')}catch{}if(seen.d!==day)seen={d:day};
+  const near=Object.entries(S.food.want||{}).map(([id,w])=>({id,...w,dist:fdist(FD.pos.lat,FD.pos.lng,w.lat,w.lng)})).filter(w=>w.dist<=800&&!seen[w.id]).sort((a,b)=>a.dist-b.dist)[0];
+  if(!near)return;seen[near.id]=1;try{localStorage.setItem('fd-want-seen',JSON.stringify(seen))}catch{}
+  let p=$('#fdWantPill');if(!p){p=document.createElement('button');p.id='fdWantPill';p.type='button';document.body.appendChild(p)}
+  p.innerHTML=`📍 附近有你們想吃的「${esc(near.n)}」，${fmtD(near.dist)}，點我看看`;p.onclick=()=>{p.remove();foodOpen(near.id)};setTimeout(()=>p?.remove(),12000)}
+function myPos(){return new Promise((ok,no)=>{if(!navigator.geolocation)return no(new Error('這支手機不能定位'));navigator.geolocation.getCurrentPosition(p=>{try{foodPos(p.coords)}catch{}ok({lat:p.coords.latitude,lng:p.coords.longitude})},()=>no(new Error('沒辦法取得位置：請到手機設定允許愛情小窩使用位置')),{maximumAge:5*60e3,timeout:12000,enableHighAccuracy:false})})}
+/* 共用資料：想吃清單、自己加的店 */
+let fdUnsub=null;
+function foodLoad(){if(fdUnsub)return;fdUnsub=F.onSnapshot(F.doc(fs,'users','__food'),d=>{const x=d.exists()?d.data()?.x:null;S.food={want:x?.want||{},mine:x?.mine||{}};if(FD.open)fRender();fWantCheck()},()=>{})}
+async function foodPut(fn){const x={want:{...S.food.want},mine:{...S.food.mine}};fn(x);S.food=x;await F.setDoc(F.doc(fs,'users','__food'),{x,ts:Date.now()});if(FD.open)fRender()}
+/* 主畫面 */
+function fCenter(){if(FD.center==='me')return FD.pos;const u=S.users[FD.center]?.loc;return u?{lat:u.lat,lng:u.lng}:null}
+async function foodOpen(focus){FD.open=true;FD.focus=focus||null;let el=$('#fdv');if(!el){el=document.createElement('div');el.id='fdv';el.className='fdv';document.body.appendChild(el)}el.classList.remove('hide');
+  el.innerHTML=`<div class="fdTop"><button type="button" id="fdX" aria-label="關閉">✕</button><b>🍜 附近美食</b><div class="fdSeg" id="fdView"><button data-v="list" class="on">清單</button><button data-v="map">地圖</button></div></div>
+    <div class="fdBar" id="fdCen"></div><div class="fdBar" id="fdR"></div><div class="fdBar" id="fdCat"></div><div class="fdBody" id="fdBody"><p class="fdMsg">定位中…</p></div><div class="fdPick hide" id="fdPick"></div>`;
+  $('#fdX').onclick=()=>{FD.open=false;el.classList.add('hide')};
+  $('#fdView').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;FD.view=b.dataset.v;$('#fdView').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fRender()};
+  fBars();try{if(!FD.pos||Date.now()-(FD.posAt||0)>5*60e3){await myPos();FD.posAt=Date.now()}}catch(e){if(FD.center==='me'){$('#fdBody').innerHTML=`<p class="fdMsg">${esc(e.message)}</p>`;return}}
+  await fLoad()}
+function fBars(){const p=partnerId(),pl=p&&S.users[p]?.loc;
+  $('#fdCen').innerHTML=`<span>中心</span><button data-c="me" class="${FD.center==='me'?'on':''}">我這邊</button>${p?`<button data-c="${esc(p)}" class="${FD.center===p?'on':''}" ${pl?'':'disabled'}>${esc(uName(p))}那邊${pl?`<small>${fAgo(pl.ts)}</small>`:'<small>還沒有位置</small>'}</button>`:''}`;
+  $('#fdR').innerHTML=`<span>範圍</span>${[1,3,5,10].map(r=>`<button data-r="${r}" class="${FD.r===r?'on':''}">${r} 公里</button>`).join('')}`;
+  $('#fdCat').innerHTML=FCAT.map(([k,l,e])=>`<button data-k="${k}" class="${FD.cat===k?'on':''}">${e} ${l}</button>`).join('');
+  $('#fdCen').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||b.disabled)return;FD.center=b.dataset.c;fBars();fLoad()};
+  $('#fdR').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;FD.r=+b.dataset.r;fBars();fLoad()};
+  $('#fdCat').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;FD.cat=b.dataset.k;fBars();fRender()}}
+const fAgo=t=>{const m=(Date.now()-(t||0))/60e3;return m<60?Math.max(1,Math.round(m))+' 分鐘前':m<1440?Math.round(m/60)+' 小時前':Math.round(m/1440)+' 天前'};
+async function fLoad(){FD.z={1:16,3:15,5:14,10:13}[FD.r]||15;$('#fdMap')&&($('#fdBody').innerHTML='');const c=fCenter();if(!c){$('#fdBody').innerHTML='<p class="fdMsg">還沒有這邊的位置</p>';return}FD.c=c;FD.busy=true;$('#fdBody').innerHTML='<p class="fdMsg">🔎 正在找附近的店…</p>';
+  try{const d=await fFetch(c.lat,c.lng,FD.r);FD.raw=d}catch(e){FD.raw=[];$('#fdBody').innerHTML=`<p class="fdMsg">${esc(e.message||'找不到資料')}<br><small>可以稍後再試，或用「自行加入」加你們常去的店</small></p>`}
+  FD.busy=false;fRender();fAi()}
+function fItems(){const c=FD.c;if(!c)return [];const now=new Date(),R=FD.r*1000;
+  const a=(FD.raw||[]).map(([id,n,lat,lng,cat,cu,oh])=>({id,n,lat,lng,cat,cu,oh,open:fOpen(oh,now)}));
+  for(const [id,m] of Object.entries(S.food.mine||{}))a.push({id,n:m.n,lat:m.lat,lng:m.lng,cat:'mine',cu:'',oh:'',open:null,mine:1});
+  for(const x of a){x.dist=fdist(c.lat,c.lng,x.lat,x.lng);x.want=!!S.food.want?.[x.id]}
+  return a.filter(x=>x.dist<=R&&(FD.cat==='all'||x.cat===FD.cat)).sort((x,y)=>(y.want-x.want)||(x.dist-y.dist))}
+function fRender(){const b=$('#fdBody');if(!b||FD.busy)return;const L=fItems();FD.list=L;
+  const pick=$('#fdPick');pick.classList.toggle('hide',!FD.pick.size);pick.innerHTML=`<span>已選 ${FD.pick.size} 家</span><button type="button" id="fdClr">清除</button><button type="button" class="go" id="fdWheel">🎯 一起抽</button>`;
+  if(FD.pick.size){$('#fdClr').onclick=()=>{FD.pick.clear();fRender()};$('#fdWheel').onclick=fWheel}
+  if(FD.view==='map')return fMap();
+  const ai=FD.ai&&FD.ai.k===fAiKey()?FD.ai.r:null,byId=Object.fromEntries(L.map(x=>[x.id,x]));
+  b.innerHTML=(ai?.length?`<div class="fdAi"><b>🤖 小窩 AI 推薦</b>${ai.filter(r=>byId[r.id]).map(r=>`<button type="button" data-f="${esc(r.id)}"><span>${femo(byId[r.id])}</span><b>${esc(byId[r.id].n)}</b><small>${esc(r.why)}</small></button>`).join('')}</div>`:FD.aiBusy?'<div class="fdAi"><small>🤖 小窩 AI 正在幫你們挑…</small></div>':'')
+    +`<button type="button" class="fdAdd" id="fdAdd">＋ 自行加入一家店</button>`
+    +(L.length?L.slice(0,150).map(x=>`<div class="fdRow${FD.pick.has(x.id)?' pk':''}" data-f="${esc(x.id)}"><label class="fdChk"><input type="checkbox" data-pk="${esc(x.id)}" ${FD.pick.has(x.id)?'checked':''}></label><span class="fdE">${femo(x)}</span><div><b>${esc(x.n)}${x.want?' <em>💗想吃</em>':''}</b><small>${FCAT.find(c=>c[0]===x.cat)?.[1]||''}・${fmtD(x.dist)}・走路 ${walkMin(x.dist)} 分鐘${x.open===true?'・<i class="op">營業中</i>':x.open===false?'・<i class="cl">休息中</i>':''}</small></div></div>`).join(''):'<p class="fdMsg">這個範圍找不到店，試試放大範圍或換類別</p>')
+    +`<p class="fdSrc">店家資料 © OpenStreetMap 貢獻者・評論請點進店家看 Google 地圖</p>`;
+  b.onclick=e=>{const k=e.target.closest('[data-pk]');if(k){e.stopPropagation();k.checked?FD.pick.add(k.dataset.pk):FD.pick.delete(k.dataset.pk);fRender();return}if(e.target.closest('.fdChk'))return;
+    if(e.target.closest('#fdAdd'))return fAddSheet();const r=e.target.closest('[data-f]');if(r)fCard(r.dataset.f)};
+  if(FD.focus){const id=FD.focus;FD.focus=null;if(L.some(x=>x.id===id))fCard(id)}}
+function fFind(id){return FD.list.find(x=>x.id===id)||(()=>{const w=S.food.want?.[id]||S.food.mine?.[id];return w?{id,n:w.n,lat:w.lat,lng:w.lng,cat:w.cat||'mine',cu:'',dist:FD.c?fdist(FD.c.lat,FD.c.lng,w.lat,w.lng):0,want:!!S.food.want?.[id],mine:!!S.food.mine?.[id]}:null})()}
+const gRev=x=>`https://www.google.com/maps/search/${encodeURIComponent(x.n)}/@${x.lat},${x.lng},18z`;
+const gNav=x=>`https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}&travelmode=${x.dist&&x.dist<1500?'walking':'driving'}`;
+function fCard(id){const x=fFind(id);if(!x)return;openSheet({title:`${femo(x)} ${x.n}`,left:'關閉',body:`<div class="fdMini">${fMini(x.lat,x.lng)}</div>
+    <p style="margin:0;color:var(--mute)">${FCAT.find(c=>c[0]===x.cat)?.[1]||''}${x.dist?`・${fmtD(x.dist)}・走路約 ${walkMin(x.dist)} 分鐘`:''}${x.oh?`<br>🕘 ${esc(x.oh)}`:''}</p>
+    <div class="fdBtns"><a class="btn" href="${gRev(x)}" target="_blank" rel="noopener">⭐ 看 Google 評論</a><a class="btn ghost2" href="${gNav(x)}" target="_blank" rel="noopener">🧭 Google 導航</a></div>
+    <div class="fdBtns"><button type="button" class="del" id="fdShare">💬 分享到聊天室</button><button type="button" class="del" id="fdWant">${x.want?'💔 移出想吃清單':'💗 加入想吃清單'}</button></div>
+    ${x.mine?'<button type="button" class="del" style="color:#d9534f" id="fdDelMine">🗑️ 刪除這家自行加入的店</button>':''}`});
+  $('#fdShare').onclick=async()=>{closeSheet();const room=S.room||S.rooms[0]?.id;if(!room)return toast('先建立聊天室');try{await F.addDoc(F.collection(fs,'rooms',room,'msgs'),{uid:S.uid,ts:Date.now(),type:'food',food:{n:x.n,lat:x.lat,lng:x.lng,cat:x.cat,e:femo(x),d:Math.round(x.dist||0)}});touchRoom?.('［美食］'+x.n,Date.now());pushOthers(room,`🍜 分享了一家店：${x.n}`);toast('已分享到聊天室 💬')}catch(e){fail(e)}};
+  $('#fdWant').onclick=async()=>{closeSheet();try{await foodPut(f=>{if(f.want[x.id])delete f.want[x.id];else f.want[x.id]={n:x.n,lat:x.lat,lng:x.lng,cat:x.cat,by:S.uid,ts:Date.now()}});toast(x.want?'已移出想吃清單':'已加入想吃清單 💗 到附近時會提醒你們')}catch(e){fail(e)}};
+  $('#fdDelMine')&&($('#fdDelMine').onclick=async()=>{closeSheet();try{await foodPut(f=>{delete f.mine[x.id];delete f.want[x.id]})}catch(e){fail(e)}})}
+function fMini(lat,lng,z=16){const [x,y]=lmProj(lat,lng,z),tx=Math.floor(x/256),ty=Math.floor(y/256),ox=x-tx*256,oy=y-ty*256;let h='';
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const X=tx+i,Y=ty+j;h+=`<img alt="" src="https://${'abcd'[(X+Y)%4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${X}/${Y}.png" style="left:calc(50% + ${i*256-ox}px);top:calc(50% + ${j*256-oy}px)">`}
+  return h+'<i class="fdPin">📍</i>'}
+function fAddSheet(){const c=FD.view==='map'&&FD.mc?FD.mc:FD.c;if(!c)return toast('還沒有位置');
+  openSheet({title:'＋ 自行加入一家店',right:'加入',body:`<p style="margin:0;color:var(--mute);font-size:14px">店會加在${FD.view==='map'?'地圖正中間的位置':'目前的中心位置'}，只存在小窩裡，兩個人都看得到。想放準一點，可以先切到「地圖」把店移到正中間再加。</p><input id="fdN" maxlength="40" placeholder="店名">`,
+    onRight:async()=>{const n=$('#fdN').value.trim();if(!n){toast('請輸入店名');return false}const id='m'+Date.now().toString(36);try{await foodPut(f=>{f.mine[id]={n,lat:+c.lat.toFixed(6),lng:+c.lng.toFixed(6),by:S.uid,ts:Date.now()}});toast('已加入 📌')}catch(e){fail(e);return false}}})}
+/* 地圖 */
+function fMap(){const b=$('#fdBody'),c=FD.c;if(!c)return;if(!$('#fdMap')){b.innerHTML=`<div class="lmMap fdMapBox" id="fdMap"><div class="lmTiles" id="fdTiles"></div><div class="lmMk" id="fdMk"></div><i class="fdCross">＋</i></div><div class="lmZ"><button type="button" id="fdIn">＋</button><button type="button" id="fdOut">－</button><button type="button" id="fdC">🎯</button></div><button type="button" class="fdAdd fdAddMap" id="fdAdd2">＋ 在正中間加一家店</button><p class="fdSrc" style="position:absolute;bottom:4px;left:8px">© OpenStreetMap © CARTO</p>`;
+    FD.tiles=new Map();[FD.cx,FD.cy]=lmProj(c.lat,c.lng,FD.z);const m=$('#fdMap');
+    m.onpointerdown=e=>{FD.drag={x:e.clientX,y:e.clientY,id:e.pointerId,mv:0};try{m.setPointerCapture(e.pointerId)}catch{}};
+    m.onpointermove=e=>{const d=FD.drag;if(!d||d.id!==e.pointerId)return;FD.cx-=e.clientX-d.x;FD.cy-=e.clientY-d.y;d.mv+=Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y);d.x=e.clientX;d.y=e.clientY;fMapDraw()};
+    m.onpointerup=e=>{const d=FD.drag;FD.drag=null;if(d&&d.mv<6){const p=e.target.closest('[data-f]');if(p)fCard(p.dataset.f)}};m.onpointercancel=()=>{FD.drag=null};
+    m.onwheel=e=>{e.preventDefault();fZoom(e.deltaY<0?1:-1)};$('#fdIn').onclick=()=>fZoom(1);$('#fdOut').onclick=()=>fZoom(-1);$('#fdC').onclick=()=>{[FD.cx,FD.cy]=lmProj(c.lat,c.lng,FD.z);fMapDraw()};$('#fdAdd2').onclick=fAddSheet}
+  fMapDraw()}
+function fZoom(d){const z=Math.max(12,Math.min(18,FD.z+d));if(z===FD.z)return;const f=2**(z-FD.z);FD.cx*=f;FD.cy*=f;FD.z=z;FD.tiles.forEach(i=>i.remove());FD.tiles.clear();fMapDraw()}
+function fMapDraw(){const map=$('#fdMap');if(!map)return;const W=map.clientWidth,H=map.clientHeight,z=FD.z,n=2**z,ox=FD.cx-W/2,oy=FD.cy-H/2,box=$('#fdTiles'),need=new Set();
+  for(let tx=Math.floor(ox/256);tx<=Math.floor((ox+W)/256);tx++)for(let ty=Math.floor(oy/256);ty<=Math.floor((oy+H)/256);ty++){if(ty<0||ty>=n)continue;const k=z+'/'+tx+'/'+ty;need.add(k);let im=FD.tiles.get(k);
+    if(!im){const X=((tx%n)+n)%n;im=document.createElement('img');im.alt='';im.onerror=()=>im.remove();im.src=`https://${'abcd'[(X+ty)%4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${X}/${ty}.png`;box.appendChild(im);FD.tiles.set(k,im)}
+    im.style.transform=`translate(${Math.round(tx*256-ox)}px,${Math.round(ty*256-oy)}px)`}
+  for(const [k,im] of FD.tiles)if(!need.has(k)){im.remove();FD.tiles.delete(k)}
+  const c=FD.c,[mx,my]=lmProj(c.lat,c.lng,z);let h=`<div class="lmP me" style="left:${mx-ox}px;top:${my-oy}px"><i>${FD.center==='me'?'🙋':'💑'}</i><span>${FD.center==='me'?'我':esc(uName(FD.center))}</span></div>`;
+  for(const x of FD.list.slice(0,250)){const [px,py]=lmProj(x.lat,x.lng,z),l=px-ox,t=py-oy;if(l<-30||t<-30||l>W+30||t>H+30)continue;h+=`<button type="button" class="fdP${x.want?' want':''}${FD.pick.has(x.id)?' pk':''}" data-f="${esc(x.id)}" style="left:${l}px;top:${t}px">${femo(x)}${z>=17?`<small>${esc(x.n)}</small>`:''}</button>`}
+  $('#fdMk').innerHTML=h;const ll=(()=>{const N=256*2**z,lng=FD.cx/N*360-180,yy=Math.PI*(1-2*FD.cy/N);return {lat:Math.atan(Math.sinh(yy))*180/Math.PI,lng}})();FD.mc=ll}
+/* 丟進轉轉樂 */
+function fWheel(){const L=[...FD.pick].map(fFind).filter(Boolean);if(L.length<2)return toast('至少選 2 家才能抽');const room=S.room||S.rooms[0]?.id;if(!room)return toast('先建立聊天室');
+  FD.open=false;$('#fdv')?.classList.add('hide');const items=L.slice(0,16).map(x=>({t:x.n.slice(0,12),e:femo(x)}));FD.pick.clear();
+  const go=()=>{const g={id:'g'+Date.now().toString(36),by:S.uid,title:'今天吃哪家',items,st:'idle',sp:0,shot:null,ts:Date.now()};whShow(g);whPut(g);pushOthers(S.room,'🎯 開了轉轉樂「今天吃哪家？」，快來一起看！',false,'wheel')};
+  if(S.room!==room||$('#sRoom').classList.contains('hide')){show('sRooms');openRoom(room);setTimeout(go,700)}else go()}
+/* 🤖 AI 推薦 3 家（每次打開；同一個地點 30 分鐘內沿用） */
+const fAiKey=()=>FD.c?`${FD.c.lat.toFixed(3)},${FD.c.lng.toFixed(3)},${FD.r},${FD.cat}`:'';
+async function fAi(){if(!aiOn()||!FD.c)return;const k=fAiKey();try{const c=JSON.parse(localStorage.getItem('fd-ai')||'null');if(c&&c.k===k&&Date.now()-c.t<30*60e3){FD.ai=c;fRender();return}}catch{}
+  const L=fItems().filter(x=>x.open!==false&&x.cat!=='conv').slice(0,40);if(L.length<3)return;FD.aiBusy=true;fRender();
+  const h=new Date().getHours(),meal=h<10?'早餐':h<14?'午餐':h<17?'下午茶':h<21?'晚餐':'宵夜',want=L.filter(x=>x.want).map(x=>x.n);
+  try{const t=await ai('ask',`你是愛情小窩的美食小幫手。現在是${meal}時間，請從下面「真實存在的店家清單」裡挑 3 家最適合這對夫妻現在去吃的店，只能用清單裡的編號，不可以自己編店名。${want.length?`他們想吃清單裡有：${want.join('、')}，可以優先考慮。`:''}每家寫一句 20 字以內、口語又可愛的推薦理由（依店名、種類、距離推測，不要捏造評價或價格）。只輸出 JSON：[{"i":編號,"why":"理由"}]\n清單：\n${L.map((x,i)=>`${i}. ${x.n}（${FCAT.find(c=>c[0]===x.cat)?.[1]}${x.cu?'／'+x.cu:''}，${fmtD(x.dist)}${x.open?'，營業中':''}）`).join('\n')}`);
+    const m=String(t).match(/\[[\s\S]*\]/),arr=m?JSON.parse(m[0]):[];const r=arr.map(o=>L[+o.i]?{id:L[+o.i].id,why:String(o.why||'').slice(0,40)}:null).filter(Boolean).slice(0,3);
+    FD.ai={k,t:Date.now(),r};try{localStorage.setItem('fd-ai',JSON.stringify(FD.ai))}catch{}}catch(e){console.warn('fd ai',e)}FD.aiBusy=false;fRender()}
+/* 聊天室裡的美食卡片 */
+function foodBub(m){const f=m.food||{};if(!isFinite(+f.lat))return '<div class="bub">［美食］</div>';const x={n:String(f.n||'店家'),lat:+f.lat,lng:+f.lng,dist:+f.d||0};
+  return `<div class="bub fdBub"><div class="fdMini sm">${fMini(x.lat,x.lng,16)}</div><div class="fdBi"><b>${esc(f.e||'🍽️')} ${esc(x.n)}</b><small>${FCAT.find(c=>c[0]===f.cat)?.[1]||'美食'}${x.dist?`・距離分享的人 ${fmtD(x.dist)}`:''}</small><span><a href="${gRev(x)}" target="_blank" rel="noopener">⭐ 評論</a><a href="${gNav(x)}" target="_blank" rel="noopener">🧭 導航</a></span></div></div>`}
+
+{const _rt3=renderToday;renderToday=function(){const r=_rt3.apply(this,arguments);try{const el=$('#tdFood');if(el){const w=Object.keys(S.food?.want||{}).length;el.innerHTML=`<button type="button" class="tdCard fdCard" id="tdFoodB"><span class="fdCe">🍜</span><span><b>附近美食</b><small>${w?`💗 想吃清單 ${w} 家・`:''}🤖 AI 每次幫你們挑 3 家</small></span><em>›</em></button>`;$('#tdFoodB').onclick=()=>foodOpen()}}catch(e){console.warn(e)}return r}}
 
 </script>
 </body>
