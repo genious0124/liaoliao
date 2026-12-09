@@ -262,7 +262,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .fdMapBox{position:absolute;inset:0;border-radius:0}.fdBody:has(.fdMapBox){padding:0}.fdCross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-style:normal;color:rgba(0,0,0,.35);font-size:22px;pointer-events:none}
 .fdAddMap{position:absolute;left:12px;right:12px;bottom:calc(var(--sab,0px) + 24px);width:auto;background:var(--card)}
 .fdP{position:absolute;transform:translate(-50%,-100%);background:#fff;border-radius:14px 14px 14px 3px;padding:3px 6px;font-size:20px;box-shadow:0 2px 6px rgba(0,0,0,.25);white-space:nowrap}.fdP small{font-size:11px;margin-left:3px;vertical-align:middle}.fdP.want{background:#ffe1e1}.fdP.pk{outline:2px solid var(--brand)}
-.fdMini{position:relative;height:150px;border-radius:14px;overflow:hidden;background:#eee}.fdMini img{position:absolute;width:256px;height:256px}.fdMini.sm{height:110px}.fdPin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);font-size:28px;font-style:normal}
+.fdMini{position:relative;height:150px;border-radius:14px;overflow:hidden;background:#eee}.fdMini img{position:absolute;width:256px;height:256px;filter:saturate(1.3) contrast(1.03) brightness(1.04)}.fdMini.sm{height:110px}.fdPin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);font-size:28px;font-style:normal}
 .fdBtns{display:flex;gap:8px}.fdBtns>*{flex:1;text-align:center;text-decoration:none;display:grid;place-items:center}.fdBtns .ghost2{background:var(--card);color:var(--brand);border:1px solid var(--brand)}
 .fdBub{padding:0!important;overflow:hidden;width:230px;background:var(--card)!important;color:var(--ink)!important;border:.5px solid var(--sep)}.fdBi{padding:8px 10px;display:grid;gap:2px}.fdBi small{color:var(--mute);font-size:12px}.fdBi span{display:flex;gap:12px}.fdBi a{color:var(--brand);font-weight:700;text-decoration:none;font-size:14px}
 .fdCard{display:flex!important;align-items:center;gap:12px;width:100%;text-align:left}.fdCe{font-size:34px}.fdCard>span:nth-child(2){flex:1}.fdCard b{display:block;font-size:17px}.fdCard small{color:var(--mute);font-size:13px}.fdCard em{font-style:normal;color:var(--mute);font-size:22px}
@@ -382,7 +382,7 @@ div.bub.voice{display:block}.vrow{display:flex;align-items:center;gap:8px}.sttb{
 .vt img{width:100%;height:100%;object-fit:cover}
 .vprog{height:10px;border-radius:99px;background:var(--fill);overflow:hidden}.vprog i{display:block;height:100%;width:0;background:var(--brand);transition:width .4s}
 .lmv{position:fixed;inset:0;z-index:28;background:#bfe6ff;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-.lmMap{position:absolute;inset:0;cursor:grab}.lmTiles img{position:absolute;left:0;top:0;width:256px;height:256px;max-width:none;filter:saturate(1.9) contrast(1.12) brightness(1.06) hue-rotate(-8deg);pointer-events:none}
+.lmMap{position:absolute;inset:0;cursor:grab}.lmTiles img{position:absolute;left:0;top:0;width:256px;height:256px;max-width:none;filter:saturate(1.3) contrast(1.03) brightness(1.04);pointer-events:none}
 .lmMap::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 45%,rgba(255,190,225,.45) 100%);pointer-events:none}
 .lmMk{position:absolute;inset:0;pointer-events:none;z-index:2}.lmP{position:absolute;transition:left 1.6s linear,top 1.6s linear}.lmMk.drag .lmP{transition:none}
 .lmP .runner{left:0;top:0}.lmP .runner i{font-size:54px}.lmP>span:last-child{position:absolute;left:0;top:14px;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#e0336f;font-weight:700;font-size:13px;border-radius:999px;padding:2px 10px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
@@ -603,7 +603,7 @@ body.ledOn .ov{z-index:31}
 .map{position:relative;height:130px;overflow:hidden;background:#e8e4dc}
 .map img{position:absolute;width:256px;height:256px;max-width:none}
 .bub.loc.live{width:250px}.map.toon{height:160px;background:#bfe6ff}
-.map.toon img{filter:saturate(1.9) contrast(1.12) brightness(1.06) hue-rotate(-8deg)}
+.map.toon img{filter:saturate(1.3) contrast(1.03) brightness(1.04)}
 .map.toon::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,transparent 35%,rgba(255,200,230,.35) 100%);box-shadow:inset 0 0 0 4px rgba(255,255,255,.7);border-radius:inherit;pointer-events:none}
 .tcloud{position:absolute;font-size:22px;opacity:.85;z-index:2;animation:tcl 14s linear infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}.tcloud.c1{top:8px;left:-30px}.tcloud.c2{top:34px;left:-30px;font-size:16px;animation-duration:20s;animation-delay:-9s}
 @keyframes tcl{to{transform:translateX(300px)}}
@@ -933,9 +933,9 @@ function mapHtml(lat,lng,toon){
   const z=toon?17:16,n=2**z,x=(lng+180)/360*n,r=lat*Math.PI/180,y=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n;
   const tx=Math.floor(x),ty=Math.floor(y),fx=(x-tx)*256,fy=(y-ty)*256;let imgs='';
   for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const X=((tx+dx)%n+n)%n,Y=ty+dy;if(Y<0||Y>=n)continue;
-    const src=toon?`https://${'abcd'[(X+Y)%4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${X}/${Y}.png`:`https://tile.openstreetmap.org/${z}/${X}/${Y}.png`;
+    const src=toon?tileUrl(z,X,Y):`https://tile.openstreetmap.org/${z}/${X}/${Y}.png`;
     imgs+=`<img alt="" loading="lazy" onerror="this.remove()" src="${src}" style="left:calc(50% + ${Math.round(dx*256-fx)}px);top:calc(50% + ${Math.round(dy*256-fy)}px)">`}
-  if(toon)return `<div class="map toon">${imgs}<span class="tcloud c1">☁️</span><span class="tcloud c2">☁️</span><span class="runner${toon==='r'?' east':''}"><i>🏃</i><b class="dust"><em></em><em></em><em></em></b></span><small>© OpenStreetMap © CARTO</small></div>`;
+  if(toon)return `<div class="map toon">${imgs}<span class="tcloud c1">☁️</span><span class="tcloud c2">☁️</span><span class="runner${toon==='r'?' east':''}"><i>🏃</i><b class="dust"><em></em><em></em><em></em></b></span><small>© OpenStreetMap 貢獻者</small></div>`;
   return `<div class="map">${imgs}<span class="pin"></span><small>© OpenStreetMap</small></div>`;
 }
 function bodyOf(m,pm){
@@ -3209,6 +3209,9 @@ async function vidQueue(list,toChat){for(const f of list){try{
 
 /* ---------- 🗺️ 即時位置：點進去是全螢幕卡通地圖，小人在跑 ---------- */
 const LM={open:false,uid:null,z:17,cx:0,cy:0,follow:true,t:0,tiles:new Map(),drag:null};
+const tileUrl=(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+const tileAlt=(z,x,y)=>`https://${'abc'[(x+y)%3]}.tile.openstreetmap.fr/hot/${z}/${x}/${y}.png`;
+function tileErr(im){const m=String(im.src).match(/\/(\d+)\/(\d+)\/(\d+)\.png/);if(!im.dataset.alt&&m){im.dataset.alt=1;im.src=tileAlt(+m[1],+m[2],+m[3])}else im.remove()}
 const lmProj=(lat,lng,z)=>{const n=256*2**z,r=lat*Math.PI/180;return [(lng+180)/360*n,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n]};
 const kmBetween=(a,b)=>{const R=6371,d=x=>x*Math.PI/180,dl=d(b.lat-a.lat),dg=d(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(d(a.lat))*Math.cos(d(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 const liveOf=uid=>{const L=uObj(uid)?.live;return L&&L.until>Date.now()&&isFinite(+L.lat)&&isFinite(+L.lng)?L:null};
@@ -3218,7 +3221,7 @@ function liveMapOpen(uid){if(!liveOf(uid))return toast('即時位置分享已結
   el.innerHTML=`<div class="lmMap" id="lmMap"><div class="lmTiles" id="lmTiles"></div><div class="lmMk" id="lmMk"></div><span class="tcloud c1">☁️</span><span class="tcloud c2">☁️</span><span class="tcloud c3">☁️</span></div>
     <div class="lmTop"><button type="button" id="lmX" aria-label="關閉">✕</button><b id="lmT"></b></div>
     <div class="lmZ"><button type="button" id="lmIn" aria-label="放大">＋</button><button type="button" id="lmOut" aria-label="縮小">－</button><button type="button" id="lmC" aria-label="回到對方位置">🎯</button></div>
-    <div class="lmCard"><div id="lmInfo"></div><a id="lmG" class="lmGo" target="_blank" rel="noopener">🧭 用 Google 地圖導航過去</a><small>© OpenStreetMap © CARTO</small></div>`;
+    <div class="lmCard"><div id="lmInfo"></div><a id="lmG" class="lmGo" target="_blank" rel="noopener">🧭 用 Google 地圖導航過去</a><small>© OpenStreetMap 貢獻者</small></div>`;
   el.classList.remove('hide');lmCenter();lmRender();
   $('#lmX').onclick=liveMapClose;$('#lmIn').onclick=()=>lmZoom(1);$('#lmOut').onclick=()=>lmZoom(-1);$('#lmC').onclick=()=>{LM.follow=true;lmCenter();lmRender()};
   const m=$('#lmMap');
@@ -3234,7 +3237,7 @@ function lmZoom(d){const z=Math.max(12,Math.min(18,LM.z+d));if(z===LM.z)return;c
 function lmRender(dragging){const map=$('#lmMap');if(!map)return;const W=map.clientWidth,H=map.clientHeight,z=LM.z,n=2**z,ox=LM.cx-W/2,oy=LM.cy-H/2,box=$('#lmTiles');
   const need=new Set();
   for(let tx=Math.floor(ox/256);tx<=Math.floor((ox+W)/256);tx++)for(let ty=Math.floor(oy/256);ty<=Math.floor((oy+H)/256);ty++){if(ty<0||ty>=n)continue;const k=z+'/'+tx+'/'+ty;need.add(k);let im=LM.tiles.get(k);
-    if(!im){const X=((tx%n)+n)%n;im=document.createElement('img');im.alt='';im.onerror=()=>im.remove();im.src=`https://${'abcd'[(X+ty)%4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${X}/${ty}.png`;box.appendChild(im);LM.tiles.set(k,im)}
+    if(!im){const X=((tx%n)+n)%n;im=document.createElement('img');im.alt='';im.onerror=()=>tileErr(im);im.src=tileUrl(z,X,ty);box.appendChild(im);LM.tiles.set(k,im)}
     im.style.transform=`translate(${Math.round(tx*256-ox)}px,${Math.round(ty*256-oy)}px)`}
   for(const [k,im] of LM.tiles)if(!need.has(k)){im.remove();LM.tiles.delete(k)}
   const L=liveOf(LM.uid),mine=LM.uid!==S.uid?liveOf(S.uid):null,mk=$('#lmMk');mk.classList.toggle('drag',!!dragging);
@@ -3538,8 +3541,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.09r';
+const APP_VER='2026.12.09s';
 const CHANGES=[
+  ['2026.12.09s',['🗺️ 修正即時位置、附近美食地圖出現「API KEY REQUIRED」：改用 OpenStreetMap 免費地圖']],
   ['2026.12.09r',['🔤 字體大小「小」再縮小一點，畫面可以看到更多內容']],
   ['2026.12.09q',['🍜 附近美食：「今天」頁 → 附近美食，列出 1／3／5／10 公里內的正餐、小吃、咖啡甜點、飲料店、便利商店，顯示距離、走路幾分鐘、營業中','🗺️ 清單／卡通地圖切換、⭐ 一鍵看 Google 評論、🧭 Google 導航、💬 分享店家卡片到聊天室','🎯 勾選幾家一起丟進轉轉樂抽、💗 想吃清單（打開 App 時在附近會提醒）、📌 自行加入店家、💑 查對方那邊（對方最後一次打開 App 的位置）、🤖 AI 每次推薦 3 家']],
   ['2026.12.09p',['🎨 全新溫馨配色和統一的線條圖示（記帳本的財神爺、招財貓風格保留）','📷 照片先傳小圖、點開再載原圖，南竿網路慢也很快看到','☝️ 長按訊息的選單會把你最常用的動作排在前面','☁️ 雲端空間：我的 → 雲端空間 看用量，超過 80% 會提醒','🐞 回報問題：出錯時會跳出「點這裡回報給老公」，或到 我的 → 回報問題給老公，自動附上錯誤紀錄和畫面截圖傳到聊天室']],
@@ -4186,13 +4190,13 @@ function fCard(id){const x=fFind(id);if(!x)return;openSheet({title:`${femo(x)} $
   $('#fdWant').onclick=async()=>{closeSheet();try{await foodPut(f=>{if(f.want[x.id])delete f.want[x.id];else f.want[x.id]={n:x.n,lat:x.lat,lng:x.lng,cat:x.cat,by:S.uid,ts:Date.now()}});toast(x.want?'已移出想吃清單':'已加入想吃清單 💗 到附近時會提醒你們')}catch(e){fail(e)}};
   $('#fdDelMine')&&($('#fdDelMine').onclick=async()=>{closeSheet();try{await foodPut(f=>{delete f.mine[x.id];delete f.want[x.id]})}catch(e){fail(e)}})}
 function fMini(lat,lng,z=16){const [x,y]=lmProj(lat,lng,z),tx=Math.floor(x/256),ty=Math.floor(y/256),ox=x-tx*256,oy=y-ty*256;let h='';
-  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const X=tx+i,Y=ty+j;h+=`<img alt="" src="https://${'abcd'[(X+Y)%4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${X}/${Y}.png" style="left:calc(50% + ${i*256-ox}px);top:calc(50% + ${j*256-oy}px)">`}
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const X=tx+i,Y=ty+j;h+=`<img alt="" src="${tileUrl(z,X,Y)}" style="left:calc(50% + ${i*256-ox}px);top:calc(50% + ${j*256-oy}px)">`}
   return h+'<i class="fdPin">📍</i>'}
 function fAddSheet(){const c=FD.view==='map'&&FD.mc?FD.mc:FD.c;if(!c)return toast('還沒有位置');
   openSheet({title:'＋ 自行加入一家店',right:'加入',body:`<p style="margin:0;color:var(--mute);font-size:14px">店會加在${FD.view==='map'?'地圖正中間的位置':'目前的中心位置'}，只存在小窩裡，兩個人都看得到。想放準一點，可以先切到「地圖」把店移到正中間再加。</p><input id="fdN" maxlength="40" placeholder="店名">`,
     onRight:async()=>{const n=$('#fdN').value.trim();if(!n){toast('請輸入店名');return false}const id='m'+Date.now().toString(36);try{await foodPut(f=>{f.mine[id]={n,lat:+c.lat.toFixed(6),lng:+c.lng.toFixed(6),by:S.uid,ts:Date.now()}});toast('已加入 📌')}catch(e){fail(e);return false}}})}
 /* 地圖 */
-function fMap(){const b=$('#fdBody'),c=FD.c;if(!c)return;if(!$('#fdMap')){b.innerHTML=`<div class="lmMap fdMapBox" id="fdMap"><div class="lmTiles" id="fdTiles"></div><div class="lmMk" id="fdMk"></div><i class="fdCross">＋</i></div><div class="lmZ"><button type="button" id="fdIn">＋</button><button type="button" id="fdOut">－</button><button type="button" id="fdC">🎯</button></div><button type="button" class="fdAdd fdAddMap" id="fdAdd2">＋ 在正中間加一家店</button><p class="fdSrc" style="position:absolute;bottom:4px;left:8px">© OpenStreetMap © CARTO</p>`;
+function fMap(){const b=$('#fdBody'),c=FD.c;if(!c)return;if(!$('#fdMap')){b.innerHTML=`<div class="lmMap fdMapBox" id="fdMap"><div class="lmTiles" id="fdTiles"></div><div class="lmMk" id="fdMk"></div><i class="fdCross">＋</i></div><div class="lmZ"><button type="button" id="fdIn">＋</button><button type="button" id="fdOut">－</button><button type="button" id="fdC">🎯</button></div><button type="button" class="fdAdd fdAddMap" id="fdAdd2">＋ 在正中間加一家店</button><p class="fdSrc" style="position:absolute;bottom:4px;left:8px">© OpenStreetMap 貢獻者</p>`;
     FD.tiles=new Map();[FD.cx,FD.cy]=lmProj(c.lat,c.lng,FD.z);const m=$('#fdMap');
     m.onpointerdown=e=>{FD.drag={x:e.clientX,y:e.clientY,id:e.pointerId,mv:0};try{m.setPointerCapture(e.pointerId)}catch{}};
     m.onpointermove=e=>{const d=FD.drag;if(!d||d.id!==e.pointerId)return;FD.cx-=e.clientX-d.x;FD.cy-=e.clientY-d.y;d.mv+=Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y);d.x=e.clientX;d.y=e.clientY;fMapDraw()};
@@ -4202,7 +4206,7 @@ function fMap(){const b=$('#fdBody'),c=FD.c;if(!c)return;if(!$('#fdMap')){b.inne
 function fZoom(d){const z=Math.max(12,Math.min(18,FD.z+d));if(z===FD.z)return;const f=2**(z-FD.z);FD.cx*=f;FD.cy*=f;FD.z=z;FD.tiles.forEach(i=>i.remove());FD.tiles.clear();fMapDraw()}
 function fMapDraw(){const map=$('#fdMap');if(!map)return;const W=map.clientWidth,H=map.clientHeight,z=FD.z,n=2**z,ox=FD.cx-W/2,oy=FD.cy-H/2,box=$('#fdTiles'),need=new Set();
   for(let tx=Math.floor(ox/256);tx<=Math.floor((ox+W)/256);tx++)for(let ty=Math.floor(oy/256);ty<=Math.floor((oy+H)/256);ty++){if(ty<0||ty>=n)continue;const k=z+'/'+tx+'/'+ty;need.add(k);let im=FD.tiles.get(k);
-    if(!im){const X=((tx%n)+n)%n;im=document.createElement('img');im.alt='';im.onerror=()=>im.remove();im.src=`https://${'abcd'[(X+ty)%4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${X}/${ty}.png`;box.appendChild(im);FD.tiles.set(k,im)}
+    if(!im){const X=((tx%n)+n)%n;im=document.createElement('img');im.alt='';im.onerror=()=>tileErr(im);im.src=tileUrl(z,X,ty);box.appendChild(im);FD.tiles.set(k,im)}
     im.style.transform=`translate(${Math.round(tx*256-ox)}px,${Math.round(ty*256-oy)}px)`}
   for(const [k,im] of FD.tiles)if(!need.has(k)){im.remove();FD.tiles.delete(k)}
   const c=FD.c,[mx,my]=lmProj(c.lat,c.lng,z);let h=`<div class="lmP me" style="left:${mx-ox}px;top:${my-oy}px"><i>${FD.center==='me'?'🙋':'💑'}</i><span>${FD.center==='me'?'我':esc(uName(FD.center))}</span></div>`;
