@@ -3543,8 +3543,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.09z';
+const APP_VER='2026.12.10a';
 const CHANGES=[
+  ['2026.12.10a',['💬 修正進入聊天時以前的對話不見：App 還沒讀完聊天室就按「聊天」，會誤建一間新的空聊天室；現在會等讀完，並固定打開你們原本那間']],
   ['2026.12.09z',['🔤 修正簡易模式下選「小」字體卻還是很大：自己選過的字體大小優先']],
   ['2026.12.09y',['💬 按「聊天」直接打開你們的對話，不用再選聊天室；返回會回到「今天」頁（以前建立的其他聊天室在 我的 → 切換聊天室）']],
   ['2026.12.09x',['🎨 Q 版貼圖改用 Gemini 畫：小窩給提示詞 → Gemini 參考照片畫 4×4 貼圖表 → 匯入後自動切成 16 張、去背、加中文字（老公 3 張、老婆 3 張、情侶 1 張，共 112 種）','🗑️ 拿掉小窩內建的 AI 自動畫 Q 版']],
@@ -3664,7 +3665,7 @@ function enterApp(){
   {const L=S.me?.live;if(L&&L.until>Date.now()&&navigator.geolocation)liveWatchOn(L.until)}setTimeout(loadMemory,2500);
   loadCfg().then(()=>{if(pushOK()&&Notification.permission==='granted')pushSubscribe().catch(()=>{});iceReady()});
   {const q=new URLSearchParams(location.search).get('room');if(q){let n=0;const iv=setInterval(()=>{if(S.rooms.some(r=>r.id===q)||++n>20){clearInterval(iv);openFromUrl('./?room='+q)}},300)}}
-  F.onSnapshot(F.query(F.collection(fs,'rooms'),F.orderBy('lastTs','desc'),F.limit(200)),s=>{S.rooms=s.docs.map(d=>({id:d.id,...d.data()}));renderRooms();syncWatch();updateBadges();if(S.room){const nb=nearBottom();renderChat();if(nb)toBottom();applyBg();whSync()}},fail);
+  F.onSnapshot(F.query(F.collection(fs,'rooms'),F.orderBy('lastTs','desc'),F.limit(200)),s=>{S.rooms=s.docs.map(d=>({id:d.id,...d.data()}));S.roomsReady=true;if(S.chatWait){S.chatWait=false;chatGo()}renderRooms();syncWatch();updateBadges();if(S.room){const nb=nearBottom();renderChat();if(nb)toBottom();applyBg();whSync()}},fail);
   F.onSnapshot(F.doc(fs,'users',LOCK_ID),d=>{const v=d.exists()?d.data():null;lockHash=v?.hash||null;lockLen=v?.len===6?6:4;if(!$('#sMe').classList.contains('hide'))renderMe()},()=>{});
   F.onSnapshot(F.doc(fs,'users',COUPLE_ID),d=>{const was=aiOn();S.couple=d.exists()?(d.data()||{}):{};renderCouple();renderToday();if(aiOn()!==was)loadCfg();if(aiOn()!==was||S.morning.day!==mdayNo())loadMorning();else renderMorning()},()=>{});
   F.onSnapshot(F.query(F.collection(fs,'users'),F.where('name','!=',''),F.limit(500)),s=>{S.users={};s.docs.forEach(d=>{if(!d.id.startsWith('__'))S.users[d.id]=d.data()});renderTyping();knockCheck();renderToday();if(S.room&&S.msgs.some(m=>m.type==='live'))renderChat();if(!$('#sMe').classList.contains('hide'))renderMe();if(S.users[S.uid])S.me=S.users[S.uid];renderCouple();if(S.room){renderChat();renderNotes()}},fail);
@@ -4270,12 +4271,13 @@ function foodBub(m){const f=m.food||{};if(!isFinite(+f.lat))return '<div class="
 
 
 /* 💬 兩個人的小窩：聊天直接進對話，不用聊天室清單 */
-function mainRoom(){const id=S.couple?.mainRoom;const r=id&&S.rooms.find(x=>x.id===id);if(r)return r;return [...S.rooms].sort((a,b)=>(b.lastTs||0)-(a.lastTs||0))[0]||null}
+function mainRoom(){const id=S.couple?.mainRoomUser&&S.couple?.mainRoom;const r=id&&S.rooms.find(x=>x.id===id);if(r)return r;
+  const real=S.rooms.filter(x=>!x.auto),pool=real.length?real:S.rooms;return [...pool].sort((a,b)=>(a.ts||a.createdAt||a.lastTs||0)-(b.ts||b.createdAt||b.lastTs||0))[0]||null}
 let chatMaking=false;
-async function chatGo(){show('sRooms');const r=mainRoom();if(r){if(!S.couple?.mainRoom)saveCouple({mainRoom:r.id}).catch(()=>{});return openRoom(r.id)}
-  if(chatMaking)return;chatMaking=true;try{const ts=Date.now(),ref=await F.addDoc(F.collection(fs,'rooms'),{name:'我們的小窩',createdBy:S.uid,ts,lastTs:ts,lastText:'小窩已建立 💕'});await saveCouple({mainRoom:ref.id}).catch(()=>{});setTimeout(()=>openRoom(ref.id),400)}catch(e){fail(e)}finally{chatMaking=false}}
+async function chatGo(){show('sRooms');if(!S.roomsReady){S.chatWait=true;return}const r=mainRoom();if(r)return openRoom(r.id);
+  if(chatMaking)return;chatMaking=true;try{const ts=Date.now(),ref=await F.addDoc(F.collection(fs,'rooms'),{name:'我們的小窩',createdBy:S.uid,ts,lastTs:ts,lastText:'小窩已建立 💕',auto:true});setTimeout(()=>openRoom(ref.id),400)}catch(e){fail(e)}finally{chatMaking=false}}
 function roomsSheet(){openSheet({title:'💬 切換聊天室',left:'關閉',body:`<p style="margin:0;color:var(--mute);font-size:13px">小窩只有你們兩個人，按「聊天」會直接打開主要的聊天室。以前建立的其他聊天室還在這裡。</p>${S.rooms.map(r=>`<button type="button" class="cell" data-rm="${esc(r.id)}"><span class="t">${esc(r.name||'聊天室')}</span><span class="v">${mainRoom()?.id===r.id?'主要':''}</span><span class="chev">›</span></button>`).join('')}`});
-  $('#sheet .body').addEventListener('click',async e=>{const b=e.target.closest('[data-rm]');if(!b)return;closeSheet();try{await saveCouple({mainRoom:b.dataset.rm})}catch{}setTimeout(chatGo,300)})}
+  $('#sheet .body').addEventListener('click',async e=>{const b=e.target.closest('[data-rm]');if(!b)return;closeSheet();try{await saveCouple({mainRoom:b.dataset.rm,mainRoomUser:true})}catch{}setTimeout(chatGo,300)})}
 $('#roomsCell').onclick=roomsSheet;
 {const _rm=renderMe;renderMe=function(){const r=_rm.apply(this,arguments);try{$('#roomsCell')?.classList.toggle('hide',S.rooms.length<=1)}catch{}return r}}
 
