@@ -120,6 +120,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
     <div class="homex" id="tdCi"></div>
     <div class="homex" id="tdMood"></div>
     <div class="hstrip" id="hstrip"><div class="morning hcard" id="morning"></div><div class="homex hcard" id="evCard"></div><div class="homex hcard" id="dqCard"></div><div class="homex hcard" id="memCard"></div><div class="homex hcard" id="bdCard"></div></div>
+    <div class="homex" id="tdWk"></div>
+    <div class="homex" id="tdTc"></div>
     <div class="homex" id="tdLed"></div>
     <div class="tdQuick"><button type="button" data-td="chat"><span>💬</span>聊天</button><button type="button" data-td="miss"><span>💗</span>想你</button><button type="button" data-td="wheel"><span>🎯</span>轉轉樂</button><button type="button" data-td="led"><span>💰</span>記帳本</button><button type="button" data-td="cal"><span>📆</span>行事曆</button><button type="button" data-td="tl"><span>🕰️</span>時光軸</button></div>
     <div class="pad"></div>
@@ -369,6 +371,14 @@ body.ledOn .ov{z-index:31}
 .poke{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}.poke span{font-size:110px;animation:pokeA 1.5s ease-in-out}.poke b{font-size:30px;color:var(--brand);font-weight:900;-webkit-text-stroke:1px #fff;animation:pokeB 1.5s ease-in-out forwards}.poke.mine span{transform:scaleX(-1)}
 @keyframes pokeA{0%{transform:translateX(-60vw) rotate(0)}30%{transform:translateX(0)}38%{transform:translateX(26px)}46%{transform:translateX(0)}54%{transform:translateX(26px)}62%{transform:translateX(0)}100%{transform:translateX(0);opacity:0}}
 @keyframes pokeB{0%,30%{opacity:0;transform:scale(.4)}40%{opacity:1;transform:scale(1.2)}80%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.tdCard.wk,.tdCard.tc{display:flex;align-items:center;gap:12px}.wkI{font-size:34px;flex:none}.tdCard.wk>span:last-child,.tdCard.tc>span:last-child{display:flex;flex-direction:column;min-width:0}.tdCard.wk small,.tdCard.tc small{font-size:12px;color:var(--mute)}.tdCard.wk b,.tdCard.tc b{font-size:16px}.tdCard.wk em,.tdCard.tc em{font-style:normal;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nw{font-style:normal;background:#ff3b30;color:#fff;border-radius:999px;padding:0 6px;margin-left:6px;font-size:10.5px}
+.tdCard.tc.ready{background:linear-gradient(135deg,#fff0f6,#ffd6e7);animation:tcGlow 2s ease-in-out infinite}@keyframes tcGlow{50%{box-shadow:0 0 0 4px rgba(255,79,139,.25)}}
+.wkTxt{background:var(--card);border-radius:16px;padding:14px;line-height:1.75;font-size:15.5px}.wkStat{margin:0;font-size:13px;color:var(--brand);font-weight:600;text-align:center}
+.tcIt{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:6px;width:100%;text-align:left}.tcIt>span{font-size:26px}.tcIt>div{flex:1;display:flex;flex-direction:column}.tcIt small{color:var(--mute);font-size:12px}.tcIt.fresh{outline:2px solid var(--brand)}.tcDel{font-size:18px;padding:4px}
+.tcQuick{display:flex;flex-wrap:wrap;gap:6px}.tcQuick button{background:var(--fill);border-radius:999px;padding:6px 12px;font-size:13px}
+.tcLetter{position:relative}.tcCap{font-size:64px;text-align:center}.tcLetter.anim .tcCap{animation:tcShake .9s ease-in-out}.tcPaper{background:#fffdf5;color:#4a3a2a;border-radius:14px;padding:16px;line-height:1.8;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.08);background-image:repeating-linear-gradient(transparent 0 28px,#f1e6cf 28px 29px)}.tcPaper small{color:#a08060}.tcPaper p{margin:6px 0 0}.tcLetter.anim .tcPaper{animation:tcUp .8s .6s both cubic-bezier(.2,1.2,.4,1)}
+@keyframes tcShake{20%,60%{transform:rotate(-12deg)}40%,80%{transform:rotate(12deg)}}@keyframes tcUp{from{transform:translateY(30px) scale(.9);opacity:0}}
 .older{display:block;margin:6px auto 10px;background:var(--card);color:var(--brand);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600}
 .ctxm{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;background:var(--card);max-width:85%}.ctxm.me{align-self:flex-end;background:var(--fill)}.ctxm.on{outline:2px solid var(--brand)}.ctxm small{color:var(--mute);font-size:12px}
 .bub.pic video{display:block;max-width:240px;max-height:320px;border-radius:16px;background:#000}
@@ -1042,8 +1052,8 @@ $('#micB').addEventListener('pointermove',e=>{if(!rec)return;const c=micY-e.clie
 $('#micB').addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ＋選單：位置、預約訊息 */
-const MORE=[['cam','📸','拍照'],['pic','📷','照片／影片'],['miss','💗','傳送想你'],['loc','📍','我的位置'],['sch','⏰','預約訊息'],['cal','📆','行事曆'],['wheel','🎯','轉轉樂'],['led','💰','記帳本'],['q','💬','每日一問'],['find','🔎','搜尋對話'],['ai','🤖','問小窩 AI'],['live','🧭','即時位置'],['draw','🖌️','塗鴉照片']];
-const MORE_G=[['傳送',['cam','pic','miss','loc','draw','sch']],['生活',['cal','led','live']],['好玩',['wheel','q']],['AI 與工具',['ai','find']]];
+const MORE=[['cam','📸','拍照'],['pic','📷','照片／影片'],['miss','💗','傳送想你'],['loc','📍','我的位置'],['sch','⏰','預約訊息'],['cal','📆','行事曆'],['wheel','🎯','轉轉樂'],['led','💰','記帳本'],['tc','⏳','時光膠囊'],['q','💬','每日一問'],['find','🔎','搜尋對話'],['ai','🤖','問小窩 AI'],['live','🧭','即時位置'],['draw','🖌️','塗鴉照片']];
+const MORE_G=[['傳送',['cam','pic','miss','loc','draw','sch']],['生活',['cal','led','tc','live']],['好玩',['wheel','q']],['AI 與工具',['ai','find']]];
 function moCnt(){try{return JSON.parse(localStorage.getItem('mo-cnt')||'{}')}catch{return {}}}
 $('#moreBtn').onclick=()=>{txt.blur();const cnt=moCnt(),M=Object.fromEntries(MORE.map(x=>[x[0],x])),btn=k=>{const [,i,l]=M[k]||[];return M[k]?`<button type="button" data-mo="${k}"><span>${i}</span>${l}</button>`:''};
   const top=Object.entries(cnt).filter(([k,v])=>M[k]&&v>0).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);
@@ -1059,6 +1069,7 @@ $('#moreBtn').onclick=()=>{txt.blur();const cnt=moCnt(),M=Object.fromEntries(MOR
     else if(k==='cal')setTimeout(evSheet,330);
     else if(k==='wheel')setTimeout(whStart,330);
     else if(k==='led')setTimeout(ledOpen,330);
+    else if(k==='tc')setTimeout(tcSheet,330);
     else if(k==='live')setTimeout(liveSheet,330);
     else if(k==='draw')drawPick();
     else if(k==='q')setTimeout(()=>typeof dqSheet==='function'&&dqSheet(),330);
@@ -2441,15 +2452,83 @@ function renderToday(){const sc=$('#sToday');if(!sc)return;const now=new Date(),
     <button type="button" class="mdMe" data-td="mood"><small>我的心情</small><b>${mm?`${mm} ${esc(ml)}`:'🙂 設定'}</b></button></div>`;
   /* 記帳 */let led='';if(LD.cfgOk&&LD.curOk){const left=ledDue(thisYM(),LD.cur).filter(f=>!f.paid),out=LD.cur.filter(r=>r.k==='out').reduce((s,r)=>s+r.a,0),na=LD.cur.filter(r=>r.na).length;
     led=`<button type="button" class="tdCard led" data-td="led">${catSvg('nwave')}<span><small>💰 記帳本・${+thisYM().slice(5)}月</small><b>本月支出 ${money(out)}</b><em>${left.length?`📌 還有 ${left.length} 筆固定支出待繳`:na?`⚠️ ${na} 筆金額待補`:'點這裡記一筆'}</em></span></button>`}
-  $('#tdLed').innerHTML=led}
+  $('#tdLed').innerHTML=led;
+  /* 週報 */const w=S.wk;let isNew=false;try{isNew=!!w&&localStorage.getItem('wk-new')===w.id}catch{}
+  $('#tdWk').innerHTML=w?`<button type="button" class="tdCard wk" data-td="wk"><span class="wkI">📰</span><span><small>小窩週報${isNew?'<i class="nw">新！</i>':''}</small><b>${esc(w.range)}</b><em>${esc(String(w.txt||'').slice(0,34))}…</em></span></button>`:'';
+  /* 時光膠囊 */const ready=S.tc.filter(c=>tcReady(c)&&!c.op[S.uid]),sealed=S.tc.filter(c=>!tcReady(c)),nx=sealed[0];
+  $('#tdTc').innerHTML=`<button type="button" class="tdCard tc${ready.length?' ready':''}" data-td="tc"><span class="wkI">${ready.length?'🎁':'⏳'}</span><span><small>時光膠囊</small><b>${ready.length?`有 ${ready.length} 顆可以打開了！`:sealed.length?`${sealed.length} 顆封存中`:'寫一封信給未來的你們'}</b><em>${ready.length?'點這裡打開 💌':nx?`下一顆還有 ${Math.max(1,Math.ceil((nx.at-Date.now())/864e5))} 天打開`:'時間到之前誰都打不開'}</em></span></button>`}
 $('#sToday').addEventListener('click',e=>{const b=e.target.closest('[data-td]');if(!b)return;const a=b.dataset.td,room=S.rooms[0]?.id;
   if(a==='ci'){b.disabled=true;ciMark(Date.now()).then(()=>{toast('打卡成功 ✅');fx('great')}).catch(er=>{fail(er);b.disabled=false})}
   else if(a==='late')ciSheet();else if(a==='knock')knock();else if(a==='mood')moodSheet();
   else if(a==='led'){LD.dueOpen=true;ledOpen()}
   else if(a==='chat'){if(room){show('sRooms');openRoom(room)}else show('sRooms')}
   else if(a==='wheel'){if(!room)return toast('先建立一個聊天室吧');show('sRooms');openRoom(room);setTimeout(whStart,600)}
-  else if(a==='miss')sendMiss(room);else if(a==='cal')evSheet();else if(a==='tl')tlSheet()});
+  else if(a==='miss')sendMiss(room);else if(a==='cal')evSheet();else if(a==='tl')tlSheet();else if(a==='wk')wkShow();else if(a==='tc')tcSheet()});
 setInterval(()=>{if(!$('#sToday').classList.contains('hide'))renderToday()},60000);
+
+/* ---------- 📰 AI 週報（每週日晚上 8 點後第一次打開 App 時產生） ---------- */
+const wkMon=t=>{const d=new Date(dayStart(t));const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return d.getTime()};
+const ymd=t=>{const d=new Date(t);return `${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}`};
+const md=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`};
+function wkTarget(){const now=Date.now(),m=wkMon(now),sunEve=m+6*864e5+20*3600e3;return now>=sunEve?m:m-7*864e5}
+S.wk=null;
+async function wkStats(a){const b=a+7*864e5,room=ledCfg().room||S.rooms[0]?.id,st={msg:{},photo:0,voice:0,sticker:0,miss:0,call:0,callSec:0,video:0,wheel:0,days:new Set()};
+  for(const r of S.rooms.slice(0,5)){try{const s=await F.getDocs(F.query(F.collection(fs,'rooms',r.id,'msgs'),F.where('ts','>=',a),F.where('ts','<',b),F.limit(3000)));
+    for(const d of s.docs){const m=d.data();st.days.add(new Date(m.ts).getDay());if(m.type==='text'){st.msg[m.uid]=(st.msg[m.uid]||0)+1;if(/^🎯 轉轉樂結果/.test(m.text||''))st.wheel++}else if(m.type==='image')st.photo++;else if(m.type==='voice')st.voice++;else if(m.type==='sticker')st.sticker++;else if(m.type==='miss')st.miss++;else if(m.type==='call'){if(!m.missed){st.call++;st.callSec+=m.dur||0;if(m.video)st.video++}}}}catch(e){console.warn('wk',e)}}
+  let out=0,inc=0,cats={};const ymL=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad2(d.getMonth()+1)}`};for(const ym of [...new Set([ymL(a),ymL(b-1)])]){try{const rows=(await F.getDocs(ledQ(ym))).docs.map(ledRow).filter(Boolean);
+    for(const r of rows){const t=new Date(r.d+'T12:00').getTime();if(t<a||t>=b)continue;if(r.k==='out'){out+=r.a;cats[r.c]=(cats[r.c]||0)+r.a}else inc+=r.a}}catch{}}
+  let ci=0;for(let t=a;t<b;t+=864e5)if(ciBoth(ciKey(t)))ci++;
+  return {...st,days:st.days.size,out,inc,cats:Object.entries(cats).sort((x,y)=>y[1]-x[1]).slice(0,3),ci,streak:ciStreak(),room}}
+async function wkMake(a,manual){const room=ledCfg().room||S.rooms[0]?.id;if(!room)return;if(!aiUrl()){if(manual)toast('要先設定 AI 才能做週報');return}
+  const b=a+7*864e5,range=`${md(a)}～${md(b-864e5)}`,id=`wk-${ymd(a)}`;if(manual)toast('小窩記者正在整理這週… 📰');
+  const s=await wkStats(a),names=Object.entries(s.msg).map(([u,n])=>`${uName(u)} ${n} 則`).join('、')||'沒有文字訊息';
+  const prompt=`你是愛情小窩的「小窩記者」，要幫一對夫妻寫這週（${range}）的週報。請用台灣口語、好笑又溫暖、像綜藝節目旁白的口吻，6～9 句，可以穿插 emoji，可以幫他們頒一個好笑的「本週大獎」，最後一句祝福下週。不要用 markdown 標題、不要條列、不要編造沒給你的數字或事件。\n本週數據：文字訊息 ${names}；照片 ${s.photo} 張；語音 ${s.voice} 則；貼圖 ${s.sticker} 個；想你 ${s.miss} 次；通話 ${s.call} 次（共 ${Math.round(s.callSec/60)} 分鐘，其中視訊 ${s.video} 次）；轉轉樂抽了 ${s.wheel} 次；兩人一起打卡 ${s.ci} 天，目前連續 ${s.streak} 天；本週支出 ${Math.round(s.out)} 元${s.cats.length?`（花最多：${s.cats.map(([c,v])=>`${c} ${Math.round(v)} 元`).join('、')}）`:''}，入帳 ${Math.round(s.inc)} 元。`;
+  let txt='';try{txt=String(await ai('ask',prompt)||'').replace(/\*\*/g,'').trim()}catch{}
+  if(!txt){if(manual)toast('AI 暫時沒有回應，等一下再試');return}
+  const stat=`文字 ${Object.values(s.msg).reduce((x,y)=>x+y,0)} 則｜照片 ${s.photo}｜通話 ${s.call} 次｜打卡 ${s.ci}/7 天｜支出 ${money(s.out)}`;
+  const doc={uid:S.uid,title:`📰 小窩週報 ${range}`,body:`${txt}\n\n——\n${stat}`,ts:Date.now(),wk:1};
+  try{await F.setDoc(F.doc(fs,'rooms',room,'notes',id),doc)}catch(e){if(manual)fail(e);return}
+  S.wk={id,room,range,txt,stat,a};try{localStorage.setItem('wk-done',id);localStorage.setItem('wk-new',id)}catch{}renderToday();
+  if(manual)wkShow();else pushSend(subsFor({force:true}),{title:'📰 小窩週報',body:`${range} 的週報出爐了，快打開看看！`,tag:'wk-'+id})}
+async function wkAuto(){const a=wkTarget(),id=`wk-${ymd(a)}`,room=ledCfg().room||S.rooms[0]?.id;if(!room)return;
+  try{const n=await F.getDoc(F.doc(fs,'rooms',room,'notes',id));if(n.exists()){const v=n.data();const [txt,stat]=String(v.body||'').split('\n\n——\n');S.wk={id,room,range:String(v.title||'').replace('📰 小窩週報 ',''),txt,stat:stat||'',a};renderToday();return}}catch{return}
+  let done='';try{done=localStorage.getItem('wk-done')||''}catch{}if(done===id||!aiUrl())return;try{localStorage.setItem('wk-done',id)}catch{}
+  const msgs=S.rooms.reduce((x,r)=>x+(r.lastTs>a?1:0),0);if(!msgs)return;await wkMake(a,false)}
+function wkShow(){const w=S.wk;if(!w)return;try{localStorage.removeItem('wk-new')}catch{}renderToday();
+  openSheet({title:`📰 小窩週報 ${w.range}`,left:'關閉',body:`<div class="wkTxt">${esc(w.txt).replace(/\n/g,'<br>')}</div><p class="wkStat">${esc(w.stat)}</p><p style="color:var(--mute);font-size:12.5px;margin:0">每週日晚上 8 點後會自動產生，也存在記事本裡。</p><button class="del" style="color:var(--brand)" id="wkRe" type="button">🔄 重新產生這週的週報</button>`});
+  $('#wkRe').onclick=()=>{closeSheet();wkMake(w.a,true)}}
+/* ---------- ⏳ 時光膠囊：寫給未來的信，時間到才能打開 ---------- */
+S.tc=[];let tcUnsub=null;
+function loadTc(){if(tcUnsub)return;tcUnsub=F.onSnapshot(F.query(F.collection(fs,'users'),F.where('tc','==',true),F.limit(300)),s=>{S.tc=s.docs.map(d=>{const v=d.data(),x=v.x&&typeof v.x==='object'?v.x:null;return x?{id:d.id,op:v.op||{},...x}:null}).filter(Boolean).sort((a,b)=>a.at-b.at);renderToday();if($('#ov').classList.contains('in')&&$('#tcSheet'))tcSheet()},()=>{})}
+const tcReady=c=>Date.now()>=c.at;
+function tcSheet(){const L=S.tc,ready=L.filter(c=>tcReady(c)),sealed=L.filter(c=>!tcReady(c));
+  const dd=t=>{const d=new Date(t);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`},left=t=>Math.max(1,Math.ceil((t-Date.now())/864e5));
+  openSheet({title:'⏳ 時光膠囊',left:'關閉',body:`<div id="tcSheet"></div><button class="btn" id="tcNew" type="button">✍️ 寫一顆新的時光膠囊</button>
+    ${ready.length?`<h4 class="mgh">🎁 可以打開了</h4>${ready.map(c=>`<button type="button" class="tcIt open${c.op[S.uid]?'':' fresh'}" data-tc="${c.id}"><span>${c.op[S.uid]?'💌':'🎁'}</span><div><b>${esc(c.title||'時光膠囊')}</b><small>${esc(uName(c.by))}寫於 ${dd(c.ts)}・${dd(c.at)} 打開</small></div></button>`).join('')}`:''}
+    ${sealed.length?`<h4 class="mgh">🔒 還在等待中</h4>${sealed.map(c=>`<div class="tcIt"><span>🔒</span><div><b>來自${esc(uName(c.by))}的膠囊</b><small>${dd(c.at)} 才能打開・還有 ${left(c.at)} 天</small></div>${c.by===S.uid?`<button type="button" class="tcDel" data-tcdel="${c.id}" aria-label="刪除">🗑️</button>`:''}</div>`).join('')}`:''}
+    ${!L.length?'<p style="margin:0;color:var(--mute)">寫一封信給未來的你們，時間到之前誰都打不開（包括你自己），到了那天兩個人都會收到通知。</p>':''}`});
+  $('#tcNew').onclick=tcNew;
+  document.querySelectorAll('#sheet [data-tc]').forEach(b=>b.onclick=()=>tcOpen(b.dataset.tc));
+  document.querySelectorAll('#sheet [data-tcdel]').forEach(b=>b.onclick=async()=>{if(!confirm('確定刪除這顆還沒打開的膠囊？'))return;try{await F.deleteDoc(F.doc(fs,'users',b.dataset.tcdel));laterCancel('tc-'+b.dataset.tcdel);toast('已刪除')}catch(e){fail(e)}})}
+function tcNew(){const d0=new Date(),add=(n,u)=>{const d=new Date(d0);if(u==='m')d.setMonth(d.getMonth()+n);else d.setFullYear(d.getFullYear()+n);return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`};
+  const st=parseDate(S.couple.start),ann=isFinite(st)?(()=>{const s=new Date(st);let d=new Date(d0.getFullYear(),s.getMonth(),s.getDate());if(d<=d0)d=new Date(d0.getFullYear()+1,s.getMonth(),s.getDate());return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`})():null;
+  const tom=new Date(dayStart(Date.now())+864e5),min=`${tom.getFullYear()}-${pad2(tom.getMonth()+1)}-${pad2(tom.getDate())}`;
+  openSheet({title:'✍️ 寫一顆時光膠囊',right:'封存',body:`<input id="tcT" maxlength="30" placeholder="標題，例如：給一年後的我們">
+    <textarea id="tcB" maxlength="3000" style="min-height:26dvh" placeholder="想對未來的你們說什麼？"></textarea>
+    <div class="lgRow"><label style="flex:none">打開日期</label><input type="date" id="tcD" min="${min}" value="${add(1,'y')}"></div>
+    <div class="tcQuick"><button type="button" data-tq="${add(1,'m')}">1 個月後</button><button type="button" data-tq="${add(6,'m')}">半年後</button><button type="button" data-tq="${add(1,'y')}">一年後</button>${ann?`<button type="button" data-tq="${ann}">下次紀念日</button>`:''}</div>
+    <p style="margin:0;color:var(--mute);font-size:12.5px">封存後到那天之前，誰都打不開（包括你自己）。那天早上 9 點兩個人都會收到通知${S.cfg?.jobs?'':'（手機推播需要先設定 KV，否則打開 App 時才會看到）'}。內容會用小窩鑰匙加密。</p>`,
+    onRight:async()=>{const body=$('#tcB').value.trim(),dv=$('#tcD').value;if(!body){toast('寫點內容吧');return false}const at=parseDate(dv);if(!isFinite(at)||at<=dayStart(Date.now())){toast('打開日期要選明天以後');return false}
+      const id='tc_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),open=at+9*3600e3;
+      try{await F.setDoc(F.doc(fs,'users',id),{tc:true,ts:Date.now(),op:{},x:{title:$('#tcT').value.trim()||'時光膠囊',body,by:S.uid,ts:Date.now(),at:open}});
+        if(S.cfg?.jobs)wk('later',{id:'tc-'+id,at:open,title:'⏳ 時光膠囊',body:'🎁 有一顆時光膠囊今天可以打開了！',tag:'tc-'+id,url:'./?tc=1',subs:subsFor({force:true,self:true})}).catch(()=>{});
+        const r=S.rooms[0]?.id;if(r)pushOthers(r,`封存了一顆時光膠囊，${dv.replace(/-/g,'/')} 才能打開 ⏳`);toast('膠囊已封存 ⏳');setTimeout(tcSheet,350)}catch(e){fail(e);return false}}});
+  document.querySelectorAll('#sheet [data-tq]').forEach(b=>b.onclick=()=>{$('#tcD').value=b.dataset.tq})}
+function tcOpen(id){const c=S.tc.find(x=>x.id===id);if(!c||!tcReady(c))return;const first=!c.op[S.uid];
+  const dd=t=>{const d=new Date(t);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
+  openSheet({title:c.title||'時光膠囊',left:'關閉',body:`<div class="tcLetter${first?' anim':''}"><div class="tcCap">🎁</div><div class="tcPaper"><small>${esc(uName(c.by))}寫於 ${dd(c.ts)}</small><p>${esc(c.body).replace(/\n/g,'<br>')}</p></div></div><button class="del" style="color:var(--brand)" id="tcSend" type="button">💌 傳到聊天室一起看</button>`});
+  if(first){fx('great');F.updateDoc(F.doc(fs,'users',id),{[`op.${S.uid}`]:Date.now()}).catch(()=>{})}
+  $('#tcSend').onclick=async()=>{const r=S.rooms[0]?.id;if(!r)return;closeSheet();const prev=S.room;S.room=r;try{await send({type:'text',text:`⏳ 時光膠囊「${c.title||'時光膠囊'}」打開了！\n\n${c.body}\n\n—— ${uName(c.by)}寫於 ${dd(c.ts)}`},'⏳ 時光膠囊')}catch(e){fail(e)}finally{S.room=prev}toast('已傳到聊天室')}}
 
 /* ---------- 💰 記帳本（記帳／入帳、固定支出提醒、Excel、AI 月總結） ---------- */
 const LED_OUT=[['交通','🚗'],['飲食','🍜'],['教育','📚'],['生活','🏠'],['投資','📈'],['交際','🥂'],['旅遊','🧳'],['醫療','💊'],['過年','🧧'],['軍團支援','🎖️'],['出國','✈️'],['司令部支援','🏛️'],['國防部支援','🛡️'],['郊遊','🏕️'],['繳稅','🧾'],['勒索','😈'],['工作','💼'],['詐騙','🎭']];
@@ -2632,7 +2711,7 @@ async function ledSched(){if(!S.cfg?.jobs||!aiUrl())return;const subs=subsFor({f
   mk(thisYM(),LD.cur);mk(ymAdd(thisYM(),1),[]);
   const sig=JSON.stringify(plan)+subs.map(s=>s.endpoint).sort().join('|');if(localStorage.getItem('ledsig')===sig)return;
   try{for(const p of plan){if(p.cancel)await wk('later-cancel',{id:p.cancel});else await wk('later',{id:p.id,at:p.at,title:'💰 記帳本',body:p.body,tag:p.id.split(':')[0],url:'./?led=1',subs})}localStorage.setItem('ledsig',sig)}catch(e){console.warn('led sched',e)}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LD.cfgOk){ledWatchCur();ledCheck()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LD.cfgOk){ledWatchCur();ledCheck();wkAuto()}});
 
 /* ---------- 🎬 影片：沒有 R2 也能傳（分段加密存在資料庫） ---------- */
 const VCH=480000,VMAX=25e6,VRAW=15e6;
@@ -2757,7 +2836,7 @@ async function decStr(s){if(typeof s!=='string'||!s.startsWith('e1:'))return s;c
   const M=s.length>20000?DCB:DC;M.set(s,out);if(M.size>(M===DCB?450:4000))M.delete(M.keys().next().value);return out}
 /* 哪些欄位要加密 */
 function encSpec(path){const p=String(path||'').split('/');
-  if(p[0]==='users')return p.length===2&&(p[1].startsWith('lg_')||p[1]==='__ledger')?{j:['x']}:null;
+  if(p[0]==='users')return p.length===2&&(p[1].startsWith('lg_')||p[1].startsWith('tc_')||p[1]==='__ledger')?{j:['x']}:null;
   if(p[0]!=='rooms')return null;
   if(p.length<=2)return {f:['lastText'],o:['pin'],j:['wheel']};
   return {msgs:{f:['text','en','stt'],o:['reply'],j:['lp']},notes:{f:['title','body']},photos:{f:['src']},voices:{f:['src']}}[p[2]]||null}
@@ -3016,15 +3095,16 @@ addEventListener('pagehide',()=>beat(false));
 function clearCallNotes(){navigator.serviceWorker?.ready.then(r=>r.getNotifications?.()).then(ns=>(ns||[]).forEach(n=>{if(String(n.tag||'').startsWith('call-'))n.close()})).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(clearCallNotes,1500)});setTimeout(clearCallNotes,3000);
 navigator.serviceWorker?.addEventListener('message',e=>{const u=e.data?.open;if(u)openFromUrl(u)});
-function openFromUrl(u){try{if(/[?&]led=1/.test(u)){LD.dueOpen=true;ledOpen();return}const id=new URL(u,location.href).searchParams.get('room');if(id&&S.rooms.some(r=>r.id===id)){show('sRooms');if(S.room!==id)openRoom(id)}}catch{}}
+function openFromUrl(u){try{if(/[?&]led=1/.test(u)){LD.dueOpen=true;ledOpen();return}if(/[?&]tc=1/.test(u)){show('sToday');tcSheet();return}const id=new URL(u,location.href).searchParams.get('room');if(id&&S.rooms.some(r=>r.id===id)){show('sRooms');if(S.room!==id)openRoom(id)}}catch{}}
 function photoSheet(){
   const on=r2On();
   openSheet({title:'照片儲存空間',left:'關閉',body:on?`<p style="color:#34c759;font-weight:600">✅ 已開啟：照片存原圖畫質，也可以傳影片（每個最多約 95MB）</p><p style="color:var(--mute);font-size:14px">使用 Cloudflare R2，免費 10GB（大約 3,000～5,000 張照片）。</p>`
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.09f';
+const APP_VER='2026.12.09g';
 const CHANGES=[
+  ['2026.12.09g',['📰 AI 週報：每週日晚上 8 點後，小窩記者會用好笑的口吻幫你們回顧這一週（聊天、照片、通話、打卡、記帳），放在「今天」頁和記事本','⏳ 時光膠囊：寫一封信給未來的你們，設定打開日期，時間到之前誰都打不開，那天兩個人都會收到通知'],[['⏳ 寫一顆時光膠囊','tc']]],
   ['2026.12.09f',['☀️ 新的「今天」頁：打開 App 第一頁就看到在一起天數、今日打卡、對方心情、每日一問、回憶、行程、記帳','✅ 雙人打卡：兩個人都打卡才算一天，連續天數一起累積；漏掉的日子隨時可以補打卡','👉 敲一敲：點另一半的頭像，她的手機會震動並收到通知','😊 心情改成 8 種，也可以自訂新的心情（AI 幫忙配圖案）','➕ 輸入框左邊的＋整理成分類，最常用的會排在最前面'],[['☀️ 去看看「今天」','today']]],
   ['2026.12.09e',['🚀 轉轉樂飛彈機率改成 20%；被炸到這次不算、沒有結果，5 秒動畫後重新再玩一次']],
   ['2026.12.09c',['🚀 轉轉樂新彩蛋：射出去的有機率射出去的會變成飛彈！10 種造型的飛彈、10 種不重複的爆炸，靶會被炸得焦黑冒煙，跳出紅色「BUMP」，5 秒後靶恢復並顯示抽獎結果']],
@@ -3070,6 +3150,8 @@ const HELP=[
   ['⚙️','聊天室設定（右上 ⋯）',`<ul><li>修改聊天室名稱、更換聊天背景（也可以恢復預設）、傳送「想你」、📞 通話紀錄。</li><li><b>💾 匯出聊天紀錄：</b>把全部對話（可含照片）存成一個網頁檔，存到「檔案」或 iCloud 當備份。</li><li>🤖 AI 整理最近 50 則對話。</li></ul>`],
   ['📒','記事本與相簿',`<ul><li>聊天室上方可以切換「聊天／記事本／相簿」。</li><li><b>記事本：</b>按「＋ 新增」，或長按訊息「加入記事本」。</li><li><b>自動記事：</b>訊息裡有時間、日期、「記得」這類字時，下面會出現「📒 記到記事本」，點一下 AI 會整理成一筆記事。</li><li><b>相簿：</b>聊天裡的照片、影片會自動收進來，也可以按「＋ 上傳」。</li></ul>`],
   ['💞','情侶功能',`<ul><li><b>在一起天數＋紀念日倒數：</b>聊天列表上方的粉紅卡片 →「📅 紀念日」。</li><li><b>🕰️ 時光軸：</b>卡片上的「時光軸」，自動列出在一起第一天、週年、每 1000 天和紀念日；按右上「＋ 新增」可以記下回憶（可加照片）。</li><li><b>想你：</b>卡片上的「💗 想你」或「＋ → 傳送想你」。</li><li><b>心情：</b>卡片上的「心情」選今天的心情，對方看得到。</li><li><b>💬 每日一問：</b>每天一個問題，<b>自己回答之後</b>才看得到對方的答案。</li><li><b>📅 回憶：</b>如果一年前、半年前或一個月前的今天有照片，首頁會出現回憶卡片，可以一鍵傳給對方。</li></ul>`],
+  ['📰','AI 週報',`<ul><li>每週日晚上 8 點以後第一次打開 App，「小窩記者」會用好笑的口吻幫你們回顧這一週（週一到週日）：聊天、照片、語音、想你、通話、轉轉樂、打卡、記帳。</li><li>週報會出現在「今天」頁，也會存到記事本，另一半會收到通知。</li><li>打開週報可以按「重新產生」。</li></ul>`],
+  ['⏳','時光膠囊',`<ul><li>「今天」頁的時光膠囊卡片，或輸入框左邊的「＋」→「⏳ 時光膠囊」。</li><li>寫下標題和內容，選打開日期（1 個月後、半年後、一年後、下次紀念日，或自己選），按「封存」。</li><li>時間到之前誰都打不開（包括自己），只看得到是誰寫的、哪天打開；還沒打開前寫的人可以刪除。</li><li>那天早上 9 點兩個人都會收到通知，「今天」頁的卡片也會發光。打開時會有拆禮物的動畫，也可以傳到聊天室一起看。</li><li>內容會用小窩鑰匙加密。</li></ul>`],
   ['☀️','今天（第一頁）',`<ul><li>打開 App 第一頁就是「今天」：在一起天數、今日打卡、另一半的心情、每日一問、回憶、行程、記帳摘要和常用捷徑。</li><li>✅ 打卡：每天按一下「打卡」，兩個人都打卡才算一天，🔥 連續天數會一起累積。漏掉的日子按「補打卡」隨時都能補，補完連續天數會接起來。</li><li>👉 敲一敲：點另一半的頭像，她的手機會震動、收到通知，畫面上會有手指咚咚敲的動畫。</li><li>😊 心情：右邊「我的心情」可以選 8 種心情，也可以按「＋自訂」新增（AI 會幫忙配圖案），自訂的兩個人都能用。</li><li>📅 回憶只會顯示照片：一年前、兩年前、半年前、一個月前或一週前的今天拍的照片。</li></ul>`],
   ['💰','記帳本',`<ul><li>輸入框左邊的「＋」→「💰 記帳本」。上方切換「記帳（支出）」和「入帳（收入）」，兩邊分開記錄。</li><li>日期預設今天，可以自己改；點一個分類（也可以按「＋自訂」新增，AI 會幫忙配圖案），再輸入細項和金額，按「記一筆」。</li><li>兩個人記的會加在一起，不分誰記的；點一筆（有 ✏️ 的地方）可以修改日期、分類、細項、金額，記錯成記帳或入帳也能在裡面切換，也可以刪除。</li><li>還不知道金額可以先空白，之後點那筆補上；有待補的會在上方出現「還有 N 筆金額待補」。</li><li>上方 ◀ ▶ 可以看以前的月份，每個月自動從新月份開始。</li><li>📌 固定支出：每月 1～5 號，App 裡會跳出提醒，手機也會在早上 9 點推播（要先設定 Cloudflare KV）。繳完按「已繳」就會記一筆；金額空白的會先問你金額。右上 ⚙️ 可以新增、修改、刪除提醒項目和自訂分類。</li><li>📒 每筆都會自動整理到記事本的「○月記帳紀錄」和「○月入帳紀錄」。</li><li>📤 匯出 Excel：一個月一個檔，「記帳」「入帳」各一頁，欄位是 A 日期、B 分類、C 細項、D 金額。</li><li>🧧 AI 月總結：每月第一次打開 App 會自動幫上個月做總結並存到記事本，也可以隨時按「🤖 AI 月總結」。</li><li>記帳內容會跟聊天一樣用小窩鑰匙加密。</li></ul>`],
   ['🎯','轉轉樂',`<ul><li>輸入框左邊的「＋」→「🎯 轉轉樂」，飛鏢靶會出現在聊天室上方，另一半打開聊天室也會同步看到（也會收到通知）。</li><li>按「開始轉動」，靶開始旋轉；按「🎯 射飛鏢！」或點一下靶，飛鏢會從畫面外飛進來，射中的位置每次都是隨機的。</li><li>射中的那一格會發光，顯示「恭喜你！今天吃○○」，結果也會自動傳成一則訊息。</li><li>有 20% 機率正中紅心，會出現金色「BINGO!」，然後再射一次。</li><li>有 20% 機率射出去的會變成飛彈 🚀：靶會被炸得焦黑冒煙，跳出紅色「BUMP」，這次不算、沒有結果，5 秒後靶恢復，重新再玩一次。飛彈有 10 種造型、爆炸有 10 種，輪完一輪才會重複。</li><li>兩個人誰都可以按開始或射飛鏢。按 ✕ 只會收起自己的畫面。</li><li>按 ✏️ 可以改主題和選項（2～16 個），有幾個選項就分幾格。輸入選項後 AI 會自動配一個適合的圖案，也可以自己改。</li></ul>`],
@@ -3094,7 +3176,7 @@ function logSheet(onlyNew){
   const list=onlyNew?CHANGES.slice(0,1):CHANGES;
   const tries=onlyNew?(CHANGES[0][2]||[]):[];
   openSheet({title:onlyNew?'🆕 新功能':'更新紀錄',left:'關閉',body:list.map(([v,items])=>`<div class="hplog"><b>${v}</b><ul>${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')+tries.map(([l,a])=>`<button class="btn" data-try="${a}" type="button">${esc(l)}</button>`).join('')+`<button class="${tries.length?'del':'btn'}" id="hpOpen" type="button">看完整的功能使用說明</button>`});
-  document.querySelectorAll('#sheet [data-try]').forEach(b=>b.onclick=()=>{closeSheet();const a=b.dataset.try;setTimeout(()=>{if(a==='today')show('sToday');else if(a==='mood')moodSheet();else if(a==='ci'){show('sToday')}},330)});
+  document.querySelectorAll('#sheet [data-try]').forEach(b=>b.onclick=()=>{closeSheet();const a=b.dataset.try;setTimeout(()=>{if(a==='today')show('sToday');else if(a==='mood')moodSheet();else if(a==='ci'){show('sToday')}else if(a==='tc')tcSheet()},330)});
   $('#hpOpen').onclick=()=>{closeSheet();setTimeout(helpSheet,330)};
 }
 function whatsNew(){let seen='';try{seen=localStorage.getItem('seen-ver')||''}catch{}
@@ -3113,7 +3195,7 @@ $('#secCell').onclick=()=>secSheet();
 $('#fzCell').onclick=()=>fzSheet();
 $('#ftCell').onclick=()=>ftSheet();
 function enterApp(){
-  if(started)return;started=true;show('sToday');loadCi();whatsNew();setTimeout(checkVersion,8000);beat(true);
+  if(started)return;started=true;show('sToday');loadCi();loadTc();setTimeout(wkAuto,6000);if(/[?&]tc=1/.test(location.search))setTimeout(tcSheet,1800);whatsNew();setTimeout(checkVersion,8000);beat(true);
   loadDq();loadTl();loadCstk();loadEv();loadStats();loadWheel();loadLedger();if(/[?&]led=1/.test(location.search))setTimeout(()=>{LD.dueOpen=true;ledOpen();history.replaceState(null,'',location.pathname)},1500);
   {const L=S.me?.live;if(L&&L.until>Date.now()&&navigator.geolocation)liveWatchOn(L.until)}setTimeout(loadMemory,2500);
   loadCfg().then(()=>{if(pushOK()&&Notification.permission==='granted')pushSubscribe().catch(()=>{});iceReady()});
