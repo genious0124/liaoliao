@@ -295,7 +295,7 @@ body.simple #sToday #coupleCard,body.simple #sToday .hstrip,body.simple #sToday 
 .stksug .sgr button{flex:none;width:64px;height:64px;padding:2px;border-radius:12px;background:var(--fill)}.stksug .sgr img,.stksug .sgr svg{width:100%;height:100%;object-fit:contain}.stksug .sgx{width:28px;height:28px;border-radius:50%;color:var(--mute)}
 #qgPill{position:fixed;top:calc(var(--sat,0px) + 8px);left:50%;transform:translateX(-50%);z-index:60;background:rgba(40,30,40,.86);color:#fff;font-size:13px;padding:7px 14px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 .qcard{background:var(--fill);border-radius:14px;padding:10px;display:grid;gap:8px}.qhd{display:flex;gap:10px;align-items:center}.qhd img,.qhd span{width:56px;height:56px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:28px;object-fit:contain}.qhd small{display:block;color:var(--mute);font-size:12px}
-.qbtns{display:flex;gap:6px}.qbtns button{flex:1;padding:8px;border-radius:10px;background:var(--card);font-size:13.5px}.qprog{height:8px;border-radius:99px;background:var(--fill);overflow:hidden}.qprog i{display:block;height:100%;background:var(--brand);transition:width .4s}
+.qlk{margin:0;font-size:13px;color:var(--mute)}.qlk.err{color:#d9534f}.qlk.ok{color:#3d9a5a}.qbtns{display:flex;gap:6px}.qbtns button{flex:1;padding:8px;border-radius:10px;background:var(--card);font-size:13.5px}.qprog{height:8px;border-radius:99px;background:var(--fill);overflow:hidden}.qprog i{display:block;height:100%;background:var(--brand);transition:width .4s}
 .qmg,.srxg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.qmg img,.srxg img,.srxg svg{width:100%;aspect-ratio:1;object-fit:contain;display:block}.srxg{max-height:52dvh;overflow-y:auto}
 .tech{display:flex;flex-wrap:wrap;gap:6px}.tech button[data-c]{width:30px;height:30px;border-radius:50%;border:3px solid transparent}.tech button[data-c].on{border-color:var(--ink)}.tech .txo{padding:6px 11px;border-radius:99px;background:var(--fill);font-size:13.5px}.tech .txo.on{background:var(--brand);color:#fff}
 .tgl{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;font-weight:600}.tgl input{width:auto}.tgl small{grid-column:2;font-weight:400;color:var(--mute);font-size:12.5px}
@@ -3541,8 +3541,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.09v';
+const APP_VER='2026.12.09w';
 const CHANGES=[
+  ['2026.12.09w',['📷 Q 版角色「用照片參考」：顯示照片縮圖與每一步進度，失敗會清楚寫出原因；修正 iPhone 選照片後有時沒反應']],
   ['2026.12.09v',['🎨 Q 版角色的外型描述改成顯示中文（畫圖時自動翻成英文給 AI）']],
   ['2026.12.09u',['🎨 修正 Q 版貼圖卡在 1/90：每張最多等 75 秒，失敗會顯示原因並自動重試；AI 看不懂照片時改用預設外型描述']],
   ['2026.12.09t',['🎨 Q 版角色優化：一次同時畫 2 張（快一倍）；選照片更省記憶體；App 被關掉或重新整理後，設定畫面和描述會保留，沒畫完的貼圖會自動接著畫']],
@@ -3789,23 +3790,33 @@ function qDraft(u,v){try{const o=JSON.parse(localStorage.getItem('qset-draft')||
 function qSetRender(){const el=$('#qSet');if(!el)return;const bd=el.closest('.body'),sTop=bd?.scrollTop||0;const ppl=JSON.parse(el.dataset.ppl||'[]'),[h]=treePair(),keep={};el.querySelectorAll('textarea').forEach(t=>keep[t.dataset.u]=t.value);
   const cnt=u=>QX.filter(x=>S.qs[qId(u,x[0])]).length,cpn=QC.filter(x=>S.qs[qId('cp',x[0])]).length;
   el.innerHTML=`<p style="margin:0;color:var(--mute);font-size:13px">AI 參考照片裡的樣子，畫成大頭小身的 Q 版角色。每人 40 種表情＋兩人一起的 10 種，共 50 種，兩個人共用。照片只用來描述外型，不會存起來。外型描述直接用中文寫就可以。</p>
-  ${ppl.map(([u,role])=>{const rk=u===h?'h':'w',c0=qChar(u);const dr=qDraft(u);let d=keep[u]??(/[\u4e00-\u9fff]/.test(dr||'')?dr:null)??(c0?.zh||(c0&&c0.d!==QDEF[rk]?c0.d:QDEF_ZH[rk]));if(qRefuse(d)||d===QDEF[rk])d=c0?.zh||QDEF_ZH[rk];const pv=S.qs[qId(u,'hi')]?.src;return `<div class="qcard"><div class="qhd">${pv?`<img src="${pv}" alt="">`:'<span>🙂</span>'}<div><b>${uName(u)===role?role:`${role}・${esc(uName(u))}`}</b><small>已畫 ${cnt(u)} / 40 張</small></div></div>
+  ${ppl.map(([u,role])=>{const rk=u===h?'h':'w',c0=qChar(u);const dr=qDraft(u);let d=keep[u]??(/[\u4e00-\u9fff]/.test(dr||'')?dr:null)??(c0?.zh||(c0&&c0.d!==QDEF[rk]?c0.d:QDEF_ZH[rk]));if(qRefuse(d)||d===QDEF[rk])d=c0?.zh||QDEF_ZH[rk];const pv=S.qs[qId(u,'hi')]?.src;const lk=QLK[u];return `<div class="qcard"><div class="qhd">${pv?`<img src="${pv}" alt="">`:lk?.th?`<img src="${lk.th}" alt="" style="object-fit:cover">`:'<span>🙂</span>'}<div><b>${uName(u)===role?role:`${role}・${esc(uName(u))}`}</b><small>已畫 ${cnt(u)} / 40 張</small></div></div>
     <textarea data-u="${esc(u)}" rows="3" maxlength="400" placeholder="外型描述，例如：長直髮、齊瀏海、白色上衣">${esc(d)}</textarea>
-    <div class="qbtns"><button type="button" data-qph="${esc(u)}">📷 用照片參考</button><button type="button" data-qpv="${esc(u)}">🎲 先畫一張看看</button></div></div>`}).join('')}
+    ${lk?.msg?`<p class="qlk ${lk.st}">${esc(lk.msg)}</p>`:''}<div class="qbtns"><button type="button" data-qph="${esc(u)}" ${['read','ai','tr'].includes(lk?.st)?'disabled':''}>${['read','ai','tr'].includes(lk?.st)?'處理中…':'📷 用照片參考'}</button><button type="button" data-qpv="${esc(u)}">🎲 先畫一張看看</button></div></div>`}).join('')}
   <p style="margin:0;font-size:14px">👫 情侶合體：已畫 ${cpn} / 10 張</p>
   ${QG.busy?`<div class="qprog"><i style="width:${Math.round(QG.done/Math.max(1,QG.total)*100)}%"></i></div><p style="margin:0;font-size:13px;color:var(--mute)">正在畫第 ${Math.min(QG.total,QG.done+1)} / ${QG.total} 張…App 開著就會繼續畫</p>${QG.last?`<p style="margin:0;font-size:12.5px;color:#d9534f">上一張失敗：${esc(QG.last)}（會自動重試）</p>`:''}`:(QG.err?`<p style="margin:0;font-size:13px;color:#d9534f">${esc(QG.err)}${QG.last?'<br><small>原因：'+esc(QG.last)+'</small>':''}</p>`:'')}
   <button class="btn" type="button" id="qGo" ${QG.busy?'disabled':''}>${ppl.some(([u])=>cnt(u))?'💾 儲存並繼續畫還沒畫的':'💾 儲存並開始畫 50 種表情'}</button>
   ${qList().filter(x=>x.who!=='hol').length?'<button class="del" style="color:var(--ink)" type="button" id="qMg">🗂️ 管理貼圖（單張重畫、刪除）</button>':''}`;
-  el.querySelectorAll('[data-qph]').forEach(b=>b.onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;if(!aiOn())return toast('要先開啟 AI（我的 → AI 設定）');
-    b.disabled=true;b.textContent='📷 讀取照片…';try{const im=await photoB64(f);b.textContent='🤖 AI 正在看照片（約 10 秒）…';const txt=(await wk('look',{image:im},50000)).text;if(!txt||qRefuse(txt))throw new Error('AI 看不出這張照片的外型，先用預設描述，也可以自己用中文寫（例如：長直髮、齊瀏海、白色上衣）');let zh=txt;b.textContent='🈶 翻成中文…';try{zh=String(await ai('ask',`把這段人物外型描述翻成自然、簡潔的繁體中文（台灣用語），用逗號分隔，只輸出翻譯：${txt}`)).replace(/\s+/g,'').slice(0,200)||txt}catch{}QEN[b.dataset.qph]={zh,en:txt};qDraft(b.dataset.qph,zh);const ta=el.querySelector(`textarea[data-u="${CSS.escape(b.dataset.qph)}"]`);if(ta)ta.value=zh;toast('已依照片寫好外型描述，可以再修改')}catch(er){toast(friendly(er))}finally{b.disabled=false;b.textContent='📷 用照片參考'}};i.click()});
+  el.querySelectorAll('[data-qph]').forEach(b=>b.onclick=()=>qLook(b.dataset.qph));
   el.querySelectorAll('[data-qpv]').forEach(b=>b.onclick=async()=>{await qSaveChars();const u=b.dataset.qpv,x=qOf('hi');try{await F.deleteDoc(F.doc(fs,'users',qId(u,'hi')))}catch{}delete S.qs[qId(u,'hi')];qQueue([{id:qId(u,'hi'),k:'hi',who:u,cat:x[2],lab:x[1],pose:x[3]}]);qSetRender()});
-  const go=$('#qGo');if(go)go.onclick=async()=>{await qSaveChars();const items=[];for(const [u] of ppl)items.push(...qMissing(u));if(ppl.length>1)items.push(...qMissing('cp'));if(!items.length)return toast('50 種都畫好了 🎉');qQueue(items);qSetRender()};
+  const go=$('#qGo');if(go)go.onclick=async()=>{const ch=await qSaveChars();for(const k in QLK)delete QLK[k];const items=[],all=u=>u==='cp'?QC.map(([k,lab,pose])=>({id:qId('cp',k),k,who:'cp',cat:'cp',lab,pose})):QX.map(([k,lab,cat,pose])=>({id:qId(u,k),k,who:u,cat,lab,pose}));
+    for(const [u] of ppl)items.push(...(ch.includes(u)?all(u):qMissing(u)));if(ppl.length>1)items.push(...(ch.length?all('cp'):qMissing('cp')));if(ch.length)toast('外型改了，會用新的樣子把貼圖重畫一次 🎨');if(!items.length)return toast('50 種都畫好了 🎉');qQueue(items);qSetRender()};
   const mg=$('#qMg');if(mg)mg.onclick=qManage;el.querySelectorAll('textarea').forEach(t=>t.oninput=()=>qDraft(t.dataset.u,t.value));if(bd)bd.scrollTop=sTop}
-async function qSaveChars(){const el=$('#qSet');if(!el)return;const qc={...(S.couple.qchar||{})};
+const QLK={};
+function qLook(u){if(!aiOn())return toast('要先開啟 AI（我的 → AI 設定）');if(S.cfg&&(S.cfg.v||0)<6)return toast('⚠️ AI 中繼站還是舊版，請先更新 Cloudflare 的 worker.js（v6）');
+  const i=document.createElement('input');i.type='file';i.accept='image/*';i.style.cssText='position:fixed;left:-999px;top:0;opacity:0';document.body.appendChild(i);
+  i.onchange=async()=>{const f=i.files[0];i.remove();if(!f)return;const set=(st,msg='')=>{QLK[u]={...(QLK[u]||{}),st,msg};qSetRender()};
+    try{set('read','📷 讀取照片…');const im=await photoB64(f);QLK[u].th=im;set('ai','🤖 AI 正在看照片（約 10～20 秒）…');
+      const txt=String((await wk('look',{image:im},60000)).text||'').trim();if(!txt||qRefuse(txt))throw new Error('AI 看不出這張照片的外型（可能是 Cloudflare 的 worker.js 還沒換成最新版）。可以換一張正面、光線清楚的照片，或直接用中文寫外型');
+      set('tr','🈶 翻成中文…');let zh=txt;try{const t=String(await ai('ask',`把這段人物外型描述翻成自然、簡潔的繁體中文（台灣用語），用逗號分隔，只輸出翻譯：${txt}`)).replace(/\s+/g,'');if(/[一-鿿]/.test(t)&&!qRefuse(t))zh=t.slice(0,200)}catch{}
+      QEN[u]={zh,en:txt};qDraft(u,zh);const ta=$('#qSet')?.querySelector(`textarea[data-u="${CSS.escape(u)}"]`);if(ta)ta.value=zh;set('ok','✅ 已依照片寫好外型描述，可以再修改；按「儲存並繼續畫」才會套用');toast('已依照片寫好外型描述')}
+    catch(er){set('err','⚠️ '+friendly(er))}};
+  i.click()}
+async function qSaveChars(){const el=$('#qSet');if(!el)return [];const changed=[];const qc={...(S.couple.qchar||{})};
   const [hh]=treePair(),HZ=/[\u4e00-\u9fff]/;for(const t of el.querySelectorAll('textarea')){const zh=t.value.trim().slice(0,400);if(!zh||qRefuse(zh))continue;const u=t.dataset.u,rk=u===hh?'h':'w',old=qc[u];let d;
     if(old?.zh===zh&&old.d)d=old.d;else if(QEN[u]?.zh===zh)d=QEN[u].en;else if(zh===QDEF_ZH[rk])d=QDEF[rk];else if(HZ.test(zh)&&aiOn()){try{d=String(await ai('ask',`把這段人物外型描述翻成簡潔英文，給畫圖 AI 用，只輸出英文：${zh}`)).replace(/\s+/g,' ').slice(0,400)}catch{}}
-    if(!d||qRefuse(d)||HZ.test(d)||!/[a-z]{3}/i.test(d))d=HZ.test(zh)?(old?.d&&!qRefuse(old.d)?old.d:QDEF[rk]):zh;qc[u]={d,zh,seed:old?.seed||(1+Math.floor(Math.random()*2e9))}}
-  try{await saveCouple({qchar:qc})}catch(e){fail(e)}}
+    if(!d||qRefuse(d)||HZ.test(d)||!/[a-z]{3}/i.test(d))d=HZ.test(zh)?(old?.d&&!qRefuse(old.d)?old.d:QDEF[rk]):zh;if(old?.d&&old.d!==d)changed.push(u);qc[u]={d,zh,seed:old?.seed||(1+Math.floor(Math.random()*2e9))}}
+  try{await saveCouple({qchar:qc})}catch(e){fail(e)}return changed}
 function qManage(){const L=qList().filter(x=>x.who!=='hol'&&!/^u_/.test(x.k||'')),[h]=treePair(),grp=[[h,'老公'],[treePair()[1],'老婆'],['cp','情侶']];
   openSheet({title:'🗂️ 管理我們的貼圖',left:'關閉',body:`<p style="margin:0;color:var(--mute);font-size:13px">點一張貼圖可以重畫或刪除。</p>${grp.map(([u,r])=>{const a=L.filter(x=>x.who===u);return a.length?`<b>${r}</b><div class="qmg">${a.map(x=>`<button type="button" data-qm="${esc(x.id)}"><img src="${x.src}" alt=""></button>`).join('')}</div>`:''}).join('')}`});
   $('#sheet .body').addEventListener('click',e=>{const b=e.target.closest('[data-qm]');if(!b)return;const x=S.qs[b.dataset.qm];if(!x)return;
