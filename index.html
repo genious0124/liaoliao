@@ -7,17 +7,17 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="愛情小窩">
-<meta name="theme-color" content="#fff0f5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1a0d14" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fff6ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d1411" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <title>愛情小窩</title>
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#fff0f5,#1a0d14);--card:light-dark(#fff,#2a1520);--bar:light-dark(rgba(255,240,246,.88),rgba(34,16,26,.88));
+--bg:light-dark(#fff6ef,#1d1411);--card:light-dark(#fff,#2c1f1a);--bar:light-dark(rgba(255,246,239,.88),rgba(36,24,20,.88));
 --ink:light-dark(#000,#fff);--mute:light-dark(#8e8e93,#8e8e93);--sep:light-dark(rgba(60,60,67,.18),rgba(84,84,88,.6));
---fill:light-dark(rgba(255,79,139,.10),rgba(255,120,170,.18));--brand:#ff4f8b;--mine:#ff4f8b;--other:light-dark(#ffe0ec,#3b2030);
+--fill:light-dark(rgba(232,112,106,.11),rgba(240,150,120,.18));--brand:#e8706a;--mine:#e8706a;--other:light-dark(#ffe9dc,#3d2a22);
 --chat:light-dark(#fff7fa,#14090f);--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
@@ -57,13 +57,13 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;padding-top:calc(24px + var(--sat));padding-bottom:calc(24px + var(--sab));text-align:center;gap:14px}
 .center h1{font-size:30px;margin:4px 0 0;font-weight:700}
 .center p{color:var(--mute);margin:0;max-width:340px}
-.appicon{width:96px;height:96px;border-radius:22px;box-shadow:0 8px 24px rgba(255,79,139,.35)}
+.appicon{width:96px;height:96px;border-radius:22px;box-shadow:0 8px 24px rgba(232,112,106,.35)}
 .field{width:min(340px,100%);height:50px;border-radius:12px;border:0;background:var(--card);padding:0 16px;font-size:17px;outline:0}
 .btn{width:min(340px,100%);height:50px;border-radius:14px;background:var(--brand);color:#fff;font-weight:600;font-size:17px}
 .btn:disabled{opacity:.4}
 .swatches{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .center{overflow-y:auto}
-.avpick{width:96px;height:96px;border-radius:50%;background:var(--card);color:var(--brand);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden;position:relative;box-shadow:0 2px 10px rgba(255,79,139,.18)}
+.avpick{width:96px;height:96px;border-radius:50%;background:var(--card);color:var(--brand);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden;position:relative;box-shadow:0 2px 10px rgba(232,112,106,.18)}
 .avpick small{font-size:12px;color:var(--mute)}
 .avpick img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .wholist{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:12px 0 4px}
@@ -133,7 +133,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 <section class="screen hide" id="sRooms">
   <div class="scroll" id="roomsScroll">
     <div class="nav" style="border-bottom:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none"><div class="navrow"><span style="flex:1"></span><button class="nb" id="newRoom" aria-label="新增聊天室"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button></div></div>
-    <h1 class="big">聊天 <svg width="26" height="26" viewBox="0 0 24 24" style="vertical-align:-2px" fill="#ff4f8b"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.3 4.5 6 4.5c2.2 0 3.6 1.3 4.3 2.5h3.4C14.4 5.8 15.8 4.5 18 4.5c3.7 0 5.6 3.9 4 7.2C19.5 16.4 12 21 12 21z"/></svg></h1>
+    <h1 class="big">聊天 <svg width="26" height="26" viewBox="0 0 24 24" style="vertical-align:-2px" fill="#e8706a"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.3 4.5 6 4.5c2.2 0 3.6 1.3 4.3 2.5h3.4C14.4 5.8 15.8 4.5 18 4.5c3.7 0 5.6 3.9 4 7.2C19.5 16.4 12 21 12 21z"/></svg></h1>
     <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="搜尋" type="search"></label>
     <div id="roomList" style="background:var(--card)"></div>
     <div class="pad"></div>
@@ -173,6 +173,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
       <button class="cell" id="fzCell"><span class="t">🔤 字體大小</span><span class="v" id="fzState"></span><span class="chev">›</span></button>
       <button class="cell" id="smCell"><span class="t">👵 簡易模式</span><span class="v" id="smState"></span><span class="chev">›</span></button>
       <button class="cell" id="fmCell"><span class="t">📋 全部功能</span><span class="v"></span><span class="chev">›</span></button>
+      <button class="cell" id="cloudCell"><span class="t">☁️ 雲端空間</span><span class="v" id="cloudState"></span><span class="chev">›</span></button>
+      <button class="cell" id="bugCell"><span class="t">🐞 回報問題給老公</span><span class="v"></span><span class="chev">›</span></button>
       <button class="cell" id="fxCell"><span class="t">✨ 全螢幕特效</span><span class="v" id="fxState"></span><span class="chev">›</span></button>
     </div>
     <div class="ghead">AI</div>
@@ -208,8 +210,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .seg button{flex:1;height:30px;border-radius:7px;font-size:13px;font-weight:600}
 .seg button.on{background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.12)}
 #sRoom{background:var(--chat)}
-.msgs{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23ff4f8b' fill-opacity='.09'%3E%3Cpath d='M30 44s-12-7.4-16-15c-2.6-5.3.5-11.5 6.4-11.5 3.5 0 5.8 2.1 6.9 4h5.4c1.1-1.9 3.4-4 6.9-4 5.9 0 9 6.2 6.4 11.5C42 36.6 30 44 30 44z'/%3E%3Cpath d='M90 104s-8-4.9-10.7-10c-1.7-3.5.3-7.7 4.3-7.7 2.3 0 3.9 1.4 4.6 2.7h3.6c.7-1.3 2.3-2.7 4.6-2.7 4 0 6 4.2 4.3 7.7C98 99.1 90 104 90 104z'/%3E%3C/g%3E%3C/svg%3E");background-attachment:local}
-#sToday,#sRooms,#sMe,#sOnboard{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23ff4f8b' fill-opacity='.09'%3E%3Cpath d='M30 44s-12-7.4-16-15c-2.6-5.3.5-11.5 6.4-11.5 3.5 0 5.8 2.1 6.9 4h5.4c1.1-1.9 3.4-4 6.9-4 5.9 0 9 6.2 6.4 11.5C42 36.6 30 44 30 44z'/%3E%3Cpath d='M90 104s-8-4.9-10.7-10c-1.7-3.5.3-7.7 4.3-7.7 2.3 0 3.9 1.4 4.6 2.7h3.6c.7-1.3 2.3-2.7 4.6-2.7 4 0 6 4.2 4.3 7.7C98 99.1 90 104 90 104z'/%3E%3C/g%3E%3C/svg%3E")}
+.msgs{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23e8706a' fill-opacity='.09'%3E%3Cpath d='M30 44s-12-7.4-16-15c-2.6-5.3.5-11.5 6.4-11.5 3.5 0 5.8 2.1 6.9 4h5.4c1.1-1.9 3.4-4 6.9-4 5.9 0 9 6.2 6.4 11.5C42 36.6 30 44 30 44z'/%3E%3Cpath d='M90 104s-8-4.9-10.7-10c-1.7-3.5.3-7.7 4.3-7.7 2.3 0 3.9 1.4 4.6 2.7h3.6c.7-1.3 2.3-2.7 4.6-2.7 4 0 6 4.2 4.3 7.7C98 99.1 90 104 90 104z'/%3E%3C/g%3E%3C/svg%3E");background-attachment:local}
+#sToday,#sRooms,#sMe,#sOnboard{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23e8706a' fill-opacity='.09'%3E%3Cpath d='M30 44s-12-7.4-16-15c-2.6-5.3.5-11.5 6.4-11.5 3.5 0 5.8 2.1 6.9 4h5.4c1.1-1.9 3.4-4 6.9-4 5.9 0 9 6.2 6.4 11.5C42 36.6 30 44 30 44z'/%3E%3Cpath d='M90 104s-8-4.9-10.7-10c-1.7-3.5.3-7.7 4.3-7.7 2.3 0 3.9 1.4 4.6 2.7h3.6c.7-1.3 2.3-2.7 4.6-2.7 4 0 6 4.2 4.3 7.7C98 99.1 90 104 90 104z'/%3E%3C/g%3E%3C/svg%3E")}
 .pane{flex:1;display:flex;flex-direction:column;overflow:hidden}
 .msgs{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:2px;-webkit-overflow-scrolling:touch}
 .day{align-self:center;font-size:12px;color:var(--mute);font-weight:600;margin:14px 0 6px}
@@ -242,9 +244,17 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .stks{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px 8px 8px;max-height:270px;overflow-y:auto}
 .stks button{padding:4px;border-radius:12px}.stks button:active{background:var(--fill)}
 
+
+/* 統一圖示 */
+.ic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--ic);color:#fff;flex:none;vertical-align:middle;margin-right:10px;box-shadow:0 1px 3px rgba(120,60,40,.18)}.ic svg{width:19px;height:19px}
+.cell .t{display:flex;align-items:center}.ics .ic{width:22px;height:22px;border-radius:7px;margin-right:6px}.ics .ic svg{width:15px;height:15px}.cpbtns .ics .ic,.cpbtns button.ics .ic{background:rgba(255,255,255,.28)}.icw .ic{margin:0;width:44px;height:44px;border-radius:13px}.icw .ic svg{width:25px;height:25px}
+.smGrid .icw .ic{width:64px;height:64px;border-radius:20px}.smGrid .icw .ic svg{width:36px;height:36px}.fmap .icw .ic{width:40px;height:40px}
+.tdQuick .icw .ic{width:40px;height:40px;border-radius:12px}
+#errPill{position:fixed;left:50%;bottom:calc(var(--sab,0px) + 90px);transform:translateX(-50%);z-index:70;background:#3a2a24;color:#fff;border-radius:99px;padding:10px 16px;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.clbar{height:12px;border-radius:99px;background:var(--fill);overflow:hidden}.clbar i{display:block;height:100%;border-radius:99px}.clrow{display:flex;justify-content:space-between;font-size:15px;padding:4px 0;border-bottom:.5px solid var(--sep)}
 /* 簡易模式、通知中心 */
 body.simple #sToday #coupleCard,body.simple #sToday .hstrip,body.simple #sToday .tdQuick,body.simple #sToday .homex:not(#tdSimple){display:none!important}
-.smGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 12px}.smGrid button{background:var(--card);border-radius:22px;padding:22px 8px;font-size:22px;font-weight:800;color:var(--ink);box-shadow:0 2px 10px rgba(255,79,139,.12);display:grid;justify-items:center;gap:6px}
+.smGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 12px}.smGrid button{background:var(--card);border-radius:22px;padding:22px 8px;font-size:22px;font-weight:800;color:var(--ink);box-shadow:0 2px 10px rgba(232,112,106,.12);display:grid;justify-items:center;gap:6px}
 .smGrid button span{font-size:52px;line-height:1}.smGrid button small{font-size:14px;font-weight:600;color:var(--mute)}.smGrid button:disabled{opacity:.6}
 .smAll{width:100%;padding:16px;border-radius:18px;background:var(--brand);color:#fff;font-size:19px;font-weight:800}.smOff{width:100%;margin-top:10px;padding:10px;color:var(--mute);font-size:14px}
 .fmap{display:grid;gap:8px}.fmap button{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:10px;text-align:left;background:var(--fill);border-radius:14px;padding:10px 12px}.fmap span{grid-row:1/3;font-size:32px;align-self:center}.fmap b{font-size:17px}.fmap small{color:var(--mute);font-size:13.5px}
@@ -258,7 +268,7 @@ body.simple #sToday #coupleCard,body.simple #sToday .hstrip,body.simple #sToday 
 .stks button img{width:100%;aspect-ratio:1;object-fit:contain;display:block}.stks button small{display:block;font-size:14px;font-weight:700;color:var(--ink)}
 .stks .sgh{grid-column:1/-1;margin:6px 4px 0;font-size:13px;font-weight:700;color:var(--mute)}.stks .sgn{grid-column:1/-1;font-size:13px;color:var(--mute);text-align:center;margin:10px}
 .stks .lock{display:grid;place-items:center;aspect-ratio:1;background:var(--fill);opacity:.7}.stks .lock span{font-size:26px}.stks .lock small{font-size:11px;color:var(--mute)}
-.stks .qcta{grid-column:1/-1;padding:18px;border-radius:16px;background:linear-gradient(135deg,#ffe3ee,#fff3d6);font-size:16px;font-weight:700;color:#d63a72}.stks .qcta small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:4px}
+.stks .qcta{grid-column:1/-1;padding:18px;border-radius:16px;background:linear-gradient(135deg,#ffe3ee,#fff3d6);font-size:16px;font-weight:700;color:#c0504a}.stks .qcta small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:4px}
 .stksug{display:flex;align-items:center;gap:4px;padding:6px 8px;background:var(--bar);border-top:.5px solid var(--sep)}.stksug .sgr{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}
 .stksug .sgr button{flex:none;width:64px;height:64px;padding:2px;border-radius:12px;background:var(--fill)}.stksug .sgr img,.stksug .sgr svg{width:100%;height:100%;object-fit:contain}.stksug .sgx{width:28px;height:28px;border-radius:50%;color:var(--mute)}
 #qgPill{position:fixed;top:calc(var(--sat,0px) + 8px);left:50%;transform:translateX(-50%);z-index:60;background:rgba(40,30,40,.86);color:#fff;font-size:13px;padding:7px 14px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
@@ -305,15 +315,15 @@ body.simple #sToday #coupleCard,body.simple #sToday .hstrip,body.simple #sToday 
 .tlic{width:42px;height:42px;border-radius:12px;background:var(--card);font-size:20px}.tlic.on{outline:2px solid var(--brand)}
 .bub.stk img{width:132px;height:132px;object-fit:contain;display:block}.stks img{width:100%;aspect-ratio:1;object-fit:contain;display:block}.addstk{display:flex!important;flex-direction:column;align-items:center;justify-content:center;font-size:28px;color:var(--brand);aspect-ratio:1;background:var(--card)!important}.addstk small{font-size:11px}
 .cpbtns button{font-size:13px!important}
-.todo{display:block;margin-top:6px;font-size:12.5px;color:var(--brand);background:rgba(255,79,139,.1);border-radius:999px;padding:3px 10px}
-div.bub.voice{display:block}.vrow{display:flex;align-items:center;gap:8px}.sttb{font-size:12px;color:var(--brand);background:rgba(255,79,139,.1);border-radius:999px;padding:3px 8px;white-space:nowrap}.en.stt{white-space:pre-wrap}
-.sumchip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(64px + var(--sab));z-index:5;background:var(--brand);color:#fff;font-weight:600;font-size:14px;border-radius:999px;padding:9px 16px;box-shadow:0 6px 18px rgba(255,79,139,.35)}
+.todo{display:block;margin-top:6px;font-size:12.5px;color:var(--brand);background:rgba(232,112,106,.1);border-radius:999px;padding:3px 10px}
+div.bub.voice{display:block}.vrow{display:flex;align-items:center;gap:8px}.sttb{font-size:12px;color:var(--brand);background:rgba(232,112,106,.1);border-radius:999px;padding:3px 8px;white-space:nowrap}.en.stt{white-space:pre-wrap}
+.sumchip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(64px + var(--sab));z-index:5;background:var(--brand);color:#fff;font-weight:600;font-size:14px;border-radius:999px;padding:9px 16px;box-shadow:0 6px 18px rgba(232,112,106,.35)}
 .aifind{display:block;width:100%;text-align:start;padding:12px 16px;color:var(--brand);font-weight:600;border-bottom:.5px solid var(--sep)}
 .sending{font-style:normal;font-size:10px;color:var(--mute)}
 .typing{position:absolute;left:12px;bottom:calc(56px + var(--sab));z-index:4;background:var(--card);color:var(--mute);font-size:12.5px;border-radius:999px;padding:4px 11px;opacity:.95;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.08)}.tdots{display:inline-flex;gap:3px;margin-left:5px;vertical-align:middle}.tdots i{width:5px;height:5px;border-radius:50%;background:var(--brand);animation:td 1.2s infinite}.tdots i:nth-child(2){animation-delay:.2s}.tdots i:nth-child(3){animation-delay:.4s}@keyframes td{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
 .lnk{color:inherit;text-decoration:underline;word-break:break-all}
 .lp{display:flex;flex-direction:column;margin-top:8px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.85);color:#222;text-decoration:none;max-width:260px;white-space:normal}.lp img{width:100%;max-height:150px;object-fit:cover;display:block}.lp span{display:grid;gap:2px;padding:8px 10px}.lp b{font-size:14px;line-height:1.35}.lp small{font-size:12px;color:#666;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.lp em{font-style:normal;font-size:11px;color:#999}
-.updbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + var(--sat));z-index:95;background:var(--brand);color:#fff;font-weight:600;font-size:14px;border-radius:999px;padding:9px 18px;box-shadow:0 6px 18px rgba(255,79,139,.4)}
+.updbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + var(--sat));z-index:95;background:var(--brand);color:#fff;font-weight:600;font-size:14px;border-radius:999px;padding:9px 18px;box-shadow:0 6px 18px rgba(232,112,106,.4)}
 .evc .evl{display:flex;gap:8px;color:var(--ink);font-size:15px;line-height:1.5}.evc .evl em{font-style:normal;color:var(--brand);font-weight:600;white-space:nowrap}
 .evrow{display:grid;gap:2px;text-align:start;background:var(--card);border-radius:14px;padding:10px 14px;position:relative}.evrow em{font-style:normal;color:var(--brand);font-weight:600;font-size:13px}.evrow b{font-size:16px}.evrow small{color:var(--mute);font-size:13px;white-space:pre-wrap;line-height:1.5}.evrow i{position:absolute;right:12px;top:10px;font-style:normal}
 .selbar{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;gap:6px;background:var(--bar);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:.5px solid var(--sep);padding:10px 12px calc(10px + var(--sab))}.selbar b{flex:1;font-size:14px;text-align:center}.selbar button{color:var(--brand);font-weight:600;font-size:15px;padding:6px 8px}.selbar button:disabled{opacity:.35}#selX{color:var(--mute)}
@@ -331,7 +341,7 @@ div.bub.voice{display:block}.vrow{display:flex;align-items:center;gap:8px}.sttb{
   .menu{max-width:320px}
 }
 .missb .mrd{display:block;font-size:11px;opacity:.85;margin-top:2px;font-weight:500}
-.bds{display:grid;gap:8px}.bd{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px;opacity:.75}.bd.got{opacity:1;outline:2px solid rgba(255,79,139,.35)}.bd i{font-style:normal;font-size:30px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--fill);filter:grayscale(1)}.bd.got i{filter:none}.bd>div{display:grid;gap:2px;flex:1;min-width:0}.bd b{font-size:15px}.bd small{color:var(--mute);font-size:12.5px}.bd em{font-style:normal;font-size:12px;color:var(--brand)}.bd .bar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin-top:3px}.bd .bar span{display:block;height:100%;background:var(--brand);border-radius:3px}
+.bds{display:grid;gap:8px}.bd{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px;opacity:.75}.bd.got{opacity:1;outline:2px solid rgba(232,112,106,.35)}.bd i{font-style:normal;font-size:30px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--fill);filter:grayscale(1)}.bd.got i{filter:none}.bd>div{display:grid;gap:2px;flex:1;min-width:0}.bd b{font-size:15px}.bd small{color:var(--mute);font-size:12.5px}.bd em{font-style:normal;font-size:12px;color:var(--brand)}.bd .bar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin-top:3px}.bd .bar span{display:block;height:100%;background:var(--brand);border-radius:3px}
 .game{position:absolute;left:6px;right:6px;top:4px;z-index:6;display:flex;flex-direction:column;align-items:center;background:radial-gradient(circle at 50% 30%,#ffeaf3,#ffc9de 70%,#ffb0cd);border-radius:20px;padding:6px 10px 8px;box-shadow:0 10px 30px rgba(122,31,69,.3);max-width:440px;margin:0 auto}
 #pChat>.game{position:absolute;z-index:7}
 #pChat.gameOn>.treeMini,#pChat.gameOn>.treePop{display:none}
@@ -395,7 +405,7 @@ body.ledOn .ov{z-index:31}
 .ledBan{position:fixed;z-index:35;left:10px;right:10px;top:calc(var(--sat) + 8px);display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#fff3b0,#ffd84d);border:2px solid #f5a800;border-radius:18px;padding:8px 10px;box-shadow:0 8px 24px rgba(160,100,0,.35);color:#4a2a00;animation:gpop .5s cubic-bezier(.2,1.6,.4,1);max-width:520px;margin:0 auto}.ledBan svg{width:44px;height:44px;flex:none}.ledBan div{flex:1;display:flex;flex-direction:column;font-size:13px}.ledBan b{font-size:15px;color:#b8300f}.ledBan button{background:#d7263d;color:#fff;border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px;flex:none}.ledBan i{font-style:normal;padding:4px;color:#8a5a00}
 .tdHead{padding:calc(var(--sat) + 14px) 20px 6px}.tdHead small{color:var(--brand);font-weight:700;font-size:13.5px}.tdHead .big{margin:2px 0 0;padding:0}
 #sToday .hstrip{display:grid;grid-template-columns:1fr;overflow:visible;padding:0 16px 0;gap:12px;margin-bottom:12px}#sToday .hcard{flex:none;width:auto}#sToday .hcard:empty{display:none}#sToday .hstrip .homex{margin:0}
-.tdCard{background:var(--card);border-radius:20px;padding:14px;box-shadow:0 4px 16px rgba(255,79,139,.1);display:block;width:100%;text-align:left}
+.tdCard{background:var(--card);border-radius:20px;padding:14px;box-shadow:0 4px 16px rgba(232,112,106,.1);display:block;width:100%;text-align:left}
 .ciTop{display:flex;justify-content:space-between;align-items:center}.ciTop b{font-size:16px}.ciStreak{font-size:13px;font-weight:700;color:#ff6b00;background:#fff1e0;border-radius:999px;padding:3px 10px}
 .ciRow{display:flex;align-items:center;gap:10px;margin:10px 0}.ciMid{flex:1;text-align:center;font-size:14px;color:var(--mute)}.ciFace{position:relative}.ciFace .av{width:46px;height:46px;filter:grayscale(.7);opacity:.6}.ciFace.on .av{filter:none;opacity:1}.ciFace i{position:absolute;right:-4px;bottom:-4px;font-style:normal;font-size:15px}
 .ciBtns{display:grid;gap:6px}.ciBtns .btn.ghost{background:var(--fill);color:var(--mute)}.ciLate{font-size:13.5px;color:var(--brand);font-weight:600;padding:4px}
@@ -412,7 +422,7 @@ body.ledOn .ov{z-index:31}
 @keyframes pokeB{0%,30%{opacity:0;transform:scale(.4)}40%{opacity:1;transform:scale(1.2)}80%{opacity:1;transform:scale(1)}100%{opacity:0}}
 .tdCard.wk,.tdCard.tc{display:flex;align-items:center;gap:12px}.wkI{font-size:34px;flex:none}.tdCard.wk>span:last-child,.tdCard.tc>span:last-child{display:flex;flex-direction:column;min-width:0}.tdCard.wk small,.tdCard.tc small{font-size:12px;color:var(--mute)}.tdCard.wk b,.tdCard.tc b{font-size:16px}.tdCard.wk em,.tdCard.tc em{font-style:normal;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nw{font-style:normal;background:#ff3b30;color:#fff;border-radius:999px;padding:0 6px;margin-left:6px;font-size:10.5px}
-.tdCard.tc.ready{background:linear-gradient(135deg,#fff0f6,#ffd6e7);animation:tcGlow 2s ease-in-out infinite}@keyframes tcGlow{50%{box-shadow:0 0 0 4px rgba(255,79,139,.25)}}
+.tdCard.tc.ready{background:linear-gradient(135deg,#fff0f6,#ffd6e7);animation:tcGlow 2s ease-in-out infinite}@keyframes tcGlow{50%{box-shadow:0 0 0 4px rgba(232,112,106,.25)}}
 .wkTxt{background:var(--card);border-radius:16px;padding:14px;line-height:1.75;font-size:15.5px}.wkStat{margin:0;font-size:13px;color:var(--brand);font-weight:600;text-align:center}
 .tcIt{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:6px;width:100%;text-align:left}.tcIt>span{font-size:26px}.tcIt>div{flex:1;display:flex;flex-direction:column}.tcIt small{color:var(--mute);font-size:12px}.tcIt.fresh{outline:2px solid var(--brand)}.tcDel{font-size:18px;padding:4px}
 .tcQuick{display:flex;flex-wrap:wrap;gap:6px}.tcQuick button{background:var(--fill);border-radius:999px;padding:6px 12px;font-size:13px}
@@ -433,7 +443,7 @@ body.ledOn .ov{z-index:31}
 .tdCard.gm>b{font-size:16px;display:block;margin-bottom:8px}.gmGrid{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}.gmGrid button{border-radius:16px;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:var(--fill);padding:0 0 8px}.gmGrid span{font-size:14px;font-weight:700;padding:6px 10px 0}.gmGrid small{font-size:11.5px;color:var(--mute);padding:0 10px}.gmTree canvas{width:100%;height:110px;display:block}.gmTree.need small{color:#1e88e5;font-weight:700}.gmWheel{justify-content:flex-end;background:linear-gradient(160deg,#ffe3ef,#ffc2d9)!important}.gmWheel em{font-style:normal;font-size:44px;padding:10px 10px 0;flex:1;display:flex;align-items:center}
 .tdCard.hs{background:linear-gradient(135deg,#f3e8ff,#ffe4f1)}.hsTop{display:flex;justify-content:space-between;align-items:center;gap:6px}.hsTop b{font-size:16px}.hsTop span{font-size:11.5px;color:var(--mute)}
 .hsRow{display:flex;align-items:center;gap:6px;margin:10px 0 6px}.hsP{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0}.hsP .av{width:38px;height:38px}.hsP b{font-size:13.5px}.hsP .st{color:#f5a623;font-size:13px;letter-spacing:1px}.hsP small{font-size:11.5px;color:var(--mute);line-height:1.3}
-.hsFit{display:flex;flex-direction:column;align-items:center;flex:none}.hsFit i,.hsFitBig i{--p:90;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#d81b60;font-size:16px;background:radial-gradient(closest-side,#fff 78%,transparent 80%),conic-gradient(#ff4f8b calc(var(--p)*1%),#f3d1e1 0)}.hsFit small{font-size:11px;color:var(--mute);margin-top:2px}
+.hsFit{display:flex;flex-direction:column;align-items:center;flex:none}.hsFit i,.hsFitBig i{--p:90;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#d81b60;font-size:16px;background:radial-gradient(closest-side,#fff 78%,transparent 80%),conic-gradient(#e8706a calc(var(--p)*1%),#f3d1e1 0)}.hsFit small{font-size:11px;color:var(--mute);margin-top:2px}
 .hsTip{margin:0;font-size:13px;color:#7a3d8f;background:rgba(255,255,255,.6);border-radius:10px;padding:6px 10px}
 .hsFitBig{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:12px}.hsFitBig i{width:74px;height:74px;font-size:19px}.hsFitBig div{display:flex;flex-direction:column;gap:2px}.hsFitBig span{font-size:14px;color:var(--mute)}
 .hsBox{background:var(--card);border-radius:16px;padding:12px;display:grid;gap:6px}.hsH{display:flex;align-items:center;gap:8px}.hsH .av{width:32px;height:32px}.hsL{display:grid;grid-template-columns:3em 6.2em 1fr;align-items:center;gap:6px;font-size:14px}.hsL b{color:#f5a623;letter-spacing:1px;font-weight:600}.hsL small{color:var(--mute);font-size:13px}
@@ -468,7 +478,7 @@ body.ledOn .ov{z-index:31}
     <form class="comp" id="comp">
       <button class="ib" type="button" id="moreBtn" aria-label="更多"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
       <button class="ib" type="button" id="picBtn" aria-label="傳送照片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></svg></button>
-      <button class="ib miss hide" type="button" id="missBtn" aria-label="想你"><svg viewBox="0 0 24 22" fill="#ff4f8b"><path d="M12 21.3S.6 14.4.6 7.1A5.9 5.9 0 0 1 12 4.5a5.9 5.9 0 0 1 11.4 2.6c0 7.3-11.4 14.2-11.4 14.2z"/></svg></button>
+      <button class="ib miss hide" type="button" id="missBtn" aria-label="想你"><svg viewBox="0 0 24 22" fill="#e8706a"><path d="M12 21.3S.6 14.4.6 7.1A5.9 5.9 0 0 1 12 4.5a5.9 5.9 0 0 1 11.4 2.6c0 7.3-11.4 14.2-11.4 14.2z"/></svg></button>
       <button class="ib" type="button" id="stkBtn" aria-label="貼圖"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 14.5q3.5 3 7 0" stroke-linecap="round"/></svg></button>
       <input type="file" id="picIn" accept="image/*" multiple class="hide">
       <textarea id="txt" rows="1" placeholder="訊息"></textarea>
@@ -614,8 +624,8 @@ body.ledOn .ov{z-index:31}
 #vLocal{position:absolute;right:14px;top:calc(14px + var(--sat));width:100px;height:140px;object-fit:cover;border-radius:12px;z-index:2;background:#333;transform:scaleX(-1)}
 .callinfo{position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:40px}
 .callinfo .av{width:110px;height:110px;font-size:44px}
-#sCall.ringing .callinfo .av{animation:rgshake 1.1s ease-in-out infinite;box-shadow:0 0 0 0 rgba(255,79,139,.6)}#sCall.ringing #cAcc{animation:rgpulse 1.1s ease-out infinite}
-@keyframes rgshake{0%,100%{transform:rotate(0) scale(1)}10%{transform:rotate(-8deg) scale(1.05)}20%{transform:rotate(8deg) scale(1.05)}30%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}50%{transform:rotate(0) scale(1);box-shadow:0 0 0 22px rgba(255,79,139,0)}}
+#sCall.ringing .callinfo .av{animation:rgshake 1.1s ease-in-out infinite;box-shadow:0 0 0 0 rgba(232,112,106,.6)}#sCall.ringing #cAcc{animation:rgpulse 1.1s ease-out infinite}
+@keyframes rgshake{0%,100%{transform:rotate(0) scale(1)}10%{transform:rotate(-8deg) scale(1.05)}20%{transform:rotate(8deg) scale(1.05)}30%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}50%{transform:rotate(0) scale(1);box-shadow:0 0 0 22px rgba(232,112,106,0)}}
 @keyframes rgpulse{0%{box-shadow:0 0 0 0 rgba(52,199,89,.7)}100%{box-shadow:0 0 0 22px rgba(52,199,89,0)}}
 .callinfo h2{margin:6px 0 0;font-size:28px}.callinfo p{margin:0;opacity:.8}
 .callbtns{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:18px 22px;max-width:340px}
@@ -627,7 +637,7 @@ body.ledOn .ov{z-index:31}
 .callbtns .red{background:#ff3b30}.callbtns .green{background:#34c759}.callbtns .off{background:#fff;color:#000}
 </style>
 <style>
-.cpcard{margin:0 16px 12px;padding:14px 14px 12px;border-radius:20px;background:linear-gradient(135deg,#ff7aa8,#ff4f8b);color:#fff;box-shadow:0 8px 24px rgba(255,79,139,.28)}
+.cpcard{margin:0 16px 12px;padding:14px 14px 12px;border-radius:20px;background:linear-gradient(135deg,#ff7aa8,#e8706a);color:#fff;box-shadow:0 8px 24px rgba(232,112,106,.28)}
 .cpcard:empty{display:none}
 .cprow{display:flex;align-items:center;gap:10px}
 .cpmid{flex:1;text-align:center}.cpmid small{display:block;font-size:13px;opacity:.9}.cpmid b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
@@ -740,7 +750,7 @@ function face(f){
 /* ---------- 圓圓小人貼圖（黃色圓形＋線條手腳，沒有文字） ---------- */
 const YK='#3a2230',YB='#ffd43b',YE='#f2b600';
 const yl=d=>`<path d="${d}" stroke="${YK}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-const yh=(x,y,s=1,c='#ff4f8b')=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 6C-9-1-5-9 0-4C5-9 9-1 0 6Z" fill="${c}"/>`;
+const yh=(x,y,s=1,c='#e8706a')=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 6C-9-1-5-9 0-4C5-9 9-1 0 6Z" fill="${c}"/>`;
 const ARM={
   wave:'M34 58L20 76|M86 46L102 24',up:'M34 46L16 24|M86 46L104 24',hips:'M33 58L18 64L30 76|M87 58L102 64L90 76',
   open:'M33 56L8 46|M87 56L112 46',down:'M34 62L24 84|M86 62L96 84',hold:'M34 62L50 90|M86 62L70 90',
@@ -757,7 +767,7 @@ const FACE={
   wow:`<circle cx="49" cy="45" r="7" fill="#fff" stroke="${YK}" stroke-width="2"/><circle cx="71" cy="45" r="7" fill="#fff" stroke="${YK}" stroke-width="2"/><circle cx="49" cy="46" r="3.4" fill="${YK}"/><circle cx="71" cy="46" r="3.4" fill="${YK}"/><ellipse cx="60" cy="63" rx="5.5" ry="7" fill="${YK}"/>`,
   sleep:yl('M43 48H55')+yl('M65 48H77')+`<circle cx="60" cy="62" r="3.4" fill="none" stroke="${YK}" stroke-width="3"/>`+`<path d="M88 16H98L88 26H98M100 4H107L100 11H107" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
   wink:`<circle cx="49" cy="46" r="3.6" fill="${YK}"/>`+yl('M65 47Q71 41 77 47')+yl('M50 57Q60 67 70 57')+`<path d="M58 62Q63 72 68 62Z" fill="#ff7d9c"/>`,
-  kiss:yl('M43 46Q49 41 55 46')+yl('M65 46Q71 41 77 46')+yl('M58 56Q64 59 59 62Q64 65 58 68')+yh(80,62,.9,'#e8335a')+yh(92,52,.6,'#ff4f8b'),
+  kiss:yl('M43 46Q49 41 55 46')+yl('M65 46Q71 41 77 46')+yl('M58 56Q64 59 59 62Q64 65 58 68')+yh(80,62,.9,'#e8335a')+yh(92,52,.6,'#e8706a'),
   sad:yl('M42 40L54 36')+yl('M78 40L66 36')+`<circle cx="49" cy="47" r="3.4" fill="${YK}"/><circle cx="71" cy="47" r="3.4" fill="${YK}"/>`+yl('M52 64Q60 58 68 64')+`<path d="M84 30Q80 38 84 40Q88 38 84 30Z" fill="#7cc4ff"/>`,
   cool:`<rect x="38" y="39" width="20" height="13" rx="5" fill="${YK}"/><rect x="62" y="39" width="20" height="13" rx="5" fill="${YK}"/>`+yl('M58 44H62')+yl('M53 61Q62 66 70 58'),
   dizzy:yl('M44 41L54 51M54 41L44 51')+yl('M66 41L76 51M76 41L66 51')+yl('M50 62Q55 58 60 62Q65 66 70 62')+`<circle cx="30" cy="20" r="3" fill="#f5b800"/><circle cx="90" cy="14" r="3" fill="#f5b800"/><circle cx="60" cy="8" r="3" fill="#f5b800"/>`,
@@ -772,7 +782,7 @@ const YS=[['y_hi','打招呼','smile','wave','stand'],['y_haha','大笑','laugh'
   ['y_dizzy','頭暈','dizzy','open','stand'],['y_star','期待','star','up','jump'],['y_hug','抱抱','smile','hug','stand','hearts'],['y_yum','好吃','yum','down','run']];
 function yStk(s){
   const [,label,f,,,x]=s;
-  const extra=x==='heart'?yh(98,94,1.5,'#e8335a'):x==='hearts'?yh(14,26,1,'#ff4f8b')+yh(106,24,1.2,'#e8335a')+yh(98,8,.7,'#ff4f8b'):'';
+  const extra=x==='heart'?yh(98,94,1.5,'#e8335a'):x==='hearts'?yh(14,26,1,'#e8706a')+yh(106,24,1.2,'#e8335a')+yh(98,8,.7,'#e8706a'):'';
   return `<svg viewBox="0 0 120 120" role="img" aria-label="${label}"><ellipse cx="60" cy="108" rx="30" ry="5" fill="rgba(0,0,0,.12)"/><g transform="translate(60 58) scale(1.3) translate(-60 -50)"><circle cx="60" cy="50" r="30" fill="${YB}" stroke="${YE}" stroke-width="1.6"/><ellipse cx="49" cy="33" rx="9" ry="5" fill="#fff" opacity=".5"/>${FACE[f]}</g>${extra}</svg>`;
 }
 function stk(key){
@@ -787,13 +797,13 @@ $('#stabs').addEventListener('click',e=>{const b=e.target.closest('[data-set]');
 stkSet('y');
 
 /* ---------- helpers ---------- */
-const COLORS=['#ff4f8b','#ff2d55','#af52de','#007aff','#34aadc','#ff9500','#5856d6','#a2845e'];
+const COLORS=['#e8706a','#ff2d55','#af52de','#007aff','#34aadc','#ff9500','#5856d6','#a2845e'];
 const okColor=c=>COLORS.includes(c)?c:'#8e8e93';
 const hashColor=id=>{let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))|0;return COLORS[Math.abs(h)%COLORS.length]};
 const uName=id=>id==='ai'?'小窩 AI':id===S.uid?(S.me?.name||'我'):(S.users[id]?.name||'朋友');
 const uColor=id=>hashColor(id);
 const uObj=id=>id===S.uid?(S.me||S.users[id]):S.users[id];
-const av=(id,cls='')=>{if(id==='ai')return `<span class="av ${cls}" style="background:linear-gradient(135deg,#a78bfa,#ff4f8b)">🤖</span>`;const src=safeSrc(uObj(id)?.avatar);return src?`<span class="av ${cls}"><img src="${src}" alt=""></span>`:`<span class="av ${cls}" style="background:${uColor(id)}">${esc(uName(id).slice(0,1))}</span>`};
+const av=(id,cls='')=>{if(id==='ai')return `<span class="av ${cls}" style="background:linear-gradient(135deg,#a78bfa,#e8706a)">🤖</span>`;const src=safeSrc(uObj(id)?.avatar);return src?`<span class="av ${cls}"><img src="${src}" alt=""></span>`:`<span class="av ${cls}" style="background:${uColor(id)}">${esc(uName(id).slice(0,1))}</span>`};
 const roomAv=r=>`<span class="av" style="background:${hashColor(r.id)}">${esc((r.name||'聊').slice(0,1))}</span>`;
 const pad=n=>String(n).padStart(2,'0');
 const hm=t=>{const d=new Date(t);const h=d.getHours();return `${h<12?'上午':'下午'}${h%12||12}:${pad(d.getMinutes())}`};
@@ -948,7 +958,7 @@ function renderChat(){
     const isRead=mine&&t&&t<=otherRead,fresh=isRead&&!S.seenRead.has(m.id);if(isRead)S.seenRead.add(m.id);const meta=pend?`<b class="sch">預約 ${esc(fmtWhen(t))}</b>`:mine&&m._p?`<b class="sending">${navigator.onLine===false?'⏳ 等待網路':'傳送中…'}</b>`:(isRead?`<b class="rd"${fresh&&S.readInit?'':' style="animation:none"'}>愛你唷</b>`:'')+(m.edited?'<i class="ed">已編輯</i>':'')+(m.fwd?'<i class="ed">轉傳</i>':'')+esc(hm(t));
     parts.push(['m:'+m.id,`<div class="m${mine?' me':''}${cont?' cont':''}${pend?' pend':''}${S.sel?.has(m.id)?' picked':''}" data-mid="${esc(m.id)}">${mine?'':cont?'<span class="avsp"></span>':`<span class="cpav sm">${av(m.uid,'s')}${moodOf(m.uid)?`<em>${moodOf(m.uid)}</em>`:''}</span>`}<div class="col">${!mine&&!cont?`<span class="who">${esc(uName(m.uid))}</span>`:''}${q}${bodyOf(m,pm)}${rx}${srxHtml(m)}</div><span class="tm">${meta}</span></div>`]);
   }
-  if(S.aiThinking)parts.push(['ai',`<div class="m"><span class="av s" style="background:linear-gradient(135deg,#a78bfa,#ff4f8b)">🤖</span><div class="col"><span class="who">小窩 AI</span><div class="bub">思考中<span class="dots3">…</span></div></div></div>`]);
+  if(S.aiThinking)parts.push(['ai',`<div class="m"><span class="av s" style="background:linear-gradient(135deg,#a78bfa,#e8706a)">🤖</span><div class="col"><span class="who">小窩 AI</span><div class="bub">思考中<span class="dots3">…</span></div></div></div>`]);
   if(S.msgs.length>=S.lim)parts.unshift(['older',`<button type="button" class="older" data-older>⬆ 載入更早的訊息</button>`]);
   patchList(parts);S.readInit=true;
 }
@@ -1009,14 +1019,14 @@ function msgMenu(m,x,y){
   if(m.type==='text'&&!pend)items.push(['cal','📆 加到行事曆']);
   if(!pend)items.push(['sel','☑️ 多選（轉傳、收回）']);
   if(mine)items.push(['unsend',pend?'取消預約':'收回','red']);
-  const PRI=new Set(['reply','copy','edit','unsend']),pri=items.filter(i=>PRI.has(i[0])),sec=items.filter(i=>!PRI.has(i[0]));
+  const MU=mmGet(),ord=items.filter(i=>i[0]!=='unsend').map((x,k)=>[x,k]).sort((a,b)=>((MU[b[0][0]]||0)-(MU[a[0][0]]||0))||a[1]-b[1]).map(z=>z[0]),pri=ord.slice(0,3).concat(items.filter(i=>i[0]==='unsend')),sec=ord.slice(3);
   const unsendI=pri.findIndex(i=>i[0]==='unsend');if(sec.length){const mo=['more','更多…','more'];unsendI>=0?pri.splice(unsendI,0,mo):pri.push(mo)}
   menuEl=document.createElement('div');menuEl.className='menu';
   const draw=lv=>{menuEl.innerHTML=(lv?'<button data-a="back" class="back">‹ 返回</button>':pend?'':`<div class="rxbar">${REACTS.map(e=>`<button data-r="${e}" class="${m.reacts?.[S.uid]===e?'on':''}">${e}</button>`).join('')}<button data-a="srx" aria-label="用貼圖回應">🧸</button></div>`)+(lv?sec:pri).map(i=>`<button data-a="${i[0]}" class="${i[2]||''}">${i[1]}</button>`).join('');
     const w=menuEl.offsetWidth,h=menuEl.offsetHeight;menuEl.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';menuEl.style.top=Math.max(8,Math.min(innerHeight-h-8,y-h-12))+'px'};
   document.body.appendChild(menuEl);draw(0);
   menuEl.onclick=async e=>{const r=e.target.closest('[data-r]')?.dataset.r,a=e.target.closest('[data-a]')?.dataset.a;if(!r&&!a)return;
-    if(a==='more'){draw(1);return}if(a==='back'){draw(0);return}closeMenu();
+    if(a==='more'){draw(1);return}if(a==='back'){draw(0);return}closeMenu();mmUse(a);
     const ref=F.doc(fs,'rooms',S.room,'msgs',m.id);
     try{
       if(r){await F.updateDoc(ref,{['reacts.'+S.uid]:m.reacts?.[S.uid]===r?null:r});return}
@@ -1182,8 +1192,8 @@ async function upload(files,toChat){
     try{const ts=Date.now(),vid=f.type.startsWith('video/')||/\.(mp4|mov)$/i.test(f.name);let doc;
       if(vid){if(f.size>95e6){toast('影片太大了（最多約 95MB），請剪短一點');continue}doc={uid:S.uid,ts,url:await putFile(f,f.type||'video/mp4'),kind:'video'}}
       else if(r2){try{doc={uid:S.uid,ts,url:await putFile(await shrinkBlob(f),'image/jpeg')}}catch(er){console.warn(er);doc={uid:S.uid,ts,src:await shrink(f)}}}
-      else doc={uid:S.uid,ts,src:await shrink(f)};
-      const ref=await F.addDoc(F.collection(fs,'rooms',S.room,'photos'),doc);if(toChat)await send({type:'image',pid:ref.id},vid?'傳送了影片':'傳送了照片');else touchRoom(vid?'在相簿新增了影片':'在相簿新增了照片',ts)}
+      else doc={uid:S.uid,ts,src:await shrink(f),_p:1};
+      const ref=doc._p?await putPhoto(S.room,doc.src):await F.addDoc(F.collection(fs,'rooms',S.room,'photos'),doc);if(toChat)await send({type:'image',pid:ref.id},vid?'傳送了影片':'傳送了照片');else touchRoom(vid?'在相簿新增了影片':'在相簿新增了照片',ts)}
     catch(e){console.warn('upload',e);e?.code?fail(e):toast(e?.message&&/上傳|檔案|R2|太大/.test(e.message)?e.message:'這張照片無法讀取（'+String(e?.message||e||'未知錯誤').slice(0,40)+'）')}
   }
   if(list.length)toast('照片已上傳');
@@ -1201,14 +1211,14 @@ function renderAlbum(){
   el.innerHTML=S.photos.map((p,i)=>{const s=photoSrc(p);return s?(isVid(p)?`<button data-i="${i}" aria-label="影片" class="vt">${p.vk?`<img src="${s}" alt="">`:`<video src="${s}#t=0.1" muted playsinline preload="metadata"></video>`}<span>▶</span></button>`:`<button data-i="${i}" aria-label="照片"><img src="${s}" alt="" loading="lazy"></button>`):''}).join('');
 }
 $('#album').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)openViewer(+b.dataset.i)});
-function openViewer(i){const p=S.photos[i];if(!p)return;S.vi=i;const vv=$('#vVid'),vd=isVid(p);vv.pause?.();$('#vImg').classList.toggle('hide',vd);vv.classList.toggle('hide',!vd);if(vd){if(p.vk){vv.removeAttribute('src');vv.poster=p.src||'';toast('影片載入中…');vidUrl(p).then(u=>{if(S.vi===i&&u){vv.src=u;vv.play().catch(()=>{})}}).catch(e=>toast(e?.message||'影片載入失敗'))}else{vv.removeAttribute('poster');vv.src=photoSrc(p)}$('#vImg').removeAttribute('src')}else{vv.removeAttribute('src');$('#vImg').src=photoSrc(p)}$('#vInfo').textContent=`${uName(p.uid)}・${dl(p.ts||0)}`;$('#vCount').textContent=`${i+1} / ${S.photos.length}`;$('#vDel').style.visibility=p.uid===S.uid?'visible':'hidden';$('#viewer').classList.remove('hide')}
-$('#vDraw').onclick=()=>{const p=S.photos[S.vi];if(!p||isVid(p))return toast('影片不能塗鴉');const s=photoSrc(p);$('#vClose').click();drawEditor(s)};
+function openViewer(i){const p=S.photos[i];if(!p)return;S.vi=i;const vv=$('#vVid'),vd=isVid(p);vv.pause?.();$('#vImg').classList.toggle('hide',vd);vv.classList.toggle('hide',!vd);if(vd){if(p.vk){vv.removeAttribute('src');vv.poster=p.src||'';toast('影片載入中…');vidUrl(p).then(u=>{if(S.vi===i&&u){vv.src=u;vv.play().catch(()=>{})}}).catch(e=>toast(e?.message||'影片載入失敗'))}else{vv.removeAttribute('poster');vv.src=photoSrc(p)}$('#vImg').removeAttribute('src')}else{vv.removeAttribute('src');$('#vImg').src=photoSrc(p);if(p.big)photoFull(p).then(s=>{if(S.vi===i&&s)$('#vImg').src=s})}$('#vInfo').textContent=`${uName(p.uid)}・${dl(p.ts||0)}`;$('#vCount').textContent=`${i+1} / ${S.photos.length}`;$('#vDel').style.visibility=p.uid===S.uid?'visible':'hidden';$('#viewer').classList.remove('hide')}
+$('#vDraw').onclick=()=>{const p=S.photos[S.vi];if(!p||isVid(p))return toast('影片不能塗鴉');$('#vClose').click();photoFull(p).then(s=>drawEditor(s))};
 $('#vClose').onclick=()=>{$('#vVid').pause?.();$('#viewer').classList.add('hide');S.vi=-1};
 $('#vPrev').onclick=()=>openViewer((S.vi-1+S.photos.length)%S.photos.length);
 $('#vNext').onclick=()=>openViewer((S.vi+1)%S.photos.length);
 let vx=null;$('#vImg').addEventListener('touchstart',e=>vx=e.touches[0].clientX,{passive:true});
 $('#vImg').addEventListener('touchend',e=>{if(vx===null)return;const d=e.changedTouches[0].clientX-vx;if(d>60)$('#vPrev').click();if(d<-60)$('#vNext').click();vx=null});
-$('#vDel').onclick=()=>{const p=S.photos[S.vi];if(!p)return;openSheet({title:'刪除照片',body:'<p>確定要刪除這張照片嗎？聊天中的這張照片也會一起消失。</p><button class="del" data-ok>刪除照片</button>',onRight:async()=>{try{await F.deleteDoc(F.doc(fs,'rooms',S.room,'photos',p.id));if(p.vk&&(p.vroom||S.room)===S.room)vidDelParts(p);$('#vClose').click();toast('已刪除')}catch(e){fail(e);return false}}})};
+$('#vDel').onclick=()=>{const p=S.photos[S.vi];if(!p)return;openSheet({title:'刪除照片',body:'<p>確定要刪除這張照片嗎？聊天中的這張照片也會一起消失。</p><button class="del" data-ok>刪除照片</button>',onRight:async()=>{try{await F.deleteDoc(F.doc(fs,'rooms',S.room,'photos',p.id));if(p.big)F.deleteDoc(F.doc(fs,'rooms',S.room,'photos',p.id+'_f')).catch(()=>{});if(p.vk&&(p.vroom||S.room)===S.room)vidDelParts(p);$('#vClose').click();toast('已刪除')}catch(e){fail(e);return false}}})};
 
 /* ---------- notes ---------- */
 function renderNotes(){
@@ -1698,14 +1708,14 @@ const FXDEF={
     tick:st=>st.every(500,()=>st.add({g:'💤',x:st.W*(.2+RND()*.6),y:st.H*.85,vy:-1.4,sway:1,s:26+RND()*16,life:2600}),600,3800)},
   miss:{dur:4800,init:st=>{st.add({g:'🥺',s:90,life:4600,upd:p=>{p.s=90+Math.sin(p.age/160)*10}});for(let i=0;i<10;i++)st.add({g:pick(['💗','💞','💓']),s:34,life:4600,a0:i/10*PI2,upd:p=>{const r=110+Math.max(0,p.age-2200)*.25,a=p.a0+p.age/600;p.x=st.W/2+Math.cos(a)*r;p.y=st.H/2+Math.sin(a)*r-Math.max(0,p.age-2200)*.2}})}},
   love:{dur:4800,init:st=>{st.add({kind:'heart',col:'#ff2d55',s:90,life:4600,upd:p=>{const b=(p.age%900)/900;p.s=90*(1+(b<.15?b*2:b<.3?.3-(b-.15)*2:0))}})},
-    tick:st=>st.every(900,()=>{st.add({kind:'ring',col:'rgba(255,45,85,.7)',lw:4,s:90,ds:6,life:1100,fadeIn:1,fadeOut:900});for(let i=0;i<14;i++){const a=RND()*PI2,v=4+RND()*5;st.add({kind:'heart',col:pick(['#ff4f8b','#ff8fab','#ff2d55']),s:10+RND()*10,vx:Math.cos(a)*v,vy:Math.sin(a)*v,drag:.96,ay:.05,life:1600})}},0,3800)},
+    tick:st=>st.every(900,()=>{st.add({kind:'ring',col:'rgba(255,45,85,.7)',lw:4,s:90,ds:6,life:1100,fadeIn:1,fadeOut:900});for(let i=0;i<14;i++){const a=RND()*PI2,v=4+RND()*5;st.add({kind:'heart',col:pick(['#e8706a','#ff8fab','#ff2d55']),s:10+RND()*10,vx:Math.cos(a)*v,vy:Math.sin(a)*v,drag:.96,ay:.05,life:1600})}},0,3800)},
   thanks:{dur:4500,tick:st=>st.every(140,()=>st.add({g:pick(['🙏','💐','🌷','🌼']),x:RND()*st.W,y:-40,vy:2+RND()*3,ay:.25,vr:(RND()-.5)*.1,s:30+RND()*20,floor:40,bounce:.55,life:4200}),0,2600)},
   angry:{dur:3600,init:st=>{document.body.classList.add('fxshake');setTimeout(()=>document.body.classList.remove('fxshake'),700)},
     tick:st=>{st.every(220,()=>st.add({g:'💢',x:st.W*(.15+RND()*.7),y:st.H*(.15+RND()*.6),s:10,ds:3.2,life:700,fadeIn:1,fadeOut:300,upd:p=>{if(p.s>70)p.ds=0}}),0,2400);st.every(90,()=>{const L=RND()<.5;st.add({kind:'dot',col:'rgba(180,180,190,.6)',x:L?30:st.W-30,y:st.H-20,vx:(L?1:-1)*(1+RND()),vy:-3-RND()*2,s:10,ds:.5,life:1400})},0,2600)}},
   haha:{dur:4000,init:st=>{document.body.classList.add('fxwobble');setTimeout(()=>document.body.classList.remove('fxwobble'),1200)},
     tick:st=>st.every(110,()=>st.add({g:pick(['😂','🤣','😆']),x:st.W/2+(RND()-.5)*80,y:st.H+30,vx:(RND()-.5)*9,vy:-15-RND()*6,ay:.45,vr:(RND()-.5)*.4,s:34+RND()*16,life:3200}),0,2200)},
   hug:{dur:4200,init:st=>{st.add({g:'🧸',x:-60,y:st.H/2,s:80,life:4000,upd:p=>{p.x=Math.min(st.W/2-40,-60+p.age*.35)}});st.add({g:'🧸',x:st.W+60,y:st.H/2,s:80,life:4000,flipX:1,upd:p=>{p.x=Math.max(st.W/2+40,st.W+60-p.age*.35)}})},
-    tick:st=>st.every(4000,()=>{},0,0),fg:st=>{if(st.t>1300&&!st.x.b){st.x.b=1;for(let i=0;i<24;i++){const a=i/24*PI2;st.add({kind:'heart',col:'#ff4f8b',x:st.W/2,y:st.H/2-20,vx:Math.cos(a)*5,vy:Math.sin(a)*5-2,ay:.08,s:14,life:1800})}st.add({g:'🤗',y:st.H/2-110,s:10,ds:3,life:2500,upd:p=>{if(p.s>70)p.ds=0}})}}},
+    tick:st=>st.every(4000,()=>{},0,0),fg:st=>{if(st.t>1300&&!st.x.b){st.x.b=1;for(let i=0;i<24;i++){const a=i/24*PI2;st.add({kind:'heart',col:'#e8706a',x:st.W/2,y:st.H/2-20,vx:Math.cos(a)*5,vy:Math.sin(a)*5-2,ay:.08,s:14,life:1800})}st.add({g:'🤗',y:st.H/2-110,s:10,ds:3,life:2500,upd:p=>{if(p.s>70)p.ds=0}})}}},
   kiss:{dur:4200,tick:st=>st.every(260,()=>st.add({g:'💋',x:st.W*(.12+RND()*.76),y:st.H*(.12+RND()*.7),rot:(RND()-.5)*.8,s:120,ds:-9,life:1800,fadeIn:1,upd:p=>{if(p.s<46)p.ds=0}}),0,2800)},
   fight:{dur:4200,init:st=>banner(st,'加油！',300,'#ff5a1f',72),tick:st=>st.every(60,()=>st.add({g:pick(['🔥','💪','⚡']),x:st.W/2,y:st.H+20,vx:(RND()-.5)*6,vy:-14-RND()*5,ay:.32,s:26+RND()*14,life:2400}),0,2600)},
   tired_ok:{dur:5200,tick:st=>st.every(260,()=>st.add({g:pick(['☕','🍵','🍰','🧁']),x:RND()*st.W,y:-30,vy:1+RND(),sway:1.6,sf:.003,vr:.01,s:26+RND()*14,life:5200}),0,3400)},
@@ -1713,13 +1723,13 @@ const FXDEF={
   rain:{dur:4400,bg:st=>fade(st,'rgba(40,60,90,A)',500,4400,.35),tick:st=>{for(let i=0;i<4;i++)st.add({kind:'line',col:'rgba(170,200,255,.8)',lw:2,len:2.2,x:RND()*st.W*1.2,y:-20,vx:-3,vy:18,life:900,fadeIn:1,upd:p=>{if(p.y>st.H-30){p.age=p.life;st.add({kind:'ring',col:'rgba(170,200,255,.7)',lw:1.5,x:p.x,y:st.H-30,s:2,ds:1.2,life:400,fadeIn:1})}}});st.every(4400,()=>{},0,0);if(!st.x.u){st.x.u=1;st.add({g:'☔',y:st.H*.75,s:20,ds:4,life:4000,upd:p=>{if(p.s>100)p.ds=0}})}}},
   sleepy:{dur:4800,tick:st=>st.every(160,()=>st.add({kind:'draw',x:RND()*st.W,y:st.H+20,vy:-1.6-RND()*1.2,sway:.8,s:14+RND()*22,life:2400+RND()*1200,draw:(c,p)=>{c.strokeStyle='rgba(160,190,255,.9)';c.lineWidth=2;c.fillStyle='rgba(200,220,255,.25)';c.beginPath();c.arc(0,0,p.s,0,PI2);c.fill();c.stroke();c.font=`${p.s}px serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('💤',0,0)}}),0,3200)},
   great:{dur:4600,init:st=>st.add({g:'👍',s:10,ds:5,y:st.H*.45,life:3600,upd:p=>{if(p.s>120)p.ds=0;p.rot=Math.sin(p.age/120)*.15}}),
-    tick:st=>st.every(40,()=>{for(const L of [1,-1])st.add({kind:'rect',col:pick(['#ff4f8b','#ffd43b','#4dabf7','#69db7c','#9775fa']),x:L>0?0:st.W,y:st.H,vx:L*(5+RND()*7),vy:-16-RND()*8,ay:.35,drag:.99,vr:(RND()-.5)*.5,s:10+RND()*8,flip:.02,life:3200})},0,900)},
+    tick:st=>st.every(40,()=>{for(const L of [1,-1])st.add({kind:'rect',col:pick(['#e8706a','#ffd43b','#4dabf7','#69db7c','#9775fa']),x:L>0?0:st.W,y:st.H,vx:L*(5+RND()*7),vy:-16-RND()*8,ay:.35,drag:.99,vr:(RND()-.5)*.5,s:10+RND()*8,flip:.02,life:3200})},0,900)},
   sorry:{dur:4600,init:st=>{for(let i=0;i<9;i++)st.add({g:i%2?'🙏':'🥺',x:-60-i*62,y:st.H*.55,s:44,life:4600,i,keep:1,upd:p=>{p.x+=4.2;p.y=st.H*.55+Math.sin(p.x/50)*30}})}},
   date:{dur:5000,tick:st=>st.every(90,()=>st.add({g:pick(['🌹','🥀','🌸']),x:st.W+40,y:RND()*st.H*.9,vx:-4-RND()*3,vy:1,sway:1.5,flip:.01,vr:.03,s:22+RND()*14,life:4200}),0,3400),
     init:st=>st.add({g:'🍷',y:st.H*.42,s:10,ds:4,life:4600,upd:p=>{if(p.s>90)p.ds=0;p.rot=Math.sin(p.age/400)*.2}})},
   seeyou:{dur:4400,tick:st=>st.every(240,()=>st.add({kind:'draw',x:st.W*(.3+RND()*.9),y:-30,vx:-8,vy:8,s:3,life:1400,draw:(c,p)=>{const g=c.createLinearGradient(0,0,-p.vx*14,-p.vy*14);g.addColorStop(0,'#fff');g.addColorStop(1,'rgba(255,255,255,0)');c.strokeStyle=g;c.lineWidth=3;c.beginPath();c.moveTo(0,0);c.lineTo(-p.vx*14,-p.vy*14);c.stroke();c.fillStyle='#fff8c8';spath(c,0,0,9);c.fill()}}),0,3200),bg:st=>fade(st,'rgba(20,20,60,A)',500,4400,.45)},
   baby:{dur:4600,init:st=>{st.add({g:'👑',y:-80,vy:9,ay:.3,s:100,floor:st.H/2,bounce:.35,life:4400})},tick:st=>st.every(70,()=>st.add({kind:'star',col:pick(['#ffd43b','#fff3bf','#ffa94d']),x:st.W/2+(RND()-.5)*260,y:st.H/2+(RND()-.5)*260,s:3+RND()*6,life:900,fadeIn:150,fadeOut:500,vr:.1}),500,3600)},
-  home:{dur:4200,init:st=>st.add({g:'🏠',s:10,ds:4,life:4000,upd:p=>{if(p.s>110)p.ds=0}}),tick:st=>st.every(420,()=>st.add({kind:'ring',col:'rgba(255,79,139,.75)',lw:5,s:60,ds:4.5,life:1400,fadeIn:1,fadeOut:1000}),300,3000)},
+  home:{dur:4200,init:st=>st.add({g:'🏠',s:10,ds:4,life:4000,upd:p=>{if(p.s>110)p.ds=0}}),tick:st=>st.every(420,()=>st.add({kind:'ring',col:'rgba(232,112,106,.75)',lw:5,s:60,ds:4.5,life:1400,fadeIn:1,fadeOut:1000}),300,3000)},
   /* ---- 節慶 ---- */
   newyear:{dur:5600,bg:st=>fade(st,'rgba(8,8,30,A)',500,5600,.55),tick:st=>st.every(420,()=>{const x=st.W*(.15+RND()*.7),col=pick(['#ff6b6b','#ffd43b','#69db7c','#4dabf7','#f783ac','#fff']);st.add({kind:'dot',col,glow:12,x,y:st.H,vy:-11-RND()*3,ay:.18,s:3,life:900,fadeIn:1,upd:p=>{if(p.vy>-1.2&&!p.boom){p.boom=1;p.age=p.life;for(let i=0;i<40;i++){const a=i/40*PI2,v=2+RND()*3.5;st.add({kind:'dot',col,glow:10,x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,ay:.05,drag:.97,s:2.4,life:1400+RND()*400,fadeIn:1})}}}})},0,4200)},
   countdown:{dur:6000,bg:st=>fade(st,'rgba(8,8,30,A)',400,6000,.6),init:st=>{['3','2','1'].forEach((n,i)=>st.add({kind:'text',g:n,font:'900 160px sans-serif',col:'#fff',age:-i*800,life:800,fadeIn:80,fadeOut:250,upd:p=>{p.s=1}}));banner(st,'新年快樂！',2400,'#ffd43b',60,.42)},
@@ -1728,9 +1738,9 @@ const FXDEF={
     tick:st=>{st.every(160,()=>st.add({g:'🧧',x:RND()*st.W,y:-40,vy:2.5,sway:2.2,sf:.005,flip:.006,s:34,life:4600}),0,3600);st.every(700,()=>{for(let i=0;i<16;i++){const a=RND()*PI2,v=3+RND()*5;st.add({kind:'draw',x:st.W/2,y:st.H*.42,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,ay:.25,s:11,vr:.1,flip:.02,life:2200,draw:(c,p)=>{c.fillStyle='#ffc43d';c.strokeStyle='#b8860b';c.lineWidth=2;c.beginPath();c.arc(0,0,p.s,0,PI2);c.fill();c.stroke();c.fillStyle='#b8860b';c.fillRect(-3,-3,6,6)}})}},600,3600)}},
   lantern:{dur:6000,bg:st=>fade(st,'rgba(30,10,10,A)',600,6000,.55),tick:st=>st.every(260,()=>st.add({kind:'draw',x:RND()*st.W,y:st.H+60,vy:-1.1-RND()*.8,sway:.7,sf:.002,s:.6+RND()*.7,life:6000,draw:(c,p)=>{const s=p.s,fl=.85+Math.sin(p.age/90+p.ph)*.15;c.shadowColor='#ffb347';c.shadowBlur=30*fl;c.fillStyle=`rgba(255,${90+60*fl|0},40,.95)`;c.beginPath();c.ellipse(0,0,26*s,34*s,0,0,PI2);c.fill();c.shadowBlur=0;c.fillStyle='#ffd43b';c.fillRect(-10*s,-38*s,20*s,6*s);c.fillRect(-10*s,32*s,20*s,6*s);c.strokeStyle='rgba(120,30,0,.5)';c.lineWidth=1.5;for(const dx of[-12,0,12]){c.beginPath();c.ellipse(dx*s,0,4*s,32*s,0,0,PI2);c.stroke()}}}),0,4200)},
   valentine:{dur:5200,init:st=>{const n=80,cx=st.W/2,cy=st.H*.45,R=Math.min(st.W,st.H)*.016;for(let i=0;i<n;i++){const t=i/n*PI2,tx=cx+16*Math.pow(Math.sin(t),3)*R,ty=cy-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*R;
-      st.add({kind:'heart',col:pick(['#ff2d55','#ff4f8b','#ff8fab']),x:RND()*st.W,y:RND()*st.H,s:9,life:5000,tx,ty,upd:(p,s)=>{if(p.age<2600){p.x+=(p.tx-p.x)*.06;p.y+=(p.ty-p.y)*.06}else if(!p.go){p.go=1;const a=Math.atan2(p.y-cy,p.x-cx);p.vx=Math.cos(a)*6;p.vy=Math.sin(a)*6}}})}}},
+      st.add({kind:'heart',col:pick(['#ff2d55','#e8706a','#ff8fab']),x:RND()*st.W,y:RND()*st.H,s:9,life:5000,tx,ty,upd:(p,s)=>{if(p.age<2600){p.x+=(p.tx-p.x)*.06;p.y+=(p.ty-p.y)*.06}else if(!p.go){p.go=1;const a=Math.atan2(p.y-cy,p.x-cx);p.vx=Math.cos(a)*6;p.vy=Math.sin(a)*6}}})}}},
   whiteday:{dur:5200,bg:st=>fade(st,'rgba(255,255,255,A)',600,5200,.35),tick:st=>{st.every(60,()=>st.add({kind:'dot',col:'#fff',glow:6,x:RND()*st.W,y:-10,vy:1+RND()*1.5,sway:1,s:2+RND()*3,life:5000}),0,4000);st.every(400,()=>st.add({g:pick(['🍬','🍭','🤍']),x:RND()*st.W,y:-30,vy:1.4,sway:1.4,vr:.02,s:34,life:5000}),0,3600)}},
-  d520:{dur:5000,init:st=>['5','2','0'].forEach((n,i)=>st.add({kind:'text',g:n,font:'900 130px sans-serif',col:'#ff4f8b',x:st.W/2+(i-1)*95,y:st.H*.42,age:-i*350,life:4400,fadeIn:150,upd:p=>{p.y=st.H*.42+Math.sin(p.age/250+i)*10}})),
+  d520:{dur:5000,init:st=>['5','2','0'].forEach((n,i)=>st.add({kind:'text',g:n,font:'900 130px sans-serif',col:'#e8706a',x:st.W/2+(i-1)*95,y:st.H*.42,age:-i*350,life:4400,fadeIn:150,upd:p=>{p.y=st.H*.42+Math.sin(p.age/250+i)*10}})),
     tick:st=>st.every(50,()=>{const a=st.t/150;st.add({kind:'heart',col:'#ff8fab',x:st.W/2,y:st.H*.42,vx:Math.cos(a)*4,vy:Math.sin(a)*4,s:10,life:1800})},1200,3800)},
   womens:{dur:4600,tick:st=>st.every(120,()=>st.add({g:pick(['🌸','🌺','🌷','💐']),x:st.W*(.1+RND()*.8),y:st.H*(.55+RND()*.4),s:2,ds:1.6,vr:.06,life:2200,fadeIn:1,upd:p=>{if(p.s>46)p.ds=0;p.vy-=.04}}),0,3000)},
   kids:{dur:5600,tick:st=>st.every(260,()=>{const col=pick(['#ff6b6b','#ffd43b','#4dabf7','#69db7c','#f783ac','#9775fa']);st.add({kind:'draw',x:RND()*st.W,y:st.H+80,vy:-2.2-RND()*1.2,sway:.8,s:1,life:5600,col,draw:(c,p)=>{c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=1.5;c.beginPath();c.moveTo(0,36);c.quadraticCurveTo(8,70,0,110);c.stroke();c.fillStyle=p.col;c.beginPath();c.ellipse(0,0,28,36,0,0,PI2);c.fill();c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.ellipse(-9,-12,7,10,-.4,0,PI2);c.fill()}})},0,3800)},
@@ -1752,8 +1762,8 @@ const FXDEF={
     tick:st=>{st.every(200,()=>st.add({kind:'draw',x:st.W/2+(RND()-.5)*80,y:st.H*.52,vy:-1.4,s:1,life:2200,draw:(c,p)=>{c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=4;c.beginPath();for(let k=0;k<40;k++)c.lineTo(Math.sin(k/6+p.age/200)*8,-k*2);c.stroke()}}),600,3800);
       st.every(260,()=>st.add({kind:'dot',col:pick(['#fff','#ffc9de']),x:st.W/2+(RND()-.5)*70,y:st.H*.6,vy:-4,ay:.16,s:9,life:1500}),600,3600)}},
   thanks_day:{dur:5200,tick:st=>{const gust=Math.sin(st.t/600)*3;st.every(70,()=>st.add({g:pick(['🍂','🍁']),x:-30,y:RND()*st.H*.9,vx:5+RND()*3,vy:.6,flip:.012,vr:.06,s:24+RND()*14,life:3600,upd:p=>{p.vy+=Math.sin(st.t/600+p.ph)*.05}}),0,3800)}},
-  birthday:{dur:5600,init:st=>{st.add({g:'🎂',y:st.H*.48,s:10,ds:5,life:5400,upd:p=>{if(p.s>130)p.ds=0}});banner(st,'生日快樂！',700,'#ff4f8b',58)},
-    tick:st=>st.every(70,()=>st.add({kind:'draw',x:RND()*st.W,y:-20,vy:2.5+RND()*2,sway:2.5,sf:.006,s:1,col:pick(['#ff4f8b','#ffd43b','#4dabf7','#69db7c']),life:4000,draw:(c,p)=>{c.strokeStyle=p.col;c.lineWidth=4;c.beginPath();for(let k=0;k<5;k++)c.lineTo(Math.sin(k*1.4+p.age/120)*7,k*7);c.stroke()}}),0,3800)},
+  birthday:{dur:5600,init:st=>{st.add({g:'🎂',y:st.H*.48,s:10,ds:5,life:5400,upd:p=>{if(p.s>130)p.ds=0}});banner(st,'生日快樂！',700,'#e8706a',58)},
+    tick:st=>st.every(70,()=>st.add({kind:'draw',x:RND()*st.W,y:-20,vy:2.5+RND()*2,sway:2.5,sf:.006,s:1,col:pick(['#e8706a','#ffd43b','#4dabf7','#69db7c']),life:4000,draw:(c,p)=>{c.strokeStyle=p.col;c.lineWidth=4;c.beginPath();for(let k=0;k<5;k++)c.lineTo(Math.sin(k*1.4+p.age/120)*7,k*7);c.stroke()}}),0,3800)},
   anniv:{dur:5600,init:st=>{st.add({g:'💍',y:st.H*.42,s:100,life:5400,upd:p=>{p.flip=0;p.rot=0;p.s=100+Math.sin(p.age/300)*6}});banner(st,'週年快樂',900,'#fff',48)},
     tick:st=>{st.every(60,()=>{const a=RND()*PI2,r=70+RND()*60;st.add({kind:'star',col:pick(['#fff','#ffe066','#ffc9de']),x:st.W/2+Math.cos(a)*r,y:st.H*.42+Math.sin(a)*r,s:2+RND()*4,life:800,fadeIn:200,fadeOut:500})},0,4200);st.every(150,()=>st.add({g:'🌹',x:RND()*st.W,y:-30,vy:2.5,ay:.03,vr:.04,sway:1,s:26,life:4600}),400,4000)}},
 };
@@ -2083,7 +2093,7 @@ async function copyMsg(m,to){const base={uid:S.uid,ts:Date.now(),fwd:true};
   if(m.type==='text')return {...base,type:'text',text:m.text};
   if(m.type==='sticker')return {...base,type:'sticker',stk:m.stk,...(m.src?{src:m.src}:{})};
   if(m.type==='loc')return {...base,type:'loc',lat:m.lat,lng:m.lng,acc:m.acc||0};
-  if(m.type==='image'){if(to===S.room)return {...base,type:'image',pid:m.pid};const p=S.photos.find(x=>x.id===m.pid);if(!p)return null;const r=await F.addDoc(F.collection(fs,'rooms',to,'photos'),{uid:S.uid,ts:Date.now(),...(p.url?{url:p.url,kind:p.kind||null}:p.vk?{src:p.src,kind:'video',vk:p.vk,parts:p.parts||0,vroom:p.vroom||S.room,mime:p.mime||'video/mp4',dur:p.dur||0}:{src:p.src})});return {...base,type:'image',pid:r.id}}
+  if(m.type==='image'){if(to===S.room)return {...base,type:'image',pid:m.pid};const p=S.photos.find(x=>x.id===m.pid);if(!p)return null;const r=await F.addDoc(F.collection(fs,'rooms',to,'photos'),{uid:S.uid,ts:Date.now(),...(p.url?{url:p.url,kind:p.kind||null}:p.vk?{src:p.src,kind:'video',vk:p.vk,parts:p.parts||0,vroom:p.vroom||S.room,mime:p.mime||'video/mp4',dur:p.dur||0}:{src:p.big?await photoFull(p):p.src})});return {...base,type:'image',pid:r.id}}
   if(m.type==='voice'){const v=S.voices.get(m.vid);if(!v)return null;const r=await F.addDoc(F.collection(fs,'rooms',to,'voices'),{uid:S.uid,ts:Date.now(),src:v.src});return {...base,type:'voice',vid:r.id,dur:m.dur}}
   return null}
 async function forwardTo(to){const list=selMsgs();selEnd();let n=0;const prev=S.room;
@@ -2120,7 +2130,7 @@ function liveBubble(m){const L=uObj(m.uid)?.live,now=Date.now(),on=L&&L.until>no
   const ago=Math.max(0,Math.round((now-(L.ts||now))/60000)),left=Math.max(1,Math.round((L.until-now)/60000));
   return `<div class="bub loc live" role="button" tabindex="0" data-livemap="${esc(m.uid)}">${mapHtml(+L.lat,+L.lng,L.dir==='r'?'r':'l')}<span class="lt">🧭 ${esc(uName(m.uid))}的即時位置・${ago?ago+' 分鐘前更新':'剛剛更新'}・還剩 ${left} 分鐘・點開看地圖</span></div>${m.uid===S.uid?'<button type="button" class="sttb" data-livestop style="margin-top:4px">停止分享</button>':''}`}
 /* 照片塗鴉 */
-const DRAW_COLORS=['#ff4f8b','#ffffff','#111111','#ffcc00','#34c759','#0a84ff'];
+const DRAW_COLORS=['#e8706a','#ffffff','#111111','#ffcc00','#34c759','#0a84ff'];
 function drawEditor(src){const ov=document.createElement('div');ov.className='drw';
   ov.innerHTML=`<div class="drwtop"><button type="button" data-dx>取消</button><span><button type="button" data-du>↩︎ 復原</button><button type="button" data-dt>Aa 文字</button></span><button type="button" data-ds class="go">傳送</button></div><div class="drwc"><canvas></canvas></div><div class="drwbar">${DRAW_COLORS.map((c,i)=>`<button type="button" data-dc="${c}" class="${i?'':'on'}" style="background:${c}"></button>`).join('')}<input type="range" min="3" max="24" value="7" data-dw></div><p class="drwtip" hidden></p>`;
   document.body.appendChild(ov);const cv=ov.querySelector('canvas'),c=cv.getContext('2d');let img,color=DRAW_COLORS[0],w=7,ops=[],cur=null,pendText=null;
@@ -2170,7 +2180,7 @@ function exportSheet(){openSheet({title:'💾 匯出聊天紀錄',left:'取消',
         else if(m.type==='loc')body=`<a href="https://maps.google.com/?q=${+m.lat},${+m.lng}">📍 位置</a>`;
         else body=esc(previewOf(m));
         rows.push(`<div class="m${m.uid===S.uid?' me':''}"><small>${esc(uName(m.uid))}・${esc(hm(m.ts||0))}</small><div class="b">${body}</div></div>`)}
-      const html=`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(r?.name||'愛情小窩')} 聊天紀錄</title><style>body{font-family:-apple-system,"PingFang TC",sans-serif;background:#fff0f5;margin:0;padding:16px;max-width:680px;margin:auto}h1{color:#ff4f8b;font-size:22px}h3{text-align:center;color:#999;font-size:13px;font-weight:500;margin:18px 0 8px}.m{display:flex;flex-direction:column;align-items:flex-start;margin:6px 0}.m.me{align-items:flex-end}.m small{color:#999;font-size:11px;margin:0 6px 2px}.b{background:#fff;border-radius:16px;padding:8px 12px;max-width:80%;white-space:pre-wrap;word-break:break-word;font-size:16px}.me .b{background:#ff4f8b;color:#fff}.me .b a{color:#fff}.b img{max-width:240px;border-radius:12px;display:block}.b img.s,.b .s svg{width:100px;height:100px}.en{font-size:13px;opacity:.8;border-top:1px dashed;margin-top:4px;padding-top:4px}</style></head><body><h1>💞 ${esc(r?.name||'愛情小窩')}</h1><p style="color:#999;font-size:13px">匯出時間：${esc(new Date().toLocaleString('zh-TW'))}・共 ${msgs.length} 則</p>${rows.join('\n')}</body></html>`;
+      const html=`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(r?.name||'愛情小窩')} 聊天紀錄</title><style>body{font-family:-apple-system,"PingFang TC",sans-serif;background:#fff0f5;margin:0;padding:16px;max-width:680px;margin:auto}h1{color:#e8706a;font-size:22px}h3{text-align:center;color:#999;font-size:13px;font-weight:500;margin:18px 0 8px}.m{display:flex;flex-direction:column;align-items:flex-start;margin:6px 0}.m.me{align-items:flex-end}.m small{color:#999;font-size:11px;margin:0 6px 2px}.b{background:#fff;border-radius:16px;padding:8px 12px;max-width:80%;white-space:pre-wrap;word-break:break-word;font-size:16px}.me .b{background:#e8706a;color:#fff}.me .b a{color:#fff}.b img{max-width:240px;border-radius:12px;display:block}.b img.s,.b .s svg{width:100px;height:100px}.en{font-size:13px;opacity:.8;border-top:1px dashed;margin-top:4px;padding-top:4px}</style></head><body><h1>💞 ${esc(r?.name||'愛情小窩')}</h1><p style="color:#999;font-size:13px">匯出時間：${esc(new Date().toLocaleString('zh-TW'))}・共 ${msgs.length} 則</p>${rows.join('\n')}</body></html>`;
       const d=new Date(),name=`愛情小窩聊天紀錄_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.html`,file=new File([html],name,{type:'text/html'});
       $('#exMsg').textContent=`完成：${msgs.length} 則，${(file.size/1048576).toFixed(1)} MB`;
       if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:name});closeSheet();return}catch(er){if(er?.name==='AbortError'){b.disabled=false;return}}}
@@ -2440,8 +2450,8 @@ function whDraw(){const cv=$('#gCv'),c=cv.getContext('2d'),S2=WG.S,R=S2/2;if(!S2
   if(WG.state==='boom'&&WG.ms)whBoomDraw(c)}
 function whDart(c,s){c.save();c.scale(s,s);c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=4;c.shadowOffsetY=2;
   c.fillStyle='#c0c6cf';c.beginPath();c.moveTo(0,0);c.lineTo(-2.2,9);c.lineTo(2.2,9);c.closePath();c.fill();
-  c.fillStyle='#333';c.fillRect(-2.6,9,5.2,16);c.fillStyle='#ff4f8b';c.fillRect(-2.6,14,5.2,4);
-  c.fillStyle='#ff4f8b';c.beginPath();c.moveTo(0,23);c.lineTo(-10,41);c.lineTo(0,36);c.closePath();c.fill();c.fillStyle='#ff86ad';c.beginPath();c.moveTo(0,23);c.lineTo(10,41);c.lineTo(0,36);c.closePath();c.fill();c.restore()}
+  c.fillStyle='#333';c.fillRect(-2.6,9,5.2,16);c.fillStyle='#e8706a';c.fillRect(-2.6,14,5.2,4);
+  c.fillStyle='#e8706a';c.beginPath();c.moveTo(0,23);c.lineTo(-10,41);c.lineTo(0,36);c.closePath();c.fill();c.fillStyle='#ff86ad';c.beginPath();c.moveTo(0,23);c.lineTo(10,41);c.lineTo(0,36);c.closePath();c.fill();c.restore()}
 $('#gGo').onclick=()=>{acUnlock();const g=curGame();
   if(WG.state==='idle'||WG.state==='done'){if(WG.state==='done'&&g&&g.id===WG.gid){/* 再玩一次：同一組選項重新開始 */}
     const sp=Date.now();WG.spinAt=sp;whSpinLocal();if(g&&g.id===WG.gid)whPut({...g,st:'spin',sp,shot:g.shot||null})}
@@ -2803,7 +2813,7 @@ function sceneDraw(cv,opt={}){const dpr=Math.min(2,devicePixelRatio||1),W=cv.cli
   if(gk==='sp'||gk==='su')for(let i=0;i<14;i++){const x=r()*W,y=gy+8+r()*(H-gy-12);c.fillStyle=['#ff8fb5','#fff176','#ffffff','#b39ddb'][i%4];c.beginPath();c.arc(x,y,2.6,0,Math.PI*2);c.fill()}
   if(gk==='au'){c.fillStyle=nt('#c08a1e');for(let i=0;i<22;i++){const x=r()*W,y=gy+4+r()*(H-gy-10),sw=Math.sin(t/800+i)*1.5;for(let k=0;k<4;k++){c.beginPath();c.ellipse(x+sw,y-10-k*3,1.6,2.6,0.3,0,Math.PI*2);c.fill()}}}
   if(gk==='wi'){c.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<30;i++){const x=r()*W,y=gy+r()*(H-gy),tw=(Math.sin(t/500+i)+1)/2;c.globalAlpha=0.4+tw*0.6;c.fillRect(x,y,2,2)}c.globalAlpha=1}
-  if(gk==='pk')for(let i=0;i<16;i++){const x=r()*W,y=gy+8+r()*(H-gy-12),s=4+r()*3;c.fillStyle=i%2?'#ff4f8b':'#ffffff';c.beginPath();c.moveTo(x,y+s*0.35);c.bezierCurveTo(x-s,y-s*0.3,x-s*0.4,y-s,x,y-s*0.45);c.bezierCurveTo(x+s*0.4,y-s,x+s,y-s*0.3,x,y+s*0.35);c.fill()}
+  if(gk==='pk')for(let i=0;i<16;i++){const x=r()*W,y=gy+8+r()*(H-gy-12),s=4+r()*3;c.fillStyle=i%2?'#e8706a':'#ffffff';c.beginPath();c.moveTo(x,y+s*0.35);c.bezierCurveTo(x-s,y-s*0.3,x-s*0.4,y-s,x,y-s*0.45);c.bezierCurveTo(x+s*0.4,y-s,x+s,y-s*0.3,x,y+s*0.35);c.fill()}
   if(cold){c.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<40;i++)c.fillRect(r()*W,gy+r()*(H-gy),1.5,1.5)}
   /* 樹 */const n=opt.n??treeN(),th=treeThirsty(),TW=Math.min(W,H*1.1),TH=H*0.82,img=treeImg(n,TW,TH,sea,th);
   const typh=wl.s==='typhoon'||wr.s==='typhoon',wind=typh?0.06:['rain','storm'].includes(wl.s)||['rain','storm'].includes(wr.s)?0.018:0.008,sway=Math.sin(t/1300)*wind+(typh?0.04:0);
@@ -3505,8 +3515,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.09o';
+const APP_VER='2026.12.09p';
 const CHANGES=[
+  ['2026.12.09p',['🎨 全新溫馨配色和統一的線條圖示（記帳本的財神爺、招財貓風格保留）','📷 照片先傳小圖、點開再載原圖，南竿網路慢也很快看到','☝️ 長按訊息的選單會把你最常用的動作排在前面','☁️ 雲端空間：我的 → 雲端空間 看用量，超過 80% 會提醒','🐞 回報問題：出錯時會跳出「點這裡回報給老公」，或到 我的 → 回報問題給老公，自動附上錯誤紀錄和畫面截圖傳到聊天室']],
   ['2026.12.09o',['🔔 通知中心：聊天訊息一律即時；打卡、澆水、敲一敲、心情、每日一問、轉轉樂、新增行程、時光膠囊、記帳提醒、AI 週報可選「即時／晚上一則／關閉」，預設合併成晚上 9 點一則（我的 → 通知與勿擾時段）','👵 簡易模式：「今天」頁只留聊天、打卡、愛情樹、記帳四個大按鈕，字放大；其他功能在「📋 全部功能」（老婆預設開啟，我的 → 簡易模式 可關閉）']],
   ['2026.12.09n',['🎨 我們的 Q 版貼圖：依照片畫出老公、老婆的大頭小身角色，每人 40 種表情＋情侶合體 10 種，共 50 種（貼圖 → 💑 我們的）','💬 打字推薦貼圖：打「早安」「想你」「好累」時，輸入框上方跳出對應貼圖，點一下就送；可在貼圖 → ⚙️ 開關','✂️ 照片一鍵做貼圖：自動去背、加白邊和文字（聊天照片長按 → 更多 → 做成貼圖，或 ★ → ＋新增 → 自動去背）','✏️ 貼圖加字、⤴️ 會動的貼圖（跳、搖、冒愛心、縮放）、🧸 長按訊息用貼圖回應','🔠 大字分類：開心、想你、生氣、道歉、早安晚安、日常、情侶；🎉 節日限定貼圖；🔓 愛情樹、連續打卡、圖鑑達標解鎖貼圖']],
   ['2026.12.09m',['🔮 每日星座運勢：「今天」頁打卡下面，老公水瓶座、老婆天秤座的整體、愛情、工作、財運、幸運色、幸運數字，還有今日兩人契合度和情侶小建議；AI 依當天真實星象撰寫，也可以連到唐綺陽的每週運勢','🥚 愛情樹的動物會跟著樹長大：蛋 → 幼年 → 青年 → 中年 → 老年 → 走完一生，再換下一代','🐦 天上飛的鳥改成拍著翅膀飛翔的樣子']],
@@ -3671,7 +3682,7 @@ const QC=[['c_hand','牽手','holding hands and walking together'],['c_hug','抱
   ['c_sleep','晚安','sleeping side by side under one blanket'],['c_fight','吵架','having a cute argument, both pouting back to back'],
   ['c_makeup','和好','making up with a pinky promise, smiling'],['c_heart','愛你','making one big heart shape with their arms together']];
 const QCAT=[['q','💑 我們的'],['joy','😊 開心'],['miss','💗 想你'],['mad','😠 生氣'],['sorry','🙏 道歉'],['gm','🌞 早安晚安'],['daily','☕ 日常'],['cp','👫 情侶']];
-const QCOL={joy:'#ff8a00',miss:'#ff4f8b',mad:'#e53935',sorry:'#7e57c2',gm:'#2e9be6',daily:'#43a047',cp:'#ff4f8b',hol:'#e53935',un:'#f39c12'};
+const QCOL={joy:'#ff8a00',miss:'#e8706a',mad:'#e53935',sorry:'#7e57c2',gm:'#2e9be6',daily:'#43a047',cp:'#e8706a',hol:'#e53935',un:'#f39c12'};
 const BCAT={joy:['ok','haha','y_haha','thx','go','got','y_star','y_wink','y_cool'],miss:['love','y_love','y_kiss','y_hug','y_shy'],mad:['mad','y_mad','wow'],sorry:['sorry','cry','y_cry','y_sad'],gm:['y_hi','gn','y_zz','bye'],daily:['y_yum','y_dizzy','y_wow','y_zz']};
 const QKW=[['gm',/早安|早啊|早上好|起床了|^早$/],['gn',/晚安|去睡|睡覺了|睡了|^安$/],['hi',/^(嗨|哈囉|hello|hi|安安)/i],['bye',/掰掰|拜拜|bye|再見/i],['eat',/吃飯|吃了沒|吃飽/],['home',/到家|回家了|回到家/],
   ['ok',/^ok|好啊|好的|沒問題|可以啊|^好$/i],['haha',/哈哈|笑死|xd|好好笑/i],['yay',/耶|太棒|好棒|成功了/],['good',/讚|厲害|很棒/],['yum',/好吃|美味|好香/],['thx',/謝謝|感謝|謝啦|thx|thank/i],
@@ -3703,9 +3714,9 @@ async function bakeText(src,o={}){try{kaiLoad();await document.fonts.load('700 4
   if(t){const lines=t.split('\n').slice(0,2);let fs0={s:34,m:44,l:58}[o.size||'m'];const f=TFONT[o.font||'b']||TFONT.b;
     c.font=f.replace('VAL',fs0+'px');while(fs0>18&&Math.max(...lines.map(l=>c.measureText(l).width))>N-20){fs0-=2;c.font=f.replace('VAL',fs0+'px')}
     c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';const lh=fs0*1.12,tot=lh*lines.length,base=pos==='t'?8+lh/2:pos==='m'?N/2-tot/2+lh/2:N-10-tot+lh/2;
-    lines.forEach((l,i)=>{const y=base+i*lh;c.strokeStyle='#fff';c.lineWidth=Math.max(6,fs0/4.5);c.strokeText(l,N/2,y);c.lineWidth=2;c.strokeStyle='rgba(0,0,0,.25)';c.fillStyle=o.col||'#ff4f8b';c.fillText(l,N/2,y)})}
+    lines.forEach((l,i)=>{const y=base+i*lh;c.strokeStyle='#fff';c.lineWidth=Math.max(6,fs0/4.5);c.strokeText(l,N/2,y);c.lineWidth=2;c.strokeStyle='rgba(0,0,0,.25)';c.fillStyle=o.col||'#e8706a';c.fillText(l,N/2,y)})}
   let out=cv.toDataURL('image/webp',.86);if(!out.startsWith('data:image/webp'))out=cv.toDataURL('image/png');return out}
-function emoStk(e,t,col='#ff4f8b'){const N=320,cv=document.createElement('canvas');cv.width=cv.height=N;const c=cv.getContext('2d');
+function emoStk(e,t,col='#e8706a'){const N=320,cv=document.createElement('canvas');cv.width=cv.height=N;const c=cv.getContext('2d');
   c.fillStyle='#fff';c.strokeStyle=col;c.lineWidth=6;c.beginPath();c.arc(N/2,128,108,0,Math.PI*2);c.fill();c.globalAlpha=.18;c.fillStyle=col;c.fill();c.globalAlpha=1;c.stroke();
   c.font='150px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(e,N/2,134);
   if(t){let fs0=46;c.font=`700 ${fs0}px ${KAI}`;while(fs0>20&&c.measureText(t).width>N-16){fs0-=2;c.font=`700 ${fs0}px ${KAI}`}
@@ -3721,7 +3732,7 @@ function qQueue(items){for(const it of items)if(!QG.list.some(x=>x.id===it.id)){
 async function qRun(){if(QG.busy)return;if(!aiOn()){toast('要先開啟 AI（我的 → AI 設定）才能畫貼圖');QG.list=[];QG.total=QG.done=0;return}QG.busy=true;QG.err='';
   while(QG.list.length){const it=QG.list[0];qPill();
     try{const seed=it.who==='cp'?(qChar(treePair()[0])?.seed||7):(qChar(it.who)?.seed||7);const j=await wk('qstk',{prompt:qPrompt(it.who,it.pose),seed});
-      const raw=await makeStk('data:image/jpeg;base64,'+j.image,'cut'),src=await bakeText(raw,{t:it.lab,col:QCOL[it.cat]||'#ff4f8b',font:'k'});
+      const raw=await makeStk('data:image/jpeg;base64,'+j.image,'cut'),src=await bakeText(raw,{t:it.lab,col:QCOL[it.cat]||'#e8706a',font:'k'});
       await qPut(it.id,{k:it.k,who:it.who,cat:it.cat,lab:it.lab,src,raw});QG.done++}
     catch(e){const m=String(e?.message||e);if(/limit|quota|neuron|exceed|429|capacity|daily/i.test(m)){QG.err='今天的免費 AI 畫圖額度用完了，明天再到「貼圖設定 → 我們的 Q 版角色」按「繼續畫」';QG.list=[];break}
       it.tries=(it.tries||0)+1;if(it.tries<2){QG.list.push(QG.list.shift());continue}QG.err='有幾張沒畫成功，可以稍後按「繼續畫」補畫'}
@@ -3842,10 +3853,10 @@ function stkSettings(){const sug=localStorage.getItem('stk-sug')!=='0',big=local
   $('#ssQ').onclick=()=>qSetup()}
 
 /* ✏️ 貼圖加字 */
-function stkTextEdit(it){const base=it.raw||it.src||svgSrc(it.k);if(!base)return;const o={t:'',col:'#ff4f8b',font:'b',pos:'b',size:'m'};let out=base;
+function stkTextEdit(it){const base=it.raw||it.src||svgSrc(it.k);if(!base)return;const o={t:'',col:'#e8706a',font:'b',pos:'b',size:'m'};let out=base;
   openSheet({title:'✏️ 貼圖加字',left:'取消',body:`<div style="display:grid;justify-items:center"><img id="teImg" src="${base}" alt="" style="width:170px;height:170px;object-fit:contain;background:var(--fill);border-radius:16px"></div>
     <textarea id="teT" rows="2" maxlength="24" placeholder="打一句話（可以換行，最多兩行）"></textarea>
-    <div class="tech" id="teCol">${['#ff4f8b','#e53935','#ff8a00','#f5b800','#43a047','#2e9be6','#7e57c2','#333'].map(c=>`<button type="button" data-c="${c}" style="background:${c}" class="${c===o.col?'on':''}"></button>`).join('')}</div>
+    <div class="tech" id="teCol">${['#e8706a','#e53935','#ff8a00','#f5b800','#43a047','#2e9be6','#7e57c2','#333'].map(c=>`<button type="button" data-c="${c}" style="background:${c}" class="${c===o.col?'on':''}"></button>`).join('')}</div>
     <div class="tech" id="teOpt">${[['font','b','粗黑'],['font','k','標楷'],['font','s','明體'],['pos','t','上'],['pos','m','中'],['pos','b','下'],['size','s','小'],['size','m','中'],['size','l','大']].map(([g,v,l])=>`<button type="button" data-g="${g}" data-v="${v}" class="txo${o[g]===v?' on':''}">${l}</button>`).join('')}</div>
     <div style="display:flex;gap:8px"><button class="btn" style="flex:1" type="button" id="teSend">💌 傳送</button><button class="del" style="flex:1;color:var(--brand)" type="button" id="teSave">⭐ 存到我的貼圖</button></div>`});
   let tm;const redo=()=>{clearTimeout(tm);tm=setTimeout(async()=>{try{out=await bakeText(base,o);$('#teImg').src=out}catch(e){console.warn(e)}},120)};
@@ -3870,11 +3881,11 @@ async function cutPerson(src){const img=await loadImg(src),s=Math.min(1,720/Math
   const cut=document.createElement('canvas');cut.width=cut.height=N;cut.getContext('2d').drawImage(cv,x0,y0,bw,bh,dx,dy,dw,dh);
   const wh=document.createElement('canvas');wh.width=wh.height=N;const wc=wh.getContext('2d');wc.drawImage(cut,0,0);wc.globalCompositeOperation='source-in';wc.fillStyle='#fff';wc.fillRect(0,0,N,N);
   const o=document.createElement('canvas');o.width=o.height=N;const oc=o.getContext('2d');oc.shadowColor='rgba(0,0,0,.25)';oc.shadowBlur=6;for(let i=0;i<16;i++){const t=i/16*Math.PI*2;oc.drawImage(wh,Math.cos(t)*7,Math.sin(t)*7)}oc.shadowBlur=0;oc.drawImage(cut,0,0);return o.toDataURL('image/png')}
-async function photoStk(src){const o={shape:'auto',t:'',col:'#ff4f8b',font:'b',pos:'b',size:'m'};let base='',out='';
+async function photoStk(src){const o={shape:'auto',t:'',col:'#e8706a',font:'b',pos:'b',size:'m'};let base='',out='';
   openSheet({title:'✂️ 照片做成貼圖',left:'取消',body:`<div style="display:grid;justify-items:center"><img id="psImg" alt="" style="width:180px;height:180px;object-fit:contain;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:16px"><small id="psMsg" style="color:var(--mute)">處理中…</small></div>
     <div class="tech" id="psSh">${[['auto','🪄 自動去背'],['circle','⚪ 圓形'],['round','⬜ 圓角'],['cut','✂️ 去白底']].map(([k,l])=>`<button type="button" data-s="${k}" class="txo${k===o.shape?' on':''}">${l}</button>`).join('')}</div>
     <input id="psT" maxlength="24" placeholder="加一句話（可以不加）">
-    <div class="tech" id="psCol">${['#ff4f8b','#e53935','#ff8a00','#f5b800','#43a047','#2e9be6','#7e57c2','#333'].map(c=>`<button type="button" data-c="${c}" style="background:${c}" class="${c===o.col?'on':''}"></button>`).join('')}</div>
+    <div class="tech" id="psCol">${['#e8706a','#e53935','#ff8a00','#f5b800','#43a047','#2e9be6','#7e57c2','#333'].map(c=>`<button type="button" data-c="${c}" style="background:${c}" class="${c===o.col?'on':''}"></button>`).join('')}</div>
     <div style="display:flex;gap:8px"><button class="btn" style="flex:1" type="button" id="psSend">💌 傳送並收藏</button><button class="del" style="flex:1;color:var(--brand)" type="button" id="psSave">⭐ 只收藏</button></div>`});
   const show=async()=>{try{out=await bakeText(base,o);$('#psImg').src=out}catch{}};
   const shape=async()=>{$('#psMsg').textContent=o.shape==='auto'?'自動去背中…（第一次要下載去背工具，約 5～10 秒）':'處理中…';
@@ -3964,6 +3975,99 @@ $('#smCell').onclick=()=>{const on=simpleOn();openSheet({title:'👵 簡易模�
   <button class="btn" type="button" id="smTg">${on?'關閉簡易模式':'開啟簡易模式'}</button><button class="del" style="color:var(--ink)" type="button" id="smMap">📋 看全部功能</button>`});
   $('#smTg').onclick=()=>{closeSheet();smSet(!on)};$('#smMap').onclick=fmapSheet};
 $('#fmCell').onclick=fmapSheet;
+
+
+/* ---------- 第五次會議第 2 批：照片小圖、長按選單自動排序、雲端空間提醒、一鍵回報、統一圖示 ---------- */
+/* 5. 照片先傳小圖，點開再載原圖（原圖存在 photos/<id>_f，ts:0 不會出現在相簿列表） */
+async function thumbOf(src){const img=await loadImg(src),s=Math.min(1,420/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*s));c.height=Math.max(1,Math.round(img.naturalHeight*s));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}
+async function putPhoto(room,full,extra={}){const th=await thumbOf(full);if(th.length>=full.length*.8)return F.addDoc(F.collection(fs,'rooms',room,'photos'),{uid:S.uid,ts:Date.now(),src:full,...extra});
+  const ref=await F.addDoc(F.collection(fs,'rooms',room,'photos'),{uid:S.uid,ts:Date.now(),src:th,big:1,...extra});await F.setDoc(F.doc(fs,'rooms',room,'photos',ref.id+'_f'),{uid:S.uid,ts:0,full:ref.id,src:full});return ref}
+const PFULL={};
+async function photoFull(p,room){if(!p)return '';if(!p.big)return photoSrc(p);const k=(room||p.room||S.room)+'/'+p.id;if(PFULL[k])return PFULL[k];
+  try{const d=await F.getDoc(F.doc(fs,'rooms',room||p.room||S.room,'photos',p.id+'_f'));const s=d.exists()?safeSrc(d.data().src):'';if(s){PFULL[k]=s;return s}}catch(e){console.warn('full',e)}return photoSrc(p)}
+
+/* 6. 長按選單：依使用次數把常用的排前面 */
+function mmGet(){try{return JSON.parse(localStorage.getItem('mm-use')||'{}')}catch{return {}}}
+function mmUse(a){if(!a||a==='more'||a==='back')return;try{const c=mmGet();c[a]=(c[a]||0)+1;localStorage.setItem('mm-use',JSON.stringify(c))}catch{}}
+
+/* 7. 雲端空間：估算 Firestore 用量（免費 1 GB），80% 提醒 */
+const CLOUD_MAX=1024**3;
+async function cloudUsage(force){try{const c=JSON.parse(localStorage.getItem('cloud-use')||'null');if(!force&&c&&Date.now()-c.t<20*3600e3)return c}catch{}
+  if(!F.getCountFromServer)return null;const cnt=async q=>{try{return (await F.getCountFromServer(q)).data().count||0}catch{return 0}};
+  let ph=0,big=0,vo=0,ms=0;for(const r of S.rooms.slice(0,10)){const col=n=>F.collection(fs,'rooms',r.id,n);
+    ph+=await cnt(F.query(col('photos'),F.where('ts','>',0)));big+=await cnt(F.query(col('photos'),F.where('ts','==',0)));vo+=await cnt(F.query(col('voices'),F.where('ts','>',0)));ms+=await cnt(F.query(col('msgs'),F.where('ts','>',0)))}
+  const us=await cnt(F.query(F.collection(fs,'users'),F.where('qs','==',true)))+await cnt(F.query(F.collection(fs,'users'),F.where('cstk','==',true)));
+  const avgPh=(()=>{const a=S.photos.filter(p=>p.src).slice(0,20).map(p=>p.src.length);return a.length?a.reduce((s,x)=>s+x,0)/a.length:350e3})();
+  const parts={photo:ph*avgPh+big*560e3,voice:vo*70e3,msg:ms*900,stk:us*70e3};const tot=Object.values(parts).reduce((s,x)=>s+x,0)+2e6;
+  const o={t:Date.now(),tot,parts,n:{ph,big,vo,ms,us}};try{localStorage.setItem('cloud-use',JSON.stringify(o))}catch{}return o}
+const mb=b=>b>=1024**3?(b/1024**3).toFixed(2)+' GB':Math.round(b/1024**2)+' MB';
+async function cloudCheck(){const o=await cloudUsage();if(!o)return;const pct=o.tot/CLOUD_MAX,st=$('#cloudState');if(st)st.textContent=Math.round(pct*100)+'%';
+  if(pct>=.8){const day=ymd(Date.now());if(localStorage.getItem('cloud-warn')!==day){localStorage.setItem('cloud-warn',day);toast(`☁️ 雲端空間已用 ${Math.round(pct*100)}%，可以到「我的 → 雲端空間」看看`)}}}
+async function cloudSheet(){openSheet({title:'☁️ 雲端空間',left:'關閉',body:`<div id="clBox"><p style="color:var(--mute)">計算中…</p></div>`});const o=await cloudUsage(true);const el=$('#clBox');if(!el)return;
+  if(!o){el.innerHTML='<p>這支手機暫時算不出用量。</p>';return}const pct=Math.min(1,o.tot/CLOUD_MAX),bar=c=>`<div class="clbar"><i style="width:${Math.round(pct*100)}%;background:${c}"></i></div>`;
+  const col=pct>=.9?'#d9534f':pct>=.8?'#e8a33d':'var(--brand)';
+  el.innerHTML=`<p style="margin:0;font-size:22px;font-weight:800">已用 ${mb(o.tot)} / 1 GB（${Math.round(pct*100)}%）</p>${bar(col)}
+    <p style="margin:0;color:var(--mute);font-size:13px">${pct>=.8?'⚠️ 超過 80% 了：可以刪掉不要的影片或照片（相簿 → 點開 → 刪除），影片最佔空間。':'空間還很夠，用到 80% 時會提醒你們。'}</p>
+    <div class="clrow"><span>📷 照片、影片（${o.n.ph} 個）</span><b>${mb(o.parts.photo)}</b></div><div class="clrow"><span>🎙️ 語音（${o.n.vo} 則）</span><b>${mb(o.parts.voice)}</b></div>
+    <div class="clrow"><span>💬 文字訊息（${o.n.ms} 則）</span><b>${mb(o.parts.msg)}</b></div><div class="clrow"><span>⭐ 貼圖（${o.n.us} 張）</span><b>${mb(o.parts.stk)}</b></div>
+    <p style="margin:0;color:var(--mute);font-size:12px">數字是估算的，大約準確到一成；免費方案的雲端空間是 1 GB。</p>`;const st=$('#cloudState');if(st)st.textContent=Math.round(pct*100)+'%'}
+
+/* 9. 一鍵回報：錯誤紀錄＋畫面截圖，自動傳到聊天室 */
+const ERRLOG=[];let errShot=null,errShotAt=0,errPillAt=0;
+function errPush(m){const s=String(m||'').slice(0,300);if(!s||/ResizeObserver|Script error\.?$/.test(s))return;ERRLOG.push({t:Date.now(),m:s});if(ERRLOG.length>30)ERRLOG.shift();
+  if(Date.now()-errShotAt>60e3){errShotAt=Date.now();snapScreen().then(s=>{errShot=s}).catch(()=>{})}
+  if(Date.now()-errPillAt>5*60e3&&S.uid){errPillAt=Date.now();let p=$('#errPill');if(!p){p=document.createElement('button');p.id='errPill';p.type='button';p.onclick=()=>{p.remove();bugSheet()};document.body.appendChild(p)}p.textContent='😵 好像出錯了，點這裡回報給老公';setTimeout(()=>p?.remove(),7000)}}
+addEventListener('error',e=>errPush((e.message||'錯誤')+(e.filename?` @${String(e.filename).split('/').pop()}:${e.lineno}`:'')));
+addEventListener('unhandledrejection',e=>{const r=e.reason;if(r?.name==='AbortError')return;errPush('Promise：'+(r?.message||r))});
+let h2c=null;
+async function snapScreen(){if(!h2c)h2c=new Promise((ok,no)=>{if(window.html2canvas)return ok(window.html2canvas);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';s.onload=()=>ok(window.html2canvas);s.onerror=()=>{h2c=null;no(new Error('截圖工具載入失敗'))};document.head.appendChild(s)});
+  const H=await h2c,c=await H(document.body,{scale:Math.min(1.5,devicePixelRatio||1),backgroundColor:getComputedStyle(document.body).backgroundColor,logging:false,width:innerWidth,height:innerHeight,x:0,y:scrollY,ignoreElements:el=>el.id==='errPill'});
+  const s=Math.min(1,1100/Math.max(c.width,c.height)),o=document.createElement('canvas');o.width=Math.round(c.width*s);o.height=Math.round(c.height*s);o.getContext('2d').drawImage(c,0,0,o.width,o.height);return o.toDataURL('image/jpeg',.8)}
+async function bugSheet(){let shot=errShot;const fresh=!shot;if(fresh){try{shot=await snapScreen()}catch{}}
+  openSheet({title:'🐞 回報問題給老公',left:'取消',body:`<p style="margin:0;color:var(--mute);font-size:14px">會自動傳到聊天室，附上版本、手機型號和最近的錯誤紀錄（${ERRLOG.length} 筆），老公看得到就能修。</p>
+    <textarea id="bgT" rows="3" maxlength="500" placeholder="發生什麼事？例如：按了記帳的儲存沒反應"></textarea>
+    ${shot?`<label class="tgl"><input type="checkbox" id="bgShot" checked> 附上畫面截圖<small>${fresh?'剛剛的畫面':'出錯當下的畫面'}</small></label><img src="${shot}" alt="" style="width:46%;border-radius:10px;align-self:center;box-shadow:0 2px 8px rgba(0,0,0,.15)">`:''}
+    <button class="btn" type="button" id="bgGo">📨 傳給老公</button>`});
+  $('#bgGo').onclick=async()=>{const room=S.room||S.rooms[0]?.id;if(!room)return toast('先建立聊天室');const b=$('#bgGo');b.disabled=true;b.textContent='傳送中…';
+    try{const d=$('#bgT').value.trim()||'（沒有描述）',ua=navigator.userAgent.replace(/\s*\([^)]*\)\s*/,' ').slice(0,120),dev=(navigator.userAgent.match(/\(([^)]*)\)/)||[])[1]||'';
+      const log=ERRLOG.slice(-8).map(e=>`・${new Date(e.t).toTimeString().slice(0,5)} ${e.m.slice(0,140)}`).join('\n');
+      const text=`🐞 問題回報\n${d}\n\n版本 ${APP_VER}・中繼站 v${S.cfg?.v||'?'}\n手機：${dev.slice(0,80)}\n畫面：${[...document.querySelectorAll('.screen:not(.hide)')].map(x=>x.id).join('、')}\n${log?'錯誤紀錄：\n'+log:'沒有錯誤紀錄'}`;
+      await F.addDoc(F.collection(fs,'rooms',room,'msgs'),{uid:S.uid,ts:Date.now(),type:'text',text});
+      if(shot&&$('#bgShot')?.checked){const ref=await putPhoto(room,shot);await F.addDoc(F.collection(fs,'rooms',room,'msgs'),{uid:S.uid,ts:Date.now()+1,type:'image',pid:ref.id})}
+      touchRoom?.('🐞 問題回報',Date.now());pushOthers(room,'🐞 傳了一則問題回報');closeSheet();toast('已傳到聊天室 📨');errShot=null}
+    catch(e){fail(e);b.disabled=false;b.textContent='📨 傳給老公'}}}
+$('#bugCell').onclick=bugSheet;$('#cloudCell').onclick=cloudSheet;
+
+/* 11. 統一的線條圖示（溫馨配色） */
+const IC={book:'<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',image:'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/>',
+  camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',pencil:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',smile:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5q3.5 3 7 0M9 9.5h.01M15 9.5h.01"/>',
+  heart:'<path d="M12 20s-7-4.4-9-9C1.6 7.6 3.7 4.5 7 4.5c2 0 3.3 1.2 5 3 1.7-1.8 3-3 5-3 3.3 0 5.4 3.1 4 6.5-2 4.6-9 9-9 9z"/>',medal:'<circle cx="12" cy="15" r="5"/><path d="M8.5 11 6 3h4l2 5 2-5h4l-2.5 8"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M14 9l2 2"/>',home:'<path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',type:'<path d="M5 7V5h14v2M12 5v14M9 19h6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  grid:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+  spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',bot:'<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9.5 16h5"/>',signal:'<path d="M5 20v-3M10 20v-7M15 20V9M20 20V5"/>',
+  phone:'<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',mail:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="m4 8 8 6 8-6"/>',pin:'<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',
+  clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M5 4 3 6M19 4l2 2"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  coin:'<circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.4c-.4-.9-1.4-1.4-2.6-1.4-1.5 0-2.6.8-2.6 2s1.1 1.6 2.6 2 2.6.8 2.6 2-1.1 2-2.6 2c-1.2 0-2.2-.6-2.6-1.5M12 6.5v11"/>',
+  glass:'<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>',
+  tree:'<path d="M12 21v-6"/><path d="M12 15c-4.5 0-7-2.5-7-5.5S7.5 4 9.5 4.5C10 3 11 2.5 12 2.5s2 .5 2.5 2C16.5 4 19 6.5 19 9.5S16.5 15 12 15z"/>',
+  target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',ball:'<circle cx="12" cy="11" r="7"/><path d="M7 20h10M9 9a3 3 0 0 1 3-3"/>',
+  news:'<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',knock:'<path d="M4 12h9M9 8l4 4-4 4"/><path d="M15 5h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3"/>',
+  game:'<rect x="3" y="7" width="18" height="11" rx="5"/><path d="M8 11v3M6.5 12.5h3M15 12h.01M17 14h.01"/>',bug:'<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M9 5l1.5 3M15 5l-1.5 3M4 13h3M17 13h3M5 18l2.5-1.5M19 18l-2.5-1.5M12 12v6"/>',
+  cloud:'<path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.5A3.8 3.8 0 0 1 17.5 18z"/>',ring:'<circle cx="12" cy="14" r="6"/><path d="m9 6 3-3 3 3-3 2z"/>',star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  wand:'<path d="m4 20 11-11M14 4v3M19 9h-3M17.5 5.5l-2 2"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',palette:'<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-.9.8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',city:'<path d="M4 20V9l5-3v14M9 20V4l6 3v13M15 20v-8l5 2v6M3 20h18"/>'};
+const ICM={'📖':['book',0],'🖼️':['image',4],'📷':['image',4],'📸':['camera',4],'✏️':['pencil',6],'🖌️':['pencil',6],'🙂':['smile',2],'😊':['smile',2],'💞':['heart',0],'💗':['heart',0],'🏅':['medal',2],'🔑':['key',7],'🏠':['home',5],'🔒':['lock',7],
+  '🔔':['bell',1],'🔤':['type',6],'👵':['user',5],'📋':['grid',3],'✨':['spark',2],'🤖':['bot',3],'📶':['signal',5],'📱':['phone',3],'📲':['phone',3],'💌':['mail',0],'📍':['pin',1],'⏰':['clock',1],'🕰️':['clock',6],'📆':['cal',5],
+  '💰':['coin',2],'⏳':['glass',6],'💬':['chat',0],'🔎':['search',3],'🧭':['compass',5],'✅':['check',5],'🌳':['tree',5],'🎯':['target',1],'🔮':['ball',6],'📰':['news',3],'👉':['knock',1],'🎮':['game',3],'🐞':['bug',7],'☁️':['cloud',3],'⭐':['star',2],'🪄':['wand',6],'☀️':['sun',1],'📅':['cal',5],'💡':['bulb',2],'🎨':['palette',6]};
+const ICOL=['#e8706a','#f0965a','#e2ad3f','#6fa8a0','#d9806f','#86a86b','#a982b8','#9c7a62'];
+const icon=(k,ci)=>`<i class="ic" style="--ic:${ICOL[ci]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></i>`;
+const EMO_RE=/^\s*(\p{Extended_Pictographic}️?(?:‍\p{Extended_Pictographic}️?)*)\s*/u;
+function iconize(root=document){
+  root.querySelectorAll?.('.mgrid button>span:not(.ic-done),.tdQuick button>span:not(.ic-done),.smGrid button>span:not(.ic-done),.fmap button>span:not(.ic-done)').forEach(s=>{s.classList.add('ic-done');const e=s.textContent.trim(),m=ICM[e]||ICM[e.replace(/️/g,'')];if(m){s.innerHTML=icon(m[0],m[1]);s.classList.add('icw')}});
+  root.querySelectorAll?.('.cell .t:not(.ic-done),.ciTop>b:not(.ic-done),.hsTop>b:not(.ic-done),.mhead>b:not(.ic-done),.tdCard.gm>b:not(.ic-done),.hcard small:not(.ic-done),.cpbtns button:not(.ic-done),.mbtns button:not(.ic-done),.hsTip:not(.ic-done),h4.mgh:not(.ic-done)').forEach(t=>{t.classList.add('ic-done');if(t.closest('.led'))return;const sm=!t.matches('.cell .t');if(sm)t.classList.add('ics');const f=t.firstChild;if(!f||f.nodeType!==3)return;const mt=f.nodeValue.match(EMO_RE);if(!mt)return;const m=ICM[mt[1]]||ICM[mt[1].replace(/️/g,'')];if(!m)return;f.nodeValue=f.nodeValue.slice(mt[0].length);t.insertAdjacentHTML('afterbegin',icon(m[0],m[1]))})}
+let icT;new MutationObserver(()=>{clearTimeout(icT);icT=setTimeout(()=>iconize(),30)}).observe(document.body,{childList:true,subtree:true});iconize();
+setTimeout(()=>cloudCheck().catch(()=>{}),12000);
 
 </script>
 </body>
