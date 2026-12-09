@@ -173,6 +173,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
     <div class="group">
       <button class="cell" id="fzCell"><span class="t">🔤 字體大小</span><span class="v" id="fzState"></span><span class="chev">›</span></button>
       <button class="cell" id="smCell"><span class="t">👵 簡易模式</span><span class="v" id="smState"></span><span class="chev">›</span></button>
+      <button class="cell hide" id="roomsCell"><span class="t">💬 切換聊天室</span><span class="v"></span><span class="chev">›</span></button>
       <button class="cell" id="fmCell"><span class="t">📋 全部功能</span><span class="v"></span><span class="chev">›</span></button>
       <button class="cell" id="cloudCell"><span class="t">☁️ 雲端空間</span><span class="v" id="cloudState"></span><span class="chev">›</span></button>
       <button class="cell" id="bugCell"><span class="t">🐞 回報問題給老公</span><span class="v"></span><span class="chev">›</span></button>
@@ -904,7 +905,7 @@ function subHistory(id){
 }
 function olderHistory(){if(!S.room)return;S.keepH=msgsEl.scrollHeight-msgsEl.scrollTop;S.lim+=400;subHistory(S.room)}
 function closeRoom(){if(S.sel)selEnd();const r=$('#sRoom');r.classList.remove('in');$('#stks').classList.add('hide');setTimeout(()=>{r.classList.add('hide');S.subs.forEach(u=>u());S.subs=[];(S.subH||[]).forEach(u=>u());S.subH=[];S.room=null},350)}
-$('#back').onclick=closeRoom;
+$('#back').onclick=()=>{closeRoom();if(S.rooms.length<=1||!S.listMode)show('sToday');S.listMode=false};
 let sx=null;$('#sRoom').addEventListener('touchstart',e=>{const x=e.touches[0].clientX;sx=x<24?x:null},{passive:true});
 $('#sRoom').addEventListener('touchend',e=>{if(sx!==null&&e.changedTouches[0].clientX-sx>90)closeRoom();sx=null});
 const curRoom=()=>S.rooms.find(r=>r.id===S.room);
@@ -1266,7 +1267,7 @@ function noteSheet(n){
 /* ---------- me ---------- */
 function renderMe(){ntState();$('#aiState').textContent=aiOn()?'已開啟':'未開啟';$('#moodState').textContent=moodOf(S.uid)||'未設定';$('#meAv').innerHTML=av(S.uid);$('#meName').textContent=S.me?.name||'';$('#pwState').textContent=lockHash?'已開啟':'未設定';$('#ftState').textContent=S.me?.ft?'已設定':'未設定';{const wv=S.cfg.v||0,need=6;$('#verLine').innerHTML=`App 版本 ${APP_VER}・AI 中繼站 ${aiUrl()?(wv?'v'+wv:'連線中…'):'未連接'}${aiUrl()&&wv&&wv<need?'<br><b style="color:#ff3b30">⚠️ AI 中繼站（worker.js）還是舊版，請到 Cloudflare 貼上最新的 worker.js</b>':''}`}
   $('#fzState').textContent=(FZ[fzGet()]||FZ.m)[0];$('#secState').textContent=SEC.setup&&SEC.ek?'已開啟 ✅':'未開啟';$('#fxState').textContent={hour:'1 小時一次',all:'每次都播',off:'關閉'}[fxMode()];$('#phState').textContent=r2On()?'原圖＋影片':'一般（壓縮）';$('#callQState').textContent=S.cfg.turn?'已加強':'一般';$('#bdState').textContent=`${BADGES.filter(b=>S.badges[b[0]]).length} / ${BADGES.length}`;$('#ntState').textContent=pushOK()&&Notification.permission==='granted'&&S.me?.push?.endpoint?'推播已開啟':$('#ntState').textContent}
-document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>{show(b.dataset.go);if(b.dataset.go==='sMe')renderMe()});
+document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>{if(b.dataset.go==='sRooms')return chatGo();show(b.dataset.go);if(b.dataset.go==='sMe')renderMe()});
 $('#moodCell').onclick=()=>moodSheet();
 $('#aiCell').onclick=()=>aiSheet();
 $('#daysCell').onclick=()=>daysSheet();
@@ -3542,8 +3543,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.09x';
+const APP_VER='2026.12.09y';
 const CHANGES=[
+  ['2026.12.09y',['💬 按「聊天」直接打開你們的對話，不用再選聊天室；返回會回到「今天」頁（以前建立的其他聊天室在 我的 → 切換聊天室）']],
   ['2026.12.09x',['🎨 Q 版貼圖改用 Gemini 畫：小窩給提示詞 → Gemini 參考照片畫 4×4 貼圖表 → 匯入後自動切成 16 張、去背、加中文字（老公 3 張、老婆 3 張、情侶 1 張，共 112 種）','🗑️ 拿掉小窩內建的 AI 自動畫 Q 版']],
   ['2026.12.09w',['📷 Q 版角色「用照片參考」：顯示照片縮圖與每一步進度，失敗會清楚寫出原因；修正 iPhone 選照片後有時沒反應']],
   ['2026.12.09v',['🎨 Q 版角色的外型描述改成顯示中文（畫圖時自動翻成英文給 AI）']],
@@ -4264,6 +4266,17 @@ function foodBub(m){const f=m.food||{};if(!isFinite(+f.lat))return '<div class="
   return `<div class="bub fdBub"><div class="fdMini sm">${fMini(x.lat,x.lng,16)}</div><div class="fdBi"><b>${esc(f.e||'🍽️')} ${esc(x.n)}</b><small>${FCAT.find(c=>c[0]===f.cat)?.[1]||'美食'}${x.dist?`・距離分享的人 ${fmtD(x.dist)}`:''}</small><span><a href="${gRev(x)}" target="_blank" rel="noopener">⭐ 評論</a><a href="${gNav(x)}" target="_blank" rel="noopener">🧭 導航</a></span></div></div>`}
 
 {const _rt3=renderToday;renderToday=function(){const r=_rt3.apply(this,arguments);try{const el=$('#tdFood');if(el){const w=Object.keys(S.food?.want||{}).length;el.innerHTML=`<button type="button" class="tdCard fdCard" id="tdFoodB"><span class="fdCe">🍜</span><span><b>附近美食</b><small>${w?`💗 想吃清單 ${w} 家・`:''}🤖 AI 每次幫你們挑 3 家</small></span><em>›</em></button>`;$('#tdFoodB').onclick=()=>foodOpen()}}catch(e){console.warn(e)}return r}}
+
+
+/* 💬 兩個人的小窩：聊天直接進對話，不用聊天室清單 */
+function mainRoom(){const id=S.couple?.mainRoom;const r=id&&S.rooms.find(x=>x.id===id);if(r)return r;return [...S.rooms].sort((a,b)=>(b.lastTs||0)-(a.lastTs||0))[0]||null}
+let chatMaking=false;
+async function chatGo(){show('sRooms');const r=mainRoom();if(r){if(!S.couple?.mainRoom)saveCouple({mainRoom:r.id}).catch(()=>{});return openRoom(r.id)}
+  if(chatMaking)return;chatMaking=true;try{const ts=Date.now(),ref=await F.addDoc(F.collection(fs,'rooms'),{name:'我們的小窩',createdBy:S.uid,ts,lastTs:ts,lastText:'小窩已建立 💕'});await saveCouple({mainRoom:ref.id}).catch(()=>{});setTimeout(()=>openRoom(ref.id),400)}catch(e){fail(e)}finally{chatMaking=false}}
+function roomsSheet(){openSheet({title:'💬 切換聊天室',left:'關閉',body:`<p style="margin:0;color:var(--mute);font-size:13px">小窩只有你們兩個人，按「聊天」會直接打開主要的聊天室。以前建立的其他聊天室還在這裡。</p>${S.rooms.map(r=>`<button type="button" class="cell" data-rm="${esc(r.id)}"><span class="t">${esc(r.name||'聊天室')}</span><span class="v">${mainRoom()?.id===r.id?'主要':''}</span><span class="chev">›</span></button>`).join('')}`});
+  $('#sheet .body').addEventListener('click',async e=>{const b=e.target.closest('[data-rm]');if(!b)return;closeSheet();try{await saveCouple({mainRoom:b.dataset.rm})}catch{}setTimeout(chatGo,300)})}
+$('#roomsCell').onclick=roomsSheet;
+{const _rm=renderMe;renderMe=function(){const r=_rm.apply(this,arguments);try{$('#roomsCell')?.classList.toggle('hide',S.rooms.length<=1)}catch{}return r}}
 
 </script>
 </body>
