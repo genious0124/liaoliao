@@ -120,10 +120,11 @@ button{border:0;background:none;padding:0;cursor:pointer}
     <div class="homex" id="tdCi"></div>
     <div class="homex" id="tdMood"></div>
     <div class="hstrip" id="hstrip"><div class="morning hcard" id="morning"></div><div class="homex hcard" id="evCard"></div><div class="homex hcard" id="dqCard"></div><div class="homex hcard" id="memCard"></div><div class="homex hcard" id="bdCard"></div></div>
+    <div class="homex" id="tdGame"></div>
     <div class="homex" id="tdWk"></div>
     <div class="homex" id="tdTc"></div>
     <div class="homex" id="tdLed"></div>
-    <div class="tdQuick"><button type="button" data-td="chat"><span>💬</span>聊天</button><button type="button" data-td="miss"><span>💗</span>想你</button><button type="button" data-td="wheel"><span>🎯</span>轉轉樂</button><button type="button" data-td="led"><span>💰</span>記帳本</button><button type="button" data-td="cal"><span>📆</span>行事曆</button><button type="button" data-td="tl"><span>🕰️</span>時光軸</button></div>
+    <div class="tdQuick"><button type="button" data-td="chat"><span>💬</span>聊天</button><button type="button" data-td="miss"><span>💗</span>想你</button><button type="button" data-td="tc"><span>⏳</span>時光膠囊</button><button type="button" data-td="led"><span>💰</span>記帳本</button><button type="button" data-td="cal"><span>📆</span>行事曆</button><button type="button" data-td="tl"><span>🕰️</span>時光軸</button></div>
     <div class="pad"></div>
   </div>
 </section>
@@ -379,6 +380,19 @@ body.ledOn .ov{z-index:31}
 .tcQuick{display:flex;flex-wrap:wrap;gap:6px}.tcQuick button{background:var(--fill);border-radius:999px;padding:6px 12px;font-size:13px}
 .tcLetter{position:relative}.tcCap{font-size:64px;text-align:center}.tcLetter.anim .tcCap{animation:tcShake .9s ease-in-out}.tcPaper{background:#fffdf5;color:#4a3a2a;border-radius:14px;padding:16px;line-height:1.8;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.08);background-image:repeating-linear-gradient(transparent 0 28px,#f1e6cf 28px 29px)}.tcPaper small{color:#a08060}.tcPaper p{margin:6px 0 0}.tcLetter.anim .tcPaper{animation:tcUp .8s .6s both cubic-bezier(.2,1.2,.4,1)}
 @keyframes tcShake{20%,60%{transform:rotate(-12deg)}40%,80%{transform:rotate(12deg)}}@keyframes tcUp{from{transform:translateY(30px) scale(.9);opacity:0}}
+.treeMini{top:8px;right:10px;width:52px;height:52px;border-radius:16px;background:linear-gradient(180deg,#bfe6ff,#e8f7d8);box-shadow:0 4px 12px rgba(0,0,0,.15);display:grid;place-items:center;padding:0}.treeMini canvas{width:44px;height:44px}.treeMini i{position:absolute;right:-4px;top:-6px;font-style:normal;font-size:16px;display:none;animation:tmB 1.4s ease-in-out infinite}.treeMini.need i{display:block}@keyframes tmB{50%{transform:translateY(-4px)}}
+.treePop{top:66px;right:10px;width:min(340px,calc(100% - 20px));border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:gpop .4s cubic-bezier(.2,1.4,.4,1)}.treePop canvas{display:block;width:100%;height:210px}.tpBar{display:flex;align-items:center;gap:6px;padding:8px 10px}.tpBar>div{flex:1;display:flex;flex-direction:column;font-size:12px;color:#555}.tpBar b{font-size:13.5px;color:#2e6b2e}.tpBar button{font-size:13px;padding:6px 10px;border-radius:999px;background:#e8f5e9;color:#2e7d32;font-weight:700}.tpBar #tpX{background:transparent;color:#999}
+.treeV{position:fixed;inset:0;z-index:28;display:flex;flex-direction:column;background:#bfe6ff;padding-top:var(--sat)}.treeV canvas{flex:1;width:100%;min-height:0;display:block;touch-action:manipulation}
+.tvTop{position:absolute;top:calc(var(--sat) + 8px);left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;z-index:2}.tvTop b{background:rgba(255,255,255,.85);border-radius:999px;padding:7px 14px;font-size:15px;color:#2e6b2e}.tvTop button{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.85);font-size:15px}
+.tvCity{position:absolute;top:calc(var(--sat) + 56px);left:10px;right:10px;display:flex;justify-content:space-between;z-index:2;pointer-events:none}.tvCity>span{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.78);border-radius:14px;padding:4px 10px 4px 4px}.tvCity>span:empty{display:none}.tvCity .av{width:30px;height:30px}.tvCity span span{display:flex;flex-direction:column}.tvCity b{font-size:13px}.tvCity small{font-size:11.5px;color:#555}
+.tvCard{background:#fff;border-radius:22px 22px 0 0;padding:12px 16px calc(12px + var(--sab));display:grid;gap:8px;box-shadow:0 -6px 20px rgba(0,0,0,.12)}.tvStat{display:flex;flex-direction:column}.tvStat b{font-size:17px;color:#2e6b2e}.tvStat span{font-size:13px;color:#777}.tvStat em{font-style:normal;color:#e65100;font-size:13px;font-weight:700}
+.tvWho{display:flex;gap:10px}.tvWho>span{flex:1;display:flex;align-items:center;gap:6px;background:#f5f5f5;border-radius:14px;padding:6px 8px;position:relative}.tvWho>span.on{background:#e3f2fd}.tvWho .av{width:30px;height:30px}.tvWho i{font-style:normal}.tvWho small{font-size:12px;color:#555}
+.tvWater{background:linear-gradient(180deg,#4fc3f7,#1e88e5)!important;font-size:17px}.tvWater:disabled{background:#cfd8dc!important;color:#607d8b}.tvBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tvBtns button{background:#f1f8e9;border-radius:12px;padding:9px;font-weight:700;color:#33691e;font-size:14px}.tvTip{margin:0;text-align:center;font-size:11.5px;color:#999}
+.tgrow{top:38%;font-size:40px;background:linear-gradient(180deg,#f1ffd6,#8bc34a 50%,#2e7d32);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:2px #1b4d1b;position:fixed;z-index:30}
+.zooCard{text-align:center;display:grid;gap:4px}.zooCard span{font-size:72px}.zooCard b{font-size:20px}.zooCard p{margin:0;color:var(--mute)}.zooCard small{color:var(--brand);font-weight:700}
+.dexGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.dx{background:var(--card);border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;font-size:10.5px;color:var(--mute)}.dx span{font-size:24px;filter:grayscale(1);opacity:.4}.dx.on span{filter:none;opacity:1}.dx.on b{color:var(--ink)}.dx b{font-weight:600}
+.cityGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.cityGrid button{background:var(--card);border-radius:10px;padding:8px 0;font-size:14px}.cityGrid button.on{background:var(--brand);color:#fff;font-weight:700}
+.tdCard.gm>b{font-size:16px;display:block;margin-bottom:8px}.gmGrid{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}.gmGrid button{border-radius:16px;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:var(--fill);padding:0 0 8px}.gmGrid span{font-size:14px;font-weight:700;padding:6px 10px 0}.gmGrid small{font-size:11.5px;color:var(--mute);padding:0 10px}.gmTree canvas{width:100%;height:110px;display:block}.gmTree.need small{color:#1e88e5;font-weight:700}.gmWheel{justify-content:flex-end;background:linear-gradient(160deg,#ffe3ef,#ffc2d9)!important}.gmWheel em{font-style:normal;font-size:44px;padding:10px 10px 0;flex:1;display:flex;align-items:center}
 .older{display:block;margin:6px auto 10px;background:var(--card);color:var(--brand);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600}
 .ctxm{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;background:var(--card);max-width:85%}.ctxm.me{align-self:flex-end;background:var(--fill)}.ctxm.on{outline:2px solid var(--brand)}.ctxm small{color:var(--mute);font-size:12px}
 .bub.pic video{display:block;max-width:240px;max-height:320px;border-radius:16px;background:#000}
@@ -399,6 +413,8 @@ body.ledOn .ov{z-index:31}
     <div class="msgs" id="msgs"></div>
     <button type="button" class="sumchip hide" id="sumChip"></button>
     <div class="typing hide" id="typing"></div>
+    <button type="button" class="treeMini" id="treeMini" aria-label="愛情樹"><canvas></canvas><i>💧</i></button>
+    <div class="treePop hide" id="treePop"><canvas id="tpCv"></canvas><div class="tpBar"><div id="tpTxt"></div><button type="button" id="tpOpenFull">打開 🌳</button><button type="button" id="tpX" aria-label="關閉">✕</button></div></div>
     <div class="game hide" id="game"><div class="gtop"><b id="gTitle"></b><span><button type="button" id="gEdit" aria-label="設定">✏️</button><button type="button" id="gClose" aria-label="關閉">✕</button></span></div><div class="gwrap"><canvas id="gCv"></canvas><div class="bingo hide" id="gBingo">BINGO!</div><div class="bump hide" id="gBump">BUMP</div></div><div class="gres" id="gRes"></div><div class="gbtns"><button class="btn" type="button" id="gGo">開始轉動</button></div><p class="gtip">兩個人會同步看到，誰都可以按・轉動時點一下靶也能射</p></div>
     <div class="selbar hide" id="selBar"><button type="button" id="selX">取消</button><b id="selN"></b><button type="button" data-sa id="selFwd">轉傳</button><button type="button" data-sa id="selNote">記事本</button><button type="button" data-sa id="selDel">收回</button></div>
     <div class="replybar hide" id="replybar"><div class="rbt"><b id="rbWho"></b><span id="rbText"></span></div><button type="button" id="rbX" aria-label="取消">✕</button></div>
@@ -585,7 +601,7 @@ body.ledOn .ov{z-index:31}
 @keyframes beat{0%,100%{transform:scale(1)}30%{transform:scale(1.25)}}
 .chatbg{position:absolute;inset:0;background:center/cover no-repeat;z-index:0;pointer-events:none}
 #pChat>*{position:relative;z-index:1}
-#pChat>.typing,#pChat>.sumchip{position:absolute;z-index:5}#pChat>.chatbg{position:absolute;z-index:0}#pChat>.rec{position:absolute;z-index:6}
+#pChat>.typing,#pChat>.sumchip,#pChat>.treeMini,#pChat>.treePop{position:absolute;z-index:5}#pChat>.chatbg{position:absolute;z-index:0}#pChat>.rec{position:absolute;z-index:6}
 #pChat.hasbg .msgs{background-image:none!important}
 #pChat.hasbg .chatbg::after{content:"";position:absolute;inset:0;background:light-dark(rgba(255,255,255,.18),rgba(0,0,0,.35))}
 #pChat.hasbg .day,#pChat.hasbg .who,#pChat.hasbg .tm{background:rgba(255,255,255,.75);color:#333;border-radius:8px;padding:1px 6px}
@@ -1052,8 +1068,8 @@ $('#micB').addEventListener('pointermove',e=>{if(!rec)return;const c=micY-e.clie
 $('#micB').addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ＋選單：位置、預約訊息 */
-const MORE=[['cam','📸','拍照'],['pic','📷','照片／影片'],['miss','💗','傳送想你'],['loc','📍','我的位置'],['sch','⏰','預約訊息'],['cal','📆','行事曆'],['wheel','🎯','轉轉樂'],['led','💰','記帳本'],['tc','⏳','時光膠囊'],['q','💬','每日一問'],['find','🔎','搜尋對話'],['ai','🤖','問小窩 AI'],['live','🧭','即時位置'],['draw','🖌️','塗鴉照片']];
-const MORE_G=[['傳送',['cam','pic','miss','loc','draw','sch']],['生活',['cal','led','tc','live']],['好玩',['wheel','q']],['AI 與工具',['ai','find']]];
+const MORE=[['cam','📸','拍照'],['pic','📷','照片／影片'],['miss','💗','傳送想你'],['loc','📍','我的位置'],['sch','⏰','預約訊息'],['cal','📆','行事曆'],['led','💰','記帳本'],['tc','⏳','時光膠囊'],['q','💬','每日一問'],['find','🔎','搜尋對話'],['ai','🤖','問小窩 AI'],['live','🧭','即時位置'],['draw','🖌️','塗鴉照片']];
+const MORE_G=[['傳送',['cam','pic','miss','loc','draw','sch']],['生活',['cal','led','tc','live']],['好玩',['q']],['AI 與工具',['ai','find']]];
 function moCnt(){try{return JSON.parse(localStorage.getItem('mo-cnt')||'{}')}catch{return {}}}
 $('#moreBtn').onclick=()=>{txt.blur();const cnt=moCnt(),M=Object.fromEntries(MORE.map(x=>[x[0],x])),btn=k=>{const [,i,l]=M[k]||[];return M[k]?`<button type="button" data-mo="${k}"><span>${i}</span>${l}</button>`:''};
   const top=Object.entries(cnt).filter(([k,v])=>M[k]&&v>0).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);
@@ -2453,6 +2469,9 @@ function renderToday(){const sc=$('#sToday');if(!sc)return;const now=new Date(),
   /* 記帳 */let led='';if(LD.cfgOk&&LD.curOk){const left=ledDue(thisYM(),LD.cur).filter(f=>!f.paid),out=LD.cur.filter(r=>r.k==='out').reduce((s,r)=>s+r.a,0),na=LD.cur.filter(r=>r.na).length;
     led=`<button type="button" class="tdCard led" data-td="led">${catSvg('nwave')}<span><small>💰 記帳本・${+thisYM().slice(5)}月</small><b>本月支出 ${money(out)}</b><em>${left.length?`📌 還有 ${left.length} 筆固定支出待繳`:na?`⚠️ ${na} 筆金額待補`:'點這裡記一筆'}</em></span></button>`}
   $('#tdLed').innerHTML=led;
+  /* 遊戲館 */const tn=treeN(),tdy=treeToday(),[tst,tse]=treeStage(tn);
+  $('#tdGame').innerHTML=`<div class="tdCard gm"><b>🎮 遊戲館</b><div class="gmGrid"><button type="button" data-td="tree" class="gmTree${tdy[S.uid]?'':' need'}"><canvas id="tdTreeCv"></canvas><span>${tse} 愛情樹 Lv.${treeLv(tn)}</span><small>${tdy[S.uid]?(Object.keys(tdy).length>=2?'今天兩人都澆了 🌈':'今天已澆水 ✅'):'今天還沒澆水 💧'}</small></button><button type="button" data-td="wheel" class="gmWheel"><em>🎯</em><span>轉轉樂</span><small>一起抽今天吃什麼</small></button></div></div>`;
+  {const cv=$('#tdTreeCv');if(cv)requestAnimationFrame(()=>{try{sceneDraw(cv,{still:true})}catch(e){console.warn(e)}})}
   /* 週報 */const w=S.wk;let isNew=false;try{isNew=!!w&&localStorage.getItem('wk-new')===w.id}catch{}
   $('#tdWk').innerHTML=w?`<button type="button" class="tdCard wk" data-td="wk"><span class="wkI">📰</span><span><small>小窩週報${isNew?'<i class="nw">新！</i>':''}</small><b>${esc(w.range)}</b><em>${esc(String(w.txt||'').slice(0,34))}…</em></span></button>`:'';
   /* 時光膠囊 */const ready=S.tc.filter(c=>tcReady(c)&&!c.op[S.uid]),sealed=S.tc.filter(c=>!tcReady(c)),nx=sealed[0];
@@ -2463,7 +2482,7 @@ $('#sToday').addEventListener('click',e=>{const b=e.target.closest('[data-td]');
   else if(a==='led'){LD.dueOpen=true;ledOpen()}
   else if(a==='chat'){if(room){show('sRooms');openRoom(room)}else show('sRooms')}
   else if(a==='wheel'){if(!room)return toast('先建立一個聊天室吧');show('sRooms');openRoom(room);setTimeout(whStart,600)}
-  else if(a==='miss')sendMiss(room);else if(a==='cal')evSheet();else if(a==='tl')tlSheet();else if(a==='wk')wkShow();else if(a==='tc')tcSheet()});
+  else if(a==='miss')sendMiss(room);else if(a==='cal')evSheet();else if(a==='tl')tlSheet();else if(a==='wk')wkShow();else if(a==='tc')tcSheet();else if(a==='tree')treeOpen()});
 setInterval(()=>{if(!$('#sToday').classList.contains('hide'))renderToday()},60000);
 
 /* ---------- 📰 AI 週報（每週日晚上 8 點後第一次打開 App 時產生） ---------- */
@@ -2529,6 +2548,225 @@ function tcOpen(id){const c=S.tc.find(x=>x.id===id);if(!c||!tcReady(c))return;co
   openSheet({title:c.title||'時光膠囊',left:'關閉',body:`<div class="tcLetter${first?' anim':''}"><div class="tcCap">🎁</div><div class="tcPaper"><small>${esc(uName(c.by))}寫於 ${dd(c.ts)}</small><p>${esc(c.body).replace(/\n/g,'<br>')}</p></div></div><button class="del" style="color:var(--brand)" id="tcSend" type="button">💌 傳到聊天室一起看</button>`});
   if(first){fx('great');F.updateDoc(F.doc(fs,'users',id),{[`op.${S.uid}`]:Date.now()}).catch(()=>{})}
   $('#tcSend').onclick=async()=>{const r=S.rooms[0]?.id;if(!r)return;closeSheet();const prev=S.room;S.room=r;try{await send({type:'text',text:`⏳ 時光膠囊「${c.title||'時光膠囊'}」打開了！\n\n${c.body}\n\n—— ${uName(c.by)}寫於 ${dd(c.ts)}`},'⏳ 時光膠囊')}catch(e){fail(e)}finally{S.room=prev}toast('已傳到聊天室')}}
+
+/* ---------- 🌳 愛情樹（遊戲館）：每人每天澆一次、無盡成長、雙城天空、真實天氣、動物圖鑑 ---------- */
+const TREE_ID='__tree';S.tree={w:{},dex:{},name:'',born:0};let treeUnsub=null;
+const TCITY=[['台北',25.033,121.565],['新北',25.012,121.465],['基隆',25.128,121.741],['桃園',24.993,121.301],['新竹',24.804,120.971],['苗栗',24.560,120.821],['台中',24.148,120.674],['彰化',24.081,120.538],['南投',23.910,120.684],['雲林',23.709,120.431],['嘉義',23.480,120.449],['台南',22.999,120.227],['高雄',22.627,120.301],['屏東',22.672,120.488],['宜蘭',24.757,121.753],['花蓮',23.991,121.611],['台東',22.756,121.144],['澎湖',23.571,119.579],['金門',24.436,118.318],['南竿',26.152,119.944],['北竿',26.223,120.000],['東引',26.367,120.490]];
+/* 50 種動物：e 圖案、k 動作、w 時段（d 白天 n 晚上 a 都可）、x 條件、r 稀有度（越小越稀有）、t 介紹 */
+const ZOO=[
+['麻雀','🐦','perch','d','',10,'最常來串門子的老朋友，吱吱喳喳講八卦'],['白頭翁','🐦','perch','d','',8,'頭頂白白的，像提早白了頭的小老頭'],['綠繡眼','🐦','perch','d','sp',7,'眼睛畫了白眼線，最愛吸花蜜'],['台灣藍鵲','🐦‍⬛','fly','d','',3,'台灣的國鳥，長長的藍尾巴超華麗'],['五色鳥','🦜','perch','d','',4,'森林裡的花和尚，叫聲像敲木魚'],
+['喜鵲','🐦‍⬛','perch','d','',5,'聽說看到牠會有好事發生'],['鴿子','🕊️','walk','d','',9,'在草地上點頭散步，代表和平與愛'],['燕子','🐦','fly','d','sp',6,'春天的使者，飛得又低又快'],['翠鳥','🐦','fly','d','',3,'藍綠色的小寶石，捕魚高手'],['貓頭鷹','🦉','perch','n','',6,'夜班守衛，幫你們看著愛情樹'],
+['老鷹','🦅','fly','d','',3,'在高空盤旋，視力超級好'],['鴨子','🦆','walk','a','rain',6,'下雨天最開心，呱呱呱'],['天鵝','🦢','walk','d','',1,'優雅的稀客，代表一生只愛一個'],['孔雀','🦚','walk','d','',1,'開屏是想告訴你：今天很美'],['紅鶴','🦩','walk','d','hot',1,'單腳站立的時尚模特兒'],
+['啄木鳥','🐦','perch','d','',3,'叩叩叩，樹醫生來幫忙檢查'],['公雞','🐓','walk','d','',5,'早上最準時的鬧鐘'],['小雞','🐤','walk','d','',6,'跟在後面的小跟班'],['企鵝','🐧','walk','a','cold',2,'寒流來了，牠覺得剛剛好'],
+['蝴蝶','🦋','flutter','d','sunny',10,'在花間跳舞，翅膀像彩繪玻璃'],['蜜蜂','🐝','flutter','d','sunny',9,'嗡嗡嗡，勤勞的小工人'],['瓢蟲','🐞','crawl','d','',7,'七顆星星的幸運小蟲'],['螢火蟲','✨','glow','n','warm',8,'夏夜的小燈籠，一閃一閃'],['蝸牛','🐌','crawl','a','rain',8,'下雨天才出門的慢慢先生'],
+['螞蟻','🐜','crawl','d','',9,'排隊搬糖果，團結力量大'],['獨角仙','🪲','crawl','a','su',3,'昆蟲界的大力士'],['蟋蟀','🦗','crawl','n','',6,'晚上的草地音樂家'],['毛毛蟲','🐛','crawl','d','sp',7,'正在努力長大，未來會變蝴蝶'],['蜘蛛','🕷️','perch','a','',4,'織了一張網，不咬人的啦'],['蚊子','🦟','flutter','n','hot',5,'夏夜的小惡魔，記得防蚊'],
+['貓','🐈','walk','a','',8,'跑來樹下曬太陽、伸懶腰'],['黑貓','🐈‍⬛','walk','n','',5,'夜晚的神秘訪客，帶來好運'],['狗','🐕','walk','d','',8,'繞著樹跑三圈，尾巴搖不停'],['柴犬','🐕','walk','d','',4,'笑起來最療癒的柴柴'],['松鼠','🐿️','perch','d','',7,'在樹上藏松果，記性有點差'],
+['兔子','🐇','walk','d','',6,'蹦蹦跳跳，來吃草地的嫩草'],['刺蝟','🦔','walk','n','',4,'害羞的時候會縮成一顆球'],['青蛙','🐸','walk','a','rain',9,'下雨就呱呱叫，最愛雨天'],['烏龜','🐢','walk','d','',5,'慢慢走也能走很遠，像你們的愛'],['狐狸','🦊','walk','n','',3,'聰明又調皮的小狐狸'],
+['梅花鹿','🦌','walk','d','',2,'台灣特有的梅花鹿，身上有白點點'],['台灣黑熊','🐻','walk','d','',1,'胸前有 V 字的台灣黑熊，超稀有'],['石虎','🐆','walk','n','',1,'台灣僅存的野生貓科，看到要許願'],['台灣獼猴','🐒','perch','d','',3,'在樹上盪來盪去，別讓牠搶你的零食'],['浣熊','🦝','walk','n','',2,'戴著眼罩的小俠盜'],
+['老鼠','🐁','walk','n','',5,'半夜出來找吃的'],['蝙蝠','🦇','fly','n','',5,'倒掛著睡覺的夜行俠'],['水獺','🦦','walk','a','rain',2,'金門也有的歐亞水獺，手牽手睡覺'],['熊貓','🐼','walk','d','',0.6,'超級稀客！來看你們的愛情樹'],['獨角獸','🦄','fly','a','',0.3,'傳說中的生物，代表奇蹟與真愛']];
+const LT={open:false,pop:false,raf:0,anim:[],wx:{},cache:new Map(),fx:null,last:0,spawnAt:0,target:2};
+function loadTree(){if(treeUnsub)return;treeUnsub=F.onSnapshot(F.doc(fs,'users',TREE_ID),d=>{const v=d.exists()?d.data():{};S.tree={w:v.w||{},dex:v.dex||{},name:v.name||'',born:v.born||0};LT.cache.clear();renderToday();treeMini();treeMsCheck();if(LT.open)treeInfo()},()=>{})}
+const treeN=()=>Object.values(S.tree.w||{}).reduce((s,o)=>s+Object.keys(o||{}).length,0);
+const treeBy=uid=>Object.values(S.tree.w||{}).reduce((s,o)=>s+(o&&o[uid]?1:0),0);
+const treeToday=()=>S.tree.w[ciKey(Date.now())]||{};
+const treeThirsty=()=>{const t=dayStart(Date.now());return !Object.keys(treeToday()).length&&!Object.keys(S.tree.w[ciKey(t-864e5)]||{}).length&&treeN()>0};
+function treeStage(n){return n<1?['種子','🌰']:n<7?['嫩芽','🌱']:n<21?['小樹苗','🌿']:n<56?['小樹','🌳']:n<121?['大樹','🌳']:n<251?['茁壯大樹','🌲']:['愛情神木','🌳']}
+const treeLv=n=>Math.floor(n/7)+1;
+const treeName=()=>S.tree.name||'我們的愛情樹';
+/* 誰在左邊（老公）誰在右邊（老婆） */
+function treePair(){const ids=[S.uid,partnerId()].filter(Boolean);const hus=ids.find(id=>/公/.test(uName(id)))||ids.slice().sort()[0];const wife=ids.find(id=>id!==hus)||null;return [hus,wife]}
+function cityOf(id){const c=uObj(id)?.city;if(c&&c.n){const k=TCITY.find(x=>x[0]===c.n);if(k)return k}const nm=uName(id)||'';return TCITY.find(x=>x[0]===(/婆/.test(nm)?'南竿':'台中'))}
+/* 自動判斷城市：打開 App 時，有定位權限就更新；關掉後維持最後所在的城市 */
+const nearCity=(la,lo)=>TCITY.map(c=>[c,(c[1]-la)**2+((c[2]-lo)*Math.cos(la*Math.PI/180))**2]).sort((a,b)=>a[1]-b[1])[0][0];
+async function cityAuto(force){let on=true;try{on=localStorage.getItem('city-auto')!=='0'}catch{}if(!on&&!force||!navigator.geolocation)return;
+  let st='prompt';try{st=(await navigator.permissions?.query({name:'geolocation'}))?.state||'prompt'}catch{}
+  if(st==='denied')return;if(st!=='granted'&&!force){let asked='';try{asked=localStorage.getItem('city-asked')||''}catch{}if(asked)return}
+  try{localStorage.setItem('city-asked','1')}catch{}
+  navigator.geolocation.getCurrentPosition(p=>{const c=nearCity(p.coords.latitude,p.coords.longitude),cur=S.me?.city?.n;if(c[0]!==cur){saveMe({city:{n:c[0],ts:Date.now(),auto:1}}).catch(()=>{});if(force||cur)toast(`📍 你現在在${c[0]}，愛情樹的天空已更新`)}else if(force)toast(`📍 你在${c[0]}`)},()=>{if(force)toast('沒辦法取得位置，可以手動選城市')},{maximumAge:30*60e3,timeout:9000,enableHighAccuracy:false})}
+/* 真實天氣（Open-Meteo，免費、不用金鑰） */
+async function wxGet(c){const k=c[0],now=Date.now(),m=LT.wx[k];if(m&&now-m.ts<20*60e3)return m;
+  try{const o=JSON.parse(localStorage.getItem('wx-'+k)||'null');if(o&&now-o.ts<20*60e3){LT.wx[k]=o;return o}}catch{}
+  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c[1]}&longitude=${c[2]}&current=temperature_2m,weather_code,wind_speed_10m,precipitation&timezone=Asia%2FTaipei`);const j=await r.json(),cu=j.current||{};
+    const code=+cu.weather_code||0,wind=+cu.wind_speed_10m||0,t=+cu.temperature_2m;let s=code===0?'clear':code<=2?'partly':code===3?'cloudy':code<=48?'fog':code>=95?'storm':(code>=71&&code<=77)||code===85||code===86?'snow':'rain';
+    if(wind>=50)s='typhoon';const o={s,t:isFinite(t)?Math.round(t):null,wind,ts:now};LT.wx[k]=o;try{localStorage.setItem('wx-'+k,JSON.stringify(o))}catch{}return o}catch{return m||{s:'clear',t:null,ts:now-15*60e3}}}
+const WXT={clear:['☀️','晴'],partly:['⛅','晴時多雲'],cloudy:['☁️','陰'],fog:['🌫️','大霧'],rain:['🌧️','下雨'],storm:['⛈️','雷雨'],snow:['🌨️','下雪'],typhoon:['🌀','颱風／強風']};
+const wxLabel=w=>{const [e,l]=WXT[w.s]||WXT.clear;return {e:w.t!=null&&w.t<=12&&w.s==='clear'?'🥶':w.t!=null&&w.t>=32&&w.s==='clear'?'🥵':e,l:l+(w.t!=null&&w.t<=12?'・寒冷':w.t!=null&&w.t>=32?'・炎熱':'')}};
+/* 季節、時間、節日 */
+const season=()=>{const m=new Date().getMonth()+1;return m>=3&&m<=5?'sp':m<=8&&m>=6?'su':m>=9&&m<=11?'au':'wi'};
+const hourF=()=>{const d=new Date();return d.getHours()+d.getMinutes()/60};
+const moonPhase=()=>{const syn=29.530588,ref=Date.UTC(2000,0,6,18,14);return (((Date.now()-ref)/864e5)%syn+syn)%syn/syn};
+function specialDay(){const d=new Date(),m=d.getMonth()+1,day=d.getDate(),today=dayStart(Date.now()),out=[];
+  const st=parseDate(S.couple.start);if(isFinite(st)){const s=new Date(st);if(s.getMonth()+1===m&&s.getDate()===day)out.push('anniv')}
+  for(const e of S.couple.events||[]){if(/生日/.test(e.name||'')&&nextOccur(e)===today)out.push('bday');else if(/紀念/.test(e.name||'')&&nextOccur(e)===today)out.push('anniv')}
+  if(m===12&&day>=20&&day<=26)out.push('xmas');if(m===2&&day===14)out.push('val');
+  const cny=['2027-02-06','2028-01-26','2029-02-13','2030-02-03','2031-01-23','2032-02-11'].map(parseDate);if(cny.some(t=>Math.abs(today-t)<=4*864e5))out.push('cny');return out}
+/* ---- 樹的形狀：用路徑當種子，長大只會多長枝葉，不會整棵變形 ---- */
+const hstr=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+function treeGeo(n){const depth=Math.min(9,3+Math.floor(Math.log2(1+(n-7)/4))),br=[],lv=[];
+  const rec=(x,y,len,ang,d,w,path)=>{const r=rngOf(hstr(path)),x2=x+Math.sin(ang)*len,y2=y-Math.cos(ang)*len;br.push([x,y,x2,y2,w,d]);
+    if(d>=depth){lv.push([x2,y2,r()]);return}const k=d===0?2:(r()<0.38?3:2);
+    for(let i=0;i<k;i++){const sp=0.32+r()*0.38,a=ang+(k===2?(i?1:-1)*sp:(i-1)*sp*1.15)+(r()-.5)*0.25;rec(x2,y2,len*(0.7+r()*0.1),a,d+1,w*0.68,path+i)}
+    if(d>=1&&r()<0.6)lv.push([x2,y2,r()])};
+  rec(0,0,1,0,0,1,'t');let mnx=0,mxx=0,mny=0;for(const b of br){mnx=Math.min(mnx,b[2]);mxx=Math.max(mxx,b[2]);mny=Math.min(mny,b[3])}return {br,lv,h:-mny,wd:mxx-mnx,depth}}
+const LEAF={sp:['#6fcf6f','#9be39b','#4fb45f'],su:['#2e9d4f','#3fbf62','#1f7d3c'],au:['#e0a030','#d2603a','#e9c46a','#b5822e'],wi:['#6a9d7a','#8fb89a','#557d63']};
+function treeImg(n,W,H,sea,thirsty){const key=[n,W,H,sea,thirsty].join('|');if(LT.cache.has(key))return LT.cache.get(key);
+  const cv=document.createElement('canvas'),dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);const c=cv.getContext('2d');c.scale(dpr,dpr);
+  const bx=W/2,by=H*0.97;
+  if(n<7){/* 種子／嫩芽 */c.fillStyle='#8d5a2b';c.beginPath();c.ellipse(bx,by-2,W*0.12,H*0.035,0,0,Math.PI*2);c.fill();
+    if(n<1){c.fillStyle='#a0682f';c.beginPath();c.ellipse(bx,by-H*0.04,W*0.03,H*0.03,0.3,0,Math.PI*2);c.fill()}
+    else{const h=H*(0.06+n*0.025);c.strokeStyle='#4e9a3a';c.lineWidth=Math.max(2,W*0.012);c.lineCap='round';c.beginPath();c.moveTo(bx,by-4);c.quadraticCurveTo(bx-4,by-h*0.5,bx,by-h);c.stroke();
+      c.fillStyle=thirsty?'#8aa35a':'#5fcf5f';for(const s of [-1,1]){c.save();c.translate(bx,by-h);c.rotate(s*(thirsty?1.1:0.7));c.beginPath();c.ellipse(s*W*0.03,0,W*(0.025+n*0.004),H*0.016,0,0,Math.PI*2);c.fill();c.restore()}}
+    LT.cache.set(key,cv);return cv}
+  const g=treeGeo(n),Ht=H*(0.3+0.48*(1-Math.exp(-(n-7)/70))),sc=Math.min(Ht/(g.h*1.08),W*0.9/(g.wd+0.16*g.h)),thick=1+Math.log(1+n)/5,lw0=Math.max(3,Math.min(W*0.07,g.h*sc*0.05*thick));
+  const X=x=>bx+x*sc,Y=y=>by+y*sc;
+  c.lineCap='round';for(const b of g.br){c.strokeStyle=b[5]<2?'#7a4a24':'#8b5a2b';c.lineWidth=Math.max(1,lw0*b[4]);c.beginPath();c.moveTo(X(b[0]),Y(b[1]));c.lineTo(X(b[2]),Y(b[3]));c.stroke()}
+  if(sea==='wi'){c.strokeStyle='#e53935';c.lineWidth=lw0*0.55;c.beginPath();c.moveTo(X(-0.06),Y(-0.28));c.lineTo(X(0.06),Y(-0.25));c.stroke()}
+  const cols=thirsty?['#9aa86a','#a8b27a','#88975a']:LEAF[sea],lr=Math.max(4,g.h*sc*0.075*(1+Math.log(1+n)/14)*(g.depth>7?0.8:1)*(sea==='wi'?0.85:1));
+  for(const [x,y,r] of g.lv){if(sea==='wi'&&r<0.35)continue;c.fillStyle=cols[Math.floor(r*cols.length)%cols.length];c.beginPath();c.arc(X(x)+(r-.5)*lr*0.6,Y(y)+(thirsty?lr*0.25:0),lr*(0.75+r*0.5),0,Math.PI*2);c.fill()}
+  const pick=(f,cb)=>g.lv.forEach((l,i)=>{if((l[2]*977)%1<f)cb(X(l[0]),Y(l[1]),l[2],i)});
+  if(n>=30&&!thirsty){if(sea==='sp')pick(0.6,(x,y,r)=>{c.fillStyle=r>0.5?'#ffb7d0':'#ff8fb5';c.beginPath();c.arc(x+(r-.5)*lr,y-(r*lr*.4),lr*0.28,0,Math.PI*2);c.fill()});
+    else if(sea!=='wi')pick(0.1,(x,y,r)=>{c.fillStyle='#fff1f6';c.beginPath();c.arc(x,y,lr*0.18,0,Math.PI*2);c.fill()})}
+  if(n>=60&&(sea==='su'||sea==='au'))pick(0.18,(x,y,r)=>{c.fillStyle=sea==='au'?'#e85d3a':'#ff4f6b';c.beginPath();c.arc(x+(r-.5)*lr*.8,y+lr*0.4,lr*0.22,0,Math.PI*2);c.fill()});
+  const mid=g.br.filter(b=>b[5]===2);
+  if(n>=100&&mid[0]){const b=mid[0];c.fillStyle='#8b5a2b';c.beginPath();c.ellipse(X(b[2]),Y(b[3])+4,lr*0.7,lr*0.32,0,0,Math.PI);c.fill();c.fillStyle='#e8f4ff';for(const dx of [-.3,0,.3]){c.beginPath();c.ellipse(X(b[2])+dx*lr,Y(b[3])+2,lr*0.16,lr*0.2,0,0,Math.PI*2);c.fill()}}
+  const low=g.br.filter(b=>b[5]===1);
+  if(n>=150&&low[0]){const b=low[0],sx=(X(b[0])+X(b[2]))/2,sy=(Y(b[1])+Y(b[3]))/2;c.strokeStyle='#d7b08a';c.lineWidth=1.5;c.beginPath();c.moveTo(sx-8,sy);c.lineTo(sx-8,sy+Ht*0.32);c.moveTo(sx+8,sy);c.lineTo(sx+8,sy+Ht*0.32);c.stroke();c.fillStyle='#a0522d';c.fillRect(sx-12,sy+Ht*0.32,24,5)}
+  if(n>=300&&low[1]){const b=low[1],hx=X(b[2]),hy=Y(b[3]);c.fillStyle='#b07a4a';c.fillRect(hx-lr,hy-lr*0.2,lr*2,lr*1.3);c.fillStyle='#d9534f';c.beginPath();c.moveTo(hx-lr*1.2,hy-lr*0.2);c.lineTo(hx,hy-lr*1.1);c.lineTo(hx+lr*1.2,hy-lr*0.2);c.fill();c.fillStyle='#ffe08a';c.fillRect(hx-lr*0.3,hy+lr*0.2,lr*0.6,lr*0.5)}
+  cv.top=by-g.h*sc-lr;cv.leaves=g.lv.map(l=>[X(l[0]),Y(l[1])]);cv.lights=n>=220?g.lv.filter(l=>(l[2]*331)%1<0.25).map(l=>[X(l[0]),Y(l[1]),l[2]]):[];
+  LT.cache.set(key,cv);if(LT.cache.size>30)LT.cache.delete(LT.cache.keys().next().value);return cv}
+/* ---- 天空 ---- */
+const mix=(a,b,k)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
+function skyCols(h,s){const N=['#0b1d3a','#1e3a66'],D=['#5ab4f0','#bfe6ff'],DW=['#ff9f7a','#ffd9a0'],DK=['#ff8a65','#ffcc80'];let c;
+  if(h<5||h>=19)c=N;else if(h<6)c=[mix(N[0],DW[0],h-5),mix(N[1],DW[1],h-5)];else if(h<7)c=[mix(DW[0],D[0],h-6),mix(DW[1],D[1],h-6)];else if(h<17)c=D;else if(h<18)c=[mix(D[0],DK[0],h-17),mix(D[1],DK[1],h-17)];else c=[mix(DK[0],N[0],h-18),mix(DK[1],N[1],h-18)];
+  const g={cloudy:['#8a96a3',0.45],rain:['#6b7785',0.6],storm:['#4a5260',0.72],fog:['#e4e8ec',0.8],typhoon:['#5c6672',0.65],snow:['#c9d3dc',0.5],partly:['#b8c7d6',0.15]}[s];return g?c.map(x=>mix(x,g[0],g[1])):c}
+const isNight=()=>{const h=hourF();return h<6||h>=18};
+function drawSide(c,W,H,w,t,side){const h=hourF(),[a,b]=skyCols(h,w.s),gr=c.createLinearGradient(0,0,0,H*0.8);gr.addColorStop(0,a);gr.addColorStop(1,b);c.fillStyle=gr;c.fillRect(0,0,W,H);
+  const night=isNight(),r=rngOf(side+7);
+  if(night&&(w.s==='clear'||w.s==='partly'))for(let i=0;i<40;i++){const x=r()*W,y=r()*H*0.55,tw=(Math.sin(t/600+i)+1)/2;c.fillStyle=`rgba(255,255,230,${0.3+tw*0.6})`;c.fillRect(x,y,1.6,1.6)}
+  /* 太陽／月亮（兩邊同一個時間） */
+  const sx=k=>W*(0.08+0.84*k),sy=k=>H*0.42-Math.sin(Math.PI*k)*H*0.3,R=Math.max(14,W*0.045);
+  if(!night){const k=(h-6)/12,x=sx(k),y=sy(k);const hot=w.t!=null&&w.t>=32,cov={cloudy:.35,rain:.15,storm:.08,fog:.25,typhoon:.12,snow:.3}[w.s]??1;c.globalAlpha=cov;
+    const sg=c.createRadialGradient(x,y,R*0.3,x,y,R*2.4);sg.addColorStop(0,'rgba(255,240,150,.9)');sg.addColorStop(1,'rgba(255,240,150,0)');c.fillStyle=sg;c.beginPath();c.arc(x,y,R*2.4,0,Math.PI*2);c.fill();c.fillStyle='#ffd23f';c.beginPath();c.arc(x,y,R,0,Math.PI*2);c.fill();
+    if(hot){c.fillStyle='#222';c.fillRect(x-R*0.75,y-R*0.25,R*0.65,R*0.38);c.fillRect(x+R*0.1,y-R*0.25,R*0.65,R*0.38);c.fillRect(x-R*0.1,y-R*0.15,R*0.2,R*0.08)}
+    c.fillStyle='#e8a800';c.beginPath();c.arc(x,y+R*0.35,R*0.35,0.15*Math.PI,0.85*Math.PI);c.lineWidth=2;c.strokeStyle='#c98a00';c.stroke();c.globalAlpha=1}
+  else{const k=((h<6?h+24:h)-18)/12,x=sx(k),y=sy(k),cov={cloudy:.4,rain:.2,storm:.1,fog:.3,typhoon:.15}[w.s]??1;c.globalAlpha=cov;c.fillStyle='rgba(255,250,220,.15)';c.beginPath();c.arc(x,y,R*2,0,Math.PI*2);c.fill();
+    c.fillStyle='#fff6c8';c.beginPath();c.arc(x,y,R*0.9,0,Math.PI*2);c.fill();const ph=moonPhase();if(Math.abs(ph-0.5)>0.03){c.fillStyle=a;const dx=(ph<0.5?-1:1)*R*2*(1-Math.abs(ph-0.5)*2);c.beginPath();c.arc(x+dx,y,R*0.92,0,Math.PI*2);c.fill()}c.globalAlpha=1}
+  /* 雲 */const nc={clear:1,partly:3,cloudy:6,rain:6,storm:7,fog:2,typhoon:6,snow:5}[w.s]||1,dark=['rain','storm','typhoon'].includes(w.s),spd=w.s==='typhoon'?0.08:0.012;
+  for(let i=0;i<nc;i++){const x=((r()*W+t*spd*(0.5+r()))%(W+160))-80,y=H*(0.06+r()*0.3),s=W*(0.07+r()*0.06);c.fillStyle=dark?`rgba(95,105,120,${night?.7:.85})`:night?'rgba(200,210,230,.25)':'rgba(255,255,255,.9)';for(const [dx,dy,rr] of [[0,0,1],[s*.8,s*.1,.8],[-s*.8,s*.15,.75],[s*.3,-s*.4,.7]]){c.beginPath();c.arc(x+dx,y+dy,s*0.55*rr,0,Math.PI*2);c.fill()}}
+  /* 天氣粒子 */
+  if(['rain','storm','typhoon'].includes(w.s)){const n=w.s==='rain'?70:110,sl=w.s==='typhoon'?0.6:0.12;c.strokeStyle='rgba(200,220,255,.6)';c.lineWidth=1.2;c.beginPath();for(let i=0;i<n;i++){const x=(r()*W*1.3+t*0.25*sl*3)%(W*1.2)-W*0.1,y=(r()*H+t*0.6)%H;c.moveTo(x,y);c.lineTo(x-14*sl*3,y+16)}c.stroke();
+    if(w.s==='storm'&&(Math.floor(t/2300)%3===0)&&(t%2300)<160){c.fillStyle='rgba(255,255,255,.55)';c.fillRect(0,0,W,H)}}
+  if(w.s==='snow'||(w.t!=null&&w.t<=12&&!['rain','storm'].includes(w.s))){const n=w.s==='snow'?60:14;c.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<n;i++){const x=(r()*W+Math.sin(t/900+i)*12)%W,y=(r()*H+t*0.03)%H;c.beginPath();c.arc(x,y,w.s==='snow'?2.2:1.4,0,Math.PI*2);c.fill()}}
+  if(w.s==='fog'){c.fillStyle='rgba(235,239,243,.35)';c.fillRect(0,0,W,H);for(let i=0;i<7;i++){const y=H*(0.15+i*0.12),x=((t*0.01*(i%2?1:-1))%W+W)%W;const fg=c.createLinearGradient(0,y-30,0,y+30);fg.addColorStop(0,'rgba(240,244,248,0)');fg.addColorStop(.5,'rgba(240,244,248,.75)');fg.addColorStop(1,'rgba(240,244,248,0)');c.fillStyle=fg;c.fillRect(x-W,y-30,W*2,60)}}
+  if(w.t!=null&&w.t>=32&&w.s!=='rain'){c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=2;for(let i=0;i<6;i++){const y=H*0.8-i*10;c.beginPath();for(let x=0;x<=W;x+=12)c.lineTo(x,y+Math.sin(x/18+t/300+i)*3);c.stroke()}}}
+/* ---- 動物 ---- */
+function zooPool(side,w){const night=isNight(),sea=season(),sunny=['clear','partly'].includes(w.s),rain=['rain','storm'].includes(w.s),cold=w.t!=null&&w.t<=14,hot=w.t!=null&&w.t>=30,warm=w.t==null||w.t>=20;
+  return ZOO.map((z,i)=>[z,i]).filter(([z])=>{if(z[3]==='d'&&night||z[3]==='n'&&!night)return false;const x=z[4];if(x==='rain'&&!rain||x==='sunny'&&!sunny||x==='cold'&&!cold||x==='hot'&&!hot||x==='warm'&&!warm||x==='sp'&&sea!=='sp'&&sea!=='su'||x==='su'&&sea!=='su')return false;if(w.s==='typhoon'&&z[2]==='fly')return false;if(rain&&['flutter','fly'].includes(z[2])&&z[0]!=='蝙蝠')return false;return true})}
+function zooSpawn(W,H,img,wl,wr){const now=performance.now();if(now<LT.spawnAt)return;LT.spawnAt=now+6000+Math.random()*9000;if(Math.random()<0.3)LT.target=1+Math.floor(Math.random()*5);
+  LT.anim=LT.anim.filter(a=>now-a.born<a.life);if(LT.anim.length>=LT.target)return;const side=Math.random()<.5?0:1,pool=zooPool(side,side?wr:wl);if(!pool.length)return;
+  let tot=pool.reduce((s,[z])=>s+z[5],0),k=Math.random()*tot,pk=pool[0];for(const p of pool){k-=p[0][5];if(k<=0){pk=p;break}}const [z,idx]=pk,gy=H*0.86;
+  const a={z,idx,side,born:now,life:14000+Math.random()*14000,ph:Math.random()*6,dir:Math.random()<.5?-1:1};
+  if(z[2]==='perch'&&img.leaves&&img.leaves.length){const l=img.leaves[Math.floor(Math.random()*img.leaves.length)];a.x=l[0];a.y=l[1]-6;a.k='perch'}
+  else if(z[2]==='fly'){a.k='fly';a.y=H*(0.1+Math.random()*0.35);a.x=a.dir>0?-30:W+30}
+  else if(z[2]==='flutter'||z[2]==='glow'){a.k=z[2];a.cx=W*(side?0.62+Math.random()*0.25:0.12+Math.random()*0.25);a.cy=H*(0.45+Math.random()*0.3)}
+  else{a.k='walk';a.y=gy+(z[2]==='crawl'?4:-4)+Math.random()*8;a.x=W*(side?0.6+Math.random()*0.35:0.05+Math.random()*0.35)}
+  LT.anim.push(a)}
+function zooDraw(c,W,H,t){const now=performance.now();for(const a of LT.anim){const age=now-a.born,fade=Math.min(1,age/600,(a.life-age)/600);if(fade<=0)continue;let x=a.x,y=a.y,flip=a.dir>0;
+    if(a.k==='fly'){x=a.dir>0?-30+(age/a.life)*(W+60):W+30-(age/a.life)*(W+60);y=a.y+Math.sin(age/300)*8}
+    else if(a.k==='flutter'){x=a.cx+Math.sin(age/700+a.ph)*W*0.08;y=a.cy+Math.sin(age/430+a.ph)*H*0.06;flip=Math.cos(age/700+a.ph)>0}
+    else if(a.k==='glow'){x=a.cx+Math.sin(age/1500+a.ph)*W*0.12;y=a.cy+Math.sin(age/900+a.ph)*H*0.1;const g=(Math.sin(age/250+a.ph)+1)/2;c.globalAlpha=fade*(0.3+g*0.7);c.fillStyle='#fff59d';c.beginPath();c.arc(x,y,3,0,Math.PI*2);c.fill();c.fillStyle='rgba(255,245,157,.3)';c.beginPath();c.arc(x,y,9,0,Math.PI*2);c.fill();c.globalAlpha=1;a.px=x;a.py=y;continue}
+    else if(a.k==='walk'){const sp=a.z[2]==='crawl'?0.004:0.012;x=a.x+Math.sin(age*sp/6+a.ph)*W*0.08;flip=Math.cos(age*sp/6+a.ph)>0;y=a.y-Math.abs(Math.sin(age/180))*(a.z[2]==='crawl'?0:3)}
+    else{y=a.y+Math.sin(age/500)*1.5}
+    a.px=x;a.py=y;const fs=Math.max(16,Math.min(30,W*0.06))*(a.z[2]==='crawl'?0.75:1);c.save();c.globalAlpha=fade;c.translate(x,y);if(flip)c.scale(-1,1);c.font=`${fs}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`;c.textAlign='center';c.textBaseline='bottom';c.fillText(a.z[1],0,0);c.restore()}}
+/* ---- 整個畫面 ---- */
+function sceneDraw(cv,opt={}){const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth||cv.width/dpr,H=cv.clientHeight||cv.height/dpr;if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const t=performance.now(),[hus,wife]=treePair(),cl=cityOf(hus),cr=wife?cityOf(wife):cl,wl=LT.wx[cl[0]]||{s:'clear',t:null},wr=LT.wx[cr[0]]||{s:'clear',t:null};
+  drawSide(c,W,H,wl,t,1);
+  if(cr[0]!==cl[0]||wr.s!==wl.s){if(!LT.off)LT.off=document.createElement('canvas');const o=LT.off;o.width=cv.width;o.height=cv.height;const oc=o.getContext('2d');oc.setTransform(dpr,0,0,dpr,0,0);drawSide(oc,W,H,wr,t,2);
+    oc.setTransform(1,0,0,1,0,0);oc.globalCompositeOperation='destination-in';const m=oc.createLinearGradient(o.width*0.4,0,o.width*0.6,0);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(1,'rgba(0,0,0,1)');oc.fillStyle=m;oc.fillRect(0,0,o.width,o.height);oc.globalCompositeOperation='source-over';c.setTransform(1,0,0,1,0,0);c.drawImage(o,0,0);c.setTransform(dpr,0,0,dpr,0,0)}
+  /* 草地 */const sea=season(),night=isNight(),gy=H*0.86,cold=(wl.t!=null&&wl.t<=12)||(wr.t!=null&&wr.t<=12);
+  const gg=c.createLinearGradient(0,gy-20,0,H);gg.addColorStop(0,night?'#2f5d3a':sea==='au'?'#9cbf4f':sea==='wi'?'#7fae6a':'#6cc35a');gg.addColorStop(1,night?'#1d3a25':'#3f8f3a');c.fillStyle=gg;c.beginPath();c.moveTo(0,gy+10);c.quadraticCurveTo(W/2,gy-28,W,gy+10);c.lineTo(W,H);c.lineTo(0,H);c.fill();
+  const r=rngOf(99);c.strokeStyle=night?'rgba(120,180,120,.5)':'rgba(40,120,40,.55)';c.lineWidth=1.4;c.beginPath();for(let i=0;i<70;i++){const x=r()*W,y=gy+6+r()*(H-gy-6),hh=4+r()*7,sw=Math.sin(t/700+i)*2;c.moveTo(x,y);c.quadraticCurveTo(x+sw,y-hh*0.6,x+sw*1.6,y-hh)}c.stroke();
+  if(sea==='sp'||sea==='su')for(let i=0;i<14;i++){const x=r()*W,y=gy+8+r()*(H-gy-12);c.fillStyle=['#ff8fb5','#fff176','#ffffff','#b39ddb'][i%4];c.beginPath();c.arc(x,y,2.6,0,Math.PI*2);c.fill()}
+  if(cold){c.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<40;i++)c.fillRect(r()*W,gy+r()*(H-gy),1.5,1.5)}
+  /* 樹 */const n=opt.n??treeN(),th=treeThirsty(),TW=Math.min(W,H*1.1),TH=H*0.82,img=treeImg(n,TW,TH,sea,th);
+  const typh=wl.s==='typhoon'||wr.s==='typhoon',wind=typh?0.06:['rain','storm'].includes(wl.s)||['rain','storm'].includes(wr.s)?0.018:0.008,sway=Math.sin(t/1300)*wind+(typh?0.04:0);
+  const gs=opt.grow??1;c.save();c.translate(W/2,gy+2);c.transform(1,0,sway,1,0,0);c.scale(gs,gs);c.drawImage(img,-TW/2,-TH,TW,TH);c.restore();
+  const ox=W/2-TW/2,oy=gy+2-TH,leavesW=(img.leaves||[]).map(([x,y])=>[ox+x+sway*(TH-y),oy+y]);
+  /* 節日裝飾 */const sp=specialDay();if(sp.length&&n>=7){const L=leavesW;
+    if(sp.includes('xmas')){L.forEach(([x,y],i)=>{if(i%3)return;const on=(Math.floor(t/500)+i)%2;c.fillStyle=['#ff5252','#ffd740','#69f0ae','#40c4ff'][i%4];c.globalAlpha=on?1:0.4;c.beginPath();c.arc(x,y,2.5,0,Math.PI*2);c.fill()});c.globalAlpha=1;c.font='22px serif';c.textAlign='center';c.fillText('⭐',W/2+sway*TH,oy+(img.top||0)-2)}
+    if(sp.includes('cny')){L.filter((_,i)=>i%9===0).slice(0,5).forEach(([x,y])=>{c.font='18px serif';c.fillText('🏮',x,y+18)})}
+    if(sp.includes('bday')||sp.includes('anniv'))L.filter((_,i)=>i%11===0).slice(0,4).forEach(([x,y],i)=>{c.font='22px serif';c.fillText('🎈',x,y-10-Math.sin(t/600+i)*4)});
+    if(sp.includes('val')||sp.includes('anniv'))for(let i=0;i<6;i++){const k=((t/4000+i/6)%1);c.globalAlpha=1-k;c.font='16px serif';c.fillText('💗',W*(0.3+0.4*((i*37)%10)/10),gy-k*H*0.6);c.globalAlpha=1}}
+  if(n>=220&&night&&img.lights)img.lights.forEach(([x,y,rr])=>{const g=(Math.sin(t/400+rr*20)+1)/2;c.fillStyle=`rgba(255,236,150,${0.4+g*0.6})`;c.beginPath();c.arc(ox+x+sway*(TH-y),oy+y,2.4,0,Math.PI*2);c.fill()});
+  if(sea==='au'&&!th)for(let i=0;i<6;i++){const k=((t/5000+i/6)%1),x=W*(0.35+((i*53)%30)/100)+Math.sin(t/500+i)*20;c.fillStyle=['#e0a030','#d2603a'][i%2];c.save();c.translate(x,oy+TH*0.3+k*TH*0.7);c.rotate(t/400+i);c.fillRect(-3,-2,6,4);c.restore()}
+  if(!opt.still){zooSpawn(W,H,{leaves:leavesW},wl,wr);zooDraw(c,W,H,t)}
+  if(opt.both){for(let i=0;i<5;i++){c.globalAlpha=0.35;c.strokeStyle=['#ff5252','#ffab40','#ffee58','#69f0ae','#40c4ff'][i];c.lineWidth=5;c.beginPath();c.arc(W/2,gy+30,W*0.42-i*6,Math.PI*1.08,Math.PI*1.92);c.stroke()}c.globalAlpha=1}
+  if(LT.fx)LT.fx(c,W,H,t,img,ox,oy,TW,TH)}
+/* ---- 澆水 ---- */
+async function treeWater(){if(treeToday()[S.uid]){toast('今天已經澆過囉，明天再來 💧');return false}const before=treeN(),k=ciKey(Date.now());
+  S.tree.w={...S.tree.w,[k]:{...(S.tree.w[k]||{}),[S.uid]:Date.now()}};LT.cache.clear();
+  try{await F.updateDoc(F.doc(fs,'users',TREE_ID),{[`w.${k}.${S.uid}`]:Date.now()})}catch{await F.setDoc(F.doc(fs,'users',TREE_ID),{w:{[k]:{[S.uid]:Date.now()}},born:S.tree.born||Date.now()},{merge:true})}
+  const n=treeN(),both=Object.keys(treeToday()).length>=2,room=S.room||S.rooms[0]?.id;treeWaterFx(both);
+  if(room)pushOthers(room,both?'💧 也幫愛情樹澆水了，今天兩個人都澆了 🌈':'💧 幫愛情樹澆水了，換你囉！');
+  if(n%7===0&&n>before){try{localStorage.setItem('tree-ms',String(n))}catch{}setTimeout(()=>treeGrowFx(n),1900);
+    if(room){const prev=S.room;S.room=room;try{await send({type:'text',text:`🌳 愛情樹長大了！我們一起澆了 ${n} 次水，現在是 Lv.${treeLv(n)}「${treeStage(n)[0]}」${treeStage(n)[1]}`},'🌳 愛情樹長大了')}catch{}finally{S.room=prev}}}
+  treeMini();renderToday();if(LT.open)treeInfo();return true}
+function treeWaterFx(both){const t0=performance.now();try{navigator.vibrate?.(30)}catch{}
+  LT.fx=(c,W,H,t,img,ox,oy,TW,TH)=>{const k=(t-t0)/1800;if(k>1){LT.fx=null;if(both)LT.rain=t+5000;return}const cx=W/2+TW*0.2,cy=oy+(img.top||TH*0.5)-30;
+    c.save();c.translate(cx,cy);c.rotate(-0.5*Math.sin(Math.min(1,k*3)*Math.PI/2));c.fillStyle='#43a047';c.fillRect(-18,-12,30,22);c.beginPath();c.moveTo(-18,-6);c.lineTo(-40,-16);c.lineTo(-40,-10);c.lineTo(-18,2);c.fill();c.strokeStyle='#2e7d32';c.lineWidth=3;c.beginPath();c.arc(-2,-12,9,Math.PI,0);c.stroke();c.restore();
+    c.fillStyle='rgba(100,180,255,.85)';for(let i=0;i<14;i++){const p=((k*3+i/14)%1),x=cx-40-8+Math.sin(i*3)*10+p*-20,y=cy-10+p*TH*0.6;c.beginPath();c.ellipse(x,y,2.2,3.6,0,0,Math.PI*2);c.fill()}
+    c.font='26px serif';c.textAlign='center';c.globalAlpha=1-Math.max(0,k-0.6)/0.4;c.fillText(both?'🌈 兩個人都澆了！':'💧 +1',W/2,oy+TH*0.15);c.globalAlpha=1};
+  if(!LT.raf)treeLoop()}
+function treeGrowFx(n){const t0=performance.now();const b=$('#treeGrow');if(b){b.textContent=`🌳 長大了！Lv.${treeLv(n)}`;b.classList.remove('hide');b.style.animation='none';void b.offsetWidth;b.style.animation=''}fx('great');
+  LT.growT0=t0;LT.fx=(c,W,H,t,img,ox,oy,TW,TH)=>{const k=(t-t0)/3200;if(k>1){LT.fx=null;LT.growT0=0;$('#treeGrow')?.classList.add('hide');return}
+    for(let i=0;i<30;i++){const a=i/30*Math.PI*2+k*2,r=TW*0.15+k*TW*0.4;c.fillStyle=`rgba(255,${200+i%3*20},80,${1-k})`;c.beginPath();c.arc(W/2+Math.cos(a)*r,oy+TH*0.5+Math.sin(a)*r*0.7,3,0,Math.PI*2);c.fill()}};if(!LT.raf)treeLoop()}
+function treeMsCheck(){const n=treeN(),ms=Math.floor(n/7)*7;let seen=0;try{seen=+localStorage.getItem('tree-ms')||0}catch{}if(!seen){try{localStorage.setItem('tree-ms',String(ms))}catch{}return}
+  if(ms>seen&&(LT.open||LT.pop)){try{localStorage.setItem('tree-ms',String(ms))}catch{}treeGrowFx(ms)}}
+/* ---- 畫面迴圈 ---- */
+function treeLoop(){cancelAnimationFrame(LT.raf);const step=()=>{if(!LT.open&&!LT.pop){LT.raf=0;return}const now=performance.now();if(now-LT.last>32){LT.last=now;
+    if(LT.open){const cv=$('#treeCv');if(cv)sceneDraw(cv,{grow:LT.growT0?0.9+0.1*Math.min(1,(now-LT.growT0)/1500):1,both:Object.keys(treeToday()).length>=2&&now<(LT.rain||0)+60000})}
+    if(LT.pop){const cv=$('#tpCv');if(cv)sceneDraw(cv,{grow:LT.growT0?0.9+0.1*Math.min(1,(now-LT.growT0)/1500):1})}}LT.raf=requestAnimationFrame(step)};LT.raf=requestAnimationFrame(step)}
+async function wxBoth(){const [h,w]=treePair(),cs=[cityOf(h),w?cityOf(w):null].filter(Boolean);await Promise.all(cs.map(wxGet));if(LT.open)treeInfo();if(LT.pop)tpInfo()}
+/* ---- 愛情樹全畫面 ---- */
+function treeOpen(){LT.open=true;let el=$('#treeV');if(!el){el=document.createElement('div');el.id='treeV';el.className='treeV hide';document.body.appendChild(el);
+    el.innerHTML=`<div class="tvTop"><button type="button" id="tvX" aria-label="關閉">✕</button><b id="tvName"></b><button type="button" id="tvSet" aria-label="設定">⚙️</button></div>
+    <div class="tvCity"><span id="tvL"></span><span id="tvR"></span></div><canvas id="treeCv"></canvas><div class="bingo tgrow hide" id="treeGrow"></div>
+    <div class="tvCard"><div class="tvStat" id="tvStat"></div><div class="tvWho" id="tvWho"></div><button type="button" class="btn tvWater" id="tvWater">💧 澆水</button><div class="tvBtns"><button type="button" id="tvDex">📖 動物圖鑑</button><button type="button" id="tvCityB">📍 我的城市</button></div><p class="tvTip">點樹旁邊的動物可以收進圖鑑</p></div>`;
+    $('#tvX').onclick=treeClose;$('#tvWater').onclick=async()=>{const b=$('#tvWater');b.disabled=true;try{await treeWater()}catch(e){fail(e)}treeInfo()};$('#tvDex').onclick=dexSheet;$('#tvSet').onclick=treeSet;$('#tvCityB').onclick=citySheet;
+    $('#treeCv').addEventListener('click',e=>{const r=e.target.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=900;for(const a of LT.anim){if(a.px==null)continue;const d=(a.px-x)**2+(a.py-12-y)**2;if(d<bd){bd=d;best=a}}if(best)zooTap(best)})}
+  el.classList.remove('hide');document.body.classList.add('ledOn');treeInfo();wxBoth();treeMsCheck();LT.spawnAt=0;treeLoop();
+  let asked='';try{asked=localStorage.getItem('city-asked')||''}catch{}if(!asked)setTimeout(()=>cityAuto(true),800)}
+function treeClose(){LT.open=false;$('#treeV')?.classList.add('hide');document.body.classList.remove('ledOn')}
+function treeInfo(){if(!$('#treeV'))return;const n=treeN(),[st,se]=treeStage(n),td=treeToday(),[hus,wife]=treePair(),cl=cityOf(hus),cr=wife?cityOf(wife):cl;
+  $('#tvName').textContent=`${se} ${treeName()}`;
+  const lab=(id,c)=>{const w=LT.wx[c[0]];const L=w?wxLabel(w):{e:'…',l:''};return `${id?av(id):''}<span><b>${c[0]} ${w&&w.t!=null?w.t+'°C':''}</b><small>${L.e} ${L.l}</small></span>`};
+  $('#tvL').innerHTML=lab(hus,cl);$('#tvR').innerHTML=wife?lab(wife,cr):'';
+  const days=S.tree.born?Math.floor((dayStart(Date.now())-dayStart(S.tree.born))/864e5)+1:0,next=7-n%7;
+  $('#tvStat').innerHTML=`<b>Lv.${treeLv(n)}・${st}</b><span>${days?`種下第 ${days} 天・`:''}一起澆了 ${n} 次・再 ${next} 次會長大</span>${treeThirsty()?'<em>🥵 愛情樹口渴了，快澆水！</em>':''}`;
+  $('#tvWho').innerHTML=[S.uid,partnerId()].filter(Boolean).map(id=>`<span class="${td[id]?'on':''}">${av(id)}<i>${td[id]?'💧':'⏳'}</i><small>${esc(uName(id))} ${treeBy(id)} 次</small></span>`).join('');
+  const b=$('#tvWater');if(b){const done=!!td[S.uid];b.disabled=done;b.textContent=done?'今天已澆水 ✅ 明天再來':'💧 澆水'}}
+function zooTap(a){const z=a.z,id='a'+a.idx,isNew=!S.tree.dex[id];if(isNew){S.tree.dex={...S.tree.dex,[id]:Date.now()};F.updateDoc(F.doc(fs,'users',TREE_ID),{[`dex.${id}`]:Date.now()}).catch(()=>F.setDoc(F.doc(fs,'users',TREE_ID),{dex:{[id]:Date.now()}},{merge:true}).catch(()=>{}))}
+  const n=Object.keys(S.tree.dex).length,rare=z[5]<=1;
+  openSheet({title:isNew?'🎉 發現新朋友！':'📖 動物圖鑑',left:'關閉',body:`<div class="zooCard"><span>${z[1]}</span><b>${esc(z[0])}${rare?' ✨稀有':''}</b><p>${esc(z[6])}</p><small>圖鑑 ${n} / ${ZOO.length}</small></div>`});if(isNew)fx(rare?'great':'great')}
+function dexSheet(){const n=Object.keys(S.tree.dex).length;openSheet({title:`📖 動物圖鑑 ${n} / ${ZOO.length}`,left:'關閉',body:`<p style="margin:0;color:var(--mute);font-size:13px">動物會依照時間、天氣和季節出現，點牠就能收進圖鑑。稀有的要靠運氣！</p><div class="dexGrid">${ZOO.map((z,i)=>S.tree.dex['a'+i]?`<div class="dx on"><span>${z[1]}</span><b>${esc(z[0])}</b></div>`:`<div class="dx"><span>❔</span><b>${z[5]<=1?'稀有':'???'}</b></div>`).join('')}</div>`})}
+function citySheet(){let on=true;try{on=localStorage.getItem('city-auto')!=='0'}catch{}const cur=cityOf(S.uid)[0];
+  openSheet({title:'📍 我的城市',left:'關閉',body:`<p style="margin:0;color:var(--mute);font-size:13px">愛情樹的天空左邊是${esc(uName(treePair()[0])||'老公')}所在的城市、右邊是${esc(uName(treePair()[1])||'老婆')}的；兩個人在同一個城市時，天空會合成一片。</p>
+    <label class="cell" style="border-radius:12px"><span class="t">打開 App 時自動判斷城市</span><input type="checkbox" id="cityAutoT" ${on?'checked':''}></label>
+    <button class="btn" id="cityNow" type="button">📍 現在用定位判斷</button>
+    <div class="cityGrid">${TCITY.map(c=>`<button type="button" data-city="${c[0]}" class="${c[0]===cur?'on':''}">${c[0]}</button>`).join('')}</div><p style="margin:0;color:var(--mute);font-size:12px">關掉 App 後會維持最後所在的城市。</p>`});
+  $('#cityAutoT').onchange=e=>{try{localStorage.setItem('city-auto',e.target.checked?'1':'0')}catch{}};$('#cityNow').onclick=()=>{closeSheet();cityAuto(true)};
+  document.querySelectorAll('#sheet [data-city]').forEach(b=>b.onclick=async()=>{try{await saveMe({city:{n:b.dataset.city,ts:Date.now()}});closeSheet();toast('城市已更新：'+b.dataset.city);wxBoth()}catch(e){fail(e)}})}
+function treeSet(){openSheet({title:'愛情樹設定',right:'儲存',body:`<input id="trName" maxlength="12" value="${esc(S.tree.name||'')}" placeholder="幫樹取個名字，例如：小甜樹"><p style="margin:0;color:var(--mute);font-size:13px">每個人每天可以澆一次水，每澆 7 次會長大一次，沒有盡頭，只會越來越茁壯。忘記澆也不會枯萎，只會有點口渴。</p>`,
+  onRight:async()=>{try{await F.setDoc(F.doc(fs,'users',TREE_ID),{name:$('#trName').value.trim()},{merge:true});toast('已儲存 🌳')}catch(e){fail(e);return false}}})}
+/* ---- 聊天室裡的小樹 ---- */
+function treeMini(){const b=$('#treeMini');if(!b)return;const cv=b.querySelector('canvas'),n=treeN(),dpr=Math.min(2,devicePixelRatio||1);cv.width=44*dpr;cv.height=44*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,44,44);
+  c.drawImage(treeImg(n,44,44,season(),treeThirsty()),0,0,44,44);b.classList.toggle('need',!treeToday()[S.uid])}
+function tpOpen(){LT.pop=true;const p=$('#treePop');p.classList.remove('hide');tpInfo();wxBoth();LT.spawnAt=0;treeLoop();clearTimeout(LT.popT);LT.popT=setTimeout(tpClose,9000)}
+function tpClose(){LT.pop=false;$('#treePop')?.classList.add('hide')}
+function tpInfo(){const n=treeN(),[st,se]=treeStage(n),td=treeToday();$('#tpTxt').innerHTML=`<b>${se} ${esc(treeName())}・Lv.${treeLv(n)} ${st}</b><span>${td[S.uid]?'今天已澆水 ✅':'今天還沒澆水'}・${Object.keys(td).length>=2?'兩個人都澆了 🌈':'一起澆了 '+n+' 次'}</span>`}
+$('#treeMini').onclick=async()=>{acUnlock();tpOpen();if(!treeToday()[S.uid]){try{await treeWater();tpInfo()}catch(e){fail(e)}}};
+$('#tpOpenFull').onclick=()=>{tpClose();treeOpen()};$('#tpX').onclick=tpClose;
 
 /* ---------- 💰 記帳本（記帳／入帳、固定支出提醒、Excel、AI 月總結） ---------- */
 const LED_OUT=[['交通','🚗'],['飲食','🍜'],['教育','📚'],['生活','🏠'],['投資','📈'],['交際','🥂'],['旅遊','🧳'],['醫療','💊'],['過年','🧧'],['軍團支援','🎖️'],['出國','✈️'],['司令部支援','🏛️'],['國防部支援','🛡️'],['郊遊','🏕️'],['繳稅','🧾'],['勒索','😈'],['工作','💼'],['詐騙','🎭']];
@@ -3102,8 +3340,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.09g';
+const APP_VER='2026.12.09h';
 const CHANGES=[
+  ['2026.12.09h',['🌳 新遊戲「愛情樹」：每個人每天澆一次水，每澆 7 次就長大一次，沒有盡頭；聊天室右上角的小樹點一下就能快速澆水','🌤️ 雙城天空：左邊是老公所在城市、右邊是老婆的，依照真實天氣變化（下雨、大霧、寒冷、炎熱、颱風），早上 6 點出太陽、晚上 6 點出月亮','🦋 樹旁會不定時出現 50 種動物、昆蟲和鳥，點一下收進圖鑑；還有四季變化和節日裝飾','🎮「今天」頁新增遊戲館，轉轉樂也搬進去了'],[['🌳 去看愛情樹','tree']]],
   ['2026.12.09g',['📰 AI 週報：每週日晚上 8 點後，小窩記者會用好笑的口吻幫你們回顧這一週（聊天、照片、通話、打卡、記帳），放在「今天」頁和記事本','⏳ 時光膠囊：寫一封信給未來的你們，設定打開日期，時間到之前誰都打不開，那天兩個人都會收到通知'],[['⏳ 寫一顆時光膠囊','tc']]],
   ['2026.12.09f',['☀️ 新的「今天」頁：打開 App 第一頁就看到在一起天數、今日打卡、對方心情、每日一問、回憶、行程、記帳','✅ 雙人打卡：兩個人都打卡才算一天，連續天數一起累積；漏掉的日子隨時可以補打卡','👉 敲一敲：點另一半的頭像，她的手機會震動並收到通知','😊 心情改成 8 種，也可以自訂新的心情（AI 幫忙配圖案）','➕ 輸入框左邊的＋整理成分類，最常用的會排在最前面'],[['☀️ 去看看「今天」','today']]],
   ['2026.12.09e',['🚀 轉轉樂飛彈機率改成 20%；被炸到這次不算、沒有結果，5 秒動畫後重新再玩一次']],
@@ -3150,11 +3389,12 @@ const HELP=[
   ['⚙️','聊天室設定（右上 ⋯）',`<ul><li>修改聊天室名稱、更換聊天背景（也可以恢復預設）、傳送「想你」、📞 通話紀錄。</li><li><b>💾 匯出聊天紀錄：</b>把全部對話（可含照片）存成一個網頁檔，存到「檔案」或 iCloud 當備份。</li><li>🤖 AI 整理最近 50 則對話。</li></ul>`],
   ['📒','記事本與相簿',`<ul><li>聊天室上方可以切換「聊天／記事本／相簿」。</li><li><b>記事本：</b>按「＋ 新增」，或長按訊息「加入記事本」。</li><li><b>自動記事：</b>訊息裡有時間、日期、「記得」這類字時，下面會出現「📒 記到記事本」，點一下 AI 會整理成一筆記事。</li><li><b>相簿：</b>聊天裡的照片、影片會自動收進來，也可以按「＋ 上傳」。</li></ul>`],
   ['💞','情侶功能',`<ul><li><b>在一起天數＋紀念日倒數：</b>聊天列表上方的粉紅卡片 →「📅 紀念日」。</li><li><b>🕰️ 時光軸：</b>卡片上的「時光軸」，自動列出在一起第一天、週年、每 1000 天和紀念日；按右上「＋ 新增」可以記下回憶（可加照片）。</li><li><b>想你：</b>卡片上的「💗 想你」或「＋ → 傳送想你」。</li><li><b>心情：</b>卡片上的「心情」選今天的心情，對方看得到。</li><li><b>💬 每日一問：</b>每天一個問題，<b>自己回答之後</b>才看得到對方的答案。</li><li><b>📅 回憶：</b>如果一年前、半年前或一個月前的今天有照片，首頁會出現回憶卡片，可以一鍵傳給對方。</li></ul>`],
+  ['🌳','愛情樹（遊戲館）',`<ul><li>「今天」頁的「🎮 遊戲館」→「🌳 愛情樹」；聊天室右上角也有一棵小樹，點一下就能快速澆水，還會跳出小畫面看樹。</li><li>每個人每天可以澆一次水，兩個人都澆了會出現彩虹 🌈。每澆 7 次會播放長大動畫，聊天室也會收到「愛情樹長大了」。</li><li>樹沒有盡頭，只會越來越茁壯：會開花、結果，之後出現鳥巢、鞦韆、小燈泡、樹屋。忘記澆水不會枯萎，只會有點口渴。</li><li>天空左邊是老公所在的城市、右邊是老婆的，照真實天氣變化：晴、多雲、陰、下雨、雷雨、大霧、寒冷、炎熱、颱風。早上 6 點出太陽、晚上 6 點出月亮（照真實月相），晚上有星星和螢火蟲。</li><li>📍 城市：打開 App 時會用定位自動判斷你在哪個城市（只存城市名稱），關掉 App 後維持最後的城市；也可以在「📍 我的城市」手動選。兩個人在同一個城市時，天空會合成一片。</li><li>🦋 樹旁會不定時出現 1～5 隻動物，共 50 種，依時間、天氣、季節出現，點一下就收進「📖 動物圖鑑」，稀有的要靠運氣。</li><li>四季會變色，紀念日、生日、過年、聖誕節、情人節會有裝飾。右上 ⚙️ 可以幫樹取名字。</li></ul>`],
   ['📰','AI 週報',`<ul><li>每週日晚上 8 點以後第一次打開 App，「小窩記者」會用好笑的口吻幫你們回顧這一週（週一到週日）：聊天、照片、語音、想你、通話、轉轉樂、打卡、記帳。</li><li>週報會出現在「今天」頁，也會存到記事本，另一半會收到通知。</li><li>打開週報可以按「重新產生」。</li></ul>`],
   ['⏳','時光膠囊',`<ul><li>「今天」頁的時光膠囊卡片，或輸入框左邊的「＋」→「⏳ 時光膠囊」。</li><li>寫下標題和內容，選打開日期（1 個月後、半年後、一年後、下次紀念日，或自己選），按「封存」。</li><li>時間到之前誰都打不開（包括自己），只看得到是誰寫的、哪天打開；還沒打開前寫的人可以刪除。</li><li>那天早上 9 點兩個人都會收到通知，「今天」頁的卡片也會發光。打開時會有拆禮物的動畫，也可以傳到聊天室一起看。</li><li>內容會用小窩鑰匙加密。</li></ul>`],
   ['☀️','今天（第一頁）',`<ul><li>打開 App 第一頁就是「今天」：在一起天數、今日打卡、另一半的心情、每日一問、回憶、行程、記帳摘要和常用捷徑。</li><li>✅ 打卡：每天按一下「打卡」，兩個人都打卡才算一天，🔥 連續天數會一起累積。漏掉的日子按「補打卡」隨時都能補，補完連續天數會接起來。</li><li>👉 敲一敲：點另一半的頭像，她的手機會震動、收到通知，畫面上會有手指咚咚敲的動畫。</li><li>😊 心情：右邊「我的心情」可以選 8 種心情，也可以按「＋自訂」新增（AI 會幫忙配圖案），自訂的兩個人都能用。</li><li>📅 回憶只會顯示照片：一年前、兩年前、半年前、一個月前或一週前的今天拍的照片。</li></ul>`],
   ['💰','記帳本',`<ul><li>輸入框左邊的「＋」→「💰 記帳本」。上方切換「記帳（支出）」和「入帳（收入）」，兩邊分開記錄。</li><li>日期預設今天，可以自己改；點一個分類（也可以按「＋自訂」新增，AI 會幫忙配圖案），再輸入細項和金額，按「記一筆」。</li><li>兩個人記的會加在一起，不分誰記的；點一筆（有 ✏️ 的地方）可以修改日期、分類、細項、金額，記錯成記帳或入帳也能在裡面切換，也可以刪除。</li><li>還不知道金額可以先空白，之後點那筆補上；有待補的會在上方出現「還有 N 筆金額待補」。</li><li>上方 ◀ ▶ 可以看以前的月份，每個月自動從新月份開始。</li><li>📌 固定支出：每月 1～5 號，App 裡會跳出提醒，手機也會在早上 9 點推播（要先設定 Cloudflare KV）。繳完按「已繳」就會記一筆；金額空白的會先問你金額。右上 ⚙️ 可以新增、修改、刪除提醒項目和自訂分類。</li><li>📒 每筆都會自動整理到記事本的「○月記帳紀錄」和「○月入帳紀錄」。</li><li>📤 匯出 Excel：一個月一個檔，「記帳」「入帳」各一頁，欄位是 A 日期、B 分類、C 細項、D 金額。</li><li>🧧 AI 月總結：每月第一次打開 App 會自動幫上個月做總結並存到記事本，也可以隨時按「🤖 AI 月總結」。</li><li>記帳內容會跟聊天一樣用小窩鑰匙加密。</li></ul>`],
-  ['🎯','轉轉樂',`<ul><li>輸入框左邊的「＋」→「🎯 轉轉樂」，飛鏢靶會出現在聊天室上方，另一半打開聊天室也會同步看到（也會收到通知）。</li><li>按「開始轉動」，靶開始旋轉；按「🎯 射飛鏢！」或點一下靶，飛鏢會從畫面外飛進來，射中的位置每次都是隨機的。</li><li>射中的那一格會發光，顯示「恭喜你！今天吃○○」，結果也會自動傳成一則訊息。</li><li>有 20% 機率正中紅心，會出現金色「BINGO!」，然後再射一次。</li><li>有 20% 機率射出去的會變成飛彈 🚀：靶會被炸得焦黑冒煙，跳出紅色「BUMP」，這次不算、沒有結果，5 秒後靶恢復，重新再玩一次。飛彈有 10 種造型、爆炸有 10 種，輪完一輪才會重複。</li><li>兩個人誰都可以按開始或射飛鏢。按 ✕ 只會收起自己的畫面。</li><li>按 ✏️ 可以改主題和選項（2～16 個），有幾個選項就分幾格。輸入選項後 AI 會自動配一個適合的圖案，也可以自己改。</li></ul>`],
+  ['🎯','轉轉樂',`<ul><li>「今天」頁的「🎮 遊戲館」→「🎯 轉轉樂」，會打開聊天室，飛鏢靶出現在聊天室上方，另一半打開聊天室也會同步看到（也會收到通知）。</li><li>按「開始轉動」，靶開始旋轉；按「🎯 射飛鏢！」或點一下靶，飛鏢會從畫面外飛進來，射中的位置每次都是隨機的。</li><li>射中的那一格會發光，顯示「恭喜你！今天吃○○」，結果也會自動傳成一則訊息。</li><li>有 20% 機率正中紅心，會出現金色「BINGO!」，然後再射一次。</li><li>有 20% 機率射出去的會變成飛彈 🚀：靶會被炸得焦黑冒煙，跳出紅色「BUMP」，這次不算、沒有結果，5 秒後靶恢復，重新再玩一次。飛彈有 10 種造型、爆炸有 10 種，輪完一輪才會重複。</li><li>兩個人誰都可以按開始或射飛鏢。按 ✕ 只會收起自己的畫面。</li><li>按 ✏️ 可以改主題和選項（2～16 個），有幾個選項就分幾格。輸入選項後 AI 會自動配一個適合的圖案，也可以自己改。</li></ul>`],
   ['📆','共同行事曆',`<ul><li>首頁的「📆 行事曆」卡片、或「＋ → 行事曆」。按右上「＋ 新增」填行程、日期、時間（留空＝整天）和提醒時間。</li><li>兩個人都看得到，時間到會<b>推播提醒兩支手機</b>。</li><li>聊天裡長按訊息 →「更多…」→「📆 加到行事曆」，AI 會自動抓日期和時間。</li><li><b>加到手機／Outlook：</b>打開一個行程 →「📅 加到手機／Outlook 行事曆」，會下載 .ics 檔，打開就加進去。</li><li><b>自動同步：</b>行事曆最上面「🔗 同步到 Outlook／Google／iPhone 行事曆」→ 產生訂閱網址，貼到 Outlook（新增行事曆 → 從網際網路訂閱）或按「加到 iPhone 行事曆」。需要先開啟 KV（下面的步驟），行程標題會存在 Cloudflare，網址請不要分享給別人。</li><li><b>開啟提醒推播（只做一次，免費、不用綁卡）：</b><ol><li>Cloudflare 左邊「Storage & databases」→「KV」→ 建立，名稱 love-jobs。</li><li>love-ai → 設定 → 繫結 → 新增 →「KV 命名空間」，變數名稱 <b>JOBS</b>，選 love-jobs → 部署。</li><li>love-ai → 設定 →「Trigger events 觸發事件」→ 新增 →「Cron 觸發條件」→ 每分鐘（<b>* * * * *</b>）→ 新增。</li><li>打開 love-ai 網址加 ?diag=1，看到「預約推播 JOBS：有」就完成了。這也會讓預約訊息到時間推播。</li></ol></li></ul>`],
   ['🏅','我們的成就',`<ul><li>首頁小卡片最右邊、或「我的 → 我的資料 → 我們的成就」。</li><li>21 個成就：一起聊天的訊息數、想你次數、每日一問連續天數、在一起天數和週年、照片數、通話時數、行程、時光軸、自製貼圖、開啟加密。</li><li>還沒解鎖的會顯示進度條；解鎖時兩支手機都會放特效並跳出通知。</li></ul>`],
   ['⭐','貼圖',`<ul><li>輸入框左邊的笑臉打開貼圖，下面有四組：🕘 最近使用、● 圓圓小人、♥ 小丸、★ 我的貼圖。</li><li><b>做自己的貼圖：</b>★ →「＋ 新增」→ 用照片做（圓形、圓角方形、去白底），或輸入描述請 AI 畫（黃色圓臉風格）。</li><li>做好的貼圖兩個人都能用。</li></ul>`],
@@ -3176,7 +3416,7 @@ function logSheet(onlyNew){
   const list=onlyNew?CHANGES.slice(0,1):CHANGES;
   const tries=onlyNew?(CHANGES[0][2]||[]):[];
   openSheet({title:onlyNew?'🆕 新功能':'更新紀錄',left:'關閉',body:list.map(([v,items])=>`<div class="hplog"><b>${v}</b><ul>${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')+tries.map(([l,a])=>`<button class="btn" data-try="${a}" type="button">${esc(l)}</button>`).join('')+`<button class="${tries.length?'del':'btn'}" id="hpOpen" type="button">看完整的功能使用說明</button>`});
-  document.querySelectorAll('#sheet [data-try]').forEach(b=>b.onclick=()=>{closeSheet();const a=b.dataset.try;setTimeout(()=>{if(a==='today')show('sToday');else if(a==='mood')moodSheet();else if(a==='ci'){show('sToday')}else if(a==='tc')tcSheet()},330)});
+  document.querySelectorAll('#sheet [data-try]').forEach(b=>b.onclick=()=>{closeSheet();const a=b.dataset.try;setTimeout(()=>{if(a==='today')show('sToday');else if(a==='mood')moodSheet();else if(a==='ci'){show('sToday')}else if(a==='tc')tcSheet();else if(a==='tree')treeOpen()},330)});
   $('#hpOpen').onclick=()=>{closeSheet();setTimeout(helpSheet,330)};
 }
 function whatsNew(){let seen='';try{seen=localStorage.getItem('seen-ver')||''}catch{}
@@ -3195,7 +3435,7 @@ $('#secCell').onclick=()=>secSheet();
 $('#fzCell').onclick=()=>fzSheet();
 $('#ftCell').onclick=()=>ftSheet();
 function enterApp(){
-  if(started)return;started=true;show('sToday');loadCi();loadTc();setTimeout(wkAuto,6000);if(/[?&]tc=1/.test(location.search))setTimeout(tcSheet,1800);whatsNew();setTimeout(checkVersion,8000);beat(true);
+  if(started)return;started=true;show('sToday');loadCi();loadTc();loadTree();setTimeout(()=>cityAuto(false),4000);setTimeout(wxBoth,5000);setTimeout(wkAuto,6000);if(/[?&]tc=1/.test(location.search))setTimeout(tcSheet,1800);whatsNew();setTimeout(checkVersion,8000);beat(true);
   loadDq();loadTl();loadCstk();loadEv();loadStats();loadWheel();loadLedger();if(/[?&]led=1/.test(location.search))setTimeout(()=>{LD.dueOpen=true;ledOpen();history.replaceState(null,'',location.pathname)},1500);
   {const L=S.me?.live;if(L&&L.until>Date.now()&&navigator.geolocation)liveWatchOn(L.until)}setTimeout(loadMemory,2500);
   loadCfg().then(()=>{if(pushOK()&&Notification.permission==='granted')pushSubscribe().catch(()=>{});iceReady()});
