@@ -2050,7 +2050,7 @@ function lpCard(m){const p=m.lp;if(!p||!p.t)return '';const safe=/^https:\/\//.t
 async function makePreview(room,id,text){const u=(String(text).match(URL_RE)||[])[0];if(!u||!aiUrl())return;
   try{const j=await wk('og',{url:u});if(j&&j.t)await F.updateDoc(F.doc(fs,'rooms',room,'msgs',id),{lp:{t:j.t,d:j.d||'',img:j.img||'',site:j.site||'',url:j.url||u}})}catch{}}
 /* 字體大小 */
-const FZ={s:['小',.94,.95],m:['標準',1,1],l:['大',1.07,1.08],xl:['特大',1.14,1.17]};
+const FZ={s:['小',.87,.88],m:['標準',1,1],l:['大',1.07,1.08],xl:['特大',1.14,1.17]};
 const fzGet=()=>{try{return localStorage.getItem('fz')||'m'}catch{return 'm'}};
 function fzApply(){const f=FZ[fzGet()]||FZ.m;document.documentElement.style.setProperty('--fz',f[1]);document.documentElement.style.setProperty('--zm',f[2])}
 fzApply();
@@ -3538,8 +3538,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.09q';
+const APP_VER='2026.12.09r';
 const CHANGES=[
+  ['2026.12.09r',['🔤 字體大小「小」再縮小一點，畫面可以看到更多內容']],
   ['2026.12.09q',['🍜 附近美食：「今天」頁 → 附近美食，列出 1／3／5／10 公里內的正餐、小吃、咖啡甜點、飲料店、便利商店，顯示距離、走路幾分鐘、營業中','🗺️ 清單／卡通地圖切換、⭐ 一鍵看 Google 評論、🧭 Google 導航、💬 分享店家卡片到聊天室','🎯 勾選幾家一起丟進轉轉樂抽、💗 想吃清單（打開 App 時在附近會提醒）、📌 自行加入店家、💑 查對方那邊（對方最後一次打開 App 的位置）、🤖 AI 每次推薦 3 家']],
   ['2026.12.09p',['🎨 全新溫馨配色和統一的線條圖示（記帳本的財神爺、招財貓風格保留）','📷 照片先傳小圖、點開再載原圖，南竿網路慢也很快看到','☝️ 長按訊息的選單會把你最常用的動作排在前面','☁️ 雲端空間：我的 → 雲端空間 看用量，超過 80% 會提醒','🐞 回報問題：出錯時會跳出「點這裡回報給老公」，或到 我的 → 回報問題給老公，自動附上錯誤紀錄和畫面截圖傳到聊天室']],
   ['2026.12.09o',['🔔 通知中心：聊天訊息一律即時；打卡、澆水、敲一敲、心情、每日一問、轉轉樂、新增行程、時光膠囊、記帳提醒、AI 週報可選「即時／晚上一則／關閉」，預設合併成晚上 9 點一則（我的 → 通知與勿擾時段）','👵 簡易模式：「今天」頁只留聊天、打卡、愛情樹、記帳四個大按鈕，字放大；其他功能在「📋 全部功能」（老婆預設開啟，我的 → 簡易模式 可關閉）']],
