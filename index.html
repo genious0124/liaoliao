@@ -3541,8 +3541,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.09u';
+const APP_VER='2026.12.09v';
 const CHANGES=[
+  ['2026.12.09v',['🎨 Q 版角色的外型描述改成顯示中文（畫圖時自動翻成英文給 AI）']],
   ['2026.12.09u',['🎨 修正 Q 版貼圖卡在 1/90：每張最多等 75 秒，失敗會顯示原因並自動重試；AI 看不懂照片時改用預設外型描述']],
   ['2026.12.09t',['🎨 Q 版角色優化：一次同時畫 2 張（快一倍）；選照片更省記憶體；App 被關掉或重新整理後，設定畫面和描述會保留，沒畫完的貼圖會自動接著畫']],
   ['2026.12.09s',['🗺️ 修正即時位置、附近美食地圖出現「API KEY REQUIRED」：改用 OpenStreetMap 免費地圖']],
@@ -3725,6 +3726,8 @@ const QKW=[['gm',/早安|早啊|早上好|起床了|^早$/],['gn',/晚安|去睡
 const QB={gn:['gn','y_zz','c_sleep'],hi:['y_hi'],bye:['bye'],ok:['ok'],haha:['haha','y_haha'],thx:['thx'],go:['go'],got:['got'],star:['y_star'],love:['love','y_love','c_heart'],kiss:['y_kiss','c_kiss'],shy:['y_shy'],hug:['y_hug','c_hug'],mad:['mad','y_mad'],sorry:['sorry'],cry:['cry','y_cry'],wow:['wow','y_wow'],yum:['y_yum'],sleepy:['y_zz'],what:['y_dizzy'],eat:['c_eat'],miss:['c_hand']};
 const QDEF={h:'a young Taiwanese man with very short black buzz-cut hair, thin black rectangular glasses, slim oval face, light tan skin, big friendly smile, wearing a dark green t-shirt',
   w:'a young Taiwanese woman with long straight black hair below the shoulders and thick blunt straight-cut bangs, dark brown eyes, fair skin, gentle closed-mouth smile, wearing a white top'};
+const QDEF_ZH={h:'年輕的台灣男生，很短的黑色平頭，細黑框長方形眼鏡，瘦長臉，淺小麥色皮膚，大大的笑容，穿深綠色T恤',w:'年輕的台灣女生，過肩的黑色長直髮，厚厚的齊瀏海，深棕色眼睛，白皙皮膚，溫柔的抿嘴微笑，穿白色上衣'};
+const QEN={};
 const STK={anim:'',txt:false,set:'',gen:{}};S.qs={};
 const qOf=k=>QX.find(x=>x[0]===k)||null;
 const qShort=u=>u==='cp'?'cp':String(u).slice(0,8);
@@ -3785,23 +3788,23 @@ function qSetup(){const [h,w]=treePair(),ppl=[[h,'老公'],[w,'老婆']].filter(
 function qDraft(u,v){try{const o=JSON.parse(localStorage.getItem('qset-draft')||'{}');if(v==null)return o[u];o[u]=v;localStorage.setItem('qset-draft',JSON.stringify(o))}catch{}}
 function qSetRender(){const el=$('#qSet');if(!el)return;const bd=el.closest('.body'),sTop=bd?.scrollTop||0;const ppl=JSON.parse(el.dataset.ppl||'[]'),[h]=treePair(),keep={};el.querySelectorAll('textarea').forEach(t=>keep[t.dataset.u]=t.value);
   const cnt=u=>QX.filter(x=>S.qs[qId(u,x[0])]).length,cpn=QC.filter(x=>S.qs[qId('cp',x[0])]).length;
-  el.innerHTML=`<p style="margin:0;color:var(--mute);font-size:13px">AI 參考照片裡的樣子，畫成大頭小身的 Q 版角色。每人 40 種表情＋兩人一起的 10 種，共 50 種，兩個人共用。照片只用來描述外型，不會存起來。外型描述可以直接改成中文，儲存時會自動翻成畫圖用的英文。</p>
-  ${ppl.map(([u,role])=>{let d=keep[u]??qDraft(u)??(qChar(u)?.d||QDEF[u===h?'h':'w']);if(qRefuse(d))d=qChar(u)?.d||QDEF[u===h?'h':'w'];const pv=S.qs[qId(u,'hi')]?.src;return `<div class="qcard"><div class="qhd">${pv?`<img src="${pv}" alt="">`:'<span>🙂</span>'}<div><b>${uName(u)===role?role:`${role}・${esc(uName(u))}`}</b><small>已畫 ${cnt(u)} / 40 張</small></div></div>
-    <textarea data-u="${esc(u)}" rows="3" maxlength="400" placeholder="外型描述（英文或中文都可以）">${esc(d)}</textarea>
+  el.innerHTML=`<p style="margin:0;color:var(--mute);font-size:13px">AI 參考照片裡的樣子，畫成大頭小身的 Q 版角色。每人 40 種表情＋兩人一起的 10 種，共 50 種，兩個人共用。照片只用來描述外型，不會存起來。外型描述直接用中文寫就可以。</p>
+  ${ppl.map(([u,role])=>{const rk=u===h?'h':'w',c0=qChar(u);const dr=qDraft(u);let d=keep[u]??(/[\u4e00-\u9fff]/.test(dr||'')?dr:null)??(c0?.zh||(c0&&c0.d!==QDEF[rk]?c0.d:QDEF_ZH[rk]));if(qRefuse(d)||d===QDEF[rk])d=c0?.zh||QDEF_ZH[rk];const pv=S.qs[qId(u,'hi')]?.src;return `<div class="qcard"><div class="qhd">${pv?`<img src="${pv}" alt="">`:'<span>🙂</span>'}<div><b>${uName(u)===role?role:`${role}・${esc(uName(u))}`}</b><small>已畫 ${cnt(u)} / 40 張</small></div></div>
+    <textarea data-u="${esc(u)}" rows="3" maxlength="400" placeholder="外型描述，例如：長直髮、齊瀏海、白色上衣">${esc(d)}</textarea>
     <div class="qbtns"><button type="button" data-qph="${esc(u)}">📷 用照片參考</button><button type="button" data-qpv="${esc(u)}">🎲 先畫一張看看</button></div></div>`}).join('')}
   <p style="margin:0;font-size:14px">👫 情侶合體：已畫 ${cpn} / 10 張</p>
   ${QG.busy?`<div class="qprog"><i style="width:${Math.round(QG.done/Math.max(1,QG.total)*100)}%"></i></div><p style="margin:0;font-size:13px;color:var(--mute)">正在畫第 ${Math.min(QG.total,QG.done+1)} / ${QG.total} 張…App 開著就會繼續畫</p>${QG.last?`<p style="margin:0;font-size:12.5px;color:#d9534f">上一張失敗：${esc(QG.last)}（會自動重試）</p>`:''}`:(QG.err?`<p style="margin:0;font-size:13px;color:#d9534f">${esc(QG.err)}${QG.last?'<br><small>原因：'+esc(QG.last)+'</small>':''}</p>`:'')}
   <button class="btn" type="button" id="qGo" ${QG.busy?'disabled':''}>${ppl.some(([u])=>cnt(u))?'💾 儲存並繼續畫還沒畫的':'💾 儲存並開始畫 50 種表情'}</button>
   ${qList().filter(x=>x.who!=='hol').length?'<button class="del" style="color:var(--ink)" type="button" id="qMg">🗂️ 管理貼圖（單張重畫、刪除）</button>':''}`;
   el.querySelectorAll('[data-qph]').forEach(b=>b.onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;if(!aiOn())return toast('要先開啟 AI（我的 → AI 設定）');
-    b.disabled=true;b.textContent='📷 讀取照片…';try{const im=await photoB64(f);b.textContent='🤖 AI 正在看照片（約 10 秒）…';const txt=(await wk('look',{image:im},50000)).text;if(!txt||qRefuse(txt))throw new Error('AI 看不出這張照片的外型，先用預設描述，也可以自己用中文寫（例如：長直髮、齊瀏海、白色上衣）');qDraft(b.dataset.qph,txt);const ta=el.querySelector(`textarea[data-u="${CSS.escape(b.dataset.qph)}"]`);if(ta&&txt)ta.value=txt;toast('已依照片寫好外型描述，可以再修改')}catch(er){toast(friendly(er))}finally{b.disabled=false;b.textContent='📷 用照片參考'}};i.click()});
+    b.disabled=true;b.textContent='📷 讀取照片…';try{const im=await photoB64(f);b.textContent='🤖 AI 正在看照片（約 10 秒）…';const txt=(await wk('look',{image:im},50000)).text;if(!txt||qRefuse(txt))throw new Error('AI 看不出這張照片的外型，先用預設描述，也可以自己用中文寫（例如：長直髮、齊瀏海、白色上衣）');let zh=txt;b.textContent='🈶 翻成中文…';try{zh=String(await ai('ask',`把這段人物外型描述翻成自然、簡潔的繁體中文（台灣用語），用逗號分隔，只輸出翻譯：${txt}`)).replace(/\s+/g,'').slice(0,200)||txt}catch{}QEN[b.dataset.qph]={zh,en:txt};qDraft(b.dataset.qph,zh);const ta=el.querySelector(`textarea[data-u="${CSS.escape(b.dataset.qph)}"]`);if(ta)ta.value=zh;toast('已依照片寫好外型描述，可以再修改')}catch(er){toast(friendly(er))}finally{b.disabled=false;b.textContent='📷 用照片參考'}};i.click()});
   el.querySelectorAll('[data-qpv]').forEach(b=>b.onclick=async()=>{await qSaveChars();const u=b.dataset.qpv,x=qOf('hi');try{await F.deleteDoc(F.doc(fs,'users',qId(u,'hi')))}catch{}delete S.qs[qId(u,'hi')];qQueue([{id:qId(u,'hi'),k:'hi',who:u,cat:x[2],lab:x[1],pose:x[3]}]);qSetRender()});
   const go=$('#qGo');if(go)go.onclick=async()=>{await qSaveChars();const items=[];for(const [u] of ppl)items.push(...qMissing(u));if(ppl.length>1)items.push(...qMissing('cp'));if(!items.length)return toast('50 種都畫好了 🎉');qQueue(items);qSetRender()};
   const mg=$('#qMg');if(mg)mg.onclick=qManage;el.querySelectorAll('textarea').forEach(t=>t.oninput=()=>qDraft(t.dataset.u,t.value));if(bd)bd.scrollTop=sTop}
 async function qSaveChars(){const el=$('#qSet');if(!el)return;const qc={...(S.couple.qchar||{})};
-  for(const t of el.querySelectorAll('textarea')){let d=t.value.trim().slice(0,400);if(!d||qRefuse(d))continue;const u=t.dataset.u;
-    if(/[一-鿿]/.test(d)&&aiOn()){try{d=(await ai('ask',`把這段人物外型描述翻成簡潔英文，給畫圖 AI 用，只輸出英文：${d}`)).replace(/\s+/g,' ').slice(0,400)}catch{}}
-    qc[u]={d,seed:qc[u]?.seed||(1+Math.floor(Math.random()*2e9))}}
+  const [hh]=treePair(),HZ=/[\u4e00-\u9fff]/;for(const t of el.querySelectorAll('textarea')){const zh=t.value.trim().slice(0,400);if(!zh||qRefuse(zh))continue;const u=t.dataset.u,rk=u===hh?'h':'w',old=qc[u];let d;
+    if(old?.zh===zh&&old.d)d=old.d;else if(QEN[u]?.zh===zh)d=QEN[u].en;else if(zh===QDEF_ZH[rk])d=QDEF[rk];else if(HZ.test(zh)&&aiOn()){try{d=String(await ai('ask',`把這段人物外型描述翻成簡潔英文，給畫圖 AI 用，只輸出英文：${zh}`)).replace(/\s+/g,' ').slice(0,400)}catch{}}
+    if(!d||qRefuse(d)||HZ.test(d)||!/[a-z]{3}/i.test(d))d=HZ.test(zh)?(old?.d&&!qRefuse(old.d)?old.d:QDEF[rk]):zh;qc[u]={d,zh,seed:old?.seed||(1+Math.floor(Math.random()*2e9))}}
   try{await saveCouple({qchar:qc})}catch(e){fail(e)}}
 function qManage(){const L=qList().filter(x=>x.who!=='hol'&&!/^u_/.test(x.k||'')),[h]=treePair(),grp=[[h,'老公'],[treePair()[1],'老婆'],['cp','情侶']];
   openSheet({title:'🗂️ 管理我們的貼圖',left:'關閉',body:`<p style="margin:0;color:var(--mute);font-size:13px">點一張貼圖可以重畫或刪除。</p>${grp.map(([u,r])=>{const a=L.filter(x=>x.who===u);return a.length?`<b>${r}</b><div class="qmg">${a.map(x=>`<button type="button" data-qm="${esc(x.id)}"><img src="${x.src}" alt=""></button>`).join('')}</div>`:''}).join('')}`});
