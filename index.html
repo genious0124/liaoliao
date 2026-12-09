@@ -238,6 +238,31 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .stabs button.on[data-set=y]{color:#f5b800}
 .stks{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px 8px 8px;max-height:270px;overflow-y:auto}
 .stks button{padding:4px;border-radius:12px}.stks button:active{background:var(--fill)}
+/* v4 貼圖個性化 */
+.stool{display:flex;gap:5px;align-items:center;padding:8px 10px 0;overflow-x:auto;scrollbar-width:none;font-size:12px;color:var(--mute)}.stool::-webkit-scrollbar{display:none}
+.stool>span{flex:none;white-space:nowrap}.qcard textarea{min-height:0!important;height:auto;font-size:14px}.stool button{flex:none;height:28px;padding:0 9px;border-radius:99px;background:var(--fill);font-size:12.5px;color:var(--ink);white-space:nowrap}.stool button.on{background:var(--brand);color:#fff}
+#stabs{overflow-x:auto;scrollbar-width:none}#stabs::-webkit-scrollbar{display:none}
+#stabs button{flex:none;width:auto;min-width:44px;padding:0 10px;white-space:nowrap;font-size:14px;font-weight:600}
+#stks.big #stabs button{font-size:17px;height:38px}#stks.big .stks{grid-template-columns:repeat(3,1fr);max-height:330px}
+.stks button img{width:100%;aspect-ratio:1;object-fit:contain;display:block}.stks button small{display:block;font-size:14px;font-weight:700;color:var(--ink)}
+.stks .sgh{grid-column:1/-1;margin:6px 4px 0;font-size:13px;font-weight:700;color:var(--mute)}.stks .sgn{grid-column:1/-1;font-size:13px;color:var(--mute);text-align:center;margin:10px}
+.stks .lock{display:grid;place-items:center;aspect-ratio:1;background:var(--fill);opacity:.7}.stks .lock span{font-size:26px}.stks .lock small{font-size:11px;color:var(--mute)}
+.stks .qcta{grid-column:1/-1;padding:18px;border-radius:16px;background:linear-gradient(135deg,#ffe3ee,#fff3d6);font-size:16px;font-weight:700;color:#d63a72}.stks .qcta small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:4px}
+.stksug{display:flex;align-items:center;gap:4px;padding:6px 8px;background:var(--bar);border-top:.5px solid var(--sep)}.stksug .sgr{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}
+.stksug .sgr button{flex:none;width:64px;height:64px;padding:2px;border-radius:12px;background:var(--fill)}.stksug .sgr img,.stksug .sgr svg{width:100%;height:100%;object-fit:contain}.stksug .sgx{width:28px;height:28px;border-radius:50%;color:var(--mute)}
+#qgPill{position:fixed;top:calc(var(--sat,0px) + 8px);left:50%;transform:translateX(-50%);z-index:60;background:rgba(40,30,40,.86);color:#fff;font-size:13px;padding:7px 14px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.qcard{background:var(--fill);border-radius:14px;padding:10px;display:grid;gap:8px}.qhd{display:flex;gap:10px;align-items:center}.qhd img,.qhd span{width:56px;height:56px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:28px;object-fit:contain}.qhd small{display:block;color:var(--mute);font-size:12px}
+.qbtns{display:flex;gap:6px}.qbtns button{flex:1;padding:8px;border-radius:10px;background:var(--card);font-size:13.5px}.qprog{height:8px;border-radius:99px;background:var(--fill);overflow:hidden}.qprog i{display:block;height:100%;background:var(--brand);transition:width .4s}
+.qmg,.srxg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.qmg img,.srxg img,.srxg svg{width:100%;aspect-ratio:1;object-fit:contain;display:block}.srxg{max-height:52dvh;overflow-y:auto}
+.tech{display:flex;flex-wrap:wrap;gap:6px}.tech button[data-c]{width:30px;height:30px;border-radius:50%;border:3px solid transparent}.tech button[data-c].on{border-color:var(--ink)}.tech .txo{padding:6px 11px;border-radius:99px;background:var(--fill);font-size:13.5px}.tech .txo.on{background:var(--brand);color:#fff}
+.tgl{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;font-weight:600}.tgl input{width:auto}.tgl small{grid-column:2;font-weight:400;color:var(--mute);font-size:12.5px}
+.srx{display:flex;gap:4px;margin-top:3px}.srx span{width:40px;height:40px;border-radius:10px;background:var(--card);border:.5px solid var(--sep);padding:2px}.srx span.on{border-color:var(--brand)}.srx img,.srx svg{width:100%;height:100%;object-fit:contain;display:block}
+.bub.stk{position:relative}.bub.stk .sh{position:absolute;left:50%;bottom:40%;font-style:normal;font-size:22px;opacity:0;pointer-events:none;animation:stH 1.6s ease-out 3}.bub.stk .sh:nth-of-type(2){animation-delay:.5s;margin-left:-30px}.bub.stk .sh:nth-of-type(3){animation-delay:1s;margin-left:22px}
+@keyframes stH{0%{opacity:0;transform:translate(-50%,0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-90px) scale(1.2)}}
+.bub.an-j>img,.bub.an-j>svg{animation:stJ .7s ease 4}@keyframes stJ{0%,100%{transform:translateY(0)}35%{transform:translateY(-22px) scale(.96,1.04)}70%{transform:translateY(0) scale(1.08,.92)}}
+.bub.an-s>img,.bub.an-s>svg{transform-origin:50% 90%;animation:stS .5s ease-in-out 6}@keyframes stS{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.bub.an-z>img,.bub.an-z>svg{animation:stZ .8s ease-in-out 4}@keyframes stZ{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
+
 .stks svg{width:100%;aspect-ratio:1;display:block}
 .menu{position:fixed;z-index:8;background:var(--card);border-radius:13px;box-shadow:0 10px 40px rgba(0,0,0,.25);overflow:hidden;min-width:180px}
 .menu button{display:block;width:100%;text-align:start;padding:12px 16px;font-size:17px}.menu .back{color:var(--mute);font-size:15px;padding:10px 16px}.menu .more{color:var(--brand)}
@@ -428,6 +453,7 @@ body.ledOn .ov{z-index:31}
     <div class="selbar hide" id="selBar"><button type="button" id="selX">取消</button><b id="selN"></b><button type="button" data-sa id="selFwd">轉傳</button><button type="button" data-sa id="selNote">記事本</button><button type="button" data-sa id="selDel">收回</button></div>
     <div class="replybar hide" id="replybar"><div class="rbt"><b id="rbWho"></b><span id="rbText"></span></div><button type="button" id="rbX" aria-label="取消">✕</button></div>
     <div class="rec hide" id="rec"><span class="rdot"></span><b id="recT">0:00</b><span id="recHint">放開傳送・往上滑取消</span></div>
+    <div class="stksug hide" id="stkSug"></div>
     <form class="comp" id="comp">
       <button class="ib" type="button" id="moreBtn" aria-label="更多"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
       <button class="ib" type="button" id="picBtn" aria-label="傳送照片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></svg></button>
@@ -438,7 +464,7 @@ body.ledOn .ov{z-index:31}
       <button class="ib mic" type="button" id="micB" aria-label="按住錄音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <button class="sendb hide" id="sendB" type="submit" disabled aria-label="傳送"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button>
     </form>
-    <div class="stkw hide" id="stks"><div class="stabs" id="stabs"><button data-set="r" aria-label="最近使用">🕘</button><button data-set="y" class="on" aria-label="圓圓小人">●</button><button data-set="m" aria-label="小丸">♥</button><button data-set="c" aria-label="我的貼圖">★</button></div><div class="stks" id="stkGrid"></div></div>
+    <div class="stkw hide" id="stks"><div class="stool" id="stool"></div><div class="stabs" id="stabs"><button data-set="r" aria-label="最近使用">🕘</button><button data-set="y" class="on" aria-label="圓圓小人">●</button><button data-set="m" aria-label="小丸">♥</button><button data-set="c" aria-label="我的貼圖">★</button></div><div class="stks" id="stkGrid"></div></div>
   </div>
   <div class="pane hide" id="pNotes"><div class="bar2"><p>聚會時間、地址、待辦都記在這</p><button class="pillb" id="newNote">＋ 新增</button></div><div class="notes" id="notes"></div></div>
   <div class="pane hide" id="pAlbum"><div class="bar2"><p>聊天裡的照片會自動收進相簿</p><button class="pillb" id="addPhoto">＋ 上傳</button><input type="file" id="albumIn" accept="image/*" multiple class="hide"></div><div class="album" id="album"></div></div>
@@ -870,7 +896,7 @@ function mapHtml(lat,lng,toon){
   return `<div class="map">${imgs}<span class="pin"></span><small>© OpenStreetMap</small></div>`;
 }
 function bodyOf(m,pm){
-  if(m.type==='sticker')return safeSrc(m.src)?`<div class="bub stk"><img src="${m.src}" alt="貼圖"></div>`:`<div class="bub stk">${stk(m.stk)}</div>`;
+  if(m.type==='sticker'){const an=/^[jshz]$/.test(m.anim||'')?' an-'+m.anim:'',hx=m.anim==='h'?'<i class="sh">💗</i><i class="sh">💕</i><i class="sh">💖</i>':'';return safeSrc(m.src)?`<div class="bub stk${an}"><img src="${m.src}" alt="貼圖">${hx}</div>`:`<div class="bub stk${an}">${stk(m.stk)}${hx}</div>`}
   if(m.type==='image'){const p=pm.get(m.pid),src=p&&photoSrc(p);return src?(isVid(p)?(p.vk?`<div class="bub pic vpost"><img src="${src}" alt="影片" data-pid="${esc(m.pid)}" loading="lazy"><span class="vplay">▶</span>${p.dur?`<em>${fmtDur(p.dur)}</em>`:''}</div>`:`<div class="bub pic"><video src="${src}#t=0.1" controls playsinline preload="metadata"></video></div>`):`<div class="bub pic"><img src="${src}" alt="照片" data-pid="${esc(m.pid)}" loading="lazy"></div>`):`<div class="bub">${p===undefined&&S.msgs.length>=S.lim?'（較早的照片）':'（照片已刪除）'}</div>`}
   if(m.type==='voice'){const vs=S.tr['v'+m.id];return `<div class="bub voice"><div class="vrow"><button class="play" type="button" data-play="${esc(m.vid)}" aria-label="播放">${S.playing===m.vid?'❚❚':'▶'}</button><span class="wave"></span><span>${fmtDur(m.dur)}</span>${S.playing===m.vid?`<button type="button" class="sttb" data-rate>${S.vrate}x</button>`:''}${!m.stt&&aiOn()&&!vs?`<button type="button" class="sttb" data-stt="${esc(m.id)}">轉文字</button>`:''}</div>${m.stt?`<div class="en stt">📝 ${esc(m.stt)}</div>`:vs?.st==='busy'?'<div class="en tre">轉文字中…</div>':vs?.st==='err'?`<div class="en tre" data-stt="${esc(m.id)}">⚠️ ${esc(vs.msg)}・點這裡重試</div>`:''}</div>`}
   if(m.type==='live')return liveBubble(m);
@@ -909,7 +935,7 @@ function renderChat(){
     const g={};for(const [u,e] of Object.entries(m.reacts||{}))if(REACTS.includes(e)){(g[e]=g[e]||{c:0,me:false}).c++;if(u===S.uid)g[e].me=true}
     const rx=Object.keys(g).length?`<div class="rx">${Object.entries(g).map(([e,v])=>`<span class="${v.me?'on':''}">${e}${v.c>1?v.c:''}</span>`).join('')}</div>`:'';
     const isRead=mine&&t&&t<=otherRead,fresh=isRead&&!S.seenRead.has(m.id);if(isRead)S.seenRead.add(m.id);const meta=pend?`<b class="sch">預約 ${esc(fmtWhen(t))}</b>`:mine&&m._p?`<b class="sending">${navigator.onLine===false?'⏳ 等待網路':'傳送中…'}</b>`:(isRead?`<b class="rd"${fresh&&S.readInit?'':' style="animation:none"'}>愛你唷</b>`:'')+(m.edited?'<i class="ed">已編輯</i>':'')+(m.fwd?'<i class="ed">轉傳</i>':'')+esc(hm(t));
-    parts.push(['m:'+m.id,`<div class="m${mine?' me':''}${cont?' cont':''}${pend?' pend':''}${S.sel?.has(m.id)?' picked':''}" data-mid="${esc(m.id)}">${mine?'':cont?'<span class="avsp"></span>':`<span class="cpav sm">${av(m.uid,'s')}${moodOf(m.uid)?`<em>${moodOf(m.uid)}</em>`:''}</span>`}<div class="col">${!mine&&!cont?`<span class="who">${esc(uName(m.uid))}</span>`:''}${q}${bodyOf(m,pm)}${rx}</div><span class="tm">${meta}</span></div>`]);
+    parts.push(['m:'+m.id,`<div class="m${mine?' me':''}${cont?' cont':''}${pend?' pend':''}${S.sel?.has(m.id)?' picked':''}" data-mid="${esc(m.id)}">${mine?'':cont?'<span class="avsp"></span>':`<span class="cpav sm">${av(m.uid,'s')}${moodOf(m.uid)?`<em>${moodOf(m.uid)}</em>`:''}</span>`}<div class="col">${!mine&&!cont?`<span class="who">${esc(uName(m.uid))}</span>`:''}${q}${bodyOf(m,pm)}${rx}${srxHtml(m)}</div><span class="tm">${meta}</span></div>`]);
   }
   if(S.aiThinking)parts.push(['ai',`<div class="m"><span class="av s" style="background:linear-gradient(135deg,#a78bfa,#ff4f8b)">🤖</span><div class="col"><span class="who">小窩 AI</span><div class="bub">思考中<span class="dots3">…</span></div></div></div>`]);
   if(S.msgs.length>=S.lim)parts.unshift(['older',`<button type="button" class="older" data-older>⬆ 載入更早的訊息</button>`]);
@@ -965,6 +991,7 @@ function msgMenu(m,x,y){
   if(mine&&m.type==='text'&&!pend)items.push(['edit','編輯']);
   if(!pend)items.push(['pin','設為公告']);
   if(['text','image','loc'].includes(m.type))items.push(['note','加入記事本']);
+  if(m.type==='image')items.push(['mkstk','✂️ 做成貼圖']);
   if(aiOn()&&!mine&&!pend&&m.uid!=='ai')items.push(['aireply','🤖 AI 建議回覆']);
   if(bilingual()&&m.type==='text'&&!m.en&&m.uid!=='ai')items.push(['trans','🌐 翻譯']);
   if(m.type==='text'&&!pend)items.push(['todo','📒 記到記事本（AI 整理）']);
@@ -974,7 +1001,7 @@ function msgMenu(m,x,y){
   const PRI=new Set(['reply','copy','edit','unsend']),pri=items.filter(i=>PRI.has(i[0])),sec=items.filter(i=>!PRI.has(i[0]));
   const unsendI=pri.findIndex(i=>i[0]==='unsend');if(sec.length){const mo=['more','更多…','more'];unsendI>=0?pri.splice(unsendI,0,mo):pri.push(mo)}
   menuEl=document.createElement('div');menuEl.className='menu';
-  const draw=lv=>{menuEl.innerHTML=(lv?'<button data-a="back" class="back">‹ 返回</button>':pend?'':`<div class="rxbar">${REACTS.map(e=>`<button data-r="${e}" class="${m.reacts?.[S.uid]===e?'on':''}">${e}</button>`).join('')}</div>`)+(lv?sec:pri).map(i=>`<button data-a="${i[0]}" class="${i[2]||''}">${i[1]}</button>`).join('');
+  const draw=lv=>{menuEl.innerHTML=(lv?'<button data-a="back" class="back">‹ 返回</button>':pend?'':`<div class="rxbar">${REACTS.map(e=>`<button data-r="${e}" class="${m.reacts?.[S.uid]===e?'on':''}">${e}</button>`).join('')}<button data-a="srx" aria-label="用貼圖回應">🧸</button></div>`)+(lv?sec:pri).map(i=>`<button data-a="${i[0]}" class="${i[2]||''}">${i[1]}</button>`).join('');
     const w=menuEl.offsetWidth,h=menuEl.offsetHeight;menuEl.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';menuEl.style.top=Math.max(8,Math.min(innerHeight-h-8,y-h-12))+'px'};
   document.body.appendChild(menuEl);draw(0);
   menuEl.onclick=async e=>{const r=e.target.closest('[data-r]')?.dataset.r,a=e.target.closest('[data-a]')?.dataset.a;if(!r&&!a)return;
@@ -988,6 +1015,7 @@ function msgMenu(m,x,y){
       if(a==='todo')todoAdd(m);
       if(a==='cal')evFromMsg(m);
       if(a==='sel')selStart(m);
+      if(a==='srx')srxPick(m);if(a==='mkstk')photoStkFromMsg(m);
       if(a==='edit')setMode('edit',m);
       if(a==='copy'){try{await navigator.clipboard.writeText(m.text||'');toast('已複製')}catch{toast('無法複製')}}
       if(a==='pin'){await F.updateDoc(F.doc(fs,'rooms',S.room),{pin:{mid:m.id,prev:previewOf(m),uid:S.uid,ts:Date.now()}});toast('已設為公告')}
@@ -1191,7 +1219,7 @@ function noteSheet(n){
 }
 
 /* ---------- me ---------- */
-function renderMe(){ntState();$('#aiState').textContent=aiOn()?'已開啟':'未開啟';$('#moodState').textContent=moodOf(S.uid)||'未設定';$('#meAv').innerHTML=av(S.uid);$('#meName').textContent=S.me?.name||'';$('#pwState').textContent=lockHash?'已開啟':'未設定';$('#ftState').textContent=S.me?.ft?'已設定':'未設定';{const wv=S.cfg.v||0,need=5;$('#verLine').innerHTML=`App 版本 ${APP_VER}・AI 中繼站 ${aiUrl()?(wv?'v'+wv:'連線中…'):'未連接'}${aiUrl()&&wv&&wv<need?'<br><b style="color:#ff3b30">⚠️ AI 中繼站（worker.js）還是舊版，請到 Cloudflare 貼上最新的 worker.js</b>':''}`}
+function renderMe(){ntState();$('#aiState').textContent=aiOn()?'已開啟':'未開啟';$('#moodState').textContent=moodOf(S.uid)||'未設定';$('#meAv').innerHTML=av(S.uid);$('#meName').textContent=S.me?.name||'';$('#pwState').textContent=lockHash?'已開啟':'未設定';$('#ftState').textContent=S.me?.ft?'已設定':'未設定';{const wv=S.cfg.v||0,need=6;$('#verLine').innerHTML=`App 版本 ${APP_VER}・AI 中繼站 ${aiUrl()?(wv?'v'+wv:'連線中…'):'未連接'}${aiUrl()&&wv&&wv<need?'<br><b style="color:#ff3b30">⚠️ AI 中繼站（worker.js）還是舊版，請到 Cloudflare 貼上最新的 worker.js</b>':''}`}
   $('#fzState').textContent=(FZ[fzGet()]||FZ.m)[0];$('#secState').textContent=SEC.setup&&SEC.ek?'已開啟 ✅':'未開啟';$('#fxState').textContent={hour:'1 小時一次',all:'每次都播',off:'關閉'}[fxMode()];$('#phState').textContent=r2On()?'原圖＋影片':'一般（壓縮）';$('#callQState').textContent=S.cfg.turn?'已加強':'一般';$('#bdState').textContent=`${BADGES.filter(b=>S.badges[b[0]]).length} / ${BADGES.length}`;$('#ntState').textContent=pushOK()&&Notification.permission==='granted'&&S.me?.push?.endpoint?'推播已開啟':$('#ntState').textContent}
 document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>{show(b.dataset.go);if(b.dataset.go==='sMe')renderMe()});
 $('#moodCell').onclick=()=>moodSheet();
@@ -3199,7 +3227,7 @@ async function decStr(s){if(typeof s!=='string'||!s.startsWith('e1:'))return s;c
   const M=s.length>20000?DCB:DC;M.set(s,out);if(M.size>(M===DCB?450:4000))M.delete(M.keys().next().value);return out}
 /* 哪些欄位要加密 */
 function encSpec(path){const p=String(path||'').split('/');
-  if(p[0]==='users')return p.length===2&&(p[1].startsWith('lg_')||p[1].startsWith('tc_')||p[1]==='__ledger')?{j:['x']}:null;
+  if(p[0]==='users')return p.length===2&&(p[1].startsWith('lg_')||p[1].startsWith('tc_')||p[1].startsWith('qs_')||p[1]==='__ledger')?{j:['x']}:null;
   if(p[0]!=='rooms')return null;
   if(p.length<=2)return {f:['lastText'],o:['pin'],j:['wheel']};
   return {msgs:{f:['text','en','stt'],o:['reply'],j:['lp']},notes:{f:['title','body']},photos:{f:['src']},voices:{f:['src']}}[p[2]]||null}
@@ -3421,10 +3449,10 @@ function cutWhite(c,N){const d=c.getImageData(0,0,N,N),p=d.data,seen=new Uint8Ar
   c.putImageData(d,0,0)}
 async function saveCstk(src){const id='__s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await F.setDoc(F.doc(fs,'users',id),{cstk:true,src,by:S.uid,ts:Date.now()});toast('貼圖已加入「我的貼圖」⭐')}
 function cstkSheet(){
-  openSheet({title:'新增貼圖',left:'關閉',body:`<p style="font-weight:600;margin:0">📷 用照片做</p><div class="mgrid" style="grid-template-columns:repeat(3,1fr)"><button type="button" data-cs="circle"><span>⚪</span>圓形</button><button type="button" data-cs="round"><span>⬜</span>圓角方形</button><button type="button" data-cs="cut"><span>✂️</span>去白底</button></div>
+  openSheet({title:'新增貼圖',left:'關閉',body:`<p style="font-weight:600;margin:0">📷 用照片做</p><div class="mgrid" style="grid-template-columns:repeat(4,1fr)"><button type="button" data-cs="auto"><span>🪄</span>自動去背</button><button type="button" data-cs="circle"><span>⚪</span>圓形</button><button type="button" data-cs="round"><span>⬜</span>圓角方形</button><button type="button" data-cs="cut"><span>✂️</span>去白底</button></div>
   <p style="font-weight:600;margin:8px 0 0">🤖 請 AI 畫（黃色圓臉風格）</p><input id="csT" maxlength="60" placeholder="例如：害羞臉紅、比讚、睡覺流口水"><button class="btn" id="csAi" type="button">開始畫（約 10～20 秒）</button><div id="csOut" style="display:grid;justify-items:center;gap:8px"></div>`});
   $('#sheet .body').addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(!b)return;const i=document.createElement('input');i.type='file';i.accept='image/*';
-    i.onchange=async()=>{const f=i.files[0];if(!f)return;const u=URL.createObjectURL(f);try{const s=await makeStk(u,b.dataset.cs);closeSheet();await saveCstk(s)}catch(er){toast(friendly(er))}finally{URL.revokeObjectURL(u)}};i.click()});
+    i.onchange=async()=>{const f=i.files[0];if(!f)return;const u=URL.createObjectURL(f);if(b.dataset.cs==='auto')return photoStk(u);try{const s=await makeStk(u,b.dataset.cs);closeSheet();await saveCstk(s)}catch(er){toast(friendly(er))}finally{URL.revokeObjectURL(u)}};i.click()});
   $('#csAi').onclick=async()=>{const d=$('#csT').value.trim();if(!d)return toast('請描述想要的貼圖');if(!aiOn())return toast('要先開啟 AI（我的 → AI 設定）');
     const btn=$('#csAi');btn.disabled=true;btn.textContent='AI 正在畫…';
     try{const j=await wk('sticker',{text:d});const s=await makeStk('data:image/jpeg;base64,'+j.image,'cut');
@@ -3465,8 +3493,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.09m';
+const APP_VER='2026.12.09n';
 const CHANGES=[
+  ['2026.12.09n',['🎨 我們的 Q 版貼圖：依照片畫出老公、老婆的大頭小身角色，每人 40 種表情＋情侶合體 10 種，共 50 種（貼圖 → 💑 我們的）','💬 打字推薦貼圖：打「早安」「想你」「好累」時，輸入框上方跳出對應貼圖，點一下就送；可在貼圖 → ⚙️ 開關','✂️ 照片一鍵做貼圖：自動去背、加白邊和文字（聊天照片長按 → 更多 → 做成貼圖，或 ★ → ＋新增 → 自動去背）','✏️ 貼圖加字、⤴️ 會動的貼圖（跳、搖、冒愛心、縮放）、🧸 長按訊息用貼圖回應','🔠 大字分類：開心、想你、生氣、道歉、早安晚安、日常、情侶；🎉 節日限定貼圖；🔓 愛情樹、連續打卡、圖鑑達標解鎖貼圖']],
   ['2026.12.09m',['🔮 每日星座運勢：「今天」頁打卡下面，老公水瓶座、老婆天秤座的整體、愛情、工作、財運、幸運色、幸運數字，還有今日兩人契合度和情侶小建議；AI 依當天真實星象撰寫，也可以連到唐綺陽的每週運勢','🥚 愛情樹的動物會跟著樹長大：蛋 → 幼年 → 青年 → 中年 → 老年 → 走完一生，再換下一代','🐦 天上飛的鳥改成拍著翅膀飛翔的樣子']],
   ['2026.12.09l',['🐦 愛情樹的動物照習性出現：只有鳥會在天上飛，昆蟲在樹上爬，動物在草地上走，不會再看到狗在天上跑','🐉 新增稀有神獸：水、火、風、木、金、光明、黑暗七種元素龍和鳳凰，還有金剛，圖鑑變成 59 種','⛈️ 雷雨時會打雷閃電：天空劃過閃電、整個畫面一亮，還有隆隆雷聲']],
   ['2026.12.09k',['🌳 聊天室裡的小愛情樹可以拖到任何位置，位置會記住','🎯 玩轉轉樂時小樹會先收起來，不會再擋住右上角的 ✕']],
@@ -3528,7 +3557,7 @@ const HELP=[
   ['🎯','轉轉樂',`<ul><li>「今天」頁的「🎮 遊戲館」→「🎯 轉轉樂」，會打開聊天室，飛鏢靶出現在聊天室上方，另一半打開聊天室也會同步看到（也會收到通知）。</li><li>按「開始轉動」，靶開始旋轉；按「🎯 射飛鏢！」或點一下靶，飛鏢會從畫面外飛進來，射中的位置每次都是隨機的。</li><li>射中的那一格會發光，顯示「恭喜你！今天吃○○」，結果也會自動傳成一則訊息。</li><li>有 20% 機率正中紅心，會出現金色「BINGO!」，然後再射一次。</li><li>有 20% 機率射出去的會變成飛彈 🚀：靶會被炸得焦黑冒煙，跳出紅色「BUMP」，這次不算、沒有結果，5 秒後靶恢復，重新再玩一次。飛彈有 10 種造型、爆炸有 10 種，輪完一輪才會重複。</li><li>兩個人誰都可以按開始或射飛鏢。按 ✕ 只會收起自己的畫面。</li><li>按 ✏️ 可以改主題和選項（2～16 個），有幾個選項就分幾格。輸入選項後 AI 會自動配一個適合的圖案，也可以自己改。</li></ul>`],
   ['📆','共同行事曆',`<ul><li>首頁的「📆 行事曆」卡片、或「＋ → 行事曆」。按右上「＋ 新增」填行程、日期、時間（留空＝整天）和提醒時間。</li><li>兩個人都看得到，時間到會<b>推播提醒兩支手機</b>。</li><li>聊天裡長按訊息 →「更多…」→「📆 加到行事曆」，AI 會自動抓日期和時間。</li><li><b>加到手機／Outlook：</b>打開一個行程 →「📅 加到手機／Outlook 行事曆」，會下載 .ics 檔，打開就加進去。</li><li><b>自動同步：</b>行事曆最上面「🔗 同步到 Outlook／Google／iPhone 行事曆」→ 產生訂閱網址，貼到 Outlook（新增行事曆 → 從網際網路訂閱）或按「加到 iPhone 行事曆」。需要先開啟 KV（下面的步驟），行程標題會存在 Cloudflare，網址請不要分享給別人。</li><li><b>開啟提醒推播（只做一次，免費、不用綁卡）：</b><ol><li>Cloudflare 左邊「Storage & databases」→「KV」→ 建立，名稱 love-jobs。</li><li>love-ai → 設定 → 繫結 → 新增 →「KV 命名空間」，變數名稱 <b>JOBS</b>，選 love-jobs → 部署。</li><li>love-ai → 設定 →「Trigger events 觸發事件」→ 新增 →「Cron 觸發條件」→ 每分鐘（<b>* * * * *</b>）→ 新增。</li><li>打開 love-ai 網址加 ?diag=1，看到「預約推播 JOBS：有」就完成了。這也會讓預約訊息到時間推播。</li></ol></li></ul>`],
   ['🏅','我們的成就',`<ul><li>首頁小卡片最右邊、或「我的 → 我的資料 → 我們的成就」。</li><li>21 個成就：一起聊天的訊息數、想你次數、每日一問連續天數、在一起天數和週年、照片數、通話時數、行程、時光軸、自製貼圖、開啟加密。</li><li>還沒解鎖的會顯示進度條；解鎖時兩支手機都會放特效並跳出通知。</li></ul>`],
-  ['⭐','貼圖',`<ul><li>輸入框左邊的笑臉打開貼圖，下面有四組：🕘 最近使用、● 圓圓小人、♥ 小丸、★ 我的貼圖。</li><li><b>做自己的貼圖：</b>★ →「＋ 新增」→ 用照片做（圓形、圓角方形、去白底），或輸入描述請 AI 畫（黃色圓臉風格）。</li><li>做好的貼圖兩個人都能用。</li></ul>`],
+  ['⭐','貼圖',`<ul><li><b>打開：</b>輸入框左邊的笑臉。上面一排是「動作」和「✏️ 加字」，下面是分類：🕘 最近、💑 我們的、😊 開心、💗 想你、😠 生氣、🙏 道歉、🌞 早安晚安、☕ 日常、👫 情侶、🎉 節日、🔓 解鎖、● 圓圓、♥ 小丸、★ 我的。</li><li><b>我們的 Q 版貼圖：</b>💑 我們的 →「建立我們的 Q 版角色」→ 可用照片參考外型 → 按「儲存並開始畫」。每人 40 種＋情侶 10 種，一張約 5～10 秒，畫的時候 App 先別關；免費額度用完會提醒，隔天按「繼續畫」。不喜歡的可以在「管理貼圖」單張重畫或刪除。</li><li><b>打字推薦：</b>打「早安、晚安、想你、愛你、好累、好餓、謝謝、對不起…」時，輸入框上方出現推薦貼圖，點一下就送；按 ✕ 先收起。貼圖 → ⚙️ 可以關掉。</li><li><b>會動的貼圖：</b>先在上方選「跳、搖、愛心、縮放」再點貼圖；收到的人點貼圖可以再播一次。選「無」就恢復一般貼圖。</li><li><b>加字：</b>按「✏️ 加字」再點任何一張貼圖，打一句話、選顏色、字型、位置，可以直接傳送或存到 ★ 我的。</li><li><b>照片做貼圖：</b>聊天裡的照片長按 → 更多 →「✂️ 做成貼圖」，或 ★ →「＋ 新增」→「🪄 自動去背」。會自動去背（人物）、加白邊，可以加字。</li><li><b>貼圖回應：</b>長按訊息，按表情列最右邊的 🧸，選一張貼圖貼在那則訊息下面。</li><li><b>節日限定：</b>聖誕、元旦、情人節、白色情人節、520、過年、七夕、中秋、紀念日、生日當天會出現「🎉 節日」貼圖，有 Q 版角色的話還會自動畫節日版；過了也會留著。</li><li><b>解鎖：</b>愛情樹 Lv.2／5／10／20、連續打卡 3／7／14／30／100 天、圖鑑 5／15／30／全收集都會解鎖新貼圖；圖鑑收到的每種動物也會變成貼圖。</li><li><b>大字大圖：</b>貼圖 → ⚙️ → 大字大圖模式，一排 3 張並顯示文字。</li></ul>`],
   ['☀️','早安圖',`<ul><li>聊天列表上方每天有一張早安圖，點開可以<b>傳給對方</b>或<b>存到手機</b>。</li><li><b>🎨 用 ChatGPT 畫：</b>寫下想要的畫面 → 按「複製並打開 ChatGPT」→ 在 ChatGPT 送出（輸入框是空的就長按「貼上」）。</li><li>畫好後長按圖片「儲存到照片」，回到愛情小窩按<b>「📷 上傳早安圖」</b>選這張，會自動加上「早安＋日期＋問候語」。</li><li><b>🎨 喜好：</b>寫下你們喜歡的風格，用 ChatGPT 畫時會自動帶入。還沒上傳時，免費 AI 會先自動畫一張。</li></ul>`],
   ['🤖','AI 功能',`<ul><li><b>設定：</b>我的 → AI 設定（可以選中英對照方式、開關語氣提醒）。</li><li><b>中英對照：</b>可選「每則自動翻譯」或「只翻譯我點的」（長按訊息 → 翻譯）。點英文可以聽發音 🔊。</li><li><b>@AI 小助手：</b>訊息開頭打「@AI」再打問題，或「＋ → 問小窩 AI」。</li><li><b>AI 建議回覆：</b>長按對方的訊息 →「🤖 AI 建議回覆」。</li><li><b>語音轉文字：</b>語音訊息旁按「轉文字」。</li><li><b>未讀摘要：</b>有 5 則以上未讀時，聊天室下方會出現「🤖 幫我整理」。</li><li><b>語氣提醒：</b>訊息可能太衝時，送出前 AI 會建議比較溫和的說法，可以選用或照原本送出。</li><li><b>問 AI 找紀錄、自動記事、AI 畫貼圖：</b>請看上面「搜尋」「記事本」「貼圖」。</li></ul>`],
   ['💻','用電腦開',`<ul><li>用電腦的 Edge 或 Chrome 打開網址，網址列右邊可以「安裝」成電腦 App。</li><li>畫面夠寬時會變成<b>左邊聊天列表、右邊對話</b>。</li><li>鍵盤：<b>Enter</b> 送出、<b>Shift＋Enter</b> 換行、<b>Ctrl＋F</b> 搜尋、<b>Esc</b> 關閉視窗。</li></ul>`],
@@ -3567,7 +3596,7 @@ $('#fzCell').onclick=()=>fzSheet();
 $('#ftCell').onclick=()=>ftSheet();
 function enterApp(){
   if(started)return;started=true;show('sToday');loadCi();loadTc();loadTree();setTimeout(()=>cityAuto(false),4000);setTimeout(hsLoad,3500);setTimeout(wxBoth,5000);setTimeout(wkAuto,6000);if(/[?&]tc=1/.test(location.search))setTimeout(tcSheet,1800);whatsNew();setTimeout(checkVersion,8000);beat(true);
-  loadDq();loadTl();loadCstk();loadEv();loadStats();loadWheel();loadLedger();if(/[?&]led=1/.test(location.search))setTimeout(()=>{LD.dueOpen=true;ledOpen();history.replaceState(null,'',location.pathname)},1500);
+  loadDq();loadTl();loadCstk();qLoad();loadEv();loadStats();loadWheel();loadLedger();if(/[?&]led=1/.test(location.search))setTimeout(()=>{LD.dueOpen=true;ledOpen();history.replaceState(null,'',location.pathname)},1500);
   {const L=S.me?.live;if(L&&L.until>Date.now()&&navigator.geolocation)liveWatchOn(L.until)}setTimeout(loadMemory,2500);
   loadCfg().then(()=>{if(pushOK()&&Notification.permission==='granted')pushSubscribe().catch(()=>{});iceReady()});
   {const q=new URLSearchParams(location.search).get('room');if(q){let n=0;const iv=setInterval(()=>{if(S.rooms.some(r=>r.id===q)||++n>20){clearInterval(iv);openFromUrl('./?room='+q)}},300)}}
@@ -3597,6 +3626,280 @@ function enterApp(){
     catch(e){clearTimeout(slow);console.error(e);$('#loadMsg').textContent='無法讀取資料，請檢查網路後重新開啟。'}
   }catch(e){clearTimeout(slow);console.error(e);$('#loadMsg').textContent='無法載入，請檢查網路後重新開啟。'}
 })();
+
+/* ---------- 🎨 v4 會議：貼圖個性化（Q 版角色 50 種、照片做貼圖、打字推薦、加字、會動、貼圖回應、大字分類、節日、解鎖） ---------- */
+const QX=[
+  ['gm','早安','gm','waking up and stretching arms happily, morning sunshine'],['gn','晚安','gm','sleepy, hugging a pillow, wearing a night cap, little moon'],
+  ['hi','嗨','gm','waving one hand cheerfully'],['bye','掰掰','gm','waving goodbye with a sweet smile'],
+  ['eat','吃飯沒','gm','holding a rice bowl and chopsticks, asking'],['home','到家了','gm','opening a door, arriving home happily'],
+  ['ok','OK','joy','making an OK hand sign, confident smile'],['haha','哈哈哈','joy','laughing out loud holding belly, tears of joy'],
+  ['yay','耶','joy','jumping with both arms raised, celebrating'],['good','讚','joy','giving a thumbs up and winking'],
+  ['yum','好吃','joy','eating delicious food happily, puffy cheeks'],['thx','謝謝','joy','bowing politely with gratitude, sparkles'],
+  ['go','加油','joy','cheering with both fists, determined face'],['got','收到','joy','saluting, got it'],
+  ['star','期待','joy','sparkling excited eyes, hands clasped'],['money','發財了','joy','holding shiny gold coins, very happy'],
+  ['miss','想你','miss','hugging a heart pillow, missing someone, blushing'],['love','愛你','miss','making a heart shape with both hands'],
+  ['kiss','親親','miss','blowing a kiss, small hearts floating'],['shy','害羞','miss','blushing shyly, covering face with both hands'],
+  ['hug','抱抱','miss','arms wide open asking for a hug'],['wait','等你','miss','sitting and waiting, chin on hand, looking at a phone'],
+  ['call','打給我','miss','holding a phone to the ear, smiling'],
+  ['mad','生氣','mad','angry puffed cheeks, steam from head, arms crossed'],['hmph','哼','mad','turning head away and pouting'],
+  ['no','不要','mad','crossing both arms in an X shape, refusing'],['speechless','無言','mad','speechless blank face with a big sweat drop'],
+  ['ignore','不理你','mad','turning back and sulking'],
+  ['sorry','對不起','sorry','bowing deeply to apologize, sweating'],['please','拜託','sorry','pleading with puppy eyes, palms together'],
+  ['cry','哭哭','sorry','crying with streams of tears'],['forgive','原諒我','sorry','kneeling and offering a flower, apologetic'],
+  ['mybad','我錯了','sorry','scratching head sheepishly, guilty smile'],
+  ['tired','好累','daily','exhausted, lying flat on the floor'],['hungry','好餓','daily','very hungry, drooling, stomach growling'],
+  ['busy','忙碌中','daily','typing on a laptop busily, sweating'],['work','上班中','daily','wearing a green digital camouflage military uniform and cap, walking to work'],
+  ['sleepy','想睡','daily','yawning with sleepy eyes'],['what','蛤？','daily','confused with question marks around the head'],
+  ['wow','真的假的','daily','shocked and surprised, mouth wide open']];
+const QC=[['c_hand','牽手','holding hands and walking together'],['c_hug','抱抱','hugging each other tightly, hearts around'],
+  ['c_kiss','啾','one giving the other a kiss on the cheek'],['c_eat','一起吃飯','eating dinner together at a small table'],
+  ['c_date','約會','on a date sharing ice cream'],['c_selfie','自拍','taking a selfie together making peace signs'],
+  ['c_sleep','晚安','sleeping side by side under one blanket'],['c_fight','吵架','having a cute argument, both pouting back to back'],
+  ['c_makeup','和好','making up with a pinky promise, smiling'],['c_heart','愛你','making one big heart shape with their arms together']];
+const QCAT=[['q','💑 我們的'],['joy','😊 開心'],['miss','💗 想你'],['mad','😠 生氣'],['sorry','🙏 道歉'],['gm','🌞 早安晚安'],['daily','☕ 日常'],['cp','👫 情侶']];
+const QCOL={joy:'#ff8a00',miss:'#ff4f8b',mad:'#e53935',sorry:'#7e57c2',gm:'#2e9be6',daily:'#43a047',cp:'#ff4f8b',hol:'#e53935',un:'#f39c12'};
+const BCAT={joy:['ok','haha','y_haha','thx','go','got','y_star','y_wink','y_cool'],miss:['love','y_love','y_kiss','y_hug','y_shy'],mad:['mad','y_mad','wow'],sorry:['sorry','cry','y_cry','y_sad'],gm:['y_hi','gn','y_zz','bye'],daily:['y_yum','y_dizzy','y_wow','y_zz']};
+const QKW=[['gm',/早安|早啊|早上好|起床了|^早$/],['gn',/晚安|去睡|睡覺了|睡了|^安$/],['hi',/^(嗨|哈囉|hello|hi|安安)/i],['bye',/掰掰|拜拜|bye|再見/i],['eat',/吃飯|吃了沒|吃飽/],['home',/到家|回家了|回到家/],
+  ['ok',/^ok|好啊|好的|沒問題|可以啊|^好$/i],['haha',/哈哈|笑死|xd|好好笑/i],['yay',/耶|太棒|好棒|成功了/],['good',/讚|厲害|很棒/],['yum',/好吃|美味|好香/],['thx',/謝謝|感謝|謝啦|thx|thank/i],
+  ['go',/加油|fighting/i],['got',/收到|了解|知道了|okay/i],['star',/期待|好想去/],['money',/發財|發薪|中獎/],['miss',/想你|想妳|好想/],['love',/愛你|愛妳|我愛|love/i],['kiss',/親親|啾|mua/i],
+  ['shy',/害羞|不好意思/],['hug',/抱抱|抱一下/],['wait',/等你|等妳|等我/],['call',/打給我|打電話|call/i],['mad',/生氣|氣死|火大|很氣/],['hmph',/^哼/],['no',/不要|不行|才不/],
+  ['speechless',/無言|傻眼|\.\.\.|…/],['ignore',/不理你|不理妳/],['sorry',/對不起|抱歉|sorry|歹勢/i],['please',/拜託|求求/],['cry',/哭|嗚嗚|難過|qq/i],['forgive',/原諒/],['mybad',/我錯了/],
+  ['tired',/好累|累死|累了|好疲倦/],['hungry',/好餓|餓了|肚子餓/],['busy',/在忙|好忙|忙碌/],['work',/上班|開會/],['sleepy',/好睏|想睡|睏/],['what',/^蛤|什麼？|^\?+$/],['wow',/真的假的|真的嗎|^哇|天啊/]];
+const QB={gn:['gn','y_zz','c_sleep'],hi:['y_hi'],bye:['bye'],ok:['ok'],haha:['haha','y_haha'],thx:['thx'],go:['go'],got:['got'],star:['y_star'],love:['love','y_love','c_heart'],kiss:['y_kiss','c_kiss'],shy:['y_shy'],hug:['y_hug','c_hug'],mad:['mad','y_mad'],sorry:['sorry'],cry:['cry','y_cry'],wow:['wow','y_wow'],yum:['y_yum'],sleepy:['y_zz'],what:['y_dizzy'],eat:['c_eat'],miss:['c_hand']};
+const QDEF={h:'a young Taiwanese man with very short black buzz-cut hair, thin black rectangular glasses, slim oval face, light tan skin, big friendly smile, wearing a dark green t-shirt',
+  w:'a young Taiwanese woman with long straight black hair below the shoulders and thick blunt straight-cut bangs, dark brown eyes, fair skin, gentle closed-mouth smile, wearing a white top'};
+const STK={anim:'',txt:false,set:'',gen:{}};S.qs={};
+const qOf=k=>QX.find(x=>x[0]===k)||null;
+const qShort=u=>u==='cp'?'cp':String(u).slice(0,8);
+const qId=(who,k)=>`qs_${qShort(who)}_${k}`;
+const qList=()=>Object.values(S.qs).filter(x=>safeSrc(x.src));
+const qChar=u=>S.couple.qchar?.[u]||null;
+const svgSrc=k=>{const s=stk(k);return s?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')):''};
+let qsUnsub=null;
+function qLoad(){if(qsUnsub)return;qsUnsub=F.onSnapshot(F.query(F.collection(fs,'users'),F.where('qs','==',true),F.limit(500)),s=>{const o={};for(const d of s.docs){const v=d.data(),x=v.x&&typeof v.x==='object'?v.x:null;if(x)o[d.id]={id:d.id,...x}}S.qs=o;S.qsReady=true;
+  if(!$('#stks').classList.contains('hide')&&STK.set&&!['r','y','m','c'].includes(STK.set))stkSet(STK.set);if($('#qSet'))qSetRender();qTick()},()=>{})}
+async function qPut(id,x){await F.setDoc(F.doc(fs,'users',id),{qs:true,x:{...x,ts:Date.now()}});S.qs[id]={id,...x,ts:Date.now()}}
+
+/* 畫字：貼圖加字、Q 版標籤 */
+const TFONT={b:'900 VAL "PingFang TC","Noto Sans TC","Heiti TC",sans-serif',k:'700 VAL '+KAI,s:'700 VAL "Songti TC","PMingLiU",serif'};
+async function bakeText(src,o={}){try{kaiLoad();await document.fonts.load('700 40px "LXGW WenKai TC"',o.t||'字')}catch{}
+  const img=await loadImg(src),N=320,cv=document.createElement('canvas');cv.width=cv.height=N;const c=cv.getContext('2d');
+  const t=String(o.t||'').trim(),pos=o.pos||'b',pad=t?(pos==='m'?10:52):6,box=N-pad-6,sc=Math.min(box/img.naturalWidth,box/img.naturalHeight);
+  const w=img.naturalWidth*sc,h=img.naturalHeight*sc,y0=pos==='t'?pad:pos==='m'?(N-h)/2:6;c.drawImage(img,(N-w)/2,y0,w,h);
+  if(t){const lines=t.split('\n').slice(0,2);let fs0={s:34,m:44,l:58}[o.size||'m'];const f=TFONT[o.font||'b']||TFONT.b;
+    c.font=f.replace('VAL',fs0+'px');while(fs0>18&&Math.max(...lines.map(l=>c.measureText(l).width))>N-20){fs0-=2;c.font=f.replace('VAL',fs0+'px')}
+    c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';const lh=fs0*1.12,tot=lh*lines.length,base=pos==='t'?8+lh/2:pos==='m'?N/2-tot/2+lh/2:N-10-tot+lh/2;
+    lines.forEach((l,i)=>{const y=base+i*lh;c.strokeStyle='#fff';c.lineWidth=Math.max(6,fs0/4.5);c.strokeText(l,N/2,y);c.lineWidth=2;c.strokeStyle='rgba(0,0,0,.25)';c.fillStyle=o.col||'#ff4f8b';c.fillText(l,N/2,y)})}
+  let out=cv.toDataURL('image/webp',.86);if(!out.startsWith('data:image/webp'))out=cv.toDataURL('image/png');return out}
+function emoStk(e,t,col='#ff4f8b'){const N=320,cv=document.createElement('canvas');cv.width=cv.height=N;const c=cv.getContext('2d');
+  c.fillStyle='#fff';c.strokeStyle=col;c.lineWidth=6;c.beginPath();c.arc(N/2,128,108,0,Math.PI*2);c.fill();c.globalAlpha=.18;c.fillStyle=col;c.fill();c.globalAlpha=1;c.stroke();
+  c.font='150px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(e,N/2,134);
+  if(t){let fs0=46;c.font=`700 ${fs0}px ${KAI}`;while(fs0>20&&c.measureText(t).width>N-16){fs0-=2;c.font=`700 ${fs0}px ${KAI}`}
+    c.lineJoin='round';c.strokeStyle='#fff';c.lineWidth=11;c.strokeText(t,N/2,N-36);c.fillStyle=col;c.fillText(t,N/2,N-36)}
+  let out=cv.toDataURL('image/webp',.86);if(!out.startsWith('data:image/webp'))out=cv.toDataURL('image/png');return out}
+
+/* AI 畫 Q 版 */
+const QSTY='big head small body chibi proportions, thick clean dark outline, flat soft pastel colors, kawaii LINE sticker style, full body, centered, plain pure white background, no text, no letters, no words';
+function qPrompt(who,pose){if(who==='cp'){const [h,w]=treePair();return `chibi Q-version cute sticker art of a loving couple, on the left ${qChar(h)?.d||QDEF.h}; on the right ${qChar(w)?.d||QDEF.w}; ${pose}, two characters, ${QSTY}`}
+  return `chibi Q-version cute sticker art of ${qChar(who)?.d||QDEF[who===treePair()[0]?'h':'w']}, ${pose}, single character, ${QSTY}`}
+const QG={list:[],busy:false,done:0,total:0,err:''};
+function qQueue(items){for(const it of items)if(!QG.list.some(x=>x.id===it.id)){QG.list.push(it);QG.total++}qRun()}
+async function qRun(){if(QG.busy)return;if(!aiOn()){toast('要先開啟 AI（我的 → AI 設定）才能畫貼圖');QG.list=[];QG.total=QG.done=0;return}QG.busy=true;QG.err='';
+  while(QG.list.length){const it=QG.list[0];qPill();
+    try{const seed=it.who==='cp'?(qChar(treePair()[0])?.seed||7):(qChar(it.who)?.seed||7);const j=await wk('qstk',{prompt:qPrompt(it.who,it.pose),seed});
+      const raw=await makeStk('data:image/jpeg;base64,'+j.image,'cut'),src=await bakeText(raw,{t:it.lab,col:QCOL[it.cat]||'#ff4f8b',font:'k'});
+      await qPut(it.id,{k:it.k,who:it.who,cat:it.cat,lab:it.lab,src,raw});QG.done++}
+    catch(e){const m=String(e?.message||e);if(/limit|quota|neuron|exceed|429|capacity|daily/i.test(m)){QG.err='今天的免費 AI 畫圖額度用完了，明天再到「貼圖設定 → 我們的 Q 版角色」按「繼續畫」';QG.list=[];break}
+      it.tries=(it.tries||0)+1;if(it.tries<2){QG.list.push(QG.list.shift());continue}QG.err='有幾張沒畫成功，可以稍後按「繼續畫」補畫'}
+    QG.list.shift();if($('#qSet'))qSetRender()}
+  QG.busy=false;qPill();if(QG.err)toast(QG.err);else if(QG.total)toast(`🎨 貼圖畫好了！共 ${QG.done} 張`);QG.total=QG.done=0;if($('#qSet'))qSetRender()}
+function qPill(){let p=$('#qgPill');if(!QG.busy){p?.remove();return}if(!p){p=document.createElement('div');p.id='qgPill';p.onclick=()=>qSetup();document.body.appendChild(p)}p.textContent=`🎨 正在畫我們的貼圖 ${QG.done+1}/${QG.total}（App 請先別關）`}
+function qMissing(who){const out=[];if(who==='cp'){for(const [k,lab,pose] of QC)if(!S.qs[qId('cp',k)])out.push({id:qId('cp',k),k,who:'cp',cat:'cp',lab,pose})}
+  else for(const [k,lab,cat,pose] of QX)if(!S.qs[qId(who,k)])out.push({id:qId(who,k),k,who,cat,lab,pose});return out}
+
+/* 角色設定（照片當參考） */
+async function photoB64(f,max=640){const u=URL.createObjectURL(f);try{const img=await loadImg(u),s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)}finally{URL.revokeObjectURL(u)}}
+function qSetup(){const [h,w]=treePair(),ppl=[[h,'老公'],[w,'老婆']].filter(p=>p[0]);
+  openSheet({title:'🎨 我們的 Q 版角色',left:'關閉',body:`<div id="qSet"></div>`});
+  $('#qSet').dataset.ppl=JSON.stringify(ppl);qSetRender()}
+function qSetRender(){const el=$('#qSet');if(!el)return;const ppl=JSON.parse(el.dataset.ppl||'[]'),[h]=treePair(),keep={};el.querySelectorAll('textarea').forEach(t=>keep[t.dataset.u]=t.value);
+  const cnt=u=>QX.filter(x=>S.qs[qId(u,x[0])]).length,cpn=QC.filter(x=>S.qs[qId('cp',x[0])]).length;
+  el.innerHTML=`<p style="margin:0;color:var(--mute);font-size:13px">AI 參考照片裡的樣子，畫成大頭小身的 Q 版角色。每人 40 種表情＋兩人一起的 10 種，共 50 種，兩個人共用。照片只用來描述外型，不會存起來。外型描述可以直接改成中文，儲存時會自動翻成畫圖用的英文。</p>
+  ${ppl.map(([u,role])=>{const d=keep[u]??(qChar(u)?.d||QDEF[u===h?'h':'w']),pv=S.qs[qId(u,'hi')]?.src;return `<div class="qcard"><div class="qhd">${pv?`<img src="${pv}" alt="">`:'<span>🙂</span>'}<div><b>${uName(u)===role?role:`${role}・${esc(uName(u))}`}</b><small>已畫 ${cnt(u)} / 40 張</small></div></div>
+    <textarea data-u="${esc(u)}" rows="3" maxlength="400" placeholder="外型描述（英文或中文都可以）">${esc(d)}</textarea>
+    <div class="qbtns"><button type="button" data-qph="${esc(u)}">📷 用照片參考</button><button type="button" data-qpv="${esc(u)}">🎲 先畫一張看看</button></div></div>`}).join('')}
+  <p style="margin:0;font-size:14px">👫 情侶合體：已畫 ${cpn} / 10 張</p>
+  ${QG.busy?`<div class="qprog"><i style="width:${Math.round(QG.done/Math.max(1,QG.total)*100)}%"></i></div><p style="margin:0;font-size:13px;color:var(--mute)">正在畫第 ${QG.done+1} / ${QG.total} 張…App 開著就會繼續畫</p>`:''}
+  <button class="btn" type="button" id="qGo" ${QG.busy?'disabled':''}>${ppl.some(([u])=>cnt(u))?'💾 儲存並繼續畫還沒畫的':'💾 儲存並開始畫 50 種表情'}</button>
+  ${qList().filter(x=>x.who!=='hol').length?'<button class="del" style="color:var(--ink)" type="button" id="qMg">🗂️ 管理貼圖（單張重畫、刪除）</button>':''}`;
+  el.querySelectorAll('[data-qph]').forEach(b=>b.onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;if(!aiOn())return toast('要先開啟 AI（我的 → AI 設定）');
+    b.disabled=true;b.textContent='AI 正在看照片…';try{const txt=(await wk('look',{image:await photoB64(f)})).text;const ta=el.querySelector(`textarea[data-u="${CSS.escape(b.dataset.qph)}"]`);if(ta&&txt)ta.value=txt;toast('已依照片寫好外型描述，可以再修改')}catch(er){toast(friendly(er))}finally{b.disabled=false;b.textContent='📷 用照片參考'}};i.click()});
+  el.querySelectorAll('[data-qpv]').forEach(b=>b.onclick=async()=>{await qSaveChars();const u=b.dataset.qpv,x=qOf('hi');try{await F.deleteDoc(F.doc(fs,'users',qId(u,'hi')))}catch{}delete S.qs[qId(u,'hi')];qQueue([{id:qId(u,'hi'),k:'hi',who:u,cat:x[2],lab:x[1],pose:x[3]}]);qSetRender()});
+  const go=$('#qGo');if(go)go.onclick=async()=>{await qSaveChars();const items=[];for(const [u] of ppl)items.push(...qMissing(u));if(ppl.length>1)items.push(...qMissing('cp'));if(!items.length)return toast('50 種都畫好了 🎉');qQueue(items);qSetRender()};
+  const mg=$('#qMg');if(mg)mg.onclick=qManage}
+async function qSaveChars(){const el=$('#qSet');if(!el)return;const qc={...(S.couple.qchar||{})};
+  for(const t of el.querySelectorAll('textarea')){let d=t.value.trim().slice(0,400);if(!d)continue;const u=t.dataset.u;
+    if(/[一-鿿]/.test(d)&&aiOn()){try{d=(await ai('ask',`把這段人物外型描述翻成簡潔英文，給畫圖 AI 用，只輸出英文：${d}`)).replace(/\s+/g,' ').slice(0,400)}catch{}}
+    qc[u]={d,seed:qc[u]?.seed||(1+Math.floor(Math.random()*2e9))}}
+  try{await saveCouple({qchar:qc})}catch(e){fail(e)}}
+function qManage(){const L=qList().filter(x=>x.who!=='hol'&&!/^u_/.test(x.k||'')),[h]=treePair(),grp=[[h,'老公'],[treePair()[1],'老婆'],['cp','情侶']];
+  openSheet({title:'🗂️ 管理我們的貼圖',left:'關閉',body:`<p style="margin:0;color:var(--mute);font-size:13px">點一張貼圖可以重畫或刪除。</p>${grp.map(([u,r])=>{const a=L.filter(x=>x.who===u);return a.length?`<b>${r}</b><div class="qmg">${a.map(x=>`<button type="button" data-qm="${esc(x.id)}"><img src="${x.src}" alt=""></button>`).join('')}</div>`:''}).join('')}`});
+  $('#sheet .body').addEventListener('click',e=>{const b=e.target.closest('[data-qm]');if(!b)return;const x=S.qs[b.dataset.qm];if(!x)return;
+    openSheet({title:x.lab||'貼圖',left:'返回',body:`<div style="display:grid;justify-items:center;gap:10px"><img src="${x.src}" alt="" style="width:180px;height:180px"><button class="btn" type="button" id="qRe">🔄 重畫這張</button><button class="del" type="button" id="qDel">🗑️ 刪除</button></div>`});
+    $('#qRe').onclick=async()=>{closeSheet();const it=x.who==='cp'?QC.find(c=>c[0]===x.k):qOf(x.k),pose=x.who==='cp'?it?.[2]:it?.[3];if(!pose&&!x.pose)return toast('這張不能重畫');qQueue([{id:x.id,k:x.k,who:x.who,cat:x.cat,lab:x.lab,pose:pose||x.pose}]);toast('排進重畫清單了 🎨')};
+    $('#qDel').onclick=async()=>{closeSheet();try{await F.deleteDoc(F.doc(fs,'users',x.id));delete S.qs[x.id];toast('已刪除')}catch(er){fail(er)}}})}
+
+/* 🎉 節日限定 */
+const QIXI=['2027-08-08','2028-08-26','2029-08-16','2030-08-05'],MIDA=['2027-09-15','2028-10-03','2029-09-22','2030-09-12'],CNYD=['2027-02-06','2028-01-26','2029-02-13','2030-02-03','2031-01-23','2032-02-11'];
+const HOLS={xmas:['聖誕節',['🎄','🎅','🎁','⛄'],['聖誕快樂','Merry Xmas','禮物呢？','一起過聖誕'],'wearing a red Santa hat, holding a wrapped gift box, christmas tree and snowflakes'],
+  newyear:['元旦',['🎆','🥂','🎉','🍾'],['新年快樂','新的一年也愛你','乾杯！','一起跨年'],'celebrating new year with fireworks and a party popper'],
+  val:['情人節',['💝','🌹','🍫','💌'],['情人節快樂','送你玫瑰','巧克力給你','永遠愛你'],'holding a red rose and a heart-shaped chocolate box'],
+  white:['白色情人節',['🤍','🍬','🍭','💐'],['白色情人節','回禮來囉','甜甜的','愛你'],'holding white candies and a bouquet of flowers'],
+  d520:['520',['💗','💞','😘','💌'],['520 我愛你','愛你一萬年','啾咪','我也愛你'],'holding a big pink heart, hearts everywhere'],
+  cny:['過年',['🧧','🐉','🧨','🍊'],['新年快樂','恭喜發財','紅包拿來','大吉大利'],'wearing red Chinese new year clothes, holding a red envelope, red lanterns'],
+  qixi:['七夕',['🌌','💞','🎋','✨'],['七夕快樂','鵲橋相會','天天見面','愛你'],'under a starry milky way on a bridge of magpies, romantic'],
+  mid:['中秋節',['🥮','🌕','🐰','🏮'],['中秋快樂','一起賞月','月餅好吃','團圓'],'eating mooncakes under a full moon with a cute white rabbit'],
+  anniv:['紀念日',['💍','💐','🥂','❤️'],['紀念日快樂','謝謝你一直在','又一年了','愛你'],'celebrating an anniversary with a cake and champagne, hearts'],
+  bday:['生日',['🎂','🎈','🎁','🎉'],['生日快樂','許個願','吹蠟燭囉','又長大一歲'],'wearing a party hat, holding a birthday cake with candles']};
+function holToday(d=new Date()){const m=d.getMonth()+1,dd=d.getDate(),y=d.getFullYear(),today=dayStart(d.getTime()),out=[],near=(L,a,b)=>{for(const s of L){const t=parseDate(s);if(today>=t+a*864e5&&today<=t+b*864e5)return new Date(t).getFullYear()}return 0};
+  if(m===12&&dd>=24&&dd<=26)out.push(['xmas',y]);if(m===1&&dd===1)out.push(['newyear',y]);if(m===2&&dd===14)out.push(['val',y]);if(m===3&&dd===14)out.push(['white',y]);if(m===5&&dd===20)out.push(['d520',y]);
+  let n;if((n=near(CNYD,-1,4)))out.push(['cny',n]);if((n=near(QIXI,0,0)))out.push(['qixi',n]);if((n=near(MIDA,0,0)))out.push(['mid',n]);
+  try{const sp=specialDay();if(sp.includes('anniv'))out.push(['anniv',y]);if(sp.includes('bday'))out.push(['bday',y])}catch{}return out}
+let holDone='';
+async function holEnsure(){const hs=holToday(),day=ymd(Date.now());if(!hs.length||holDone===day)return;holDone=day;
+  for(const [id,yr] of hs){const H=HOLS[id];for(let i=0;i<4;i++){const k=`h_${id}_${yr}_${i}`,did=`qs_hol_${k}`;if(!S.qs[did])try{await qPut(did,{k,who:'hol',cat:'hol',lab:H[2][i],hol:id,yr,src:emoStk(H[1][i],H[2][i],QCOL.hol)})}catch{}}
+    const [h,w]=treePair();if(!aiOn()||!qChar(h)&&!qChar(w))continue;const claim=S.couple.qhol?.[`${id}${yr}`];if(claim&&claim.u!==S.uid&&Date.now()-claim.t<15*60e3)continue;
+    const items=[];for(const u of [h,w,'cp']){if(!u||(u!=='cp'&&!qChar(u))||(u==='cp'&&!(qChar(h)&&qChar(w))))continue;const k=`ha_${id}_${yr}_${qShort(u)}`,did=`qs_hol_${k}`;if(!S.qs[did])items.push({id:did,k,who:u==='cp'?'cp':u,cat:'hol',lab:H[2][0],pose:H[3]})}
+    if(items.length){try{await saveCouple({qhol:{...(S.couple.qhol||{}),[`${id}${yr}`]:{u:S.uid,t:Date.now()}}})}catch{}qQueue(items)}}}
+
+/* 🔓 過關解鎖 */
+const dexN=()=>Object.keys(S.tree?.dex||{}).length;
+const UNL=[['t2','🌱','愛情樹 Lv.2',()=>treeLv(treeN())>=2,'watering a small heart-shaped sapling together'],['t5','🌳','愛情樹 Lv.5',()=>treeLv(treeN())>=5,'hugging a big pink heart-shaped tree'],
+  ['t10','🌸','愛情樹 Lv.10',()=>treeLv(treeN())>=10,'under a blooming pink heart tree with falling petals'],['t20','🏆','愛情樹 Lv.20',()=>treeLv(treeN())>=20,'holding a golden trophy in front of a giant heart tree'],
+  ['s3','🔥','連續打卡 3 天',()=>ciStreak()>=3,'giving each other a high five'],['s7','📅','連續打卡 7 天',()=>ciStreak()>=7,'holding a calendar full of stars'],['s14','💪','連續打卡 14 天',()=>ciStreak()>=14,'flexing muscles proudly'],
+  ['s30','👑','連續打卡 30 天',()=>ciStreak()>=30,'wearing golden crowns'],['s100','💯','連續打卡 100 天',()=>ciStreak()>=100,'celebrating with confetti and a big cake'],
+  ['d5','🔍','圖鑑收集 5 種',()=>dexN()>=5,'exploring with a magnifying glass'],['d15','🦋','圖鑑收集 15 種',()=>dexN()>=15,'playing with butterflies and little birds'],
+  ['d30','🦄','圖鑑收集 30 種',()=>dexN()>=30,'riding a cute unicorn'],['d59','🐉','圖鑑全收集',()=>dexN()>=ZOO.length,'riding a friendly dragon in the sky']];
+let qTickAt=0;
+function qTick(force){if(!force&&Date.now()-qTickAt<60e3)return;qTickAt=Date.now();if(!S.couple||!S.uid||!S.qsReady)return;holEnsure().catch(()=>{});
+  const got=S.couple.qun||{},nw=[];for(const u of UNL){try{if(!got[u[0]]&&u[3]())nw.push(u)}catch{}}if(!nw.length)return;
+  saveCouple({qun:{...got,...Object.fromEntries(nw.map(u=>[u[0],Date.now()]))}}).catch(()=>{});
+  const [h,w]=treePair(),both=qChar(h)&&qChar(w),items=[];
+  for(const u of nw){toast(`🔓 解鎖新貼圖：${u[2]}`);const did=`qs_un_${u[0]}`;if(!S.qs[did])qPut(did,{k:'u_'+u[0],who:'un',cat:'un',lab:u[2],src:emoStk(u[1],u[2],QCOL.un)}).catch(()=>{});
+    if(both&&aiOn()&&!S.qs[`qs_un_a${u[0]}`])items.push({id:`qs_un_a${u[0]}`,k:'ua_'+u[0],who:'cp',cat:'un',lab:u[2].replace(/^圖鑑收集 /,'收集 '),pose:u[4]})}
+  if(items.length)qQueue(items)}
+function genSrc(key,fn){return STK.gen[key]||(STK.gen[key]=fn())}
+
+/* 貼圖面板：大字分類、動作、加字 */
+function stkTabs(){const hol=holToday().length||qList().some(x=>x.cat==='hol');const T=[['r','🕘 最近'],...QCAT,...(hol?[['hol','🎉 節日']]:[]),['un','🔓 解鎖'],['y','● 圓圓'],['m','♥ 小丸'],['c','★ 我的']];
+  $('#stabs').innerHTML=T.map(([k,l])=>`<button type="button" data-set="${k}">${l}</button>`).join('');
+  $('#stool').innerHTML=`<span>動作</span>${[['','無'],['j','⤴️ 跳'],['s','〰️ 搖'],['h','💗 愛心'],['z','🔍 縮放']].map(([k,l])=>`<button type="button" data-an="${k}" class="${STK.anim===k?'on':''}">${l}</button>`).join('')}<button type="button" data-tx class="${STK.txt?'on':''}">✏️ 加字</button><button type="button" data-sset aria-label="貼圖設定">⚙️</button>`}
+const qTile=x=>`<button type="button" data-q="${esc(x.id)}" aria-label="${esc(x.lab||'貼圖')}"><img src="${x.src}" alt="">${STK.big&&x.lab?`<small>${esc(x.lab)}</small>`:''}</button>`;
+const bTile=k=>stk(k)?`<button type="button" data-stk="${k}">${stk(k)}</button>`:'';
+const hd=t=>`<p class="sgh">${t}</p>`;
+const _stkSet0=stkSet;
+stkSet=function(set){STK.set=set;document.querySelectorAll('#stabs button').forEach(b=>b.classList.toggle('on',b.dataset.set===set));
+  if(['r','y','m','c'].includes(set))return _stkSet0(set);const g=$('#stkGrid'),L=qList(),[h,w]=treePair();let html='';
+  const cta=`<button type="button" data-qcta class="qcta">🎨 建立我們的 Q 版角色<small>用你們的照片當參考，AI 畫出 50 種表情</small></button>`;
+  if(set==='q'){const sec=[[h,'老公'],[w,'老婆'],['cp','情侶合體']].map(([u,r])=>{const a=L.filter(x=>x.who===u&&!['hol','un'].includes(x.cat));return a.length?hd(r)+a.map(qTile).join(''):''}).join('');html=sec||cta;if(sec&&QG.busy)html=hd(`🎨 正在畫 ${QG.done+1}/${QG.total}…`)+html}
+  else if(set==='hol'){const t=holToday();html=(t.length?hd('今天限定：'+t.map(([i])=>HOLS[i][0]).join('、')):'')+L.filter(x=>x.cat==='hol').sort((a,b)=>(b.yr||0)-(a.yr||0)||String(a.k).localeCompare(String(b.k))).map(qTile).join('')}
+  else if(set==='un'){const got=S.couple.qun||{};html=hd('達成目標就能解鎖')+UNL.map(u=>{const x=S.qs[`qs_un_a${u[0]}`]||S.qs[`qs_un_${u[0]}`];return got[u[0]]&&x?qTile(x)+(S.qs[`qs_un_a${u[0]}`]&&S.qs[`qs_un_${u[0]}`]?qTile(S.qs[`qs_un_${u[0]}`]):''):`<button type="button" data-lock="${esc(u[2])}" class="lock"><span>🔒</span><small>${esc(u[2])}</small></button>`}).join('');
+    const dx=ZOO.map((z,i)=>S.tree?.dex?.['a'+i]?`<button type="button" data-gen="a${i}"><img src="${genSrc('a'+i,()=>emoStk(z[1],z[0],'#43a047'))}" alt="${esc(z[0])}"></button>`:'').join('');html+=hd(`🐾 動物貼圖（圖鑑收集 ${dexN()} / ${ZOO.length}）`)+(dx||'<p class="sgn">在愛情樹點動物收進圖鑑，就會變成貼圖</p>')}
+  else{const a=L.filter(x=>set==='cp'?x.who==='cp'&&x.cat==='cp':x.cat===set&&x.who!=='cp');html=(a.length?a.map(qTile).join(''):'')+(BCAT[set]||[]).map(bTile).join('');if(!a.length&&set!=='cp')html=html+(L.length?'':cta);if(!html)html=cta}
+  g.innerHTML=html};
+$('#stool')?.addEventListener('click',e=>{const a=e.target.closest('[data-an]');if(a){STK.anim=a.dataset.an;stkTabs();document.querySelectorAll('#stabs button').forEach(b=>b.classList.toggle('on',b.dataset.set===STK.set));if(STK.anim)toast('傳出的貼圖會'+{j:'跳一跳',s:'搖一搖',h:'冒愛心',z:'放大縮小'}[STK.anim]);return}
+  if(e.target.closest('[data-tx]')){STK.txt=!STK.txt;e.target.closest('[data-tx]').classList.toggle('on',STK.txt);toast(STK.txt?'點一張貼圖，就可以在上面加字':'已關閉加字');return}
+  if(e.target.closest('[data-sset]'))stkSettings()});
+$('#stkBtn').addEventListener('click',()=>{if($('#stks').classList.contains('hide'))return;STK.big=localStorage.getItem('stk-big')==='1';$('#stks').classList.toggle('big',STK.big);stkTabs();qTick(true);
+  stkSet(STK.set&&document.querySelector(`#stabs [data-set="${STK.set}"]`)?STK.set:'q')});
+function stkItem(b){if(b.dataset.q){const x=S.qs[b.dataset.q];return x?{src:x.src,raw:x.raw,id:x.id}:null}if(b.dataset.gen){const s=STK.gen[b.dataset.gen];return s?{src:s,id:'g'+b.dataset.gen}:null}
+  if(b.dataset.cstk){const x=S.cstk.find(z=>z.id===b.dataset.cstk)||(b.dataset.rsrc?{id:b.dataset.cstk,src:stkRecent().find(y=>y.c===b.dataset.cstk)?.src}:null);return x&&safeSrc(x.src)?{src:x.src,id:x.id}:null}
+  if(b.dataset.stk)return stk(b.dataset.stk)?{k:b.dataset.stk}:null;return null}
+function stkSend(it,plain){const f={type:'sticker',stk:it.k||'c'};if(it.src)f.src=it.src;if(STK.anim&&!plain)f.anim=STK.anim;send(f,'傳送了一張貼圖');stkRemember(it.k?{k:it.k}:{c:it.id||('x'+Date.now()),src:it.src})}
+$('#stkGrid').addEventListener('click',e=>{if(e.target.closest('[data-addstk]'))return;if(e.target.closest('[data-qcta]')){e.stopPropagation();return qSetup()}
+  const lk=e.target.closest('[data-lock]');if(lk){e.stopPropagation();return toast('🔒 '+lk.dataset.lock+' 就能解鎖')}
+  const b=e.target.closest('[data-q],[data-gen],[data-cstk],[data-stk]');if(!b)return;e.stopPropagation();const it=stkItem(b);if(!it)return;if(STK.txt)return stkTextEdit(it);stkSend(it)},true);
+function stkSettings(){const sug=localStorage.getItem('stk-sug')!=='0',big=localStorage.getItem('stk-big')==='1';
+  openSheet({title:'⚙️ 貼圖設定',left:'關閉',body:`<label class="tgl"><input type="checkbox" id="ssSug" ${sug?'checked':''}> 打字推薦貼圖<small>打「早安」「想你」時，輸入框上方跳出對應的貼圖，點一下就送</small></label>
+    <label class="tgl"><input type="checkbox" id="ssBig" ${big?'checked':''}> 大字大圖模式<small>貼圖一排 3 張、下面顯示文字，比較好找</small></label>
+    <button class="btn" type="button" id="ssQ">🎨 我們的 Q 版角色（照片參考、50 種表情）</button>`});
+  $('#ssSug').onchange=e=>{localStorage.setItem('stk-sug',e.target.checked?'1':'0');sugHide();toast(e.target.checked?'已開啟打字推薦貼圖':'已關閉打字推薦貼圖')};
+  $('#ssBig').onchange=e=>{localStorage.setItem('stk-big',e.target.checked?'1':'0');STK.big=e.target.checked;$('#stks').classList.toggle('big',STK.big);if(STK.set)stkSet(STK.set)};
+  $('#ssQ').onclick=()=>qSetup()}
+
+/* ✏️ 貼圖加字 */
+function stkTextEdit(it){const base=it.raw||it.src||svgSrc(it.k);if(!base)return;const o={t:'',col:'#ff4f8b',font:'b',pos:'b',size:'m'};let out=base;
+  openSheet({title:'✏️ 貼圖加字',left:'取消',body:`<div style="display:grid;justify-items:center"><img id="teImg" src="${base}" alt="" style="width:170px;height:170px;object-fit:contain;background:var(--fill);border-radius:16px"></div>
+    <textarea id="teT" rows="2" maxlength="24" placeholder="打一句話（可以換行，最多兩行）"></textarea>
+    <div class="tech" id="teCol">${['#ff4f8b','#e53935','#ff8a00','#f5b800','#43a047','#2e9be6','#7e57c2','#333'].map(c=>`<button type="button" data-c="${c}" style="background:${c}" class="${c===o.col?'on':''}"></button>`).join('')}</div>
+    <div class="tech" id="teOpt">${[['font','b','粗黑'],['font','k','標楷'],['font','s','明體'],['pos','t','上'],['pos','m','中'],['pos','b','下'],['size','s','小'],['size','m','中'],['size','l','大']].map(([g,v,l])=>`<button type="button" data-g="${g}" data-v="${v}" class="txo${o[g]===v?' on':''}">${l}</button>`).join('')}</div>
+    <div style="display:flex;gap:8px"><button class="btn" style="flex:1" type="button" id="teSend">💌 傳送</button><button class="del" style="flex:1;color:var(--brand)" type="button" id="teSave">⭐ 存到我的貼圖</button></div>`});
+  let tm;const redo=()=>{clearTimeout(tm);tm=setTimeout(async()=>{try{out=await bakeText(base,o);$('#teImg').src=out}catch(e){console.warn(e)}},120)};
+  $('#teT').oninput=e=>{o.t=e.target.value;redo()};
+  $('#teCol').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;o.col=b.dataset.c;$('#teCol').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));redo()};
+  $('#teOpt').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;o[b.dataset.g]=b.dataset.v;$('#teOpt').querySelectorAll(`[data-g="${b.dataset.g}"]`).forEach(x=>x.classList.toggle('on',x===b));redo()};
+  const fin=async()=>{if(!o.t.trim()){toast('先打一句話吧');return null}clearTimeout(tm);return out=await bakeText(base,o)};
+  $('#teSend').onclick=async()=>{const s=await fin();if(!s)return;closeSheet();stkSend({src:s,id:'t'+Date.now().toString(36)})};
+  $('#teSave').onclick=async()=>{const s=await fin();if(!s)return;closeSheet();try{await saveCstk(s)}catch(er){fail(er)}}}
+
+/* 📷 照片一鍵做貼圖（自動去背＋白邊＋文字） */
+let SEG=null;
+async function segLoad(){if(SEG)return SEG;const v='0.10.14',m=await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${v}/vision_bundle.mjs`);
+  const fr=await m.FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${v}/wasm`);
+  SEG=await m.ImageSegmenter.createFromOptions(fr,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite'},runningMode:'IMAGE',outputCategoryMask:true,outputConfidenceMasks:false});return SEG}
+async function cutPerson(src){const img=await loadImg(src),s=Math.min(1,720/Math.max(img.naturalWidth,img.naturalHeight)),W=Math.round(img.naturalWidth*s),H=Math.round(img.naturalHeight*s);
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.drawImage(img,0,0,W,H);
+  const seg=await segLoad(),r=seg.segment(cv),mk=r.categoryMask,a=mk.getAsUint8Array(),mw=mk.width,mh=mk.height;const d=c.getImageData(0,0,W,H),p=d.data;let x0=W,y0=H,x1=0,y1=0;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=a[Math.min(mh-1,(y*mh/H)|0)*mw+Math.min(mw-1,(x*mw/W)|0)];if(!v)p[(y*W+x)*4+3]=0;else{if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+  try{mk.close()}catch{}if(x1<=x0||y1<=y0)throw new Error('找不到人物，換一個方式試試');c.putImageData(d,0,0);
+  const N=320,m=14,bw=x1-x0+1,bh=y1-y0+1,sc=Math.min((N-2*m)/bw,(N-2*m)/bh),dw=bw*sc,dh=bh*sc,dx=(N-dw)/2,dy=(N-dh)/2;
+  const cut=document.createElement('canvas');cut.width=cut.height=N;cut.getContext('2d').drawImage(cv,x0,y0,bw,bh,dx,dy,dw,dh);
+  const wh=document.createElement('canvas');wh.width=wh.height=N;const wc=wh.getContext('2d');wc.drawImage(cut,0,0);wc.globalCompositeOperation='source-in';wc.fillStyle='#fff';wc.fillRect(0,0,N,N);
+  const o=document.createElement('canvas');o.width=o.height=N;const oc=o.getContext('2d');oc.shadowColor='rgba(0,0,0,.25)';oc.shadowBlur=6;for(let i=0;i<16;i++){const t=i/16*Math.PI*2;oc.drawImage(wh,Math.cos(t)*7,Math.sin(t)*7)}oc.shadowBlur=0;oc.drawImage(cut,0,0);return o.toDataURL('image/png')}
+async function photoStk(src){const o={shape:'auto',t:'',col:'#ff4f8b',font:'b',pos:'b',size:'m'};let base='',out='';
+  openSheet({title:'✂️ 照片做成貼圖',left:'取消',body:`<div style="display:grid;justify-items:center"><img id="psImg" alt="" style="width:180px;height:180px;object-fit:contain;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:16px"><small id="psMsg" style="color:var(--mute)">處理中…</small></div>
+    <div class="tech" id="psSh">${[['auto','🪄 自動去背'],['circle','⚪ 圓形'],['round','⬜ 圓角'],['cut','✂️ 去白底']].map(([k,l])=>`<button type="button" data-s="${k}" class="txo${k===o.shape?' on':''}">${l}</button>`).join('')}</div>
+    <input id="psT" maxlength="24" placeholder="加一句話（可以不加）">
+    <div class="tech" id="psCol">${['#ff4f8b','#e53935','#ff8a00','#f5b800','#43a047','#2e9be6','#7e57c2','#333'].map(c=>`<button type="button" data-c="${c}" style="background:${c}" class="${c===o.col?'on':''}"></button>`).join('')}</div>
+    <div style="display:flex;gap:8px"><button class="btn" style="flex:1" type="button" id="psSend">💌 傳送並收藏</button><button class="del" style="flex:1;color:var(--brand)" type="button" id="psSave">⭐ 只收藏</button></div>`});
+  const show=async()=>{try{out=await bakeText(base,o);$('#psImg').src=out}catch{}};
+  const shape=async()=>{$('#psMsg').textContent=o.shape==='auto'?'自動去背中…（第一次要下載去背工具，約 5～10 秒）':'處理中…';
+    try{base=o.shape==='auto'?await cutPerson(src):await makeStk(src,o.shape);$('#psMsg').textContent=o.shape==='auto'?'已自動去背、加白邊':''}
+    catch(e){console.warn(e);if(o.shape==='auto'){o.shape='round';$('#psSh').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.s==='round'));base=await makeStk(src,'round');$('#psMsg').textContent='這張找不到人物或去背工具載入失敗，先改用圓角'}else{toast(friendly(e));return}}
+    await show()};
+  $('#psSh').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;o.shape=b.dataset.s;$('#psSh').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));shape()};
+  $('#psCol').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;o.col=b.dataset.c;$('#psCol').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));show()};
+  let tm;$('#psT').oninput=e=>{o.t=e.target.value;clearTimeout(tm);tm=setTimeout(show,150)};
+  $('#psSend').onclick=async()=>{if(!out)return;const s=out;closeSheet();stkSend({src:s,id:'p'+Date.now().toString(36)});try{await saveCstk(s)}catch{}};
+  $('#psSave').onclick=async()=>{if(!out)return;const s=out;closeSheet();try{await saveCstk(s)}catch(er){fail(er)}};
+  shape()}
+function photoStkFromMsg(m){const im=document.querySelector(`[data-mid="${CSS.escape(m.id)}"] img[data-pid]`);if(!im?.src)return toast('照片還沒載入完成，請稍後再試');photoStk(im.src)}
+
+/* 💬 打字推薦貼圖 */
+function sugHide(){$('#stkSug')?.classList.add('hide')}
+let sugT,sugX='';
+function sugRun(){clearTimeout(sugT);sugT=setTimeout(()=>{const el=$('#stkSug');if(!el)return;const t=txt.value.trim();if(localStorage.getItem('stk-sug')==='0'||!t||t.length>20||t===sugX||S.mode?.type==='edit')return sugHide();
+  const keys=QKW.filter(([,r])=>r.test(t)).map(([k])=>k).slice(0,3);if(!keys.length)return sugHide();const [h,w]=treePair(),me=S.uid,L=qList(),seen=new Set(),out=[];
+  for(const k of keys){for(const u of [me,me===h?w:h,'cp']){const x=S.qs[qId(u,k)];if(x&&safeSrc(x.src)&&!seen.has(x.id)){seen.add(x.id);out.push(`<button type="button" data-q="${esc(x.id)}"><img src="${x.src}" alt=""></button>`)}}
+    for(const b of QB[k]||[]){if(b.startsWith('c_')){const x=S.qs[qId('cp',b)];if(x&&!seen.has(x.id)){seen.add(x.id);out.push(`<button type="button" data-q="${esc(x.id)}"><img src="${x.src}" alt=""></button>`)}}else if(stk(b)&&!seen.has(b)){seen.add(b);out.push(`<button type="button" data-stk="${b}">${stk(b)}</button>`)}}}
+  if(!out.length)return sugHide();el.innerHTML=`<div class="sgr">${out.slice(0,10).join('')}</div><button type="button" class="sgx" aria-label="關閉推薦">✕</button>`;el.classList.remove('hide')},160)}
+txt.addEventListener('input',sugRun);
+$('#stkSug').addEventListener('click',e=>{if(e.target.closest('.sgx')){sugX=txt.value.trim();return sugHide()}const b=e.target.closest('[data-q],[data-stk]');if(!b)return;const it=stkItem(b);if(!it)return;
+  const t=txt.value.trim();stkSend(it,1);if(t.length<=8){txt.value='';grow();typingStop()}sugHide()});
+
+/* 🧸 長按訊息用貼圖回應 */
+function srxSrc(r){if(!r)return '';if(r.q){const x=S.qs[r.q];return x?`<img src="${x.src}" alt="">`:''}if(r.c){const x=S.cstk.find(z=>z.id===r.c);return x&&safeSrc(x.src)?`<img src="${x.src}" alt="">`:''}if(r.k)return stk(r.k)||'';return ''}
+function srxHtml(m){const e=Object.entries(m.sreacts||{}).filter(([,r])=>r);if(!e.length)return '';const h=e.map(([u,r])=>{const s=srxSrc(r);return s?`<span class="${u===S.uid?'on':''}" title="${esc(uName(u))}">${s}</span>`:''}).join('');return h?`<div class="srx">${h}</div>`:''}
+function srxPick(m){const L=qList().filter(x=>!['hol'].includes(x.cat)),[h,w]=treePair(),mine=L.filter(x=>x.who===S.uid),rest=L.filter(x=>x.who!==S.uid),cur=m.sreacts?.[S.uid];
+  openSheet({title:'🧸 用貼圖回應',left:'取消',body:`${cur?'<button class="del" type="button" id="srxDel">移除我的貼圖回應</button>':''}<div class="srxg">${[...mine,...rest].slice(0,60).map(x=>`<button type="button" data-rq="${esc(x.id)}"><img src="${x.src}" alt=""></button>`).join('')}${[...YS.map(y=>y[0]),...ST.map(s=>s[0])].map(k=>`<button type="button" data-rk="${k}">${stk(k)}</button>`).join('')}</div>`});
+  const put=async v=>{closeSheet();try{await F.updateDoc(F.doc(fs,'rooms',S.room,'msgs',m.id),{['sreacts.'+S.uid]:v})}catch(er){fail(er)}};
+  $('#srxDel')&&($('#srxDel').onclick=()=>put(null));
+  $('#sheet .body').addEventListener('click',e=>{const q=e.target.closest('[data-rq]'),k=e.target.closest('[data-rk]');if(q)put({q:q.dataset.rq});else if(k)put({k:k.dataset.rk})})}
+
+/* 會動的貼圖：點一下重播 */
+document.addEventListener('click',e=>{const b=e.target.closest('.bub.stk[class*="an-"]');if(!b)return;const c=[...b.classList].find(x=>x.startsWith('an-'));b.classList.remove(c);void b.offsetWidth;b.classList.add(c)});
+{const _rt=renderToday;renderToday=function(){const r=_rt.apply(this,arguments);try{qTick()}catch{}return r}}
+
 </script>
 </body>
 </html>
