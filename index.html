@@ -288,7 +288,7 @@ body.simple #sToday #coupleCard,body.simple #sToday .hstrip,body.simple #sToday 
 .ntc{display:grid;gap:8px}.ntc small{color:var(--mute);font-size:12.5px}.ntr{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px}.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px}.seg button{padding:5px 10px;border-radius:8px;font-size:13px;color:var(--mute)}.seg button.on{background:var(--card);color:var(--brand);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)}
 /* v4 貼圖個性化 */
 .stool{display:flex;gap:5px;align-items:center;padding:8px 10px 0;overflow-x:auto;scrollbar-width:none;font-size:12px;color:var(--mute)}.stool::-webkit-scrollbar{display:none}
-.stool>span{flex:none;white-space:nowrap}.qcard textarea{min-height:0!important;height:auto;font-size:14px}.stool button{flex:none;height:28px;padding:0 9px;border-radius:99px;background:var(--fill);font-size:12.5px;color:var(--ink);white-space:nowrap}.stool button.on{background:var(--brand);color:#fff}
+.stool>span{flex:none;white-space:nowrap}.qcard textarea{min-height:0!important;height:auto;font-size:14px}.stool button{flex:none;height:28px;padding:0 9px;border-radius:99px;background:var(--fill);font-size:12.5px;color:var(--ink);white-space:nowrap}.stool .sclose{margin-left:auto;background:var(--brand)!important;color:#fff!important;font-weight:700;position:sticky;right:0}.stool button.on{background:var(--brand);color:#fff}
 #stabs{overflow-x:auto;scrollbar-width:none}#stabs::-webkit-scrollbar{display:none}
 #stabs button{flex:none;width:auto;min-width:44px;padding:0 10px;white-space:nowrap;font-size:14px;font-weight:600}
 #stks.big #stabs button{font-size:17px;height:38px}#stks.big .stks{grid-template-columns:repeat(3,1fr);max-height:330px}
@@ -3556,8 +3556,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.10g';
+const APP_VER='2026.12.10h';
 const CHANGES=[
+  ['2026.12.10h',['😊 貼圖面板可以收起來了：按右上「收起 ⌄」、點一下聊天訊息區，或在面板上方往下滑']],
   ['2026.12.10g',['⬇️ 聊天往上滑時，右下角會出現向下箭頭，點一下直接回到最新訊息；有新訊息時會顯示數字']],
   ['2026.12.10f',['💬 修正 App 重新讀取後停在空白的聊天頁：會自動打開對話','📱 減少記憶體用量（愛情樹畫面暫存、貼圖原圖），降低 iPhone 上突然閃退重開的機率']],
   ['2026.12.10e',['💰 固定支出按「已繳」可以選：記一筆到記帳，或「之前已經繳過了，不用記帳」（只標成已繳、不會多一筆支出，可改回待繳）']],
@@ -3905,7 +3906,7 @@ function genSrc(key,fn){return STK.gen[key]||(STK.gen[key]=fn())}
 /* 貼圖面板：大字分類、動作、加字 */
 function stkTabs(){const hol=holToday().length||qList().some(x=>x.cat==='hol');const T=[['r','🕘 最近'],...QCAT,...(hol?[['hol','🎉 節日']]:[]),['un','🔓 解鎖'],['y','● 圓圓'],['m','♥ 小丸'],['c','★ 我的']];
   $('#stabs').innerHTML=T.map(([k,l])=>`<button type="button" data-set="${k}">${l}</button>`).join('');
-  $('#stool').innerHTML=`<span>動作</span>${[['','無'],['j','⤴️ 跳'],['s','〰️ 搖'],['h','💗 愛心'],['z','🔍 縮放']].map(([k,l])=>`<button type="button" data-an="${k}" class="${STK.anim===k?'on':''}">${l}</button>`).join('')}<button type="button" data-tx class="${STK.txt?'on':''}">✏️ 加字</button><button type="button" data-sset aria-label="貼圖設定">⚙️</button>`}
+  $('#stool').innerHTML=`<span>動作</span>${[['','無'],['j','⤴️ 跳'],['s','〰️ 搖'],['h','💗 愛心'],['z','🔍 縮放']].map(([k,l])=>`<button type="button" data-an="${k}" class="${STK.anim===k?'on':''}">${l}</button>`).join('')}<button type="button" data-tx class="${STK.txt?'on':''}">✏️ 加字</button><button type="button" data-sset aria-label="貼圖設定">⚙️</button><button type="button" data-sclose class="sclose" aria-label="收起貼圖">收起 ⌄</button>`}
 const qTile=x=>`<button type="button" data-q="${esc(x.id)}" aria-label="${esc(x.lab||'貼圖')}"><img src="${x.src}" alt="">${STK.big&&x.lab?`<small>${esc(x.lab)}</small>`:''}</button>`;
 const bTile=k=>stk(k)?`<button type="button" data-stk="${k}">${stk(k)}</button>`:'';
 const hd=t=>`<p class="sgh">${t}</p>`;
@@ -3921,7 +3922,10 @@ stkSet=function(set){STK.set=set;document.querySelectorAll('#stabs button').forE
   g.innerHTML=html};
 $('#stool')?.addEventListener('click',e=>{const a=e.target.closest('[data-an]');if(a){STK.anim=a.dataset.an;stkTabs();document.querySelectorAll('#stabs button').forEach(b=>b.classList.toggle('on',b.dataset.set===STK.set));if(STK.anim)toast('傳出的貼圖會'+{j:'跳一跳',s:'搖一搖',h:'冒愛心',z:'放大縮小'}[STK.anim]);return}
   if(e.target.closest('[data-tx]')){STK.txt=!STK.txt;e.target.closest('[data-tx]').classList.toggle('on',STK.txt);toast(STK.txt?'點一張貼圖，就可以在上面加字':'已關閉加字');return}
-  if(e.target.closest('[data-sset]'))stkSettings()});
+  if(e.target.closest('[data-sset]'))stkSettings();if(e.target.closest('[data-sclose]'))stkClose()});
+function stkClose(){$('#stks').classList.add('hide');$('#stkBtn')?.classList.remove('on')}
+msgsEl.addEventListener('pointerdown',()=>{if(!$('#stks').classList.contains('hide'))stkClose()},{passive:true});
+{let sy=0;$('#stks').addEventListener('touchstart',e=>{sy=e.touches[0].clientY},{passive:true});$('#stool').addEventListener('touchend',e=>{if(e.changedTouches[0].clientY-sy>40)stkClose()},{passive:true});$('#stabs').addEventListener('touchend',e=>{if(e.changedTouches[0].clientY-sy>50)stkClose()},{passive:true})}
 $('#stkBtn').addEventListener('click',()=>{if($('#stks').classList.contains('hide'))return;STK.big=localStorage.getItem('stk-big')==='1';$('#stks').classList.toggle('big',STK.big);stkTabs();qTick(true);
   stkSet(STK.set&&document.querySelector(`#stabs [data-set="${STK.set}"]`)?STK.set:'q')});
 function stkItem(b){if(b.dataset.q){const x=S.qs[b.dataset.q];return x?{src:x.src,raw:x.raw,id:x.id}:null}if(b.dataset.gen){const s=STK.gen[b.dataset.gen];return s?{src:s,id:'g'+b.dataset.gen}:null}
