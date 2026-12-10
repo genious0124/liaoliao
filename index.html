@@ -466,7 +466,7 @@ body.ledOn .ov{z-index:31}.viewer:not(.hide)~.ov,.ov.in{z-index:31}
 .dexGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.dx{background:var(--card);border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;font-size:10.5px;color:var(--mute)}.dx span{font-size:24px;filter:grayscale(1);opacity:.4}.dx.on span{filter:none;opacity:1}.dx.on b{color:var(--ink)}.dx b{font-weight:600}
 .cityGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.cityGrid button{background:var(--card);border-radius:10px;padding:8px 0;font-size:14px}.cityGrid button.on{background:var(--brand);color:#fff;font-weight:700}
 .tdCard.gm>b{font-size:16px;display:block;margin-bottom:8px}.gmGrid{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}.gmGrid button{border-radius:16px;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:var(--fill);padding:0 0 8px}.gmGrid span{font-size:14px;font-weight:700;padding:6px 10px 0}.gmGrid small{font-size:11.5px;color:var(--mute);padding:0 10px}.gmTree canvas{width:100%;height:110px;display:block}.gmTree.need small{color:#1e88e5;font-weight:700}.gmWheel{justify-content:flex-end;background:linear-gradient(160deg,#ffe3ef,#ffc2d9)!important}.gmWheel em{font-style:normal;font-size:44px;padding:10px 10px 0;flex:1;display:flex;align-items:center}
-.tdCard.hs{background:linear-gradient(135deg,#f3e8ff,#ffe4f1)}.hsTop{display:flex;justify-content:space-between;align-items:center;gap:6px}.hsTop b{font-size:16px}.hsTop span{font-size:11.5px;color:var(--mute)}
+.tdCard.hs{background:linear-gradient(135deg,#f3e8ff,#ffe4f1);color:#3a2a32}.hs b,.hs .hsP b{color:#3a2a32}@media (prefers-color-scheme:dark){.hs{background:linear-gradient(135deg,#3a2740,#4a2635);color:#f3e6ee}.hs b,.hs .hsP b{color:#f3e6ee}.hs small{color:#cdb8c6}.hsTip{background:rgba(255,255,255,.08);color:#f0c8e8}}.hsTop{display:flex;justify-content:space-between;align-items:center;gap:6px}.hsTop b{font-size:16px}.hsTop span{font-size:11.5px;color:var(--mute)}
 .hsRow{display:flex;align-items:center;gap:6px;margin:10px 0 6px}.hsP{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0}.hsP .av{width:38px;height:38px}.hsP b{font-size:13.5px}.hsP .st{color:#f5a623;font-size:13px;letter-spacing:1px}.hsP small{font-size:11.5px;color:var(--mute);line-height:1.3}
 .hsFit{display:flex;flex-direction:column;align-items:center;flex:none}.hsFit i,.hsFitBig i{--p:90;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#d81b60;font-size:16px;background:radial-gradient(closest-side,#fff 78%,transparent 80%),conic-gradient(#e8706a calc(var(--p)*1%),#f3d1e1 0)}.hsFit small{font-size:11px;color:var(--mute);margin-top:2px}
 .hsTip{margin:0;font-size:13px;color:#7a3d8f;background:rgba(255,255,255,.6);border-radius:10px;padding:6px 10px}
@@ -1412,7 +1412,7 @@ const heartBadge=n=>n>0?`<span class="hb">${HEART}<i>${n>99?'99+':n}</i></span>`
 const W={},CW={};
 function unreadOf(id){const r=S.rooms.find(x=>x.id===id),rd=r?.reads?.[S.uid]||0,now=Date.now();return (S.recent[id]||[]).filter(m=>m.uid!==S.uid&&(m.ts||0)>rd&&(m.ts||0)<=now).length}
 function updateBadges(){
-  let total=0;for(const r of S.rooms)total+=unreadOf(r.id);
+  let total=0;const mr=typeof mainRoom==='function'?mainRoom():null;for(const r of S.rooms){if(r.hidden||(mr&&r.id!==mr.id&&!S.listMode))continue;total+=unreadOf(r.id)}
   const tb=$('#tabBadge');tb.classList.toggle('hide',!total);tb.querySelector('i').textContent=total>99?'99+':total;
   try{if(total)navigator.setAppBadge?.(total);else navigator.clearAppBadge?.()}catch{}
 }
@@ -3545,8 +3545,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.10c';
+const APP_VER='2026.12.10d';
 const CHANGES=[
+  ['2026.12.10d',['🔴 修正「聊天」紅色數字不會消失：只計算你們主要聊天室的未讀','🌙 深色模式下星座運勢卡片的字看得清楚了']],
   ['2026.12.10c',['🖼️ 照片檢視：刪除的確認視窗會直接出現在最上面、按下立即刪除；「上一張／下一張」順序改正（上一張＝比較早的照片）']],
   ['2026.12.10b',['💬 「聊天」不會再出現聊天室清單，一律直接打開你們的對話；多出來的聊天室可以在 我的 → 切換聊天室 按「隱藏」']],
   ['2026.12.10a',['💬 修正進入聊天時以前的對話不見：App 還沒讀完聊天室就按「聊天」，會誤建一間新的空聊天室；現在會等讀完，並固定打開你們原本那間']],
