@@ -250,6 +250,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 
 /* 附近美食 */
 .rmRow{display:flex;align-items:center;gap:6px}.rmRow .cell{flex:1}.rmHide{padding:8px 12px;border-radius:10px;background:var(--fill);color:#d9534f;font-size:13px}
+.lgUnskip{background:none!important;color:#3d9a5a!important;font-size:13px;padding:4px 2px!important;box-shadow:none!important}
 .fdv{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column;padding-top:var(--sat,0px)}.fdv.hide{display:none}
 .fdTop{display:flex;align-items:center;gap:10px;padding:10px 12px}.fdTop>b{flex:1;font-size:19px}.fdTop>button{width:36px;height:36px;border-radius:50%;background:var(--fill);font-size:16px}
 .fdSeg{display:flex;background:var(--fill);border-radius:10px;padding:2px}.fdSeg button{padding:6px 14px;border-radius:8px;font-size:14px;color:var(--mute)}.fdSeg button.on{background:var(--card);color:var(--brand);font-weight:700}
@@ -2982,7 +2983,7 @@ const ymAdd=(ym,n)=>{let [y,m]=ym.split('-').map(Number);m+=n;while(m>12){m-=12;
 const ymTxt=ym=>`${+ym.slice(0,4)}年${+ym.slice(5)}月`;
 const money=n=>'$'+Math.round(n||0).toLocaleString('en-US');
 const numIn=v=>{const n=parseFloat(String(v||'').replace(/[,\s$元]/g,''));return isFinite(n)?Math.round(n*100)/100:NaN};
-function ledCfg(){const c=LD.cfg||{};return {extra:{out:Array.isArray(c.extra?.out)?c.extra.out:[],inc:Array.isArray(c.extra?.inc)?c.extra.inc:[]},fixed:Array.isArray(c.fixed)?c.fixed:LED_FIX,room:c.room||null}}
+function ledCfg(){const c=LD.cfg||{};return {extra:{out:Array.isArray(c.extra?.out)?c.extra.out:[],inc:Array.isArray(c.extra?.inc)?c.extra.inc:[]},fixed:Array.isArray(c.fixed)?c.fixed:LED_FIX,room:c.room||null,skip:c.skip&&typeof c.skip==='object'?c.skip:{}}}
 const ledCats=k=>[...(k==='inc'?LED_INC:LED_OUT),...ledCfg().extra[k]];
 const ledEmo=(k,c)=>(ledCats(k).find(x=>x[0]===c)||[0,'💠'])[1];
 const ledRow=d=>{const v=d.data(),x=v.x;if(!x||typeof x!=='object')return null;return {id:d.id,ts:v.ts||0,k:x.k==='inc'?'inc':'out',d:String(x.d||''),c:String(x.c||''),t:String(x.t||''),a:+x.a||0,na:!(+x.a>0),fx:x.fx||null}};
@@ -3014,7 +3015,7 @@ function ledOpen(){if(!S.room&&!ledCfg().room)return toast('先打開聊天室�
     $('#lgAdd').onclick=ledAdd;$('#lgA').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ledAdd()}});
     $('#lgT').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#lgA').focus()}});
     $('#lgCats').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.new!==undefined)return ledNewCat(LD.k);LD.cat[LD.k]=b.dataset.c;ledRender()};
-    $('#lgDue').onclick=e=>{const b=e.target.closest('[data-pay]');if(b)ledPay(b.dataset.pay);const t=e.target.closest('[data-duetog]');if(t){LD.dueOpen=!LD.dueOpen;ledRender()}};
+    $('#lgDue').onclick=e=>{const b=e.target.closest('[data-pay]');if(b)ledPayAsk(b.dataset.pay);const u=e.target.closest('[data-unskip]');if(u)ledUnskip(u.dataset.unskip);const t=e.target.closest('[data-duetog]');if(t){LD.dueOpen=!LD.dueOpen;ledRender()}};
     $('#lgList').onclick=e=>{const b=e.target.closest('[data-e]');if(b)ledEdit(b.dataset.e)};
     $('#lgXls').onclick=ledExport;$('#lgAi').onclick=()=>ledAiSum(LD.m,true);$('#lgSet').onclick=ledSettings}
   $('#lgD').value=todayStr();el.classList.remove('hide');document.body.classList.add('ledOn');ledView(thisYM());
@@ -3026,7 +3027,7 @@ function ledRender(){if(!LD.open||!$('#ledg'))return;const k=LD.k,L=LD.list,cur=
   const sum=kk=>L.filter(r=>r.k===kk).reduce((s,r)=>s+r.a,0),so=sum('out'),si=sum('inc');
   $('#lgSum').innerHTML=`<div><span>本月支出</span><b>${money(so)}</b></div><div><span>本月入帳</span><b>${money(si)}</b></div><div class="${si-so<0?'neg':''}"><span>結餘</span><b>${si-so<0?'-':''}${money(Math.abs(si-so))}</b></div>`;
   let due='';if(k==='out'&&cur){const d=ledDue(LD.m,L),left=d.filter(f=>!f.paid);if(d.length){
-    const row=f=>`<div class="lgDr${f.paid?' paid':''}"><span>${ledEmo('out',f.c)}</span><span class="t">${esc(f.t)}<small>${esc(f.c)}${+f.m?`・每年 ${+f.m} 月`:'・每月'}</small></span><b>${f.paid?(f.pa>0?money(f.pa):'金額待補'):+f.a>0?money(f.a):'金額待填'}</b>${f.paid?'<i>✅ 已繳</i>':`<button type="button" data-pay="${esc(f.id)}">已繳</button>`}</div>`;
+    const row=f=>`<div class="lgDr${f.paid?' paid':''}"><span>${ledEmo('out',f.c)}</span><span class="t">${esc(f.t)}<small>${esc(f.c)}${+f.m?`・每年 ${+f.m} 月`:'・每月'}</small></span><b>${f.skip?'':f.paid?(f.pa>0?money(f.pa):'金額待補'):+f.a>0?money(f.a):'金額待填'}</b>${f.skip?`<button type="button" class="lgUnskip" data-unskip="${esc(f.id)}">✅ 之前已繳</button>`:f.paid?'<i>✅ 已繳</i>':`<button type="button" data-pay="${esc(f.id)}">已繳</button>`}</div>`;
     due=`<div class="lgDue"><button type="button" class="lgDh" data-duetog>📌 本月固定支出 <b>${left.length?`還有 ${left.length} 筆待繳`:'全部繳完了 🎉'}</b><span>${LD.dueOpen?'收起 ▴':'展開 ▾'}</span></button>${LD.dueOpen?[...left,...d.filter(f=>f.paid)].map(row).join(''):''}</div>`}}
   $('#lgDue').innerHTML=due;
   const cats=ledCats(k);if(!cats.some(c=>c[0]===LD.cat[k]))LD.cat[k]=null;
@@ -3037,7 +3038,7 @@ function ledRender(){if(!LD.open||!$('#ledg'))return;const k=LD.k,L=LD.list,cur=
   const rows=[...mine].sort((a,b)=>b.d.localeCompare(a.d)||b.ts-a.ts),miss=rows.filter(r=>r.na);let last='';
   $('#lgList').innerHTML=rows.length?`${miss.length?`<button type="button" class="lgMiss" data-e="${esc(miss[miss.length-1].id)}">⚠️ 還有 ${miss.length} 筆金額待補，點這裡補上</button>`:''}<div class="lgList"><p class="lgTip">點任何一筆可以修改或刪除</p>${rows.map(r=>{const h=r.d!==last?`<div class="lgDay">${+r.d.slice(5,7)}/${+r.d.slice(8)}（${'日一二三四五六'[new Date(r.d+'T12:00').getDay()]}）</div>`:'';last=r.d;return h+`<button type="button" class="lgIt" data-e="${esc(r.id)}"><span class="e">${ledEmo(k,r.c)}</span><span class="t"><b>${esc(r.t||r.c)}</b><small>${esc(r.c)}${r.fx?'・固定支出':''}</small></span>${r.na?'<b class="a na">金額待補</b>':`<b class="a">${k==='inc'?'+':'-'}${money(r.a)}</b>`}<span class="ed">✏️</span></button>`}).join('')}</div>`
     :`<div class="lgEmpty">${k==='inc'?godSvg():catSvg()}<p>${ymTxt(LD.m)}還沒有${k==='inc'?'入帳':'記帳'}紀錄，記第一筆吧！</p></div>`}
-function ledDue(ym,rows){const mon=+ym.slice(5),paid=new Map();rows.forEach(r=>{if(r.fx&&r.k==='out')paid.set(r.fx,(paid.get(r.fx)||0)+r.a)});return ledCfg().fixed.filter(f=>f&&f.t&&(!+f.m||+f.m===mon)).map(f=>({...f,paid:paid.has(f.id),pa:paid.get(f.id)||0}))}
+function ledDue(ym,rows){const mon=+ym.slice(5),paid=new Map();rows.forEach(r=>{if(r.fx&&r.k==='out')paid.set(r.fx,(paid.get(r.fx)||0)+r.a)});const sk=new Set((ledCfg().skip||{})[ym]||[]);return ledCfg().fixed.filter(f=>f&&f.t&&(!+f.m||+f.m===mon)).map(f=>({...f,paid:paid.has(f.id)||sk.has(f.id),skip:!paid.has(f.id)&&sk.has(f.id),pa:paid.get(f.id)||0}))}
 async function ledPut(id,x,oldYM){const ref=F.doc(fs,'users',id||('lg_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)));
   await F.setDoc(ref,{lg:true,lgm:x.d.slice(0,7),ts:Date.now(),x});ledNoteSoon(x.d.slice(0,7));if(oldYM&&oldYM!==x.d.slice(0,7))ledNoteSoon(oldYM);return ref.id}
 async function ledAdd(){const k=LD.k,d=$('#lgD').value||todayStr(),c=LD.cat[k],t=$('#lgT').value.trim(),a=numIn($('#lgA').value);
@@ -3053,7 +3054,7 @@ function ledEdit(id){const r=LD.list.find(x=>x.id===id);if(!r)return;
     <div class="lgRow"><label>分類</label><select id="leC">${opts(r.k)}</select></div>
     <div class="lgRow"><label>細項</label><input id="leT" maxlength="40" value="${esc(r.t)}" placeholder="細項"></div>
     <div class="lgRow"><label>金額</label><input id="leA" inputmode="decimal" value="${r.na?'':r.a}" placeholder="還不知道可以先空白"></div>
-    ${r.fx?'<p style="margin:0;font-size:12.5px;color:var(--mute)">📌 這筆是固定支出，刪除後會變回「待繳」。</p>':''}
+    ${r.fx?'<p style="margin:0;font-size:12.5px;color:var(--mute)">📌 這筆是固定支出，刪除後會變回「待繳」；如果只是記錯、其實之前已經繳過，刪除後在待繳清單按「已繳」→「之前已經繳過了，不用記帳」。</p>':''}
     <button type="button" class="del" id="leDel">🗑️ 刪除這筆</button>`,
     onRight:async()=>{const k=document.querySelector('#sheet [data-ek].on')?.dataset.ek||r.k,raw=$('#leA').value.trim(),a=numIn(raw);if(raw&&!(a>0)){toast('金額格式不對');return false}const d=$('#leD').value||r.d;
       try{await ledPut(r.id,{k,d,c:$('#leC').value,t:$('#leT').value.trim(),a:raw?a:'',...(r.fx&&k==='out'?{fx:r.fx}:{})},r.d.slice(0,7));toast(raw?'已修改 ✅':'已修改，金額之後再補');if(k!==LD.k){LD.k=k}if(d.slice(0,7)!==LD.m)ledView(d.slice(0,7));else ledRender()}catch(e){fail(e);return false}}});
@@ -3064,6 +3065,14 @@ function askAmount(f){return new Promise(res=>{let done=false;
   openSheet({title:f.t,right:'記下',body:`<p style="margin:0;color:var(--mute)">${esc(f.c)}・這筆每次金額不一樣，請輸入這次的金額：</p><input id="lgAsk" inputmode="decimal" placeholder="金額"><button type="button" class="del" style="color:var(--mute)" id="lgLater">還不知道金額，先記「已繳」之後再補</button>`,onRight:()=>{const v=numIn($('#lgAsk').value);if(!(v>0)){toast('請輸入金額，或按下面「之後再補」');return false}done=true;res(v)}});
   $('#lgLater').onclick=()=>{done=true;res(-1);closeSheet()};
   setTimeout(()=>$('#lgAsk')?.focus(),350);const iv=setInterval(()=>{if(!$('#ov').classList.contains('in')){clearInterval(iv);if(!done)res(0)}},400)})}
+function ledPayAsk(fid){const f=ledCfg().fixed.find(x=>x.id===fid);if(!f)return;const ym=LD.m;
+  openSheet({title:`📌 ${f.t}`,left:'取消',body:`<button class="btn" type="button" id="lpRec">💰 已繳，記一筆到記帳${+f.a>0?`（${money(+f.a)}）`:''}</button>
+    <button class="del" style="color:var(--ink)" type="button" id="lpSkip">✅ 之前已經繳過了，不用記帳</button>
+    <p style="margin:0;color:var(--mute);font-size:13px">選「之前已經繳過了」只會把這筆標成已繳，不會多一筆支出；之後點「之前已繳」可以改回待繳。</p>`});
+  $('#lpRec').onclick=()=>{closeSheet();setTimeout(()=>ledPay(fid),250)};
+  $('#lpSkip').onclick=async()=>{closeSheet();try{const sk={...(ledCfg().skip||{})};sk[ym]=[...new Set([...(sk[ym]||[]),fid])];{const d0=new Date(+ym.slice(0,4),+ym.slice(5,7)-4,1),cut=`${d0.getFullYear()}-${String(d0.getMonth()+1).padStart(2,'0')}`;for(const k of Object.keys(sk))if(k<cut)delete sk[k]}await ledSetCfg({skip:sk});ledRender();toast(`已標成已繳：${f.t}`)}catch(e){fail(e)}}}
+async function ledUnskip(fid){const ym=LD.m,f=ledCfg().fixed.find(x=>x.id===fid);openSheet({title:'改回待繳？',left:'取消',right:'改回待繳',body:`<p style="margin:0">「${esc(f?.t||'')}」會回到待繳清單。</p>`,
+  onRight:async()=>{try{const sk={...(ledCfg().skip||{})};sk[ym]=(sk[ym]||[]).filter(x=>x!==fid);await ledSetCfg({skip:sk});ledRender()}catch(e){fail(e);return false}}})}
 async function ledPay(fid){const f=ledCfg().fixed.find(x=>x.id===fid);if(!f)return;let a=numIn(f.a);if(!(a>0)){a=await askAmount(f);if(!a)return}
   try{await ledPut(null,{k:'out',d:todayStr(),c:f.c,t:f.t,a:a>0?a:'',fx:f.id});coinFx('out');toast(a>0?`已記下 ${f.t} ${money(a)} ✅`:`已記下 ${f.t}，金額之後再補 ✏️`)}catch(e){fail(e)}}
 function ledNewCat(k){openSheet({title:k==='inc'?'新增入帳分類':'新增記帳分類',right:'新增',body:`<div class="wrow"><input class="we" id="ncE" maxlength="4" placeholder="✨" aria-label="圖案"><input class="wt" id="ncN" maxlength="8" placeholder="分類名稱"></div><p style="margin:0;color:var(--mute);font-size:13px">${aiUrl()?'打完名稱，AI 會自動配一個適合的圖案，也可以自己改。':'圖案可以自己選，留空會用 💠。'}</p>`,
@@ -3545,8 +3554,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.10d';
+const APP_VER='2026.12.10e';
 const CHANGES=[
+  ['2026.12.10e',['💰 固定支出按「已繳」可以選：記一筆到記帳，或「之前已經繳過了，不用記帳」（只標成已繳、不會多一筆支出，可改回待繳）']],
   ['2026.12.10d',['🔴 修正「聊天」紅色數字不會消失：只計算你們主要聊天室的未讀','🌙 深色模式下星座運勢卡片的字看得清楚了']],
   ['2026.12.10c',['🖼️ 照片檢視：刪除的確認視窗會直接出現在最上面、按下立即刪除；「上一張／下一張」順序改正（上一張＝比較早的照片）']],
   ['2026.12.10b',['💬 「聊天」不會再出現聊天室清單，一律直接打開你們的對話；多出來的聊天室可以在 我的 → 切換聊天室 按「隱藏」']],
