@@ -397,7 +397,7 @@ div.bub.voice{display:block}.vrow{display:flex;align-items:center;gap:8px}.sttb{
 .lmCard #lmInfo{display:grid;gap:2px}.lmCard #lmInfo b{font-size:17px;color:#7a1f45}.lmCard #lmInfo span{font-size:14px;color:#777}.lmGo{display:block;text-align:center;background:var(--brand);color:#fff!important;border-radius:14px;padding:12px;font-weight:700;text-decoration:none}.lmCard small{font-size:10px;color:#999;text-align:right}
 .bub.loc.live{cursor:pointer}
 .mgrid button[data-mo=led] span{background:linear-gradient(145deg,#fff3b0,#ffd23f 55%,#f5a800);box-shadow:0 3px 10px rgba(245,168,0,.4)}
-body.ledOn .ov{z-index:31}
+body.ledOn .ov{z-index:31}.viewer:not(.hide)~.ov,.ov.in{z-index:31}
 .ledg{position:fixed;inset:0;z-index:28;display:flex;flex-direction:column;background:linear-gradient(180deg,#fff7d1 0%,#ffeeb0 45%,#ffe08a 100%);color:#4a3000;padding-top:var(--sat)}
 .ledg svg.neko,.ledg svg.caishen{width:42px;height:42px;flex:none}
 .neko .paw{transform-origin:12px 38px}.neko.nwave .paw{animation:paw 1.6s ease-in-out infinite}.neko.nwave2 .paw{animation:paw .35s ease-in-out 4}
@@ -1238,14 +1238,14 @@ function renderAlbum(){
   el.innerHTML=S.photos.map((p,i)=>{const s=photoSrc(p);return s?(isVid(p)?`<button data-i="${i}" aria-label="影片" class="vt">${p.vk?`<img src="${s}" alt="">`:`<video src="${s}#t=0.1" muted playsinline preload="metadata"></video>`}<span>▶</span></button>`:`<button data-i="${i}" aria-label="照片"><img src="${s}" alt="" loading="lazy"></button>`):''}).join('');
 }
 $('#album').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)openViewer(+b.dataset.i)});
-function openViewer(i){const p=S.photos[i];if(!p)return;S.vi=i;const vv=$('#vVid'),vd=isVid(p);vv.pause?.();$('#vImg').classList.toggle('hide',vd);vv.classList.toggle('hide',!vd);if(vd){if(p.vk){vv.removeAttribute('src');vv.poster=p.src||'';toast('影片載入中…');vidUrl(p).then(u=>{if(S.vi===i&&u){vv.src=u;vv.play().catch(()=>{})}}).catch(e=>toast(e?.message||'影片載入失敗'))}else{vv.removeAttribute('poster');vv.src=photoSrc(p)}$('#vImg').removeAttribute('src')}else{vv.removeAttribute('src');$('#vImg').src=photoSrc(p);if(p.big)photoFull(p).then(s=>{if(S.vi===i&&s)$('#vImg').src=s})}$('#vInfo').textContent=`${uName(p.uid)}・${dl(p.ts||0)}`;$('#vCount').textContent=`${i+1} / ${S.photos.length}`;$('#vDel').style.visibility=p.uid===S.uid?'visible':'hidden';$('#viewer').classList.remove('hide')}
+function openViewer(i){const p=S.photos[i];if(!p)return;S.vi=i;const vv=$('#vVid'),vd=isVid(p);vv.pause?.();$('#vImg').classList.toggle('hide',vd);vv.classList.toggle('hide',!vd);if(vd){if(p.vk){vv.removeAttribute('src');vv.poster=p.src||'';toast('影片載入中…');vidUrl(p).then(u=>{if(S.vi===i&&u){vv.src=u;vv.play().catch(()=>{})}}).catch(e=>toast(e?.message||'影片載入失敗'))}else{vv.removeAttribute('poster');vv.src=photoSrc(p)}$('#vImg').removeAttribute('src')}else{vv.removeAttribute('src');$('#vImg').src=photoSrc(p);if(p.big)photoFull(p).then(s=>{if(S.vi===i&&s)$('#vImg').src=s})}$('#vInfo').textContent=`${uName(p.uid)}・${dl(p.ts||0)}`;$('#vCount').textContent=`${S.photos.length-i} / ${S.photos.length}`;$('#vDel').style.visibility=p.uid===S.uid?'visible':'hidden';$('#viewer').classList.remove('hide')}
 $('#vDraw').onclick=()=>{const p=S.photos[S.vi];if(!p||isVid(p))return toast('影片不能塗鴉');$('#vClose').click();photoFull(p).then(s=>drawEditor(s))};
 $('#vClose').onclick=()=>{$('#vVid').pause?.();$('#viewer').classList.add('hide');S.vi=-1};
-$('#vPrev').onclick=()=>openViewer((S.vi-1+S.photos.length)%S.photos.length);
-$('#vNext').onclick=()=>openViewer((S.vi+1)%S.photos.length);
+$('#vPrev').onclick=()=>openViewer((S.vi+1)%S.photos.length);
+$('#vNext').onclick=()=>openViewer((S.vi-1+S.photos.length)%S.photos.length);
 let vx=null;$('#vImg').addEventListener('touchstart',e=>vx=e.touches[0].clientX,{passive:true});
 $('#vImg').addEventListener('touchend',e=>{if(vx===null)return;const d=e.changedTouches[0].clientX-vx;if(d>60)$('#vPrev').click();if(d<-60)$('#vNext').click();vx=null});
-$('#vDel').onclick=()=>{const p=S.photos[S.vi];if(!p)return;openSheet({title:'刪除照片',body:'<p>確定要刪除這張照片嗎？聊天中的這張照片也會一起消失。</p><button class="del" data-ok>刪除照片</button>',onRight:async()=>{try{await F.deleteDoc(F.doc(fs,'rooms',S.room,'photos',p.id));if(p.big)F.deleteDoc(F.doc(fs,'rooms',S.room,'photos',p.id+'_f')).catch(()=>{});if(p.vk&&(p.vroom||S.room)===S.room)vidDelParts(p);$('#vClose').click();toast('已刪除')}catch(e){fail(e);return false}}})};
+$('#vDel').onclick=()=>{const p=S.photos[S.vi];if(!p)return;openSheet({title:'刪除照片',body:'<p>確定要刪除這張照片嗎？聊天中的這張照片也會一起消失。</p><button class="del" data-ok>刪除照片</button>',onRight:()=>{const room=S.room;$('#vClose').click();S.photos=S.photos.filter(x=>x.id!==p.id);try{renderChat();renderAlbum()}catch{}toast('已刪除');F.deleteDoc(F.doc(fs,'rooms',room,'photos',p.id)).then(()=>{if(p.big)F.deleteDoc(F.doc(fs,'rooms',room,'photos',p.id+'_f')).catch(()=>{});if(p.vk&&(p.vroom||room)===room)vidDelParts(p)}).catch(fail)}})};
 
 /* ---------- notes ---------- */
 function renderNotes(){
@@ -3545,8 +3545,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.10b';
+const APP_VER='2026.12.10c';
 const CHANGES=[
+  ['2026.12.10c',['🖼️ 照片檢視：刪除的確認視窗會直接出現在最上面、按下立即刪除；「上一張／下一張」順序改正（上一張＝比較早的照片）']],
   ['2026.12.10b',['💬 「聊天」不會再出現聊天室清單，一律直接打開你們的對話；多出來的聊天室可以在 我的 → 切換聊天室 按「隱藏」']],
   ['2026.12.10a',['💬 修正進入聊天時以前的對話不見：App 還沒讀完聊天室就按「聊天」，會誤建一間新的空聊天室；現在會等讀完，並固定打開你們原本那間']],
   ['2026.12.09z',['🔤 修正簡易模式下選「小」字體卻還是很大：自己選過的字體大小優先']],
