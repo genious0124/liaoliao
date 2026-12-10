@@ -251,6 +251,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 /* 附近美食 */
 .rmRow{display:flex;align-items:center;gap:6px}.rmRow .cell{flex:1}.rmHide{padding:8px 12px;border-radius:10px;background:var(--fill);color:#d9534f;font-size:13px}
 .lgUnskip{background:none!important;color:#3d9a5a!important;font-size:13px;padding:4px 2px!important;box-shadow:none!important}
+#pChat>.toBtm,.toBtm{position:absolute;right:14px;left:auto;z-index:6;width:44px;height:44px;border-radius:50%;background:var(--card);color:var(--brand);box-shadow:0 3px 12px rgba(0,0,0,.18);display:grid;place-items:center;transition:opacity .2s,transform .2s}.toBtm.hide{display:grid!important;opacity:0;transform:scale(.6);pointer-events:none}.toBtm i{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--brand);color:#fff;font-size:12px;font-style:normal;font-weight:700;display:grid;place-items:center}.toBtm i.hide{display:none}
 .fdv{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column;padding-top:var(--sat,0px)}.fdv.hide{display:none}
 .fdTop{display:flex;align-items:center;gap:10px;padding:10px 12px}.fdTop>b{flex:1;font-size:19px}.fdTop>button{width:36px;height:36px;border-radius:50%;background:var(--fill);font-size:16px}
 .fdSeg{display:flex;background:var(--fill);border-radius:10px;padding:2px}.fdSeg button{padding:6px 14px;border-radius:8px;font-size:14px;color:var(--mute)}.fdSeg button.on{background:var(--card);color:var(--brand);font-weight:700}
@@ -492,6 +493,7 @@ body.ledOn .ov{z-index:31}.viewer:not(.hide)~.ov,.ov.in{z-index:31}
     <button class="pinbar hide" id="pinbar" type="button"></button>
     <div class="chatbg" id="chatBg"></div>
     <div class="msgs" id="msgs"></div>
+    <button type="button" class="toBtm hide" id="toBtm" aria-label="到最新訊息"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg><i class="hide" id="toBtmN"></i></button>
     <button type="button" class="sumchip hide" id="sumChip"></button>
     <div class="typing hide" id="typing"></div>
     <button type="button" class="treeMini" id="treeMini" aria-label="愛情樹"><canvas></canvas><i>💧</i></button>
@@ -3554,8 +3556,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.10f';
+const APP_VER='2026.12.10g';
 const CHANGES=[
+  ['2026.12.10g',['⬇️ 聊天往上滑時，右下角會出現向下箭頭，點一下直接回到最新訊息；有新訊息時會顯示數字']],
   ['2026.12.10f',['💬 修正 App 重新讀取後停在空白的聊天頁：會自動打開對話','📱 減少記憶體用量（愛情樹畫面暫存、貼圖原圖），降低 iPhone 上突然閃退重開的機率']],
   ['2026.12.10e',['💰 固定支出按「已繳」可以選：記一筆到記帳，或「之前已經繳過了，不用記帳」（只標成已繳、不會多一筆支出，可改回待繳）']],
   ['2026.12.10d',['🔴 修正「聊天」紅色數字不會消失：只計算你們主要聊天室的未讀','🌙 深色模式下星座運勢卡片的字看得清楚了']],
@@ -4300,6 +4303,15 @@ $('#roomsCell').onclick=roomsSheet;
 
 /* 聊天畫面守門：任何時候停在空白的聊天清單，就自動打開對話 */
 setInterval(()=>{try{if(S.listMode||!S.roomsReady||!S.uid)return;const lst=$('#sRooms'),rm=$('#sRoom');if(lst&&!lst.classList.contains('hide')&&rm&&rm.classList.contains('hide')){if(S.room&&!S.opening)S.room=null;chatGo()}}catch(e){console.warn('chatguard',e)}},1500);
+
+
+/* ⬇️ 一鍵回到最新訊息 */
+{const b=$('#toBtm'),n=$('#toBtmN');let lastN=0,newN=0;
+  const place=()=>{const pc=$('#pChat');if(!pc)return;b.style.bottom=(pc.clientHeight-(msgsEl.offsetTop+msgsEl.clientHeight)+14)+'px'};
+  const upd=()=>{const far=msgsEl.scrollHeight-msgsEl.scrollTop-msgsEl.clientHeight>260;if(!far){newN=0;n.classList.add('hide')}b.classList.toggle('hide',!far);if(far)place()};
+  msgsEl.addEventListener('scroll',upd,{passive:true});addEventListener('resize',()=>{if(!b.classList.contains('hide'))place()});
+  new MutationObserver(()=>{const c=msgsEl.querySelectorAll('.m').length;if(c>lastN&&lastN&&!b.classList.contains('hide')){newN+=c-lastN;n.textContent=newN>99?'99+':newN;n.classList.remove('hide')}lastN=c;upd()}).observe(msgsEl,{childList:true});
+  b.onclick=()=>{msgsEl.scrollTo({top:msgsEl.scrollHeight,behavior:'smooth'});newN=0;n.classList.add('hide')}}
 
 </script>
 </body>
