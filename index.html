@@ -467,7 +467,7 @@ body.ledOn .ov{z-index:31}.viewer:not(.hide)~.ov,.ov.in{z-index:31}
 .tvCity{position:absolute;top:calc(var(--sat) + 56px);left:10px;right:10px;display:flex;justify-content:space-between;z-index:2;pointer-events:none}.tvCity>span{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.78);border-radius:14px;padding:4px 10px 4px 4px}.tvCity>span:empty{display:none}.tvCity .av{width:30px;height:30px}.tvCity span span{display:flex;flex-direction:column}.tvCity b{font-size:13px}.tvCity small{font-size:11.5px;color:#555}
 .tvCard{background:#fff;border-radius:22px 22px 0 0;padding:12px 16px calc(12px + var(--sab));display:grid;gap:8px;box-shadow:0 -6px 20px rgba(0,0,0,.12)}.tvStat{display:flex;flex-direction:column}.tvStat b{font-size:17px;color:#2e6b2e}.tvStat span{font-size:13px;color:#777}.tvStat em{font-style:normal;color:#e65100;font-size:13px;font-weight:700}
 .tvWho{display:flex;gap:10px}.tvWho>span{flex:1;display:flex;align-items:center;gap:6px;background:#f5f5f5;border-radius:14px;padding:6px 8px;position:relative}.tvWho>span.on{background:#e3f2fd}.tvWho .av{width:30px;height:30px}.tvWho i{font-style:normal}.tvWho small{font-size:12px;color:#555}
-.tvNest{display:grid;grid-template-columns:1fr auto;gap:8px}.tvNest:empty{display:none}.nxCard{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;background:linear-gradient(135deg,#fff3e6,#ffe1d6);border-radius:14px;padding:8px 10px;color:#5a3a2e;min-width:0}.nxCard b{font-size:15px}.nxCard span{font-size:12px;color:#8a5a48;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.nxCard small{font-size:11.5px;color:#8a6a5e}
+.zsRow{display:grid;gap:4px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}.tvNest{display:grid;grid-template-columns:1fr auto;gap:8px}.tvNest:empty{display:none}.nxCard{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;background:linear-gradient(135deg,#fff3e6,#ffe1d6);border-radius:14px;padding:8px 10px;color:#5a3a2e;min-width:0}.nxCard b{font-size:15px}.nxCard span{font-size:12px;color:#8a5a48;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.nxCard small{font-size:11.5px;color:#8a6a5e}
 .nxBar{display:block;width:100%;height:7px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden;margin:3px 0}.nxBar em{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffb38a,#e8706a)}
 .nxGame{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:84px;border-radius:14px;background:linear-gradient(160deg,#e3f2fd,#c5e1ff);color:#1d4f80;font-weight:700;font-size:12px;padding:6px}.nxGame em{font-style:normal;font-size:24px}
 .gmNest{justify-content:flex-end;background:linear-gradient(160deg,#fff1e0,#ffd6c2)!important}.gmMq{justify-content:flex-end;background:linear-gradient(160deg,#e6f2ff,#c9e2ff)!important}.gmNest em,.gmMq em{font-style:normal;font-size:38px;padding:10px 10px 0;flex:1;display:flex;align-items:center}.gmMq.need small{color:#1e88e5;font-weight:700}
@@ -2833,6 +2833,38 @@ function zooSpawn(Z,W,H,img,wl,wr){const now=performance.now();if(now<Z.spawnAt)
   else if(kind==='flutter'||kind==='glow'){a.k=kind;onTree();a.cx=a.ax;a.cy=a.ay}
   else ground();
   Z.anim.push(a)}
+
+/* ---------- 🐾 動物圖鑑的 Gemini 動作圖：15 張 4×4，每排一隻動物 4 格動作 ---------- */
+const ZSH=(()=>{const nm=[],dr=[];ZOO.forEach((z,i)=>(z[2]==='dragon'?dr:nm).push(i));const o=[];for(let i=0;i<nm.length;i+=4)o.push(nm.slice(i,i+4));for(let i=0;i<dr.length;i+=4)o.push(dr.slice(i,i+4));return o})();
+const ZEL={水龍:'水元素：身體是半透明的藍色水流和鱗片，背上的鰭像浪花，身邊飄著小水珠；噴出的是水柱',火龍:'火元素：紅橘色鱗片，鬃毛和尾巴尖端是燃燒的火焰，翅膀邊緣透著火光；噴出的是火焰',
+  風龍:'風元素：淡青白色、細長的身體像雲和羽毛，翅膀是旋轉的氣流，身邊有小旋風；噴出的是龍捲風',木龍:'木元素：綠色身體像藤蔓和樹皮，角是分岔的樹枝，身上長著葉子和小花；噴出的是花瓣和葉子',
+  金龍:'金元素：金黃色閃亮的盔甲鱗片，額頭有金色寶石，身邊有金幣和閃光；噴出的是金色光點',光明龍:'光元素：白金色身體、天使般的羽毛翅膀和頭上的光環，全身柔和發光；噴出的是光芒',
+  黑暗龍:'暗元素：深紫黑色身體，翅膀像夜空、上面有星星和月亮，眼神溫柔，身邊有紫色霧氣；噴出的是星星和紫色暗光',鳳凰:'火元素的神鳥：紅金色、長長的尾羽像火焰，拍翅膀會散出火花；噴出的是火花'};
+const ZFR={walk:'側面朝右走路的 3 個連續動作（腳的位置要明顯不同）、停下來坐著休息',perch:'停在樹枝上、側面朝右飛行翅膀往上拍、翅膀往下拍、張開翅膀滑翔',fly:'停在樹枝上、側面朝右飛行翅膀往上拍、翅膀往下拍、張開翅膀滑翔',
+  flutter:'翅膀張開飛行、翅膀合起飛行、側面朝右飛行、停在葉子上',crawl:'側面朝右爬行的 3 個連續動作（腳的位置要明顯不同）、停下來',hang:'倒掛在樹枝上睡覺、張開翅膀、側面朝右飛行翅膀往下拍、張開翅膀滑翔',
+  glow:'尾巴發光、翅膀張開飛行，尾巴發光、翅膀合起飛行，尾巴特別亮，停在葉子上',dragon:'側面朝右飛行翅膀往上、翅膀往下、張口噴出自己的元素、在空中盤旋回頭'};
+const ZX={孔雀:'側面朝右走路的 3 個連續動作、停下來開屏',鴨子:'側面朝右搖擺走路的 3 個連續動作、停下來呱呱叫',企鵝:'側面朝右搖擺走路的 3 個連續動作、停下來拍拍小翅膀',青蛙:'側面朝右跳躍的 3 個連續動作、停下來蹲著',兔子:'側面朝右蹦跳的 3 個連續動作、停下來坐著',
+  烏龜:'側面朝右慢慢爬的 3 個連續動作、停下來把頭縮一半',蝸牛:'側面朝右慢慢爬的 3 個連續動作、停下來把觸角伸長',台灣獼猴:'側面朝右四腳走路的 3 個連續動作、停下來坐著吃香蕉',金剛:'側面朝右走路的 3 個連續動作、停下來搥胸口'};
+const ZD={台灣藍鵲:'藍色身體、紅嘴、黑頭、很長的藍白尾巴',五色鳥:'綠色身體、頭部有黃藍紅色塊',白頭翁:'頭頂白色的灰綠小鳥',綠繡眼:'黃綠色、眼睛有白色眼圈的小鳥',喜鵲:'黑白相間、長尾巴',翠鳥:'藍綠色背、橘色肚子、長嘴',
+  啄木鳥:'紅色頭頂、黑白花紋',梅花鹿:'身上有白色斑點的鹿',台灣黑熊:'胸前有白色 V 字的黑熊',石虎:'身上有斑點、耳後有白斑的台灣小型野貓',浣熊:'眼睛周圍黑色像戴眼罩、尾巴有環紋',柴犬:'橘白色、笑臉的柴犬',黑貓:'全身黑色、金色眼睛',
+  獨角獸:'白色身體、彩虹鬃毛、頭上有金色的角',螢火蟲:'尾巴發出黃綠色光的小甲蟲'};
+const ZSTY='溫馨可愛的繪本插畫風格，和我上傳的小窩、Q 版角色是同一個畫風；柔和的粗線條、溫暖的顏色、Q 版大頭小身的可愛比例。';
+function zPrompt(si){const rows=ZSH[si].map((i,r)=>{const z=ZOO[i],el=ZEL[z[0]],d=el||ZD[z[0]]||'';return `第 ${r+1} 排：${z[0]}${d?'（'+d+'）':''}——${ZX[z[0]]||ZFR[z[2]]||ZFR.walk}`});
+  const n=rows.length;for(let r=n;r<4;r++)rows.push(`第 ${r+1} 排：空白，不要畫任何東西`);
+  return `${ZSTY}\n請畫一張正方形的「4×4 動物動作表」，共 16 格：\n・每一排是同一隻動物，從左到右是 4 個動作\n・每格一樣大、排列整齊，格子之間留白，不要格線、不要外框、不要任何文字或數字\n・每格只有一隻動物，全身入鏡、在格子正中間，四周至少留 10% 空白，不要碰到格子邊緣\n・同一排 4 格的動物長相、顏色、大小要一模一樣，只有動作不同\n・純白色背景，不要地面、不要影子以外的背景\n${si>=13?'・每一隻龍的外型都要表現出自己的元素，四隻要明顯不同，不可以只是換顏色\n':''}${rows.join('\n')}`}
+S.zsp={};const ZLD={};
+function zSpr(i){const f=S.zsp[i];if(f)return f;const si=ZSH.findIndex(x=>x.includes(i));if(si<0||ZLD[si])return null;ZLD[si]=1;
+  F.getDoc(F.doc(fs,'users','__zsp_'+String(si+1).padStart(2,'0'))).then(d=>{const v=d.exists()?d.data():null;if(v&&v.a)for(const k in v.a)S.zsp[k]=(v.a[k]||[]).map(mkImg)}).catch(()=>{ZLD[si]=0});return null}
+function zSprDraw(c,a,fi,x,y,faceR,fs,rot,top){const fr=zSpr(a.idx),im=fr&&(fr[fi]||fr[0]);if(!imOk(im))return false;const s=fs*1.45;c.save();c.translate(x,y);if(rot)c.rotate(rot);if(!faceR)c.scale(-1,1);c.drawImage(im,-s/2,top?-s*0.1:-s*0.92,s,s);c.restore();return true}
+function zImportPanel(){if(S.uid!==treePair()[0])return '';return `<details class="nxBox" style="margin-top:10px"><summary><b>🎨 動物動作圖（只有你看得到）</b></summary><small>每張 4×4 是 4 隻動物、每隻 4 個動作。用 Gemini 畫好後匯入，動物就會換成會動的插圖；還沒匯入的動物維持原本的樣子。生圖時可以上傳小窩外觀或 Q 版貼圖當畫風參考。</small>
+  ${ZSH.map((g,si)=>{const ok=g.every(i=>S.zsp[i]);return `<div class="zsRow"><span>${ok?'✅':'⬜'} 第 ${si+1} 張：${g.map(i=>esc(ZOO[i][0])).join('、')}</span><div class="qbtns"><button type="button" data-zp="${si}">📋 提示詞</button><button type="button" data-zi="${si}">📥 匯入</button></div></div>`}).join('')}</details>`}
+async function zImport(si,f){const u=URL.createObjectURL(f),g=ZSH[si];openSheet({title:`📥 匯入動物：第 ${si+1} 張`,left:'取消',body:`<p class="qlk" id="zMsg">✂️ 切圖中…</p><div class="nxPv" id="zG"></div><button class="btn" type="button" id="zGo" disabled>✅ 存進圖鑑</button><small style="color:var(--mute)">每一排依序是：${g.map(i=>esc(ZOO[i][0])).join('、')}</small>`});
+  const out=[];try{const cells=await qSlice(u,4);for(let k=0;k<g.length*4;k++){out.push(await zFrame(cells[k]));const el=$('#zG');if(!el)return;el.insertAdjacentHTML('beforeend',`<img src="${out[k]}" alt="">`);$('#zMsg').textContent=`✂️ 切圖中… ${k+1}/${g.length*4}`}
+    $('#zMsg').textContent='看一下有沒有切對，沒問題就存起來';$('#zGo').disabled=false}catch(er){$('#zMsg').textContent='⚠️ '+friendly(er);return}finally{URL.revokeObjectURL(u)}
+  $('#zGo').onclick=async()=>{const b=$('#zGo');b.disabled=true;b.textContent='儲存中…';const a={};g.forEach((i,r)=>a[i]=out.slice(r*4,r*4+4));
+    try{await F.setDoc(F.doc(fs,'users','__zsp_'+String(si+1).padStart(2,'0')),{a,ts:Date.now(),by:S.uid});for(const k in a)S.zsp[k]=a[k].map(mkImg);toast('🐾 動物已更新');dexSheet()}catch(er){fail(er);b.disabled=false;b.textContent='✅ 存進圖鑑'}}}
+async function zFrame(src){const img=await loadImg(src),N=192,cv=document.createElement('canvas');cv.width=cv.height=N;const c=cv.getContext('2d',{willReadFrequently:true});c.fillStyle='#fff';c.fillRect(0,0,N,N);const k=Math.min(N/img.naturalWidth,N/img.naturalHeight);c.drawImage(img,(N-img.naturalWidth*k)/2,(N-img.naturalHeight*k)/2,img.naturalWidth*k,img.naturalHeight*k);cutWhite(c,N);
+  let out=cv.toDataURL('image/webp',.8);if(!out.startsWith('data:image/webp'))out=cv.toDataURL('image/png');cv.width=cv.height=0;return out}
 function zooDraw(Z,c,W,H,t){const now=performance.now(),em=(s,x,y,flip,fs,rot)=>{c.save();c.translate(x,y);if(rot)c.rotate(rot);if(flip)c.scale(-1,1);c.font=`${fs}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`;c.textAlign='center';c.textBaseline='bottom';c.fillText(s,0,0);c.restore()};
   const base=Math.max(16,Math.min(30,W*0.06));
   for(const a of Z.anim){const age=now-a.born,fade=Math.min(1,age/600,(a.life-age)/600);if(fade<=0)continue;let x=a.x,y=a.y,flip=a.dir>0;c.globalAlpha=fade;
@@ -2841,15 +2873,15 @@ function zooDraw(Z,c,W,H,t){const now=performance.now(),em=(s,x,y,flip,fs,rot)=>
     if(a.k==='egg'){eggDraw(c,a,x,y,base*1.3,age);a.px=x;a.py=y-base*0.3;c.globalAlpha=1;continue}
     if(a.k==='dragon'){const k=age/a.life;x=a.dir>0?-60+k*(W+120):W+60-k*(W+120);y=a.y+Math.sin(age/700)*H*0.05;const [col,ic]=DRA[a.z[0]]||['#fff','✨'],fs=base*1.9*sc;
       const g=c.createRadialGradient(x,y-fs*0.45,2,x,y-fs*0.45,fs*1.1);g.addColorStop(0,col+'cc');g.addColorStop(1,col+'00');c.fillStyle=g;c.beginPath();c.arc(x,y-fs*0.45,fs*1.1,0,Math.PI*2);c.fill();
-      for(let i=1;i<6;i++){const tx=x-(a.dir>0?1:-1)*i*fs*0.45,ty=y-fs*0.4+Math.sin(age/250+i)*6;c.globalAlpha=fade*(1-i/6);em(ic,tx,ty,false,fs*0.38)}c.globalAlpha=fade;em(a.z[1],x,y,flip,fs);a.px=x;a.py=y-fs*0.3;continue}
-    if(a.k==='fly'){const k=Math.min(1,age/a.life*spd);x=a.dir>0?-30+k*(W+60):W+30-k*(W+60);y=a.y+Math.sin(age/300)*8;birdDraw(c,a.z[0],x,y,fsz*1.15,age,a.dir,old);a.px=x;a.py=y;c.globalAlpha=1;continue}
+      for(let i=1;i<6;i++){const tx=x-(a.dir>0?1:-1)*i*fs*0.45,ty=y-fs*0.4+Math.sin(age/250+i)*6;c.globalAlpha=fade*(1-i/6);em(ic,tx,ty,false,fs*0.38)}c.globalAlpha=fade;if(!zSprDraw(c,a,(age%3200)<650?2:Math.floor(age/220)%2,x,y,flip,fs))em(a.z[1],x,y,flip,fs);a.px=x;a.py=y-fs*0.3;continue}
+    if(a.k==='fly'){const k=Math.min(1,age/a.life*spd);x=a.dir>0?-30+k*(W+60):W+30-k*(W+60);y=a.y+Math.sin(age/300)*8;if(!zSprDraw(c,a,(age%2400)<500?3:1+Math.floor(age/(old?160:110))%2,x,y,a.dir>0,fsz*1.15))birdDraw(c,a.z[0],x,y,fsz*1.15,age,a.dir,old);a.px=x;a.py=y;c.globalAlpha=1;continue}
     else if(a.k==='flutter'){x=a.cx+Math.sin(age*spd/700+a.ph)*W*0.06;y=a.cy-8+Math.sin(age*spd/430+a.ph)*H*0.04;flip=Math.cos(age/700+a.ph)>0}
-    else if(a.k==='glow'){x=a.cx+Math.sin(age/1500+a.ph)*W*0.08;y=a.cy+Math.sin(age/900+a.ph)*H*0.06;const g=(Math.sin(age/250+a.ph)+1)/2,r0=3*sc+1;c.globalAlpha=fade*(0.3+g*0.7);c.fillStyle='#fff59d';c.beginPath();c.arc(x,y,r0,0,Math.PI*2);c.fill();c.fillStyle='rgba(255,245,157,.3)';c.beginPath();c.arc(x,y,r0*3,0,Math.PI*2);c.fill();c.globalAlpha=1;a.px=x;a.py=y;continue}
-    else if(a.k==='crawl'){if(a.tk){x=a.ax+Math.sin(age/3000+a.ph)*2;y=a.ay+Math.sin(age*spd/2600+a.ph)*14}else{x=a.ax+Math.sin(age*spd/2200+a.ph)*7;y=a.ay+Math.cos(age*spd/2600+a.ph)*5}em(a.z[1],x,y+fsz*0.28,Math.cos(age/2200+a.ph)>0,fsz*0.62,a.tk?-Math.PI/2*(Math.cos(age/2600+a.ph)>0?1:-1)*0.9:0);c.globalAlpha=1;a.px=x;a.py=y;continue}
-    else if(a.k==='hang'){em(a.z[1],x,y,false,fsz*0.85,Math.PI);c.globalAlpha=1;a.px=x;a.py=y-10;continue}
+    else if(a.k==='glow'){x=a.cx+Math.sin(age/1500+a.ph)*W*0.08;y=a.cy+Math.sin(age/900+a.ph)*H*0.06;const g=(Math.sin(age/250+a.ph)+1)/2,r0=3*sc+1;c.globalAlpha=fade*(0.3+g*0.7);c.fillStyle='#fff59d';c.beginPath();c.arc(x,y,r0,0,Math.PI*2);c.fill();c.fillStyle='rgba(255,245,157,.3)';c.beginPath();c.arc(x,y,r0*3,0,Math.PI*2);c.fill();c.globalAlpha=fade;zSprDraw(c,a,Math.floor(age/120)%2,x,y+fsz*0.25,Math.cos(age/1500+a.ph)>0,fsz*0.55);c.globalAlpha=1;a.px=x;a.py=y;continue}
+    else if(a.k==='crawl'){if(a.tk){x=a.ax+Math.sin(age/3000+a.ph)*2;y=a.ay+Math.sin(age*spd/2600+a.ph)*14}else{x=a.ax+Math.sin(age*spd/2200+a.ph)*7;y=a.ay+Math.cos(age*spd/2600+a.ph)*5}{const fr=Math.cos(age/2200+a.ph)>0,rt=a.tk?-Math.PI/2*(Math.cos(age/2600+a.ph)>0?1:-1)*0.9:0;if(!zSprDraw(c,a,Math.floor(age/260)%3,x,y+fsz*0.28,fr,fsz*0.62,rt))em(a.z[1],x,y+fsz*0.28,fr,fsz*0.62,rt)}c.globalAlpha=1;a.px=x;a.py=y;continue}
+    else if(a.k==='hang'){if(!zSprDraw(c,a,0,x,y-4,true,fsz*0.85,0,true))em(a.z[1],x,y,false,fsz*0.85,Math.PI);c.globalAlpha=1;a.px=x;a.py=y-10;continue}
     else if(a.k==='walk'){x=a.x+Math.sin(age*0.002*spd+a.ph)*W*0.08;flip=Math.cos(age*0.002*spd+a.ph)>0;y=a.y-Math.abs(Math.sin(age*spd/180))*(st===1?5:3)}
     else{y=a.y+Math.sin(age/500)*1.5}
-    a.px=x;a.py=y;const fs=fsz*(a.z[0]==='金剛'?1.5:1);if(old)c.globalAlpha=fade*0.85;em(a.z[1],x,y,flip,fs);
+    a.px=x;a.py=y;const fs=fsz*(a.z[0]==='金剛'?1.5:1);if(old)c.globalAlpha=fade*0.85;{const fi=a.k==='walk'?(old?3:[0,1,2,1][Math.floor(age/170)%4]):a.k==='perch'?0:a.k==='flutter'?Math.floor(age/90)%2:3;if(!zSprDraw(c,a,fi,x,y,flip,fs))em(a.z[1],x,y,flip,fs)}
     if(old&&a.k==='walk'){c.strokeStyle='#8d6e63';c.lineWidth=2;c.beginPath();c.moveTo(x+(flip?-1:1)*fs*0.45,y);c.lineTo(x+(flip?-1:1)*fs*0.38,y-fs*0.55);c.stroke();if(Math.floor(age/1800)%3===0){c.font=`${fs*0.4}px serif`;c.fillText('💤',x+fs*0.3,y-fs*0.9)}}
     c.globalAlpha=1}}
 /* ---- 整個畫面 ---- */
@@ -3278,7 +3310,10 @@ function mqYest(){const t=Date.now()-864e5,k=ciKey(t),pid=partnerId(),a=mqAns(S.
 function zooTap(a){const z=a.z,id='a'+a.idx,isNew=!S.tree.dex[id];if(isNew){S.tree.dex={...S.tree.dex,[id]:Date.now()};F.updateDoc(F.doc(fs,'users',TREE_ID),{[`dex.${id}`]:Date.now()}).catch(()=>F.setDoc(F.doc(fs,'users',TREE_ID),{dex:{[id]:Date.now()}},{merge:true}).catch(()=>{}))}
   const n=Object.keys(S.tree.dex).length,rare=z[5]<=1;
   openSheet({title:isNew?'🎉 發現新朋友！':'📖 動物圖鑑',left:'關閉',body:`<div class="zooCard"><span>${z[1]}</span><b>${esc(z[0])}${rare?' ✨稀有':''}</b><p>${esc(z[6])}</p><small>圖鑑 ${n} / ${ZOO.length}</small></div>`});if(isNew)fx(rare?'great':'great')}
-function dexSheet(){const n=Object.keys(S.tree.dex).length;openSheet({title:`📖 動物圖鑑 ${n} / ${ZOO.length}`,left:'關閉',body:`<p style="margin:0;color:var(--mute);font-size:13px">動物會依照時間、天氣和季節出現，點牠就能收進圖鑑。稀有的要靠運氣！</p><div class="dexGrid">${ZOO.map((z,i)=>S.tree.dex['a'+i]?`<div class="dx on"><span>${z[1]}</span><b>${esc(z[0])}</b></div>`:`<div class="dx"><span>❔</span><b>${z[5]<=1?'稀有':'???'}</b></div>`).join('')}</div>`})}
+function dexSheet(){const n=Object.keys(S.tree.dex).length;openSheet({title:`📖 動物圖鑑 ${n} / ${ZOO.length}`,left:'關閉',body:`<p style="margin:0;color:var(--mute);font-size:13px">動物會依照時間、天氣和季節出現，點牠就能收進圖鑑。稀有的要靠運氣！</p><div class="dexGrid">${ZOO.map((z,i)=>S.tree.dex['a'+i]?`<div class="dx on"><span>${(zSpr(i)||[])[0]?.src?`<img src="${S.zsp[i][0].src}" alt="" style="width:1.6em;height:1.6em;object-fit:contain">`:z[1]}</span><b>${esc(z[0])}</b></div>`:`<div class="dx"><span>❔</span><b>${z[5]<=1?'稀有':'???'}</b></div>`).join('')}</div>${zImportPanel()}`});
+  document.querySelectorAll('#sheet [data-zp]').forEach(b=>b.onclick=()=>nxCopy(zPrompt(+b.dataset.zp)));
+  const pick=cb=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.style.cssText='position:fixed;left:-999px;top:0;opacity:0';document.body.appendChild(i);i.onchange=()=>{const f=i.files[0];i.remove();if(f)cb(f)};i.click()};
+  document.querySelectorAll('#sheet [data-zi]').forEach(b=>b.onclick=()=>pick(f=>zImport(+b.dataset.zi,f)))}
 function citySheet(){let on=true;try{on=localStorage.getItem('city-auto')!=='0'}catch{}const cur=cityOf(S.uid)[0];
   openSheet({title:'📍 我的城市',left:'關閉',body:`<p style="margin:0;color:var(--mute);font-size:13px">愛情樹的天空左邊是${esc(uName(treePair()[0])||'老公')}所在的城市、右邊是${esc(uName(treePair()[1])||'老婆')}的；兩個人在同一個城市時，天空會合成一片。</p>
     <label class="cell" style="border-radius:12px"><span class="t">打開 App 時自動判斷城市</span><input type="checkbox" id="cityAutoT" ${on?'checked':''}></label>
@@ -3928,8 +3963,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.11o';
+const APP_VER='2026.12.11p';
 const CHANGES=[
+  ['2026.12.11p',['🐾 動物圖鑑可以用 Gemini 畫成會動的插圖：走路、拍翅膀飛行、爬行都有連續動作','🐉 每隻龍都有自己的元素外型：水龍是水流、火龍有火焰、風龍像旋風、木龍長葉子開花…不再是同一張圖換顏色']],
   ['2026.12.11o',['🚶 走路動作提示詞改成：上傳時代裝貼圖當參考，衣服配件一模一樣；四格走路動作更明顯；人物置中留白，切格更準']],
   ['2026.12.11n',['✂️ Gemini 圖切格改用「找格子間最寬的空白」，格子左右留白不一樣時也不會切偏']],
   ['2026.12.11m',['🌙 晚上小窩會變暗、門口透出暖黃燈光','👆 點自己的 Q 版人物會開心跳一下；點對方的人物等於「敲一敲」','🏞️ 新增「遠景」：每個時代可以用 Gemini 畫房子後面的風景','🚶 新增「走路動作」：用 Gemini 畫走路、揮手、跳、坐、背影，人物會真的邁步走路']],
