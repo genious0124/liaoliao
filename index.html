@@ -2680,8 +2680,32 @@ const ZOO=[
 ['老鼠','🐁','walk','n','',5,'半夜出來找吃的'],['蝙蝠','🦇','hang','n','',5,'倒掛著睡覺的夜行俠'],['水獺','🦦','walk','a','rain',2,'金門也有的歐亞水獺，手牽手睡覺'],['熊貓','🐼','walk','d','',0.6,'超級稀客！來看你們的愛情樹'],['金剛','🦍','walk','a','',0.5,'超巨大的金剛，搥搥胸口說：我會守護你們的愛'],
 ['水龍','🐉','dragon','a','',0.35,'掌管河流與雨水的水龍，牠來的時候空氣都變得濕潤'],['火龍','🐉','dragon','a','',0.35,'噴出溫暖火焰的火龍，冬天有牠就不怕冷'],['風龍','🐉','dragon','a','',0.35,'乘著風飛翔的風龍，會把思念吹到對方身邊'],
 ['木龍','🐉','dragon','d','',0.35,'守護森林的木龍，經過的地方會開滿花'],['金龍','🐉','dragon','d','',0.3,'金光閃閃的黃金龍，帶來好運和財富'],['光明龍','🐉','dragon','d','',0.25,'全身發光的光明龍，照亮你們的未來'],['黑暗龍','🐉','dragon','n','',0.25,'夜晚才出現的黑暗龍，其實很溫柔，負責守護你們的夢'],
-['鳳凰','🐦‍🔥','dragon','a','',0.25,'浴火重生的鳳凰，象徵永恆不滅的愛'],['獨角獸','🦄','walk','a','',0.3,'傳說中的生物，代表奇蹟與真愛']];
-const DRA={水龍:['#4fc3f7','💧'],火龍:['#ff7043','🔥'],風龍:['#b2ebf2','🌪️'],木龍:['#81c784','🍃'],金龍:['#ffd54f','✨'],光明龍:['#fffde7','🌟'],黑暗龍:['#7e57c2','🌑'],鳳凰:['#ff8a65','🔥']};
+['鳳凰','🐦‍🔥','dragon','a','',0.25,'浴火重生的鳳凰，象徵永恆不滅的愛'],['獨角獸','🦄','walk','a','',0.3,'傳說中的生物，代表奇蹟與真愛']
+  ,['黑嘴端鳳頭燕鷗','🕊️','fly','d','mz',0.4,'被稱為「神話之鳥」，只在馬祖的海上出沒'],['大坵梅花鹿','🦌','walk','d','mz',1.5,'馬祖大坵島的梅花鹿，會好奇地湊過來看你們'],['帝雉','🐦','walk','d','',0.8,'印在千元鈔上的台灣特有種，深藍色長尾巴超帥'],['藍腹鷴','🐓','walk','d','',0.8,'寶藍色身體配紅色臉頰，台灣山林的貴族'],
+  ['穿山甲','🦔','walk','n','',1,'全身鱗片的害羞小傢伙，一緊張就捲成球'],['白鼻心','🦝','walk','n','',2,'鼻子中間一條白線，晚上愛吃水果'],['黃喉貂','🦦','walk','d','',1,'圍著黃色圍巾的山林小獵人，動作超快'],['白鷺鷥','🦢','walk','d','rain',4,'田邊的白衣仙子，下雨天最常出現'],
+  ['夜鷺','🐦','walk','n','',3,'晚上才出來釣魚的夜班漁夫'],['紅冠水雞','🐔','paddle','a','',4,'頭上紅紅的，在水面上點頭划水'],
+  ['蟬','🪲','crawl','d','su',7,'夏天的合唱團，知了知了叫不停'],['蜻蜓','🪰','flutter','d','su',6,'停在水草上的小飛機，代表夏天來了'],['鍬形蟲','🪲','crawl','n','su',3,'頭上有兩把大鉗子的昆蟲武士'],['天牛','🪲','crawl','d','su',3,'觸角比身體還長的長角先生'],
+  ['螳螂','🦗','crawl','a','',4,'舉著兩把鐮刀，其實在祈禱'],['竹節蟲','🪵','crawl','a','',2,'偽裝成樹枝的高手，你找得到牠嗎'],['紫斑蝶','🦋','flutter','d','wi',5,'冬天成群來台灣過冬的紫色蝴蝶'],['珠光鳳蝶','🦋','flutter','d','sunny',0.4,'翅膀在陽光下會變色的蘭嶼寶石'],
+  ['寶石象鼻蟲','🪲','crawl','d','',0.5,'背上像鑲了寶石，閃閃發亮'],
+  ['水豚','🦫','paddle','d','',2,'最佛系的動物，泡在水裡什麼都不想'],['羊駝','🦙','walk','d','',2,'毛茸茸的大眼睛，生氣時會吐口水'],['樹懶','🦥','hang','d','',1,'掛在樹上慢慢睡，一天只動一下下'],['耳廓狐','🦊','walk','n','hot',1,'耳朵比臉還大的沙漠小狐狸'],
+  ['小熊貓','🐼','walk','d','cold',1,'紅棕色的毛和蓬蓬尾巴，超會撒嬌'],['蜜袋鼯','🐿️','fly','n','',1.5,'張開手腳就能滑翔的小精靈'],['六角恐龍','🦎','swim','a','river',2,'一直在微笑的水中小怪獸'],['變色龍','🦎','crawl','d','',1.5,'會跟著心情變色的偽裝大師'],
+  ['貔貅','🦁','walk','a','rich',0.5,'只進不出的招財神獸，你們認真記帳牠就會來'],['麒麟','🦄','walk','a','',0.25,'仁慈的祥獸，出現代表好事要發生'],['白澤','🐐','walk','a','',0.25,'懂得萬物的智慧神獸'],['九尾狐','🦊','walk','n','',0.25,'九條尾巴的狐仙，象徵美滿姻緣'],
+  ['玄武','🐢','paddle','a','',0.25,'龜蛇合體的北方神獸，守護你們的家'],['白虎','🐅','walk','a','',0.25,'西方神獸，威風凜凜卻很溫柔'],['年獸','🦁','walk','a','cny',3,'過年才出現，其實很怕紅色和鞭炮'],['月兔','🐇','walk','n','moon',3,'中秋節從月亮下來的玉兔'],
+  ['鵲橋喜鵲','🐦‍⬛','fly','d','qixi',4,'七夕限定，喜鵲們搭橋讓相愛的人相見'],['鴛鴦','🦆','paddle','a','both',3,'成雙成對的鴛鴦，你們同時打開 App 才會出現'],['比翼鳥','🕊️','fly','a','both',1,'傳說兩隻合在一起才能飛，你們同時在線才會來'],
+  ['獅鷲','🦅','dragon','a','',0.25,'獅身鷹首的守護獸，守護最珍貴的寶物'],['天馬','🐴','dragon','d','sunny',0.25,'有翅膀的白馬，載著你們的願望飛上天'],['人魚','🧜','paddle','a','sea',0.3,'在海邊唱歌的人魚，聽到的人會想念對方'],['雷鳥','⚡','dragon','a','storm',0.4,'打雷時才出現，翅膀一拍就閃電'],
+  ['小精靈','🧚','flutter','n','',1,'在花間發光的小精靈，會偷偷幫你們許願'],['狸貓','🦝','walk','n','',2,'會變身的日本狸貓，常常變成茶壺'],['河童','🐸','paddle','a','river',1,'頭頂有盤子的河童，最愛吃小黃瓜'],['天狗','👺','dragon','a','',0.3,'長鼻子的山神，在山頂守護旅人'],
+  ['小恐龍','🦕','walk','a','e:2',4,'恐龍時代限定，跟在你們後面走'],['翼龍','🦅','fly','d','e:2',3,'恐龍時代的天空霸主'],['猛獁象寶寶','🦣','walk','a','e:3',4,'冰河時期限定，毛茸茸的長鼻子寶寶'],['劍齒虎','🐅','walk','a','e:3',2,'兩根大牙的冰河時期大貓'],
+  ['聖甲蟲','🪲','crawl','d','e:8',4,'古埃及限定，推著小球的太陽之蟲'],['埃及貓','🐈','walk','a','e:8',4,'古埃及人最愛的神聖貓咪'],['白馬','🐎','walk','d','e:21',3,'中世紀限定，騎士的好夥伴'],['獵鷹','🦅','fly','d','e:21',3,'站在騎士手臂上的獵鷹'],
+  ['招財貓','🐈','walk','a','e:29',4,'江戶時代限定，舉手招來好運'],['藍眼淚精靈','✨','glow','n','e:32',4,'閩東時代限定，從藍眼淚裡誕生的小精靈'],['燕鷗','🕊️','fly','d','e:32',4,'在石頭屋屋頂盤旋的海鳥'],['月球兔','🐇','walk','a','e:48',4,'月球基地限定，一跳就好高'],
+  ['機器狗','🐕','walk','a','e:49',4,'火星基地限定，會幫忙巡邏的機器狗'],
+  ['火焰小精靈','🔥','flutter','a','hot',1,'原創元素小精靈：圓滾滾的小火球，摸起來暖暖的'],['水滴小精靈','💧','flutter','a','rain',1,'原創元素小精靈：下雨天出現的水滴寶寶'],['雷電小精靈','⚡','flutter','a','storm',0.8,'原創元素小精靈：打雷時會劈啪冒小火花'],
+  ['葉子小精靈','🍃','flutter','d','sp',1,'原創元素小精靈：頭上長嫩芽的森林寶寶'],['雪花小精靈','❄️','flutter','a','cold',1,'原創元素小精靈：冷天出現的雪花寶寶'],['星光小精靈','⭐','glow','n','',0.8,'原創元素小精靈：從夜空掉下來的小星星'],
+  ['錦鯉','🐟','swim','a','river',4,'紅白相間的錦鯉，代表好運和愛情'],['金魚','🐠','swim','a','river',4,'圓滾滾的金魚，吐著小泡泡'],['櫻花鉤吻鮭','🐟','swim','a','river,cold',0.8,'台灣國寶魚，只住在冰冷的高山溪流'],['鬥魚','🐠','swim','a','river',2,'尾巴像彩色裙擺的小鬥士'],
+  ['溪蝦','🦐','swim','a','river',3,'在石頭縫裡跳來跳去的小溪蝦'],['大肚魚','🐟','swim','a','river',5,'小水溝裡最常見的小魚'],
+  ['小丑魚','🐠','swim','a','sea',4,'在海葵裡捉迷藏的小丑魚'],['河豚','🐡','swim','a','sea',3,'一生氣就鼓成一顆球'],['海龜','🐢','swim','a','sea',1.5,'慢慢游過大海的長壽海龜'],['海豚','🐬','swim','d','sea',1.5,'跳出海面翻跟斗的海豚'],
+  ['鯨魚','🐋','swim','a','sea',0.5,'遠遠噴出水柱的大鯨魚'],['水母','🪼','swim','n','sea',3,'晚上會發光的透明水母'],['章魚','🐙','swim','a','sea',2,'八隻手的害羞章魚'],['寄居蟹','🦀','walk','a','sea',4,'背著殼在沙灘上搬家'],
+  ['招潮蟹','🦀','walk','d','sea',3,'揮著一隻大螯在打招呼'],['海馬','🐠','swim','a','sea',1.5,'由爸爸生寶寶的浪漫海馬']];
+const DRA={獅鷲:['#ffcc80','🪶'],天馬:['#ffffff','✨'],雷鳥:['#fff59d','⚡'],天狗:['#ef9a9a','🍃'],水龍:['#4fc3f7','💧'],火龍:['#ff7043','🔥'],風龍:['#b2ebf2','🌪️'],木龍:['#81c784','🍃'],金龍:['#ffd54f','✨'],光明龍:['#fffde7','🌟'],黑暗龍:['#7e57c2','🌑'],鳳凰:['#ff8a65','🔥']};
 const LT={open:false,pop:false,raf:0,anim:[],wx:{},cache:new Map(),fx:null,last:0,spawnAt:0,target:2};
 function loadTree(){if(treeUnsub)return;treeUnsub=F.onSnapshot(F.doc(fs,'users',TREE_ID),d=>{const v=d.exists()?d.data():{};S.tree={w:v.w||{},dex:v.dex||{},name:v.name||'',born:v.born||0};LT.cache.clear();renderToday();treeMini();treeMsCheck();if(LT.open)treeInfo();nestTick()},()=>{})}
 const treeN=()=>Object.values(S.tree.w||{}).reduce((s,o)=>s+Object.keys(o||{}).length,0);
@@ -2793,8 +2817,15 @@ function drawSide(c,W,H,w,t,side,split){const h=hourF(),[a,b]=skyCols(h,w.s),gr=
   if(w.s==='fog'){c.fillStyle='rgba(235,239,243,.35)';c.fillRect(0,0,W,H);for(let i=0;i<7;i++){const y=H*(0.15+i*0.12),x=((t*0.01*(i%2?1:-1))%W+W)%W;const fg=c.createLinearGradient(0,y-30,0,y+30);fg.addColorStop(0,'rgba(240,244,248,0)');fg.addColorStop(.5,'rgba(240,244,248,.75)');fg.addColorStop(1,'rgba(240,244,248,0)');c.fillStyle=fg;c.fillRect(x-W,y-30,W*2,60)}}
   if(w.t!=null&&w.t>=32&&w.s!=='rain'){c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=2;for(let i=0;i<6;i++){const y=H*0.8-i*10;c.beginPath();for(let x=0;x<=W;x+=12)c.lineTo(x,y+Math.sin(x/18+t/300+i)*3);c.stroke()}}}
 /* ---- 動物 ---- */
+const COAST=['基隆','宜蘭','花蓮','台東','屏東','高雄','澎湖','金門','南竿','北竿','東引'],MAZU=['南竿','北竿','東引'],wType=c=>COAST.includes(c)?'sea':'river',waterY=H=>H*0.93;
+const FEST={moon:['2027-09-15','2028-10-03','2029-09-22','2030-09-12','2031-10-01','2032-09-19'],qixi:['2027-08-08','2028-08-26','2029-08-16','2030-08-05','2031-08-24','2032-08-12']};
+function festNow(){const t=dayStart(Date.now()),o=specialDay();for(const k in FEST)if(FEST[k].some(d=>Math.abs(parseDate(d)-t)<=2*864e5))o.push(k);return o}
+function zRich(){const ids=treePair().filter(Boolean),now=Date.now();let n=0;for(let i=0;i<30;i++){const k=ciKey(now-i*864e5);if(ids.some(u=>(S.nx?.[u]?.d||{})[k]?.led))n++}return n>=15}
+function zBoth(){const p=partnerId(),o=p&&S.users?.[p];return !!o&&Date.now()-(o.seen||0)<3*60e3&&!document.hidden}
 function zooPool(side,w){const night=isNight(),sea=season(),sunny=['clear','partly'].includes(w.s),rain=['rain','storm'].includes(w.s),cold=w.t!=null&&w.t<=14,hot=w.t!=null&&w.t>=30,warm=w.t==null||w.t>=20;
-  return ZOO.map((z,i)=>[z,i]).filter(([z])=>{if(z[3]==='d'&&night||z[3]==='n'&&!night)return false;const x=z[4];if(x==='rain'&&!rain||x==='sunny'&&!sunny||x==='cold'&&!cold||x==='hot'&&!hot||x==='warm'&&!warm||x==='sp'&&sea!=='sp'&&sea!=='su'||x==='su'&&sea!=='su')return false;if(w.s==='typhoon'&&['fly','flutter'].includes(z[2]))return false;if(rain&&['flutter','fly'].includes(z[2]))return false;return true})}
+  const city=(cityOf(treePair()[side]||S.uid)||[''])[0],wt=wType(city),fest=festNow(),era=S.nxc?S.nxc.e+1:0;
+  const ok=x=>x===''||(x==='rain'?rain:x==='sunny'?sunny:x==='cold'?cold:x==='hot'?hot:x==='warm'?warm:x==='sp'?sea==='sp'||sea==='su':x==='su'?sea==='su':x==='wi'?sea==='wi':x==='storm'?w.s==='storm':x==='mz'?MAZU.includes(city):x==='river'||x==='sea'?wt===x:x==='cny'||x==='moon'||x==='qixi'?fest.includes(x):x==='both'?zBoth():x==='rich'?zRich():x.startsWith('e:')?era===+x.slice(2):true);
+  return ZOO.map((z,i)=>[z,i]).filter(([z])=>{if(z[3]==='d'&&night||z[3]==='n'&&!night)return false;const xs=String(z[4]||'').split(',');if(!xs.every(ok))return false;const wet=xs.includes('rain')||xs.includes('storm');if(w.s==='typhoon'&&['fly','flutter'].includes(z[2])&&!wet)return false;if(rain&&['flutter','fly'].includes(z[2])&&!wet)return false;return true})}
 /* 動物的一生：跟著樹的等級進化（蛋 → 幼年 → 青年 → 中年 → 老年 → 死亡，再輪到下一代） */
 const LIFE=[['蛋',2],['幼年',3],['青年',3],['中年',4],['老年',4],['死亡',1]],LIFE_T=LIFE.reduce((s,x)=>s+x[1],0);
 function zooLife(n){const lv=treeLv(n)-1,gen=Math.floor(lv/LIFE_T)+1;let k=lv%LIFE_T,s=0;while(k>=LIFE[s][1]){k-=LIFE[s][1];s++}return {s,name:LIFE[s][0],gen}}
@@ -2822,36 +2853,48 @@ function zooSpawn(Z,W,H,img,wl,wr){const now=performance.now();if(now<Z.spawnAt)
   let tot=pool.reduce((s,[z])=>s+z[5],0),k=Math.random()*tot,pk=pool[0];for(const p of pool){k-=p[0][5];if(k<=0){pk=p;break}}const [z,idx]=pk;
   const a={z,idx,side,born:now,life:14000+Math.random()*14000,ph:Math.random()*6,dir:Math.random()<.5?-1:1,st:life.s},L=img.leaves||[],tr=img.trunk;
   const onTree=()=>{if(tr&&(Math.random()<0.45||!L.length)){a.ax=tr[0]+(Math.random()-.5)*6;a.ay=tr[1]+(tr[2]-tr[1])*(0.15+Math.random()*0.75);a.tk=1}else if(L.length){const l=L[Math.floor(Math.random()*L.length)];a.ax=l[0];a.ay=l[1]}else{a.ax=W/2;a.ay=gy-10}};
-  const ground=()=>{a.k='walk';a.y=gy+6+Math.random()*(H-gy-14);a.x=W*(side?0.58+Math.random()*0.36:0.06+Math.random()*0.36)};
+  const WY=waterY(H),ground=()=>{a.k='walk';a.y=String(z[4]).includes('sea')?WY-3:gy+6+Math.random()*Math.max(4,WY-gy-12);a.x=W*(side?0.58+Math.random()*0.36:0.06+Math.random()*0.36)};
   if(life.s===0){a.k='egg';if(isBird(idx)||['crawl','flutter','glow','hang'].includes(z[2])){if(L.length){const l=L[Math.floor(Math.random()*L.length)];a.x=l[0];a.y=l[1]+4}else ground();if(['crawl','flutter','glow'].includes(z[2])){onTree();a.x=a.ax;a.y=a.ay}}else{ground()}a.k='egg';Z.anim.push(a);return}
-  let kind=z[2];if(isBird(idx)&&kind==='perch'&&Math.random()<0.35)kind='fly';
+  let kind=z[2];if(isBird(idx)&&kind==='perch'&&Math.random()<0.35)kind='fly';if(kind==='walk'&&['鴨子','天鵝','水獺','白鷺鷥','青蛙'].includes(z[0])&&Math.random()<0.45)kind='paddle';
   if(kind==='dragon'){a.k='dragon';a.y=H*(0.26+Math.random()*0.16);a.life=16000+Math.random()*6000}
   else if(kind==='fly'){a.k='fly';a.y=H*(0.2+Math.random()*0.3)+(life.s===1?H*0.15:0);a.x=a.dir>0?-30:W+30}
   else if(kind==='perch'){if(L.length){const l=L[Math.floor(Math.random()*L.length)];a.x=l[0];a.y=l[1]-6;a.k='perch'}else ground()}
   else if(kind==='hang'){if(L.length){const low=L.slice().sort((p,q)=>q[1]-p[1]).slice(0,Math.max(3,L.length/4|0));const l=low[Math.floor(Math.random()*low.length)];a.x=l[0];a.y=l[1]+10;a.k='hang'}else return}
   else if(kind==='crawl'){onTree();a.k='crawl'}
+  else if(kind==='swim'){a.k='swim';a.y=WY+7+Math.random()*Math.max(2,H-WY-12);a.x=W*(side?0.56+Math.random()*0.38:0.06+Math.random()*0.38);a.jt=Math.random()*7000}
+  else if(kind==='paddle'){a.k='paddle';a.y=WY+3;a.x=W*(side?0.58+Math.random()*0.34:0.08+Math.random()*0.34)}
   else if(kind==='flutter'||kind==='glow'){a.k=kind;onTree();a.cx=a.ax;a.cy=a.ay}
   else ground();
   Z.anim.push(a)}
 
 /* ---------- 🐾 動物圖鑑的 Gemini 動作圖：15 張 4×4，每排一隻動物 4 格動作 ---------- */
-const ZSH=(()=>{const nm=[],dr=[];ZOO.forEach((z,i)=>(z[2]==='dragon'?dr:nm).push(i));const o=[];for(let i=0;i<nm.length;i+=4)o.push(nm.slice(i,i+4));for(let i=0;i<dr.length;i+=4)o.push(dr.slice(i,i+4));return o})();
+const ZSH=(()=>{const nm=[],dr=[];ZOO.slice(0,59).forEach((z,i)=>(z[2]==='dragon'?dr:nm).push(i));const o=[];for(let i=0;i<nm.length;i+=4)o.push(nm.slice(i,i+4));for(let i=0;i<dr.length;i+=4)o.push(dr.slice(i,i+4));const rest=ZOO.map((z,i)=>i).slice(59);for(let i=0;i<rest.length;i+=4)o.push(rest.slice(i,i+4));return o})();
 const ZEL={水龍:'水元素：身體是半透明的藍色水流和鱗片，背上的鰭像浪花，身邊飄著小水珠；噴出的是水柱',火龍:'火元素：紅橘色鱗片，鬃毛和尾巴尖端是燃燒的火焰，翅膀邊緣透著火光；噴出的是火焰',
   風龍:'風元素：淡青白色、細長的身體像雲和羽毛，翅膀是旋轉的氣流，身邊有小旋風；噴出的是龍捲風',木龍:'木元素：綠色身體像藤蔓和樹皮，角是分岔的樹枝，身上長著葉子和小花；噴出的是花瓣和葉子',
   金龍:'金元素：金黃色閃亮的盔甲鱗片，額頭有金色寶石，身邊有金幣和閃光；噴出的是金色光點',光明龍:'光元素：白金色身體、天使般的羽毛翅膀和頭上的光環，全身柔和發光；噴出的是光芒',
+  貔貅:'招財神獸：金色獅子般的身體、頭上一隻角、背上有小翅膀，嘴裡咬著金幣',麒麟:'祥獸：鹿的身體、龍的鱗片、頭上有角，身邊有祥雲和金光',白澤:'智慧神獸：雪白色、像羊又像獅子，額頭有第三隻眼，身邊有書卷般的光',九尾狐:'狐仙：白色帶淡粉的狐狸，九條蓬鬆的大尾巴，尾巴尖有粉紅色狐火',
+  玄武:'北方水神獸：龜殼背、尾巴是一條小蛇，深綠藍色，身邊有水紋',白虎:'西方神獸：雪白色老虎帶黑色條紋，身邊有金色的風',年獸:'春節怪獸：紅色毛茸茸、頭上有角，看起來兇其實很可愛',月兔:'中秋玉兔：雪白色兔子拿著搗藥杵，身邊有月光',鵲橋喜鵲:'七夕喜鵲：黑白藍色的喜鵲，嘴裡叼著紅線',
+  鴛鴦:'一對鴛鴦：公的是彩色羽毛、母的是灰褐色，兩隻總是靠在一起',比翼鳥:'傳說中的一對鳥：兩隻各只有一隻翅膀，靠在一起才能飛，淡粉色羽毛',獅鷲:'獅身鷹首：老鷹的頭和翅膀、獅子的身體，金棕色',天馬:'白色天馬：一對大羽毛翅膀，鬃毛有淡淡的彩虹光',雷鳥:'雷元素神鳥：藍紫色羽毛、翅膀邊緣有閃電，身邊有電光',
+  小精靈:'發光的小精靈：像小小的人、背上有透明翅膀，身邊有亮粉',河童:'日本傳說河童：綠色皮膚、頭頂有盛水的盤子、背著龜殼、嘴巴像鳥喙',天狗:'日本傳說天狗：紅臉長鼻子、背上有黑色羽翼，拿著羽扇',狸貓:'日本狸貓：圓滾滾的棕色狸貓，頭上頂著一片葉子',人魚:'Q 版人魚：上半身是可愛女孩、下半身是藍綠色魚尾',
+  火焰小精靈:'原創火元素小精靈：圓滾滾的小火球身體、大眼睛，頭頂是一撮火焰',水滴小精靈:'原創水元素小精靈：透明藍色的水滴身體、大眼睛，頭頂有一圈水花',雷電小精靈:'原創雷元素小精靈：藍紫色的小雷雲身體、大眼睛，身邊有小閃電',葉子小精靈:'原創木元素小精靈：綠色圓圓的身體，頭上長兩片嫩芽',
+  雪花小精靈:'原創冰元素小精靈：白色雪球身體，頭上戴一朵雪花',星光小精靈:'原創光元素小精靈：星星形狀的發光身體',藍眼淚精靈:'原創馬祖藍眼淚精靈：會發出藍色螢光的透明小精靈，像一滴海水',
   黑暗龍:'暗元素：深紫黑色身體，翅膀像夜空、上面有星星和月亮，眼神溫柔，身邊有紫色霧氣；噴出的是星星和紫色暗光',鳳凰:'火元素的神鳥：紅金色、長長的尾羽像火焰，拍翅膀會散出火花；噴出的是火花'};
 const ZFR={walk:'側面朝右走路的 3 個連續動作（腳的位置要明顯不同）、停下來坐著休息',perch:'停在樹枝上、側面朝右飛行翅膀往上拍、翅膀往下拍、張開翅膀滑翔',fly:'停在樹枝上、側面朝右飛行翅膀往上拍、翅膀往下拍、張開翅膀滑翔',
   flutter:'翅膀張開飛行、翅膀合起飛行、側面朝右飛行、停在葉子上',crawl:'側面朝右爬行的 3 個連續動作（腳的位置要明顯不同）、停下來',hang:'倒掛在樹枝上睡覺、張開翅膀、側面朝右飛行翅膀往下拍、張開翅膀滑翔',
-  glow:'尾巴發光、翅膀張開飛行，尾巴發光、翅膀合起飛行，尾巴特別亮，停在葉子上',dragon:'側面朝右飛行翅膀往上、翅膀往下、張口噴出自己的元素、在空中盤旋回頭'};
+  glow:'發光飛行（翅膀張開）、發光飛行（翅膀合起）、特別亮的樣子、停在葉子上',swim:'側面朝右游泳的 2 個連續動作（身體和尾巴擺動明顯不同）、跳出水面、在水裡停著吐泡泡',paddle:'側面朝右在水面上划水的 2 個連續動作、低頭喝水、浮在水面上休息',dragon:'側面朝右飛行翅膀往上、翅膀往下、張口噴出自己的元素、在空中盤旋回頭'};
 const ZX={孔雀:'側面朝右走路的 3 個連續動作、停下來開屏',鴨子:'側面朝右搖擺走路的 3 個連續動作、停下來呱呱叫',企鵝:'側面朝右搖擺走路的 3 個連續動作、停下來拍拍小翅膀',青蛙:'側面朝右跳躍的 3 個連續動作、停下來蹲著',兔子:'側面朝右蹦跳的 3 個連續動作、停下來坐著',
-  烏龜:'側面朝右慢慢爬的 3 個連續動作、停下來把頭縮一半',蝸牛:'側面朝右慢慢爬的 3 個連續動作、停下來把觸角伸長',台灣獼猴:'側面朝右四腳走路的 3 個連續動作、停下來坐著吃香蕉',金剛:'側面朝右走路的 3 個連續動作、停下來搥胸口'};
+  烏龜:'側面朝右慢慢爬的 3 個連續動作、停下來把頭縮一半',蝸牛:'側面朝右慢慢爬的 3 個連續動作、停下來把觸角伸長',台灣獼猴:'側面朝右四腳走路的 3 個連續動作、停下來坐著吃香蕉',金剛:'側面朝右走路的 3 個連續動作、停下來搥胸口',海豚:'側面朝右游泳的 2 個連續動作、跳出水面翻身、在水面露出頭',鯨魚:'側面朝右游泳的 2 個連續動作、噴出水柱、尾巴拍水',水母:'往上漂的 2 個連續動作（傘狀身體一張一縮）、發光、慢慢下沉',章魚:'游泳的 2 個連續動作、噴出墨汁、在水裡揮手',寄居蟹:'側面朝右走路的 3 個連續動作、縮進殼裡',招潮蟹:'側面朝右橫著走的 3 個連續動作、舉起大螯揮手',鴛鴦:'兩隻靠在一起在水面划水的 2 個連續動作、互相碰碰頭、一起休息',比翼鳥:'兩隻靠在一起飛行翅膀往上、翅膀往下、互相依偎、一起滑翔',鵲橋喜鵲:'飛行翅膀往上、翅膀往下、叼著紅線飛、停在樹枝上',招財貓:'側面朝右走路的 3 個連續動作、停下來舉手招財',年獸:'側面朝右走路的 3 個連續動作、被鞭炮嚇到跳起來',九尾狐:'側面朝右走路的 3 個連續動作、坐下來九條尾巴展開',樹懶:'掛在樹枝上睡覺、慢慢伸手、掛著打哈欠、慢慢爬'};
 const ZD={台灣藍鵲:'藍色身體、紅嘴、黑頭、很長的藍白尾巴',五色鳥:'綠色身體、頭部有黃藍紅色塊',白頭翁:'頭頂白色的灰綠小鳥',綠繡眼:'黃綠色、眼睛有白色眼圈的小鳥',喜鵲:'黑白相間、長尾巴',翠鳥:'藍綠色背、橘色肚子、長嘴',
   啄木鳥:'紅色頭頂、黑白花紋',梅花鹿:'身上有白色斑點的鹿',台灣黑熊:'胸前有白色 V 字的黑熊',石虎:'身上有斑點、耳後有白斑的台灣小型野貓',浣熊:'眼睛周圍黑色像戴眼罩、尾巴有環紋',柴犬:'橘白色、笑臉的柴犬',黑貓:'全身黑色、金色眼睛',
-  獨角獸:'白色身體、彩虹鬃毛、頭上有金色的角',螢火蟲:'尾巴發出黃綠色光的小甲蟲'};
+  獨角獸:'白色身體、彩虹鬃毛、頭上有金色的角',帝雉:'深藍紫色長尾巴、紅色臉頰的台灣特有雉雞',藍腹鷴:'寶藍色身體、白色尾巴、紅色臉',穿山甲:'全身咖啡色鱗片',白鼻心:'鼻子中間一條白線的灰色小動物',黃喉貂:'黃色喉嚨、黑色尾巴的細長小獸',白鷺鷥:'全身白色、長腳長脖子',夜鷺:'灰藍色身體、紅眼睛',紅冠水雞:'黑色身體、紅色額頭和嘴',
+  黑嘴端鳳頭燕鷗:'白色身體、黑色頭冠、嘴巴尖端是黑色',大坵梅花鹿:'身上有白色斑點的鹿',蟬:'透明翅膀的綠褐色蟬',蜻蜓:'紅色身體、四片透明翅膀',鍬形蟲:'頭上有一對大鉗子的黑色甲蟲',天牛:'觸角比身體長、黑底白點的甲蟲',竹節蟲:'長得像樹枝的細長昆蟲',紫斑蝶:'深紫色翅膀上有白色斑點',珠光鳳蝶:'翅膀會閃金綠色光的大鳳蝶',寶石象鼻蟲:'背上有寶石般彩色斑點的小甲蟲',
+  水豚:'咖啡色圓滾滾、表情超佛系',羊駝:'毛茸茸的白色羊駝',樹懶:'咖啡色、慢吞吞的樹懶',耳廓狐:'米色小狐狸、超大耳朵',小熊貓:'紅棕色、白臉頰、環紋尾巴',蜜袋鼯:'灰白色、大眼睛、手腳之間有可以滑翔的皮膜',六角恐龍:'粉紅色、頭兩側有羽毛狀的鰓、一直在微笑',變色龍:'綠色、捲尾巴、大眼睛',
+  錦鯉:'紅白花紋的錦鯉',櫻花鉤吻鮭:'銀色身體、有粉色和黑色斑點',鬥魚:'尾巴像彩色裙擺',溪蝦:'透明的小溪蝦',大肚魚:'灰色小魚、肚子圓圓的',小丑魚:'橘白條紋',河豚:'圓滾滾、身上有小刺',海龜:'綠色海龜',海豚:'灰藍色海豚',鯨魚:'藍色鯨魚',水母:'透明粉紫色、會發光',章魚:'粉紅色章魚',寄居蟹:'背著螺殼的小螃蟹',招潮蟹:'一隻螯特別大的螃蟹',海馬:'黃色捲尾巴海馬',
+  小恐龍:'綠色的小恐龍寶寶',翼龍:'有大翅膀的翼龍',猛獁象寶寶:'咖啡色長毛、小小的象牙',劍齒虎:'兩根長長大牙的大貓',聖甲蟲:'藍綠色金屬光澤的甲蟲，推著小球',埃及貓:'細長的灰色貓、戴金色項圈',白馬:'雪白色的馬、鬃毛飄逸',獵鷹:'咖啡色獵鷹',招財貓:'白色招財貓、脖子掛鈴鐺',燕鷗:'白色海鳥、黑色頭頂',月球兔:'穿著小太空衣的白兔',機器狗:'白色和橘色的可愛機器狗，眼睛是小螢幕',螢火蟲:'尾巴發出黃綠色光的小甲蟲'};
 const ZSTY='溫馨可愛的繪本插畫風格，和我上傳的小窩、Q 版角色是同一個畫風；柔和的粗線條、溫暖的顏色、Q 版大頭小身的可愛比例。';
 function zPrompt(si){const rows=ZSH[si].map((i,r)=>{const z=ZOO[i],el=ZEL[z[0]],d=el||ZD[z[0]]||'';return `第 ${r+1} 排：${z[0]}${d?'（'+d+'）':''}——${ZX[z[0]]||ZFR[z[2]]||ZFR.walk}`});
   const n=rows.length;for(let r=n;r<4;r++)rows.push(`第 ${r+1} 排：空白，不要畫任何東西`);
-  return `${ZSTY}\n請畫一張正方形的「4×4 動物動作表」，共 16 格：\n・每一排是同一隻動物，從左到右是 4 個動作\n・每格一樣大、排列整齊，格子之間留白，不要格線、不要外框、不要任何文字或數字\n・每格只有一隻動物，全身入鏡、在格子正中間，四周至少留 10% 空白，不要碰到格子邊緣\n・同一排 4 格的動物長相、顏色、大小要一模一樣，只有動作不同\n・純白色背景，不要地面、不要影子以外的背景\n${si>=13?'・每一隻龍的外型都要表現出自己的元素，四隻要明顯不同，不可以只是換顏色\n':''}${rows.join('\n')}`}
+  return `${ZSTY}\n請畫一張正方形的「4×4 動物動作表」，共 16 格：\n・每一排是同一隻動物，從左到右是 4 個動作\n・每格一樣大、排列整齊，格子之間留白，不要格線、不要外框、不要任何文字或數字\n・每格只有一隻動物，全身入鏡、在格子正中間，四周至少留 10% 空白，不要碰到格子邊緣\n・同一排 4 格的動物長相、顏色、大小要一模一樣，只有動作不同\n・純白色背景，不要地面、不要影子以外的背景\n${ZSH[si].some(i=>ZEL[ZOO[i][0]])?'・每一隻的外型都要表現出自己的元素或傳說特色，彼此明顯不同，不可以只是換顏色\n':''}${rows.join('\n')}`}
 S.zsp={};const ZLD={};
 function zSpr(i){const f=S.zsp[i];if(f)return f;const si=ZSH.findIndex(x=>x.includes(i));if(si<0||ZLD[si])return null;ZLD[si]=1;
   F.getDoc(F.doc(fs,'users','__zsp_'+String(si+1).padStart(2,'0'))).then(d=>{const v=d.exists()?d.data():null;if(v&&v.a)for(const k in v.a)S.zsp[k]=(v.a[k]||[]).map(mkImg)}).catch(()=>{ZLD[si]=0});return null}
@@ -2879,12 +2922,31 @@ function zooDraw(Z,c,W,H,t){const now=performance.now(),em=(s,x,y,flip,fs,rot)=>
     else if(a.k==='glow'){x=a.cx+Math.sin(age/1500+a.ph)*W*0.08;y=a.cy+Math.sin(age/900+a.ph)*H*0.06;const g=(Math.sin(age/250+a.ph)+1)/2,r0=3*sc+1;c.globalAlpha=fade*(0.3+g*0.7);c.fillStyle='#fff59d';c.beginPath();c.arc(x,y,r0,0,Math.PI*2);c.fill();c.fillStyle='rgba(255,245,157,.3)';c.beginPath();c.arc(x,y,r0*3,0,Math.PI*2);c.fill();c.globalAlpha=fade;zSprDraw(c,a,Math.floor(age/120)%2,x,y+fsz*0.25,Math.cos(age/1500+a.ph)>0,fsz*0.55);c.globalAlpha=1;a.px=x;a.py=y;continue}
     else if(a.k==='crawl'){if(a.tk){x=a.ax+Math.sin(age/3000+a.ph)*2;y=a.ay+Math.sin(age*spd/2600+a.ph)*14}else{x=a.ax+Math.sin(age*spd/2200+a.ph)*7;y=a.ay+Math.cos(age*spd/2600+a.ph)*5}{const fr=Math.cos(age/2200+a.ph)>0,rt=a.tk?-Math.PI/2*(Math.cos(age/2600+a.ph)>0?1:-1)*0.9:0;if(!zSprDraw(c,a,Math.floor(age/260)%3,x,y+fsz*0.28,fr,fsz*0.62,rt))em(a.z[1],x,y+fsz*0.28,fr,fsz*0.62,rt)}c.globalAlpha=1;a.px=x;a.py=y;continue}
     else if(a.k==='hang'){if(!zSprDraw(c,a,0,x,y-4,true,fsz*0.85,0,true))em(a.z[1],x,y,false,fsz*0.85,Math.PI);c.globalAlpha=1;a.px=x;a.py=y-10;continue}
+    else if(a.k==='swim'){const WY=waterY(H),big=a.z[0]==='鯨魚'?1.9:a.z[0]==='海豚'||a.z[0]==='海龜'?1.15:0.72,fs=fsz*big,q=age*0.00035*spd+a.ph;x=a.x+Math.sin(q)*W*0.13;flip=Math.cos(q)>0;const jp=(age+a.jt)%7000,jump=jp<900&&!['水母','溪蝦','海馬','章魚'].includes(a.z[0]);
+      if(jump){y=a.y-Math.sin(jp/900*Math.PI)*(a.y-WY+fs*0.9);if(!zSprDraw(c,a,2,x,y,flip,fs))em(a.z[1],x,y,flip,fs,(flip?-1:1)*(0.5-jp/900))}
+      else{y=a.y+Math.sin(age/600+a.ph)*2;c.save();c.beginPath();c.rect(0,WY+2,W,H);c.clip();if(!zSprDraw(c,a,Math.floor(age/240)%2,x,y,flip,fs))em(a.z[1],x,y,flip,fs);c.restore()}
+      if(a.z[0]==='鯨魚'&&(age%5000)<900){c.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<6;i++){const k2=(age%5000)/900;c.beginPath();c.arc(x+(i-2.5)*3,WY-k2*22-i%2*4,2,0,Math.PI*2);c.fill()}}
+      if(a.z[0]==='水母'&&isNight()){c.fillStyle='rgba(200,160,255,.25)';c.beginPath();c.arc(x,y-fs*0.4,fs*0.6,0,Math.PI*2);c.fill()}
+      c.globalAlpha=1;a.px=x;a.py=y-fs*0.3;continue}
+    else if(a.k==='paddle'){const WY=waterY(H),fs=fsz*(a.z[0]==='水豚'||a.z[0]==='玄武'?1.1:0.95),q=age*0.0003*spd+a.ph;x=a.x+Math.sin(q)*W*0.1;flip=Math.cos(q)>0;y=WY+fs*0.22+Math.sin(age/500+a.ph)*1.5;
+      c.save();c.beginPath();c.rect(0,0,W,WY+4+Math.sin(age/500+a.ph)*1.5);c.clip();if(!zSprDraw(c,a,Math.floor(age/320)%2,x,y,flip,fs))em(a.z[1],x,y,flip,fs);c.restore();
+      c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.2;c.beginPath();c.ellipse(x,WY+4,fs*0.45+Math.sin(age/400)*2,2.2,0,0,Math.PI*2);c.stroke();c.globalAlpha=1;a.px=x;a.py=y-fs*0.4;continue}
     else if(a.k==='walk'){x=a.x+Math.sin(age*0.002*spd+a.ph)*W*0.08;flip=Math.cos(age*0.002*spd+a.ph)>0;y=a.y-Math.abs(Math.sin(age*spd/180))*(st===1?5:3)}
     else{y=a.y+Math.sin(age/500)*1.5}
     a.px=x;a.py=y;const fs=fsz*(a.z[0]==='金剛'?1.5:1);if(old)c.globalAlpha=fade*0.85;{const fi=a.k==='walk'?(old?3:[0,1,2,1][Math.floor(age/170)%4]):a.k==='perch'?0:a.k==='flutter'?Math.floor(age/90)%2:3;if(!zSprDraw(c,a,fi,x,y,flip,fs))em(a.z[1],x,y,flip,fs)}
     if(old&&a.k==='walk'){c.strokeStyle='#8d6e63';c.lineWidth=2;c.beginPath();c.moveTo(x+(flip?-1:1)*fs*0.45,y);c.lineTo(x+(flip?-1:1)*fs*0.38,y-fs*0.55);c.stroke();if(Math.floor(age/1800)%3===0){c.font=`${fs*0.4}px serif`;c.fillText('💤',x+fs*0.3,y-fs*0.9)}}
     c.globalAlpha=1}}
 /* ---- 整個畫面 ---- */
+function waterDraw(c,W,H,t,night,lc,rc,split){const y0=waterY(H),tl=wType(lc),tr=wType(rc),mz=MAZU.includes(rc)||MAZU.includes(lc),m=new Date().getMonth()+1,tears=night&&m>=4&&m<=9;
+  const one=(x0,x1,type,city)=>{c.save();c.beginPath();c.rect(x0,0,x1-x0,H);c.clip();const sea=type==='sea',g=c.createLinearGradient(0,y0,0,H);
+    const a1=sea?'#4aa3d8':'#8fd3ec',a2=sea?'#1e6c9e':'#4fa8cf';g.addColorStop(0,night?mix(a1,'#0d1a2a',0.5):a1);g.addColorStop(1,night?mix(a2,'#0d1a2a',0.5):a2);
+    c.fillStyle=sea?(night?'#6b6250':'#f1deb0'):(night?'#2f4a2a':'#6fae4c');c.beginPath();c.moveTo(0,y0-3);for(let x=0;x<=W;x+=12)c.lineTo(x,y0-3+Math.sin(x/37)*1.5);c.lineTo(W,y0+4);c.lineTo(0,y0+4);c.fill();
+    c.fillStyle=g;c.beginPath();c.moveTo(0,y0);for(let x=0;x<=W;x+=8)c.lineTo(x,y0+Math.sin(x/(sea?22:40)+t/(sea?520:900))*(sea?2.4:1.2));c.lineTo(W,H);c.lineTo(0,H);c.fill();
+    c.strokeStyle=`rgba(255,255,255,${sea?0.75:0.5})`;c.lineWidth=sea?1.8:1.1;if(sea){c.beginPath();for(let x=0;x<=W;x+=8){const yy=y0+Math.sin(x/22+t/520)*2.4;x?c.lineTo(x,yy):c.moveTo(x,yy)}c.stroke()}
+    for(let i=0;i<14;i++){const sp=sea?0.012:0.03,x=((i*W/14+t*sp*(i%2?1:0.7))%(W+40))-20,yy=y0+5+(i%4)*((H-y0-8)/4);c.globalAlpha=0.35+0.25*Math.sin(t/400+i);c.beginPath();c.moveTo(x,yy);c.lineTo(x+(sea?14:9),yy);c.stroke()}c.globalAlpha=1;
+    if(sea&&tears&&MAZU.includes(city)){for(let i=0;i<26;i++){const x=(i*53.7+Math.sin(t/1700+i)*8)%W,yy=y0+3+((i*17)%Math.max(4,H-y0-6)),gl=(Math.sin(t/300+i*1.7)+1)/2;c.fillStyle=`rgba(80,220,255,${0.25+gl*0.6})`;c.beginPath();c.arc(x,yy,1.4+gl*1.4,0,Math.PI*2);c.fill()}}
+    c.restore()};
+  if(!split||tl===tr&&lc===rc)one(0,W,tl,lc);else{one(0,W/2,tl,lc);one(W/2,W,tr,rc)}}
 function sceneDraw(cv,opt={}){const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth||cv.width/dpr,H=cv.clientHeight||cv.height/dpr;if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const t=performance.now(),[hus,wife]=treePair(),cl=cityOf(hus),cr=wife?cityOf(wife):cl,wl=LT.wx[cl[0]]||{s:'clear',t:null},wr=LT.wx[cr[0]]||{s:'clear',t:null};
   const split=cr[0]!==cl[0]||wr.s!==wl.s;drawSide(c,W,H,wl,t,1,split);
@@ -2900,9 +2962,10 @@ function sceneDraw(cv,opt={}){const dpr=Math.min(2,devicePixelRatio||1),W=cv.cli
   if(gk==='wi'){c.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<30;i++){const x=r()*W,y=gy+r()*(H-gy),tw=(Math.sin(t/500+i)+1)/2;c.globalAlpha=0.4+tw*0.6;c.fillRect(x,y,2,2)}c.globalAlpha=1}
   if(gk==='pk')for(let i=0;i<16;i++){const x=r()*W,y=gy+8+r()*(H-gy-12),s=4+r()*3;c.fillStyle=i%2?'#e8706a':'#ffffff';c.beginPath();c.moveTo(x,y+s*0.35);c.bezierCurveTo(x-s,y-s*0.3,x-s*0.4,y-s,x,y-s*0.45);c.bezierCurveTo(x+s*0.4,y-s,x+s,y-s*0.3,x,y+s*0.35);c.fill()}
   if(cold){c.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<40;i++)c.fillRect(r()*W,gy+r()*(H-gy),1.5,1.5)}
+  waterDraw(c,W,H,t,night,cl[0],cr[0],split);
   /* 樹 */const n=opt.n??treeN(),th=treeThirsty(),TW=Math.min(W,H*1.1),TH=H*0.82,img=treeImg(n,TW,TH,sea,th);
   const typh=wl.s==='typhoon'||wr.s==='typhoon',wind=typh?0.06:['rain','storm'].includes(wl.s)||['rain','storm'].includes(wr.s)?0.018:0.008,sway=Math.sin(t/1300)*wind+(typh?0.04:0);
-  const NXS=opt.nest&&S.nxc,TX=NXS?W*0.17:W/2,TS=NXS?0.62:1,TG=NXS?gy+(H-gy)*0.8:gy+2;
+  const NXS=opt.nest&&S.nxc,TX=NXS?W*0.17:W/2,TS=NXS?0.62:1,TG=NXS?gy+(H-gy)*0.74:gy+2;
   if(NXS)nestDraw(c,W,H,t,gy,night,wl,wr,!!opt.both);
   const gs=opt.grow??1;c.save();c.translate(TX,TG);c.transform(1,0,sway,1,0,0);c.scale(gs*TS,gs*TS);c.drawImage(img,-TW/2,-TH,TW,TH);c.restore();
   const ox=TX-TW*TS/2,oy=TG-TH*TS,leavesW=(img.leaves||[]).map(([x,y])=>[ox+x*TS+sway*(TH-y)*TS,oy+y*TS]);
@@ -3070,7 +3133,7 @@ function nestRainbow(c,W,H,t,hx,cy,R,L,Rt,boost){if(!L&&!Rt)return;c.save();c.be
 const NWS={};
 function nestTap(x,y){for(const [u,o] of Object.entries(NWS)){const h=o.hit;if(!h||x<h.x-h.s*0.4||x>h.x+h.s*0.4||y<h.y-h.s||y>h.y+4)continue;o.react=performance.now()+1400;try{navigator.vibrate?.(20)}catch{}
     if(u===S.uid)toast('💗 '+['開心跳一下！','今天也要一起加油','嘿嘿 ✨'][Math.floor(Math.random()*3)]);else knock();return true}return false}
-function nwStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy){let o=NWS[u];const door=()=>({x:hx+(i?1:-1)*bw*0.06,y:by+4}),lo=Math.max(W*0.08,bx-bw*0.1),hi=Math.min(W*0.94,bx+bw*1.15),y0=by+6,y1=Math.min(H-16,by+(H-by)*0.7),rnd=Math.random;
+function nwStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy){let o=NWS[u];const door=()=>({x:hx+(i?1:-1)*bw*0.06,y:by+4}),lo=Math.max(W*0.08,bx-bw*0.1),hi=Math.min(W*0.94,bx+bw*1.15),y0=by+6,y1=Math.min(waterY(H)-8,by+(H-by)*0.55),rnd=Math.random;
   if(!o){o=NWS[u]={x:bx+bw*(0.72+i*0.14),y:by+8+i*10,mode:'idle',until:t+1200+i*900,last:t,dir:1,tx:0,ty:0}}const dt=Math.min(120,Math.max(0,t-o.last));o.last=t;
   if(sleepT){o.mode='in';o.until=0;const d=door();o.x=d.x;o.y=d.y;return o}
   if(sleepy){if(o.mode!=='nap'){o.mode='nap';o.x=bx+bw*(0.78+i*0.12);o.y=by+8+i*8}return o}else if(o.mode==='nap'){o.mode='idle';o.until=t+500}
@@ -3963,8 +4026,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.11p';
+const APP_VER='2026.12.11q';
 const CHANGES=[
+  ['2026.12.11q',['🌊 愛情樹和小窩的畫面下方多了水：內陸城市是小河、海邊城市（像南竿）是大海；兩人城市不同時左右各一半，馬祖夏夜還會出現藍眼淚','🐟 新增 81 種動物：魚類、海洋生物、台灣與馬祖在地動物、昆蟲、奇珍異獸、東西方傳說、原創元素小精靈','🏺 時代限定動物：恐龍時代有小恐龍、冰河時期有猛獁象寶寶…跟著小窩時代出現','🏮 節日限定：過年有年獸、中秋有月兔、七夕有鵲橋喜鵲；兩人同時在線才會出現鴛鴦和比翼鳥']],
   ['2026.12.11p',['🐾 動物圖鑑可以用 Gemini 畫成會動的插圖：走路、拍翅膀飛行、爬行都有連續動作','🐉 每隻龍都有自己的元素外型：水龍是水流、火龍有火焰、風龍像旋風、木龍長葉子開花…不再是同一張圖換顏色']],
   ['2026.12.11o',['🚶 走路動作提示詞改成：上傳時代裝貼圖當參考，衣服配件一模一樣；四格走路動作更明顯；人物置中留白，切格更準']],
   ['2026.12.11n',['✂️ Gemini 圖切格改用「找格子間最寬的空白」，格子左右留白不一樣時也不會切偏']],
