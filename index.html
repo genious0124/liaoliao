@@ -3878,8 +3878,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.11i';
+const APP_VER='2026.12.11j';
 const CHANGES=[
+  ['2026.12.11j',['😊 貼圖分類整理：改成「老公」「老婆」兩個分頁，時代裝每個時代一個分頁；拿掉小丸、圓圓、情侶、日常、早安晚安、道歉、生氣、想你、開心這些分頁']],
   ['2026.12.11i',['🌈 晴天時小窩上方會出現彩虹；下雨會打雷閃電、起霧有濃霧','🌗 老公、老婆兩邊天氣不同時，畫面左右各一半：例如老公晴天、老婆下雨，就是半道彩虹配上另一邊的閃電']],
   ['2026.12.11h',['🧍 小窩門口的 Q 版人物改用沒有字的原圖，不會再出現「揮手」等文字']],
   ['2026.12.11g',['🎨 快進入下一個時代時（每個時代第 15 級起），會提醒老公幫下一個時代生圖']],
@@ -4240,7 +4241,8 @@ function qResume(){return;try{const t=+sessionStorage.getItem('qset-open')||0;if
 function genSrc(key,fn){return STK.gen[key]||(STK.gen[key]=fn())}
 
 /* 貼圖面板：大字分類、動作、加字 */
-function stkTabs(){const hol=holToday().length||qList().some(x=>x.cat==='hol');const T=[['r','🕘 最近'],...QCAT,...(hol?[['hol','🎉 節日']]:[]),['un','🔓 解鎖'],['y','● 圓圓'],['m','♥ 小丸'],['c','★ 我的']];
+function stkTabs(){const L=qList(),hol=holToday().length||L.some(x=>x.cat==='hol'),eras=[...new Set(L.filter(x=>x.cat==='era').map(x=>String(x.k).slice(0,3)))].sort();
+  const T=[['r','🕘 最近'],['qh','🤵 老公'],['qw','👰 老婆'],...eras.map(e=>[e,'🏺 '+(NE[+e.slice(1)-1]?.n||e)]),...(hol?[['hol','🎉 節日']]:[]),['un','🔓 解鎖'],['c','★ 我的']];
   $('#stabs').innerHTML=T.map(([k,l])=>`<button type="button" data-set="${k}">${l}</button>`).join('');
   $('#stool').innerHTML=`<span>動作</span>${[['','無'],['j','⤴️ 跳'],['s','〰️ 搖'],['h','💗 愛心'],['z','🔍 縮放']].map(([k,l])=>`<button type="button" data-an="${k}" class="${STK.anim===k?'on':''}">${l}</button>`).join('')}<button type="button" data-tx class="${STK.txt?'on':''}">✏️ 加字</button><button type="button" data-sset aria-label="貼圖設定">⚙️</button><button type="button" data-sclose class="sclose" aria-label="收起貼圖">收起 ⌄</button>`}
 const qTile=x=>`<button type="button" data-q="${esc(x.id)}" aria-label="${esc(x.lab||'貼圖')}"><img src="${x.src}" alt="">${STK.big&&x.lab?`<small>${esc(x.lab)}</small>`:''}</button>`;
@@ -4250,7 +4252,9 @@ const _stkSet0=stkSet;
 stkSet=function(set){STK.set=set;document.querySelectorAll('#stabs button').forEach(b=>b.classList.toggle('on',b.dataset.set===set));
   if(['r','y','m','c'].includes(set))return _stkSet0(set);const g=$('#stkGrid'),L=qList(),[h,w]=treePair();let html='';
   const cta=`<button type="button" data-qcta class="qcta">🎨 做我們的 Q 版貼圖<small>用 Gemini 參考你們的照片畫，小窩自動切成貼圖</small></button>`;
-  if(set==='q'){const sec=[[h,'老公'],[w,'老婆'],['cp','情侶合體']].map(([u,r])=>{const a=L.filter(x=>x.who===u&&!['hol','un'].includes(x.cat));return a.length?hd(r)+a.map(qTile).join(''):''}).join('');html=sec||cta;if(sec&&QG.busy)html=hd(`🎨 正在畫 ${QG.done+1}/${QG.total}…`)+html}
+  if(set==='qh'||set==='qw'){const u=set==='qh'?h:w,a=L.filter(x=>x.who===u&&!['hol','un','era'].includes(x.cat)),cp=L.filter(x=>x.who==='cp'&&x.cat==='cp');html=(a.length?a.map(qTile).join(''):'')+(cp.length?hd('💑 情侶合體')+cp.map(qTile).join(''):'');if(!html)html=cta}
+  else if(/^e\d\d$/.test(set)){html=[[h,'🤵 老公'],[w,'👰 老婆']].map(([u,r])=>{const a=L.filter(x=>x.cat==='era'&&x.who===u&&String(x.k).startsWith(set+'_'));return a.length?hd(r)+a.map(qTile).join(''):''}).join('')}
+  else if(set==='q'){const sec=[[h,'老公'],[w,'老婆'],['cp','情侶合體']].map(([u,r])=>{const a=L.filter(x=>x.who===u&&!['hol','un'].includes(x.cat));return a.length?hd(r)+a.map(qTile).join(''):''}).join('');html=sec||cta;if(sec&&QG.busy)html=hd(`🎨 正在畫 ${QG.done+1}/${QG.total}…`)+html}
   else if(set==='hol'){const t=holToday();html=(t.length?hd('今天限定：'+t.map(([i])=>HOLS[i][0]).join('、')):'')+L.filter(x=>x.cat==='hol').sort((a,b)=>(b.yr||0)-(a.yr||0)||String(a.k).localeCompare(String(b.k))).map(qTile).join('')}
   else if(set==='un'){const got=S.couple.qun||{};html=hd('達成目標就能解鎖')+UNL.map(u=>{const x=S.qs[`qs_un_a${u[0]}`]||S.qs[`qs_un_${u[0]}`];return got[u[0]]&&x?qTile(x)+(S.qs[`qs_un_a${u[0]}`]&&S.qs[`qs_un_${u[0]}`]?qTile(S.qs[`qs_un_${u[0]}`]):''):`<button type="button" data-lock="${esc(u[2])}" class="lock"><span>🔒</span><small>${esc(u[2])}</small></button>`}).join('');
     const dx=ZOO.map((z,i)=>S.tree?.dex?.['a'+i]?`<button type="button" data-gen="a${i}"><img src="${genSrc('a'+i,()=>emoStk(z[1],z[0],'#43a047'))}" alt="${esc(z[0])}"></button>`:'').join('');html+=hd(`🐾 動物貼圖（圖鑑收集 ${dexN()} / ${ZOO.length}）`)+(dx||'<p class="sgn">在愛情樹點動物收進圖鑑，就會變成貼圖</p>')}
@@ -4263,7 +4267,7 @@ function stkClose(){$('#stks').classList.add('hide');$('#stkBtn')?.classList.rem
 msgsEl.addEventListener('pointerdown',()=>{if(!$('#stks').classList.contains('hide'))stkClose()},{passive:true});
 {let sy=0;$('#stks').addEventListener('touchstart',e=>{sy=e.touches[0].clientY},{passive:true});$('#stool').addEventListener('touchend',e=>{if(e.changedTouches[0].clientY-sy>40)stkClose()},{passive:true});$('#stabs').addEventListener('touchend',e=>{if(e.changedTouches[0].clientY-sy>50)stkClose()},{passive:true})}
 $('#stkBtn').addEventListener('click',()=>{if($('#stks').classList.contains('hide'))return;STK.big=localStorage.getItem('stk-big')==='1';$('#stks').classList.toggle('big',STK.big);stkTabs();qTick(true);
-  stkSet(STK.set&&document.querySelector(`#stabs [data-set="${STK.set}"]`)?STK.set:'q')});
+  stkSet(STK.set&&document.querySelector(`#stabs [data-set="${STK.set}"]`)?STK.set:(S.uid===treePair()[1]?'qw':'qh'))});
 function stkItem(b){if(b.dataset.q){const x=S.qs[b.dataset.q];return x?{src:x.src,raw:x.raw,id:x.id}:null}if(b.dataset.gen){const s=STK.gen[b.dataset.gen];return s?{src:s,id:'g'+b.dataset.gen}:null}
   if(b.dataset.cstk){const x=S.cstk.find(z=>z.id===b.dataset.cstk)||(b.dataset.rsrc?{id:b.dataset.cstk,src:stkRecent().find(y=>y.c===b.dataset.cstk)?.src}:null);return x&&safeSrc(x.src)?{src:x.src,id:x.id}:null}
   if(b.dataset.stk)return stk(b.dataset.stk)?{k:b.dataset.stk}:null;return null}
