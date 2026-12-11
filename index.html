@@ -2770,7 +2770,7 @@ function skyCols(h,s){const N=['#0b1d3a','#1e3a66'],D=['#5ab4f0','#bfe6ff'],DW=[
   if(h<5||h>=19)c=N;else if(h<6)c=[mix(N[0],DW[0],h-5),mix(N[1],DW[1],h-5)];else if(h<7)c=[mix(DW[0],D[0],h-6),mix(DW[1],D[1],h-6)];else if(h<17)c=D;else if(h<18)c=[mix(D[0],DK[0],h-17),mix(D[1],DK[1],h-17)];else c=[mix(DK[0],N[0],h-18),mix(DK[1],N[1],h-18)];
   const g={cloudy:['#8a96a3',0.45],rain:['#6b7785',0.6],storm:['#4a5260',0.72],fog:['#e4e8ec',0.8],typhoon:['#5c6672',0.65],snow:['#c9d3dc',0.5],partly:['#b8c7d6',0.15]}[s];return g?c.map(x=>mix(x,g[0],g[1])):c}
 const isNight=()=>{const h=hourF();return h<6||h>=18};
-function drawSide(c,W,H,w,t,side){const h=hourF(),[a,b]=skyCols(h,w.s),gr=c.createLinearGradient(0,0,0,H*0.8);gr.addColorStop(0,a);gr.addColorStop(1,b);c.fillStyle=gr;c.fillRect(0,0,W,H);
+function drawSide(c,W,H,w,t,side,split){const h=hourF(),[a,b]=skyCols(h,w.s),gr=c.createLinearGradient(0,0,0,H*0.8);gr.addColorStop(0,a);gr.addColorStop(1,b);c.fillStyle=gr;c.fillRect(0,0,W,H);
   const night=isNight(),r=rngOf(side+7);
   if(night&&(w.s==='clear'||w.s==='partly'))for(let i=0;i<40;i++){const x=r()*W,y=r()*H*0.55,tw=(Math.sin(t/600+i)+1)/2;c.fillStyle=`rgba(255,255,230,${0.3+tw*0.6})`;c.fillRect(x,y,1.6,1.6)}
   /* 太陽／月亮（兩邊同一個時間） */
@@ -2785,7 +2785,7 @@ function drawSide(c,W,H,w,t,side){const h=hourF(),[a,b]=skyCols(h,w.s),gr=c.crea
   for(let i=0;i<nc;i++){const x=((r()*W+t*spd*(0.5+r()))%(W+160))-80,y=H*(0.06+r()*0.3),s=W*(0.07+r()*0.06);c.fillStyle=dark?`rgba(95,105,120,${night?.7:.85})`:night?'rgba(200,210,230,.25)':'rgba(255,255,255,.9)';for(const [dx,dy,rr] of [[0,0,1],[s*.8,s*.1,.8],[-s*.8,s*.15,.75],[s*.3,-s*.4,.7]]){c.beginPath();c.arc(x+dx,y+dy,s*0.55*rr,0,Math.PI*2);c.fill()}}
   /* 天氣粒子 */
   if(['rain','storm','typhoon'].includes(w.s)){const n=w.s==='rain'?70:110,sl=w.s==='typhoon'?0.6:0.12;c.strokeStyle='rgba(200,220,255,.6)';c.lineWidth=1.2;c.beginPath();for(let i=0;i<n;i++){const x=(r()*W*1.3+t*0.25*sl*3)%(W*1.2)-W*0.1,y=(r()*H+t*0.6)%H;c.moveTo(x,y);c.lineTo(x-14*sl*3,y+16)}c.stroke();
-    if(w.s==='storm'){const per=3600+side*700,cyc=Math.floor(t/per),ph=t%per;if(ph<420){const rr=rngOf(cyc*31+side),bx=W*(0.15+rr()*0.7),fl=ph<90||(ph>180&&ph<250);
+    if(w.s==='storm'||w.s==='rain'){const per=(w.s==='rain'?6500:3600)+side*700,cyc=Math.floor(t/per),ph=t%per;if(ph<420){const rr=rngOf(cyc*31+side),bx=split?W*(side===1?0.06+rr()*0.34:0.6+rr()*0.34):W*(0.15+rr()*0.7),fl=ph<90||(ph>180&&ph<250);
         if(fl){c.fillStyle='rgba(255,255,255,.6)';c.fillRect(0,0,W,H)}
         c.strokeStyle=`rgba(255,250,200,${1-ph/420})`;c.lineWidth=3.2;c.shadowColor='#fff59d';c.shadowBlur=14;c.beginPath();let x=bx,y=H*0.12;c.moveTo(x,y);while(y<H*0.8){x+=(rr()-.5)*W*0.12;y+=H*(0.05+rr()*0.06);c.lineTo(x,y);if(rr()<0.25){c.moveTo(x,y);c.lineTo(x+(rr()-.5)*W*0.1,y+H*0.06);c.moveTo(x,y)}}c.stroke();c.shadowBlur=0;
         if(ph<40&&LT.open&&AC&&LT.boomAt!==cyc*10+side){LT.boomAt=cyc*10+side;try{const tt=AC.currentTime+0.35,len=AC.sampleRate*1.4,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.6);const s=AC.createBufferSource(),lp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=buf;lp.type='lowpass';lp.frequency.value=260;g.gain.value=0.35;s.connect(lp);lp.connect(g);g.connect(AC.destination);s.start(tt)}catch{}}}}}
@@ -2855,8 +2855,8 @@ function zooDraw(Z,c,W,H,t){const now=performance.now(),em=(s,x,y,flip,fs,rot)=>
 /* ---- 整個畫面 ---- */
 function sceneDraw(cv,opt={}){const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth||cv.width/dpr,H=cv.clientHeight||cv.height/dpr;if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const t=performance.now(),[hus,wife]=treePair(),cl=cityOf(hus),cr=wife?cityOf(wife):cl,wl=LT.wx[cl[0]]||{s:'clear',t:null},wr=LT.wx[cr[0]]||{s:'clear',t:null};
-  drawSide(c,W,H,wl,t,1);
-  if(cr[0]!==cl[0]||wr.s!==wl.s){if(!LT.off)LT.off=document.createElement('canvas');const o=LT.off;o.width=cv.width;o.height=cv.height;const oc=o.getContext('2d');oc.setTransform(dpr,0,0,dpr,0,0);drawSide(oc,W,H,wr,t,2);
+  const split=cr[0]!==cl[0]||wr.s!==wl.s;drawSide(c,W,H,wl,t,1,split);
+  if(split){if(!LT.off)LT.off=document.createElement('canvas');const o=LT.off;o.width=cv.width;o.height=cv.height;const oc=o.getContext('2d');oc.setTransform(dpr,0,0,dpr,0,0);drawSide(oc,W,H,wr,t,2,true);
     oc.setTransform(1,0,0,1,0,0);oc.globalCompositeOperation='destination-in';const m=oc.createLinearGradient(o.width*0.4,0,o.width*0.6,0);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(1,'rgba(0,0,0,1)');oc.fillStyle=m;oc.fillRect(0,0,o.width,o.height);oc.globalCompositeOperation='source-over';c.setTransform(1,0,0,1,0,0);c.drawImage(o,0,0);c.setTransform(dpr,0,0,dpr,0,0)}
   /* 草地 */const sea=season(),night=isNight(),gy=H*(opt.nest&&S.nxc?0.66:0.86),cold=(wl.t!=null&&wl.t<=12)||(wr.t!=null&&wr.t<=12);
   const pinkDay=(()=>{const k=Object.keys(treeToday()).length,nn=treeN();return k>0&&Math.floor(nn/7)>Math.floor((nn-k)/7)&&nn>=7})(),gk=pinkDay?'pk':sea;
@@ -2871,7 +2871,7 @@ function sceneDraw(cv,opt={}){const dpr=Math.min(2,devicePixelRatio||1),W=cv.cli
   /* 樹 */const n=opt.n??treeN(),th=treeThirsty(),TW=Math.min(W,H*1.1),TH=H*0.82,img=treeImg(n,TW,TH,sea,th);
   const typh=wl.s==='typhoon'||wr.s==='typhoon',wind=typh?0.06:['rain','storm'].includes(wl.s)||['rain','storm'].includes(wr.s)?0.018:0.008,sway=Math.sin(t/1300)*wind+(typh?0.04:0);
   const NXS=opt.nest&&S.nxc,TX=NXS?W*0.17:W/2,TS=NXS?0.62:1,TG=NXS?gy+(H-gy)*0.8:gy+2;
-  if(NXS)nestDraw(c,W,H,t,gy,night);
+  if(NXS)nestDraw(c,W,H,t,gy,night,wl,wr,!!opt.both);
   const gs=opt.grow??1;c.save();c.translate(TX,TG);c.transform(1,0,sway,1,0,0);c.scale(gs*TS,gs*TS);c.drawImage(img,-TW/2,-TH,TW,TH);c.restore();
   const ox=TX-TW*TS/2,oy=TG-TH*TS,leavesW=(img.leaves||[]).map(([x,y])=>[ox+x*TS+sway*(TH-y)*TS,oy+y*TS]);
   /* 節日裝飾 */const sp=specialDay();if(sp.length&&n>=7){const L=leavesW;
@@ -2883,7 +2883,7 @@ function sceneDraw(cv,opt={}){const dpr=Math.min(2,devicePixelRatio||1),W=cv.cli
   if(sea==='au'&&!th)for(let i=0;i<6;i++){const k=((t/5000+i/6)%1),x=W*(0.35+((i*53)%30)/100)+Math.sin(t/500+i)*20;c.fillStyle=['#e0a030','#d2603a'][i%2];c.save();c.translate(x,oy+TH*0.3+k*TH*0.7);c.rotate(t/400+i);c.fillRect(-3,-2,6,4);c.restore()}
   const trW=img.trunk?[ox+img.trunk[0]*TS,oy+img.trunk[1]*TS,oy+img.trunk[2]*TS]:null;
   if(!opt.still){const Z=cv._zoo||(cv._zoo={anim:[],spawnAt:0,target:2});if(opt.reset){Z.spawnAt=0}zooSpawn(Z,W,H,{leaves:leavesW,trunk:trW},wl,wr);zooDraw(Z,c,W,H,t);cv._anims=Z.anim}
-  if(opt.both){for(let i=0;i<5;i++){c.globalAlpha=0.35;c.strokeStyle=['#ff5252','#ffab40','#ffee58','#69f0ae','#40c4ff'][i];c.lineWidth=5;c.beginPath();c.arc(TX,gy+30,W*0.42*TS-i*6,Math.PI*1.08,Math.PI*1.92);c.stroke()}c.globalAlpha=1}
+  if(opt.both&&!NXS){for(let i=0;i<5;i++){c.globalAlpha=0.35;c.strokeStyle=['#ff5252','#ffab40','#ffee58','#69f0ae','#40c4ff'][i];c.lineWidth=5;c.beginPath();c.arc(TX,gy+30,W*0.42*TS-i*6,Math.PI*1.08,Math.PI*1.92);c.stroke()}c.globalAlpha=1}
   if(LT.fx)LT.fx(c,W,H,t,img,ox,oy,TW*TS,TH*TS)}
 /* ---- 澆水 ---- */
 async function treeWater(){if(treeToday()[S.uid]){toast('今天已經澆過囉，明天再來 💧');return false}const before=treeN(),k=ciKey(Date.now());
@@ -3026,8 +3026,10 @@ function nestImgLoad(e){if(S.nimg[e]!==undefined)return;S.nimg[e]=null;F.getDoc(
 function nestStageImg(e,st){const o=S.nimg[e];const i=o?.im?.[st];return i&&i.complete&&i.naturalWidth?i:null}
 const NAV={};function nestAvImg(uid,e,sleepy){const ks=[`e${nk2(e)}_${sleepy?'sleep':'wave'}`,`e${nk2(e)}_wave`];let src='';for(const k of ks){const x=S.qs?.[qId(uid,k)];if(x&&safeSrc(x.raw||x.src)){src=x.raw||x.src;break}}if(!src)src=qHeadSrc(uid);if(!src)return null;
   let i=NAV[src];if(!i){i=new Image();i.src=src;NAV[src]=i}return i.complete&&i.naturalWidth?i:null}
-function nestDraw(c,W,H,t,gy,night){const n=S.nxc;if(!n)return;const E=NE[n.e],HW=Math.min(W*0.62,H*0.52),hx=W*0.54,by=gy+(H-gy)*0.5;let bx,byy,bw,bh;
-  const im=nestStageImg(n.e,n.st);
+function nestRainbow(c,W,H,t,hx,by,R,L,Rt,boost){if(!L&&!Rt)return;c.save();c.beginPath();c.rect(L?0:W/2,0,L&&Rt?W:W/2,H);c.clip();const a=(boost?0.75:0.45)*(0.85+0.15*Math.sin(t/1500));
+  ['#ff5252','#ffab40','#ffee58','#69f0ae','#40c4ff','#7c4dff'].forEach((col,i)=>{c.globalAlpha=a;c.strokeStyle=col;c.lineWidth=Math.max(4,R*0.045);c.beginPath();c.arc(hx,by,R-i*c.lineWidth,Math.PI,Math.PI*2);c.stroke()});c.restore();c.globalAlpha=1}
+function nestDraw(c,W,H,t,gy,night,wl,wr,both){const n=S.nxc;if(!n)return;const E=NE[n.e],HW=Math.min(W*0.62,H*0.52),hx=W*0.54,by=gy+(H-gy)*0.5;let bx,byy,bw,bh;
+  const im=nestStageImg(n.e,n.st);{const sun=w=>!night&&w&&['clear','partly'].includes(w.s),ah=im?Math.min(HW*im.naturalHeight/im.naturalWidth,H*0.55):HW*0.66,R=Math.max(HW*0.62,ah*1.15);let L=sun(wl),Rt=sun(wr);if(both&&!L&&!Rt){L=Rt=true}nestRainbow(c,W,H,t,hx,by,R,L,Rt,both)}
   if(im){const r=im.naturalHeight/im.naturalWidth;bw=HW;bh=HW*r;if(bh>H*0.55){bh=H*0.55;bw=bh/r}bx=hx-bw/2;byy=by-bh;const sg=c.createRadialGradient(hx,by-4,4,hx,by-4,bw*0.55);sg.addColorStop(0,'rgba(40,30,20,.28)');sg.addColorStop(1,'rgba(40,30,20,0)');c.save();c.fillStyle=sg;c.scale(1,0.22);c.beginPath();c.arc(hx,(by-4)/0.22,bw*0.55,0,Math.PI*2);c.fill();c.restore();c.drawImage(im,bx,byy,bw,bh)}
   else{bw=HW*0.82;bh=HW*0.66;bx=hx-bw/2;byy=by-bh;c.save();c.fillStyle=night?'rgba(255,255,255,.22)':'rgba(255,255,255,.6)';c.strokeStyle='#a1887f';c.lineWidth=2;c.setLineDash([6,5]);
     c.beginPath();c.moveTo(bx+bw*0.1,byy+bh*0.42);c.lineTo(hx,byy);c.lineTo(bx+bw*0.9,byy+bh*0.42);c.lineTo(bx+bw*0.82,byy+bh*0.42);c.lineTo(bx+bw*0.82,by);c.lineTo(bx+bw*0.18,by);c.lineTo(bx+bw*0.18,byy+bh*0.42);c.closePath();c.fill();c.stroke();c.setLineDash([]);
@@ -3876,8 +3878,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.11h';
+const APP_VER='2026.12.11i';
 const CHANGES=[
+  ['2026.12.11i',['🌈 晴天時小窩上方會出現彩虹；下雨會打雷閃電、起霧有濃霧','🌗 老公、老婆兩邊天氣不同時，畫面左右各一半：例如老公晴天、老婆下雨，就是半道彩虹配上另一邊的閃電']],
   ['2026.12.11h',['🧍 小窩門口的 Q 版人物改用沒有字的原圖，不會再出現「揮手」等文字']],
   ['2026.12.11g',['🎨 快進入下一個時代時（每個時代第 15 級起），會提醒老公幫下一個時代生圖']],
   ['2026.12.11f',['🤫 小窩的外觀與時代裝匯入只有老公看得到；還沒到的時代名稱和時代裝貼圖會先藏起來，升級時才揭曉']],
