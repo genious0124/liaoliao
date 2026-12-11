@@ -3928,8 +3928,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.11m';
+const APP_VER='2026.12.11n';
 const CHANGES=[
+  ['2026.12.11n',['✂️ Gemini 圖切格改用「找格子間最寬的空白」，格子左右留白不一樣時也不會切偏']],
   ['2026.12.11m',['🌙 晚上小窩會變暗、門口透出暖黃燈光','👆 點自己的 Q 版人物會開心跳一下；點對方的人物等於「敲一敲」','🏞️ 新增「遠景」：每個時代可以用 Gemini 畫房子後面的風景','🚶 新增「走路動作」：用 Gemini 畫走路、揮手、跳、坐、背影，人物會真的邁步走路']],
   ['2026.12.11l',['🚶 小窩裡的 Q 版人物會在草地上到處走動，偶爾進房子休息；晚上 10 點進房子睡覺，早上 6 點起床再出來走走','😴 當天還沒互動的人，會在門口打瞌睡']],
   ['2026.12.11k',['🌈 彩虹改成淡淡的淺色，只在晴天那一側出現在小窩屋頂上方；陰天、下雨不會有彩虹']],
@@ -4226,11 +4227,15 @@ async function qSlice(src,G=4){const img=await loadImg(src),W0=img.naturalWidth,
   const ink=(x,y)=>{const i=(y*W+x)*4;return d[i]<232||d[i+1]<232||d[i+2]<232};const col=new Float32Array(W),row=new Float32Array(H);
   for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2)if(ink(x,y)){col[x]++;row[y]++}
   const bounds=(a,n)=>{let lo=0,hi=n-1;const th=Math.max(1,Math.max(...a)*.02);while(lo<n&&a[lo]<th)lo++;while(hi>lo&&a[hi]<th)hi--;return [lo,hi]};
-  const cuts=(a,lo,hi)=>{const out=[lo];for(let k=1;k<G;k++){const e=lo+(hi-lo)*k/G,r=(hi-lo)*.07;let best=Math.round(e),bv=1e9;for(let p=Math.round(e-r);p<=Math.round(e+r);p++){const v=(a[p]||0)+(a[p-1]||0)*.5+(a[p+1]||0)*.5+Math.abs(p-e)*.02;if(v<bv){bv=v;best=p}}out.push(best)}out.push(hi);return out};
-  const [x0,x1]=bounds(col,W),[y0,y1]=bounds(row,H),xs=cuts(col,x0,x1),ys=cuts(row,y0,y1),cells=[];
+  /* 在每條預期分隔線附近找「最長的空白帶」切在正中間，不靠墨跡邊界平均分（Gemini 的格子常常左右留白不一樣） */
+  const cuts=(a0,n)=>{const a=new Float32Array(n);for(let p=0;p<n;p++){let v=0;for(let q=-3;q<=3;q++)v+=a0[Math.min(n-1,Math.max(0,p+q))]||0;a[p]=v}
+    const mx=Math.max(...a),out=[0];for(let k=1;k<G;k++){const e=n*k/G,r=n/G*.42;let best=-1,bl=-1,bd=1e9,runS=-1,mn=1e18;for(let p=Math.max(1,Math.round(e-r));p<=Math.min(n-2,Math.round(e+r));p++)mn=Math.min(mn,a[p]);const th=mn+mx*.004;
+      for(let p=Math.max(1,Math.round(e-r));p<=Math.min(n-2,Math.round(e+r))+1;p++){const low=p<=Math.min(n-2,Math.round(e+r))&&a[p]<=th;if(low&&runS<0)runS=p;if(!low&&runS>=0){const len=p-runS,c=(runS+p-1)/2,d=Math.abs(c-e);if(len>bl+2||(Math.abs(len-bl)<=2&&d<bd)){bl=len;best=c;bd=d}runS=-1}}
+      if(best<0){let bv=1e18;for(let p=Math.round(e-r);p<=Math.round(e+r);p++){const v=a[p]+Math.abs(p-e)*mx*.002;if(v<bv){bv=v;best=p}}}out.push(Math.round(best))}out.push(n);return out};
+  const xs=cuts(col,W),ys=cuts(row,H),cells=[];
   /* Gemini 常會在每格畫外框線：把貼著邊的整條線裁掉，去背才不會被框擋住 */
   const frame=(ax,bx,ay,by)=>{const w=bx-ax,h=by-ay,lim=Math.max(4,Math.round(Math.min(w,h)*.12)),rowInk=y=>{let n=0;for(let x=ax;x<bx;x+=2)if(ink(x,y))n++;return n*2/w},colInk=x=>{let n=0;for(let y=ay;y<by;y+=2)if(ink(x,y))n++;return n*2/h};
-    const scan=(from,step,f)=>{let last=-1;for(let k=0;k<lim;k++){const p=from+k*step;if(f(p)>.45)last=k}return last<0?0:last+3};
+    const scan=(from,step,f)=>{for(let k=0;k<lim;k++){if(f(from+k*step)<=.55)continue;for(let j=k+1;j<Math.min(lim+10,k+9);j++)if(f(from+j*step)<.35)return j+2;return 0}return 0};
     return [ax+scan(ax,1,colInk),bx-scan(bx-1,-1,colInk),ay+scan(ay,1,rowInk),by-scan(by-1,-1,rowInk)]};
   for(let r=0;r<G;r++)for(let q=0;q<G;q++){const [ax,bx,ay,by]=frame(xs[q],xs[q+1],ys[r],ys[r+1]),w=bx-ax,h=by-ay,sz=Math.max(w,h),o=document.createElement('canvas');o.width=o.height=sz;const oc=o.getContext('2d');oc.fillStyle='#fff';oc.fillRect(0,0,sz,sz);oc.drawImage(cv,ax,ay,w,h,(sz-w)/2,(sz-h)/2,w,h);cells.push(o.toDataURL('image/png'))}
   cv.width=cv.height=0;return cells}
