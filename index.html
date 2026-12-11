@@ -2916,7 +2916,7 @@ function treeOpen(){LT.open=true;let el=$('#treeV');if(!el){el=document.createEl
     <div class="tvCity"><span id="tvL"></span><span id="tvR"></span></div><canvas id="treeCv"></canvas><div class="bingo tgrow hide" id="treeGrow"></div>
     <div class="tvCard"><div class="tvNest" id="tvNest"></div><div class="tvStat" id="tvStat"></div><div class="tvWho" id="tvWho"></div><button type="button" class="btn tvWater" id="tvWater">💧 澆水</button><div class="tvBtns"><button type="button" id="tvDex">📖 動物圖鑑</button><button type="button" id="tvCityB">📍 我的城市</button></div><p class="tvTip">點樹旁邊的動物可以收進圖鑑</p></div>`;
     $('#tvX').onclick=treeClose;$('#tvWater').onclick=async()=>{const b=$('#tvWater');b.disabled=true;try{await treeWater()}catch(e){fail(e)}treeInfo()};$('#tvDex').onclick=dexSheet;$('#tvSet').onclick=treeSet;$('#tvCityB').onclick=citySheet;
-    $('#treeCv').addEventListener('click',e=>{const r=e.target.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=900;for(const a of ($('#treeCv')._anims||[])){if(a.px==null)continue;const d=(a.px-x)**2+(a.py-12-y)**2;if(d<bd){bd=d;best=a}}if(best)zooTap(best)})}
+    $('#treeCv').addEventListener('click',e=>{const r=e.target.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(nestTap(x,y))return;let best=null,bd=900;for(const a of ($('#treeCv')._anims||[])){if(a.px==null)continue;const d=(a.px-x)**2+(a.py-12-y)**2;if(d<bd){bd=d;best=a}}if(best)zooTap(best)})}
   el.classList.remove('hide');document.body.classList.add('ledOn');treeInfo();wxBoth();treeMsCheck();if($('#treeCv')._zoo)$('#treeCv')._zoo.spawnAt=0;treeLoop();
   let asked='';try{asked=localStorage.getItem('city-asked')||''}catch{}if(!asked)setTimeout(()=>cityAuto(true),800)}
 function treeClose(){LT.open=false;$('#treeV')?.classList.add('hide');document.body.classList.remove('ledOn')}
@@ -3010,7 +3010,7 @@ function nxCalc(){const ids=treePair().filter(Boolean),born=S.nest.born||dayStar
   const L=nxLevel(xp),e=Math.min(49,Math.floor((L.lv-1)/20)),st=Math.floor(((L.lv-1)%20)/5),sub=(L.lv-1)%5;
   const lastT=last?new Date(+last.slice(1,5),+last.slice(5,7)-1,+last.slice(7,9)).getTime():born,weeds=dayStart(Date.now())-lastT>=3*864e5;
   return {xp,...L,e,st,sub,si:Math.floor((L.lv-1)/5),today,weeds,ids,tk}}
-function nestTick(){try{if(!S.uid)return;nxWatch();const prev=S.nxc,n=nxCalc();S.nxc=n;nestImgLoad(n.e);if(n.lv%20>=15||n.lv%20===0)nestImgLoad(Math.min(49,n.e+1));
+function nestTick(){try{if(!S.uid)return;nxWatch();const prev=S.nxc,n=nxCalc();S.nxc=n;nestImgLoad(n.e);nestAuxLoad(n.e);if(n.lv%20>=15||n.lv%20===0){nestImgLoad(Math.min(49,n.e+1));nestAuxLoad(Math.min(49,n.e+1))}
     if(!prev||prev.xp!==n.xp||prev.weeds!==n.weeds){if(!$('#sToday').classList.contains('hide'))renderToday();if(LT.open)nestCard();if($('#nxS'))nestSheetRender()}if($('#mqS'))mqRender();
     nestLvCheck();
     const ne=n.e+1,o=S.nimg[ne];if(ne<50&&S.uid===treePair()[0]&&(n.lv%20>=15||n.lv%20===0)&&o&&!o.s?.filter(Boolean).length&&!document.hidden){let k='';try{k=localStorage.getItem('nx-ask')||''}catch{}
@@ -3023,12 +3023,21 @@ function treeGrowFx2(){try{fx('great')}catch{}}
 /* 時代圖片：Gemini 2×2 匯入後存在 users/__nimg_XX */
 function nestImgLoad(e){if(S.nimg[e]!==undefined)return;S.nimg[e]=null;F.getDoc(F.doc(fs,'users','__nimg_'+nk2(e))).then(d=>{const v=d.exists()?d.data():null;
   if(!v||!Array.isArray(v.s)){S.nimg[e]={s:[],im:[]};return}const im=v.s.map(src=>{if(!src)return null;const i=new Image();i.src=src;return i});S.nimg[e]={s:v.s,im};if($('#nxS'))nestSheetRender()}).catch(()=>{S.nimg[e]=undefined})}
+S.nbg={};S.nwk={};const mkImg=src=>{if(!src)return null;const i=new Image();i.src=src;return i},imOk=i=>!!(i&&i.complete&&i.naturalWidth);
+function nestAuxLoad(e){if(S.nbg[e]===undefined){S.nbg[e]=null;F.getDoc(F.doc(fs,'users','__nbg_'+nk2(e))).then(d=>{const v=d.exists()?d.data():null;S.nbg[e]=v&&v.s?{s:v.s,im:mkImg(v.s)}:{};if($('#nxS'))nestSheetRender()}).catch(()=>{S.nbg[e]=undefined})}
+  if(S.nwk[e]===undefined){S.nwk[e]=null;F.getDoc(F.doc(fs,'users','__nwk_'+nk2(e))).then(d=>{const v=d.exists()?d.data():null;S.nwk[e]=v&&Array.isArray(v.h)?{hs:v.h,ws:v.w||[],h:v.h.map(mkImg),w:(v.w||[]).map(mkImg)}:{};if($('#nxS'))nestSheetRender()}).catch(()=>{S.nwk[e]=undefined})}}
+function darkImg(im){if(!im._dk){const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;const x=cv.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(18,26,58,.5)';x.fillRect(0,0,cv.width,cv.height);im._dk=cv}return im._dk}
+function cutWhiteWH(c,W,H){const d=c.getImageData(0,0,W,H),p=d.data,seen=new Uint8Array(W*H),q=[];const white=i=>p[i*4]>232&&p[i*4+1]>232&&p[i*4+2]>232;
+  for(let x=0;x<W;x++)q.push(x,(H-1)*W+x);for(let y=0;y<H;y++)q.push(y*W,y*W+W-1);
+  while(q.length){const i=q.pop();if(seen[i]||!white(i))continue;seen[i]=1;p[i*4+3]=0;const x=i%W,y=(i/W)|0;if(x>0)q.push(i-1);if(x<W-1)q.push(i+1);if(y>0)q.push(i-W);if(y<H-1)q.push(i+W)}c.putImageData(d,0,0)}
 function nestStageImg(e,st){const o=S.nimg[e];const i=o?.im?.[st];return i&&i.complete&&i.naturalWidth?i:null}
 const NAV={};function nestAvImg(uid,e,sleepy){const ks=[`e${nk2(e)}_${sleepy?'sleep':'wave'}`,`e${nk2(e)}_wave`];let src='';for(const k of ks){const x=S.qs?.[qId(uid,k)];if(x&&safeSrc(x.raw||x.src)){src=x.raw||x.src;break}}if(!src)src=qHeadSrc(uid);if(!src)return null;
   let i=NAV[src];if(!i){i=new Image();i.src=src;NAV[src]=i}return i.complete&&i.naturalWidth?i:null}
 function nestRainbow(c,W,H,t,hx,cy,R,L,Rt,boost){if(!L&&!Rt)return;c.save();c.beginPath();c.rect(L?0:W/2,0,L&&Rt?W:W/2,H);c.clip();const a=(boost?0.42:0.3)*(0.85+0.15*Math.sin(t/2000)),lw=Math.max(2.5,R*0.024);
   ['#ffc4c4','#ffdcb8','#fff3b8','#c8f0cf','#c4e2ff','#dccbff'].forEach((col,i)=>{c.globalAlpha=a;c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';c.beginPath();c.arc(hx,cy,R-i*lw,Math.PI*1.14,Math.PI*1.86);c.stroke()});c.restore();c.globalAlpha=1}
 const NWS={};
+function nestTap(x,y){for(const [u,o] of Object.entries(NWS)){const h=o.hit;if(!h||x<h.x-h.s*0.4||x>h.x+h.s*0.4||y<h.y-h.s||y>h.y+4)continue;o.react=performance.now()+1400;try{navigator.vibrate?.(20)}catch{}
+    if(u===S.uid)toast('💗 '+['開心跳一下！','今天也要一起加油','嘿嘿 ✨'][Math.floor(Math.random()*3)]);else knock();return true}return false}
 function nwStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy){let o=NWS[u];const door=()=>({x:hx+(i?1:-1)*bw*0.06,y:by+4}),lo=Math.max(W*0.08,bx-bw*0.1),hi=Math.min(W*0.94,bx+bw*1.15),y0=by+6,y1=Math.min(H-16,by+(H-by)*0.7),rnd=Math.random;
   if(!o){o=NWS[u]={x:bx+bw*(0.72+i*0.14),y:by+8+i*10,mode:'idle',until:t+1200+i*900,last:t,dir:1,tx:0,ty:0}}const dt=Math.min(120,Math.max(0,t-o.last));o.last=t;
   if(sleepT){o.mode='in';o.until=0;const d=door();o.x=d.x;o.y=d.y;return o}
@@ -3039,8 +3048,10 @@ function nwStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy){let o=NWS[u];const door=()=
     if(dist<=sp){o.x=o.tx;o.y=o.ty;if(o.mode==='toHouse'){o.mode='in';o.until=t+18000+rnd()*25000}else{o.mode='idle';o.until=t+2000+rnd()*4500}}else{o.x+=dx/dist*sp;o.y+=dy/dist*sp}}
   return o}
 function nestDraw(c,W,H,t,gy,night,wl,wr,both){const n=S.nxc;if(!n)return;const E=NE[n.e],HW=Math.min(W*0.62,H*0.52),hx=W*0.54,by=gy+(H-gy)*0.5;let bx,byy,bw,bh;
+  const bgI=S.nbg[n.e]?.im;if(imOk(bgI)){const bw2=W*1.04,bh2=bw2*bgI.naturalHeight/bgI.naturalWidth;c.save();c.globalAlpha=0.92;c.drawImage(night?darkImg(bgI):bgI,(W-bw2)/2,gy+6-bh2,bw2,bh2);c.restore()}
   const im=nestStageImg(n.e,n.st);{const sun=w=>!night&&w&&['clear','partly'].includes(w.s),ah=im?Math.min(HW*im.naturalHeight/im.naturalWidth,H*0.55):HW*0.66,aw=im?ah*im.naturalWidth/im.naturalHeight:HW*0.82,R=aw*0.6,cy=by-ah+R*0.72;nestRainbow(c,W,H,t,hx,cy,R,sun(wl),sun(wr),both)}
-  if(im){const r=im.naturalHeight/im.naturalWidth;bw=HW;bh=HW*r;if(bh>H*0.55){bh=H*0.55;bw=bh/r}bx=hx-bw/2;byy=by-bh;const sg=c.createRadialGradient(hx,by-4,4,hx,by-4,bw*0.55);sg.addColorStop(0,'rgba(40,30,20,.28)');sg.addColorStop(1,'rgba(40,30,20,0)');c.save();c.fillStyle=sg;c.scale(1,0.22);c.beginPath();c.arc(hx,(by-4)/0.22,bw*0.55,0,Math.PI*2);c.fill();c.restore();c.drawImage(im,bx,byy,bw,bh)}
+  if(im){const r=im.naturalHeight/im.naturalWidth;bw=HW;bh=HW*r;if(bh>H*0.55){bh=H*0.55;bw=bh/r}bx=hx-bw/2;byy=by-bh;const sg=c.createRadialGradient(hx,by-4,4,hx,by-4,bw*0.55);sg.addColorStop(0,'rgba(40,30,20,.28)');sg.addColorStop(1,'rgba(40,30,20,0)');c.save();c.fillStyle=sg;c.scale(1,0.22);c.beginPath();c.arc(hx,(by-4)/0.22,bw*0.55,0,Math.PI*2);c.fill();c.restore();c.drawImage(night?darkImg(im):im,bx,byy,bw,bh);
+    if(night){const gx=hx,gyy=by-bh*0.3,R=bw*0.24,a=0.42+0.08*Math.sin(t/900),g=c.createRadialGradient(gx,gyy,2,gx,gyy,R);g.addColorStop(0,`rgba(255,200,120,${a})`);g.addColorStop(1,'rgba(255,200,120,0)');c.fillStyle=g;c.beginPath();c.arc(gx,gyy,R,0,Math.PI*2);c.fill()}}
   else{bw=HW*0.82;bh=HW*0.66;bx=hx-bw/2;byy=by-bh;c.save();c.fillStyle=night?'rgba(255,255,255,.22)':'rgba(255,255,255,.6)';c.strokeStyle='#a1887f';c.lineWidth=2;c.setLineDash([6,5]);
     c.beginPath();c.moveTo(bx+bw*0.1,byy+bh*0.42);c.lineTo(hx,byy);c.lineTo(bx+bw*0.9,byy+bh*0.42);c.lineTo(bx+bw*0.82,byy+bh*0.42);c.lineTo(bx+bw*0.82,by);c.lineTo(bx+bw*0.18,by);c.lineTo(bx+bw*0.18,byy+bh*0.42);c.closePath();c.fill();c.stroke();c.setLineDash([]);
     c.fillStyle=night?'#fff':'#6d4c41';c.font='bold 12px system-ui,sans-serif';c.textAlign='center';c.fillText('🚧 施工中',hx,byy+bh*0.68);c.font='11px system-ui,sans-serif';c.fillText(E.s[n.st],hx,byy+bh*0.86);c.restore()}
@@ -3052,8 +3063,12 @@ function nestDraw(c,W,H,t,gy,night,wl,wr,both){const n=S.nxc;if(!n)return;const 
   if(n.weeds){c.strokeStyle='#7a8b3a';c.lineWidth=1.6;c.beginPath();for(let i=0;i<14;i++){const x=bx+bw*i/13,h=6+((i*37)%7);c.moveTo(x,by+2);c.quadraticCurveTo(x+3,by-h*0.6,x+5,by-h);c.moveTo(x,by+2);c.quadraticCurveTo(x-3,by-h*0.5,x-4,by-h*0.8)}c.stroke();ef(14);c.fillText('🕸️',bx+bw*0.86,byy+16)}
   const s0=Math.max(40,HW*0.27),hr=new Date().getHours(),sleepT=hr>=22||hr<6;let anyIn=false;
   n.ids.map((u,i)=>{const sleepy=!nxDay(n.tk,[u]).any,o=nwStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy);return {u,i,o,sleepy}}).sort((a,b)=>a.o.y-b.o.y).forEach(({u,i,o,sleepy})=>{
-    if(o.mode==='in'){anyIn=true;return}const img=nestAvImg(u,n.e,sleepy&&o.mode==='nap');if(!img)return;const k=0.9+0.25*Math.max(0,Math.min(1,(o.y-by)/Math.max(1,H-by))),s=s0*k,hop=o.mode==='walk'||o.mode==='toHouse'?Math.abs(Math.sin(t/140))*4:Math.sin(t/600+i*2)*1.5;
-    c.save();c.translate(o.x,0);c.scale(o.dir,1);c.drawImage(img,-s/2,o.y-s-hop,s,s);c.restore();if(o.mode==='nap'){ef(13);c.fillText('💤',o.x+s*0.4,o.y-s+8-((t/60)%10))}});
+    if(o.mode==='in'){anyIn=true;o.hit=null;return}const fr=S.nwk[n.e]?.[u===treePair()[0]?'h':'w'],walk=o.mode==='walk'||o.mode==='toHouse',react=o.react>t;let img=null,flip=true,fs=1,hop;
+    if(fr&&imOk(fr[0])){const near=o.mode==='toHouse'&&Math.hypot(o.tx-o.x,o.ty-o.y)<45;img=react?fr[5]:walk?(near?fr[7]:fr[Math.floor(t/150)%4]):o.mode==='nap'?fr[6]:fr[4];if(near)flip=false;if(!imOk(img))img=fr[0];fs=1.2;hop=react?Math.abs(Math.sin((o.react-t)/1400*Math.PI*2))*16:walk?Math.abs(Math.sin(t/150))*1.5:0}
+    else{img=nestAvImg(u,n.e,sleepy&&o.mode==='nap');hop=react?Math.abs(Math.sin((o.react-t)/1400*Math.PI*2))*16:walk?Math.abs(Math.sin(t/140))*4:Math.sin(t/600+i*2)*1.5}
+    if(!img)return;const k=0.9+0.25*Math.max(0,Math.min(1,(o.y-by)/Math.max(1,H-by))),s=s0*k*fs;o.hit={x:o.x,y:o.y,s};
+    c.save();c.translate(o.x,0);if(flip)c.scale(o.dir,1);c.drawImage(img,-s/2,o.y-s-hop,s,s);c.restore();if(o.mode==='nap'){ef(13);c.fillText('💤',o.x+s*0.35,o.y-s+8-((t/60)%10))}
+    if(react){const kk=1-(o.react-t)/1400;ef(16);c.globalAlpha=1-kk;c.fillText(u===S.uid?'💗':'👉',o.x+Math.sin(kk*9)*6,o.y-s-8-kk*30);c.globalAlpha=1}});
   if(anyIn&&sleepT){ef(16);c.globalAlpha=0.6+0.4*Math.sin(t/700);c.fillText('💤',hx+bw*0.1,byy+bh*0.25-((t/90)%12));c.globalAlpha=1}
   c.restore()}
 /* 樹頁的小窩卡片 */
@@ -3070,6 +3085,21 @@ function nePrompt(e){const E=NE[e];return `${NSTY}\n請畫一張正方形的 2×
 function nqSheet(e){const [h,w]=treePair(),items=[];for(const [who,role] of [[h,'老公'],[w,'老婆']])if(who)for(const [k,lab] of NP)items.push({k:`e${nk2(e)}_${k}`,lab,cat:'era',who,role});return {id:'e'+nk2(e),who:h,role:'era',title:`時代裝・${NE[e].n}`,items}}
 function nqPrompt(e){const E=NE[e],sh=nqSheet(e),list=sh.items.map((x,i)=>`${i+1}. ${x.role}・${x.lab}`).join('\n');
   return `我上傳的兩張照片：第一張是老公、第二張是老婆。請把他們畫成可愛的 Q 版貼圖角色，保留髮型、瀏海、眼鏡、膚色、臉型等特徵，看得出是本人。\n服裝主題：${E.n}（${E.p}）——${E.c}。\n畫成一張正方形的「4×4 貼圖表」，共 16 格：\n・每格一樣大、排列整齊，格子之間留白，角色在每格正中間，不要超出格子\n・每格只有一個人：前 8 格是老公、後 8 格是老婆\n・大頭小身的 Q 版比例、粗線條、柔和溫暖的顏色，16 格畫風和長相要一致\n・純白色背景，不要格線、不要寫任何文字或數字\n16 格依序（由左到右、由上到下）：\n${list}`}
+function nbPrompt(e){const E=NE[e];return `溫馨可愛的繪本插畫風格，柔和的粗線條，顏色比主角淡一點、有遠近感，沒有文字、沒有浮水印。\n請畫一張橫向 16:9 的「遠景風景圖」，要當作遊戲場景房子後面的背景：\n・時代與地點：${E.n}（${E.p}）\n・只畫遠方地平線上的風景，例如遠山、植物、地標或建築的剪影，集中在畫面中間偏下的一條橫向帶狀區域，左右要延伸到畫面兩邊\n・帶狀區域的底部是一條平平的地平線\n・天空部分留純白色：不要雲、不要太陽、不要月亮（App 會自己畫天空和天氣）\n・地平線以下也留純白色，不要畫前景地面\n・不要房子、不要人物、不要動物、不要文字\n${e?'我上傳的圖是之前的小窩，請沿用一樣的畫風和配色。':''}`}
+function nwPrompt(e){const E=NE[e];return `我上傳的照片：第一張是老公、第二張是老婆（也可以再上傳之前做好的時代裝貼圖當參考）。請把他們畫成可愛的 Q 版角色，保留髮型、瀏海、眼鏡、膚色、臉型等特徵，看得出是本人。\n服裝：${E.n}（${E.p}）時代裝——${E.c}。\n畫成一張正方形的「4×4 動作表」，共 16 格：\n・每格一樣大、排列整齊，格子之間留白，不要格線、不要外框、不要任何文字或數字\n・每格只有一個人，全身入鏡，腳底在每一格的同一個高度，16 格角色大小一致\n・大頭小身的 Q 版比例、粗線條、柔和溫暖的顏色，純白色背景\n16 格依序（由左到右、由上到下）：\n第 1 排（1–4 格）：老公側面朝右走路的 4 個連續動作：左腳在前、雙腳併攏、右腳在前、雙腳併攏\n第 2 排（5–8 格）：老婆側面朝右走路的 4 個連續動作：左腳在前、雙腳併攏、右腳在前、雙腳併攏\n第 3 排（9–12 格）：老公 正面揮手、開心跳起來、坐在地上休息、背對鏡頭往前走的背影\n第 4 排（13–16 格）：老婆 正面揮手、開心跳起來、坐在地上休息、背對鏡頭往前走的背影`}
+async function nestBgImport(e,f){const u=URL.createObjectURL(f);openSheet({title:`📥 匯入遠景：${NE[e].n}`,left:'取消',body:`<p class="qlk" id="nbMsg">✂️ 去背中…</p><div id="nbG" style="background:linear-gradient(#bfe6ff,#e9f6ff);border-radius:12px;min-height:80px;display:grid;place-items:end center"></div><button class="btn" type="button" id="nbGo" disabled>✅ 存進小窩</button><small style="color:var(--mute)">天空和地面的白色會自動去掉，只留下遠方的風景。</small>`});
+  let out='';try{const img=await loadImg(u),k=Math.min(1,1400/img.naturalWidth),W=Math.round(img.naturalWidth*k),H=Math.round(img.naturalHeight*k),cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d',{willReadFrequently:true});c.fillStyle='#fff';c.fillRect(0,0,W,H);c.drawImage(img,0,0,W,H);
+    const fy=Math.round(H*0.02),fx=Math.round(W*0.02);c.fillRect(0,0,W,fy);c.fillRect(0,H-fy,W,fy);c.fillRect(0,0,fx,H);c.fillRect(W-fx,0,fx,H);cutWhiteWH(c,W,H);
+    const d=c.getImageData(0,0,W,H).data;let y0=H,y1=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x+=3)if(d[(y*W+x)*4+3]>20){if(y<y0)y0=y;if(y>y1)y1=y;break}if(y1<0)throw new Error('看不到風景，請確認天空和地面是白色');
+    const o=document.createElement('canvas'),kk=Math.min(1,1000/W);o.width=Math.round(W*kk);o.height=Math.round((y1-y0+1)*kk);o.getContext('2d').drawImage(cv,0,y0,W,y1-y0+1,0,0,o.width,o.height);out=o.toDataURL('image/webp',.8);if(!out.startsWith('data:image/webp'))out=o.toDataURL('image/png');cv.width=cv.height=0;
+    const g=$('#nbG');if(!g)return;g.innerHTML=`<img src="${out}" alt="" style="width:100%">`;$('#nbMsg').textContent='看一下風景有沒有去背乾淨';$('#nbGo').disabled=false}catch(er){$('#nbMsg').textContent='⚠️ '+friendly(er);return}finally{URL.revokeObjectURL(u)}
+  $('#nbGo').onclick=async()=>{const b=$('#nbGo');b.disabled=true;b.textContent='儲存中…';try{await F.setDoc(F.doc(fs,'users','__nbg_'+nk2(e)),{s:out,ts:Date.now(),by:S.uid});S.nbg[e]=undefined;nestAuxLoad(e);toast('🏞️ 遠景已更新');nestSheet()}catch(er){fail(er);b.disabled=false;b.textContent='✅ 存進小窩'}}}
+async function nestFrame(src){const img=await loadImg(src),N=256,cv=document.createElement('canvas');cv.width=cv.height=N;const c=cv.getContext('2d',{willReadFrequently:true});c.fillStyle='#fff';c.fillRect(0,0,N,N);const k=Math.min(N/img.naturalWidth,N/img.naturalHeight);c.drawImage(img,(N-img.naturalWidth*k)/2,N-img.naturalHeight*k,img.naturalWidth*k,img.naturalHeight*k);cutWhite(c,N);
+  let out=cv.toDataURL('image/webp',.8);if(!out.startsWith('data:image/webp'))out=cv.toDataURL('image/png');cv.width=cv.height=0;return out}
+async function nestWkImport(e,f){const u=URL.createObjectURL(f);openSheet({title:`📥 匯入走路動作：${NE[e].n}`,left:'取消',body:`<p class="qlk" id="nwMsg">✂️ 切圖中…</p><div class="nxPv" id="nwG"></div><button class="btn" type="button" id="nwGo" disabled>✅ 存進小窩</button><small style="color:var(--mute)">第 1、2 排是老公、老婆走路，第 3、4 排是揮手、跳、坐、背影。</small>`});
+  const out=[];try{const cells=await qSlice(u,4);for(let i=0;i<16;i++){out.push(await nestFrame(cells[i]));const g=$('#nwG');if(!g)return;g.insertAdjacentHTML('beforeend',`<img src="${out[i]}" alt="">`);$('#nwMsg').textContent=`✂️ 切圖中… ${i+1}/16`}
+    $('#nwMsg').textContent='看一下有沒有切對，沒問題就存起來';$('#nwGo').disabled=false}catch(er){$('#nwMsg').textContent='⚠️ '+friendly(er);return}finally{URL.revokeObjectURL(u)}
+  $('#nwGo').onclick=async()=>{const b=$('#nwGo');b.disabled=true;b.textContent='儲存中…';try{await F.setDoc(F.doc(fs,'users','__nwk_'+nk2(e)),{h:[...out.slice(0,4),...out.slice(8,12)],w:[...out.slice(4,8),...out.slice(12,16)],ts:Date.now(),by:S.uid});S.nwk[e]=undefined;nestAuxLoad(e);toast('🚶 走路動作已更新');nestSheet()}catch(er){fail(er);b.disabled=false;b.textContent='✅ 存進小窩'}}}
 async function nxCopy(t){try{await navigator.clipboard.writeText(t);toast('已複製提示詞，到 Gemini 貼上就可以 ✨')}catch{openSheet({title:'📋 提示詞',left:'關閉',body:`<p style="margin:0;color:var(--mute);font-size:13px">長按下面的文字全選、複製</p><textarea rows="14" readonly style="font-size:13px">${esc(t)}</textarea>`})}}
 function nestSheet(){openSheet({title:'🏠 我們的小窩',left:'關閉',body:`<div id="nxS"></div>`});nestSheetRender()}
 function nestSheetRender(){const el=$('#nxS');if(!el)return;const n=S.nxc||nxCalc(),E=NE[n.e],bd=el.closest('.body'),sTop=bd?.scrollTop||0,ids=n.ids,pct=n.need?Math.round(n.into/n.need*100):100,w=nxWk(),done=nxWkDone(w,ids),tasks=nxWkTasks(w);
@@ -3085,7 +3115,10 @@ function nestSheetRender(){const el=$('#nxS');if(!el)return;const n=S.nxc||nxCal
     <small>${has?`外觀圖已匯入 ${has}/4`:'外觀圖還沒匯入，小窩會先顯示「施工中」'}・時代裝 ${q}/16</small>
     <div class="qbtns"><button type="button" data-np="${e}">📋 外觀提示詞</button><a class="qgm" href="https://gemini.google.com/app" target="_blank" rel="noopener">✨ 打開 Gemini</a></div>
     <button type="button" class="btn" data-ni="${e}">📥 匯入外觀 2×2 圖</button>
-    <div class="qbtns"><button type="button" data-nq="${e}">📋 時代裝提示詞</button><button type="button" data-nqi="${e}">📥 匯入時代裝</button></div></div>`}).join('')}
+    <div class="qbtns"><button type="button" data-nq="${e}">📋 時代裝提示詞</button><button type="button" data-nqi="${e}">📥 匯入時代裝</button></div>
+    <small>遠景 ${S.nbg[e]?.s?'✅':'⬜'}・走路動作 ${S.nwk[e]?.hs?'✅':'⬜'}</small>
+    <div class="qbtns"><button type="button" data-nbp="${e}">📋 遠景提示詞</button><button type="button" data-nbi="${e}">📥 匯入遠景</button></div>
+    <div class="qbtns"><button type="button" data-nwp="${e}">📋 走路動作提示詞</button><button type="button" data-nwi="${e}">📥 匯入走路動作</button></div></div>`}).join('')}
   <details class="nxBox"><summary><b>🗺️ 50 個時代時間線</b></summary><ol class="nxTl">${NE.map((x,i)=>`<li class="${i<n.e?'ok':i===n.e?'cur':''}"><b>Lv${i*20+1}–${i*20+20}</b> ${i>n.e&&!isH?'？？？ 升級後揭曉':esc(x.n)+'・'+esc(x.p)}<small>${i<=n.e?'「'+esc(x.t)+'」':'🔒'}</small></li>`).join('')}</ol></details>
   <details class="nxBox"><summary><b>🎮 遊戲輪替</b></summary><ol class="nxTl">${NG.map((g,i)=>`<li class="${i===ngIdx(n.lv)?'cur':i<ngIdx(n.lv)?'ok':''}"><b>Lv${g[2]}–${(NG[i+1]?.[2]||1001)-1}</b> ${g[1]} ${esc(g[0])}</li>`).join('')}</ol><small>同一時間只開一款，升到下一款時上一款會關閉。</small></details>`;
   el.querySelectorAll('[data-wt]').forEach(b=>b.onchange=()=>{const x=nxMe();x.wk=x.wk||{};x.wk[w]={...(x.wk[w]||{}),[b.dataset.wt]:Date.now()};nxSave();nestTick();nestSheetRender();fx('great')});
@@ -3095,6 +3128,10 @@ function nestSheetRender(){const el=$('#nxS');if(!el)return;const n=S.nxc||nxCal
   const pick=cb=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.style.cssText='position:fixed;left:-999px;top:0;opacity:0';document.body.appendChild(i);i.onchange=()=>{const f=i.files[0];i.remove();if(f)cb(f)};i.click()};
   el.querySelectorAll('[data-ni]').forEach(b=>b.onclick=()=>pick(f=>nestImport(+b.dataset.ni,f)));
   el.querySelectorAll('[data-nqi]').forEach(b=>b.onclick=()=>pick(f=>qImport(nqSheet(+b.dataset.nqi),f)));
+  el.querySelectorAll('[data-nbp]').forEach(b=>b.onclick=()=>nxCopy(nbPrompt(+b.dataset.nbp)));
+  el.querySelectorAll('[data-nwp]').forEach(b=>b.onclick=()=>nxCopy(nwPrompt(+b.dataset.nwp)));
+  el.querySelectorAll('[data-nbi]').forEach(b=>b.onclick=()=>pick(f=>nestBgImport(+b.dataset.nbi,f)));
+  el.querySelectorAll('[data-nwi]').forEach(b=>b.onclick=()=>pick(f=>nestWkImport(+b.dataset.nwi,f)));
   if(bd)bd.scrollTop=sTop}
 function nestMeet(){const b=$('#nxMeet');if(b){b.disabled=true;b.textContent='定位中…'}const done=()=>{if(b){b.disabled=false;b.textContent='📍 我們見面了'}};
   if(!navigator.geolocation){toast('這支手機不能定位');return done()}
@@ -3891,8 +3928,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.11l';
+const APP_VER='2026.12.11m';
 const CHANGES=[
+  ['2026.12.11m',['🌙 晚上小窩會變暗、門口透出暖黃燈光','👆 點自己的 Q 版人物會開心跳一下；點對方的人物等於「敲一敲」','🏞️ 新增「遠景」：每個時代可以用 Gemini 畫房子後面的風景','🚶 新增「走路動作」：用 Gemini 畫走路、揮手、跳、坐、背影，人物會真的邁步走路']],
   ['2026.12.11l',['🚶 小窩裡的 Q 版人物會在草地上到處走動，偶爾進房子休息；晚上 10 點進房子睡覺，早上 6 點起床再出來走走','😴 當天還沒互動的人，會在門口打瞌睡']],
   ['2026.12.11k',['🌈 彩虹改成淡淡的淺色，只在晴天那一側出現在小窩屋頂上方；陰天、下雨不會有彩虹']],
   ['2026.12.11j',['😊 貼圖分類整理：改成「老公」「老婆」兩個分頁，時代裝每個時代一個分頁；拿掉小丸、圓圓、情侶、日常、早安晚安、道歉、生氣、想你、開心這些分頁']],
