@@ -3874,8 +3874,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.11b';
+const APP_VER='2026.12.11c';
 const CHANGES=[
+  ['2026.12.11c',['✂️ 匯入 Gemini 圖時會自動裁掉每格的外框線，貼圖和小窩外觀去背更乾淨']],
   ['2026.12.11b',['🏠 小窩等級上線！小窩蓋在愛情樹旁邊，50 個時代、1000 級，從地球初生的熔岩洞穴一路蓋到宇宙愛情城','💑 打卡、澆水、傳訊息、心情、記帳、玩遊戲都會加分，兩個人都做就是 2 倍；每週 3 個共同任務、見面打卡、紀念日另外加分，永遠不會扣分','🎨 每個時代的外觀和 Q 版時代裝，用 Gemini 畫好後在「🏠 我們的小窩」匯入','🧠 第 1 款遊戲「默契大考驗」：每天 5 題，兩人都答完才一起揭曉'],[['打開我們的小窩','nest'],['玩默契大考驗','mq']]],
   ['2026.12.11a',['🍜 附近美食：中心改成「老公／老婆」；每家店顯示每人預估消費（依店名和種類推估）；修正牛排館被分到飲料店']],
   ['2026.12.10i',['📍 即時位置改用你們的 Q 版貼圖頭像（圓形大頭針，移動時會一跳一跳）；還沒匯入 Q 版貼圖時維持原本的圖案']],
@@ -4163,7 +4164,11 @@ async function qSlice(src,G=4){const img=await loadImg(src),W0=img.naturalWidth,
   const bounds=(a,n)=>{let lo=0,hi=n-1;const th=Math.max(1,Math.max(...a)*.02);while(lo<n&&a[lo]<th)lo++;while(hi>lo&&a[hi]<th)hi--;return [lo,hi]};
   const cuts=(a,lo,hi)=>{const out=[lo];for(let k=1;k<G;k++){const e=lo+(hi-lo)*k/G,r=(hi-lo)*.07;let best=Math.round(e),bv=1e9;for(let p=Math.round(e-r);p<=Math.round(e+r);p++){const v=(a[p]||0)+(a[p-1]||0)*.5+(a[p+1]||0)*.5+Math.abs(p-e)*.02;if(v<bv){bv=v;best=p}}out.push(best)}out.push(hi);return out};
   const [x0,x1]=bounds(col,W),[y0,y1]=bounds(row,H),xs=cuts(col,x0,x1),ys=cuts(row,y0,y1),cells=[];
-  for(let r=0;r<G;r++)for(let q=0;q<G;q++){const ax=xs[q],bx=xs[q+1],ay=ys[r],by=ys[r+1],w=bx-ax,h=by-ay,sz=Math.max(w,h),o=document.createElement('canvas');o.width=o.height=sz;const oc=o.getContext('2d');oc.fillStyle='#fff';oc.fillRect(0,0,sz,sz);oc.drawImage(cv,ax,ay,w,h,(sz-w)/2,(sz-h)/2,w,h);cells.push(o.toDataURL('image/png'))}
+  /* Gemini 常會在每格畫外框線：把貼著邊的整條線裁掉，去背才不會被框擋住 */
+  const frame=(ax,bx,ay,by)=>{const w=bx-ax,h=by-ay,lim=Math.max(4,Math.round(Math.min(w,h)*.12)),rowInk=y=>{let n=0;for(let x=ax;x<bx;x+=2)if(ink(x,y))n++;return n*2/w},colInk=x=>{let n=0;for(let y=ay;y<by;y+=2)if(ink(x,y))n++;return n*2/h};
+    const scan=(from,step,f)=>{let last=-1;for(let k=0;k<lim;k++){const p=from+k*step;if(f(p)>.45)last=k}return last<0?0:last+3};
+    return [ax+scan(ax,1,colInk),bx-scan(bx-1,-1,colInk),ay+scan(ay,1,rowInk),by-scan(by-1,-1,rowInk)]};
+  for(let r=0;r<G;r++)for(let q=0;q<G;q++){const [ax,bx,ay,by]=frame(xs[q],xs[q+1],ys[r],ys[r+1]),w=bx-ax,h=by-ay,sz=Math.max(w,h),o=document.createElement('canvas');o.width=o.height=sz;const oc=o.getContext('2d');oc.fillStyle='#fff';oc.fillRect(0,0,sz,sz);oc.drawImage(cv,ax,ay,w,h,(sz-w)/2,(sz-h)/2,w,h);cells.push(o.toDataURL('image/png'))}
   cv.width=cv.height=0;return cells}
 async function qImport(sh,f){const u=URL.createObjectURL(f);openSheet({title:`📥 匯入：${sh.title}`,left:'取消',body:`<p class="qlk" id="qiMsg">✂️ 切圖中…</p><div class="qig" id="qiG"></div><button class="btn" type="button" id="qiGo" disabled>✅ 存進「我們的」貼圖</button><small style="color:var(--mute)">點一格可以跳過不要存（例如 Gemini 畫歪的）</small>`});
   let out=[];try{const cells=await qSlice(u);for(let i=0;i<16;i++){const it=sh.items[i];if(!it)break;const raw=await makeStk(cells[i],'cut'),src=await bakeText(raw,{t:it.lab,col:QCOL[it.cat]||'#e8706a',font:'k'});out.push({it,raw,src,on:true});
