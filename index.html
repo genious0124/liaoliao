@@ -2855,12 +2855,12 @@ function zooSpawn(Z,W,H,img,wl,wr){const now=performance.now();if(now<Z.spawnAt)
   if(life.s===5){if(Z.anim.filter(a=>a.k==='grave').length<3)Z.anim.push({k:'grave',born:now,life:30000,x:W*(0.08+Math.random()*0.84),y:gy+10+Math.random()*(H-gy-20),ph:Math.random()*6,z:['','🪦'],idx:-1});return}
   const side=Math.random()<.5?0:1,pool=zooPool(side,side?wr:wl);if(!pool.length)return;
   let tot=pool.reduce((s,[z])=>s+z[5],0),k=Math.random()*tot,pk=pool[0];for(const p of pool){k-=p[0][5];if(k<=0){pk=p;break}}const [z,idx]=pk;
-  const a={z,idx,side,born:now,life:14000+Math.random()*14000,ph:Math.random()*6,dir:Math.random()<.5?-1:1,st:life.s},L=img.leaves||[],tr=img.trunk;
+  const a={z,idx,side,born:now,life:30000+Math.random()*30000,ph:Math.random()*6,dir:Math.random()<.5?-1:1,st:life.s},L=img.leaves||[],tr=img.trunk;
   const onTree=()=>{if(tr&&(Math.random()<0.45||!L.length)){a.ax=tr[0]+(Math.random()-.5)*6;a.ay=tr[1]+(tr[2]-tr[1])*(0.15+Math.random()*0.75);a.tk=1}else if(L.length){const l=L[Math.floor(Math.random()*L.length)];a.ax=l[0];a.ay=l[1]}else{a.ax=W/2;a.ay=gy-10}};
   const PG=Z.pond||pondGeo(W,H,false),ground=()=>{a.k='walk';a.x=W*(side?0.58+Math.random()*0.36:0.06+Math.random()*0.36);if(/sea|river/.test(String(z[4]))){const sd=Math.random()<.5?-1:1;a.x=PG.cx+sd*PG.w*(0.36+Math.random()*0.12);a.y=PG.cy-PG.h*0.05;return}a.y=gy+6+Math.random()*Math.max(4,H-gy-18);if(Math.abs(a.x-PG.cx)<PG.w*0.62&&a.y>PG.cy-PG.h*0.65)a.y=Math.max(gy+6,PG.cy-PG.h*0.65-4)};
   if(life.s===0){a.k='egg';if(isBird(idx)||['crawl','flutter','glow','hang'].includes(z[2])){if(L.length){const l=L[Math.floor(Math.random()*L.length)];a.x=l[0];a.y=l[1]+4}else ground();if(['crawl','flutter','glow'].includes(z[2])){onTree();a.x=a.ax;a.y=a.ay}}else{ground()}a.k='egg';Z.anim.push(a);return}
   let kind=z[2];if(isBird(idx)&&kind==='perch'&&Math.random()<0.35)kind='fly';if(kind==='walk'&&['鴨子','天鵝','水獺','白鷺鷥','青蛙'].includes(z[0])&&Math.random()<0.45)kind='paddle';
-  if(kind==='dragon'){a.k='dragon';a.y=H*(0.26+Math.random()*0.16);a.life=16000+Math.random()*6000}
+  if(kind==='dragon'){a.k='dragon';a.y=H*(0.26+Math.random()*0.16);a.life=30000+Math.random()*30000}
   else if(kind==='fly'){a.k='fly';a.y=H*(0.2+Math.random()*0.3)+(life.s===1?H*0.15:0);a.x=a.dir>0?-30:W+30}
   else if(kind==='perch'){if(L.length){const l=L[Math.floor(Math.random()*L.length)];a.x=l[0];a.y=l[1]-6;a.k='perch'}else ground()}
   else if(kind==='hang'){if(L.length){const low=L.slice().sort((p,q)=>q[1]-p[1]).slice(0,Math.max(3,L.length/4|0));const l=low[Math.floor(Math.random()*low.length)];a.x=l[0];a.y=l[1]+10;a.k='hang'}else return}
@@ -4031,8 +4031,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.11r';
+const APP_VER='2026.12.11s';
 const CHANGES=[
+  ['2026.12.11s',['🐾 動物停留時間加長：每隻會待 30～60 秒才離開']],
   ['2026.12.11r',['💗 河流和大海改成一座愛心池塘，可以看到池塘裡面：石子、水草、睡蓮，魚在水裡游、偶爾跳出水面','🦆 所有水系動物都住進池塘：有的在水面划水，有的在水裡游']],
   ['2026.12.11q',['🐟 新增 81 種動物：魚類、海洋生物、台灣與馬祖在地動物、昆蟲、奇珍異獸、東西方傳說、原創元素小精靈','🏺 時代限定動物：恐龍時代有小恐龍、冰河時期有猛獁象寶寶…跟著小窩時代出現','🏮 節日限定：過年有年獸、中秋有月兔、七夕有鵲橋喜鵲；兩人同時在線才會出現鴛鴦和比翼鳥']],
   ['2026.12.11p',['🐾 動物圖鑑可以用 Gemini 畫成會動的插圖：走路、拍翅膀飛行、爬行都有連續動作','🐉 每隻龍都有自己的元素外型：水龍是水流、火龍有火焰、風龍像旋風、木龍長葉子開花…不再是同一張圖換顏色']],
