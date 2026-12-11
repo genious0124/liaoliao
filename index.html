@@ -2858,7 +2858,7 @@ function sceneDraw(cv,opt={}){const dpr=Math.min(2,devicePixelRatio||1),W=cv.cli
   drawSide(c,W,H,wl,t,1);
   if(cr[0]!==cl[0]||wr.s!==wl.s){if(!LT.off)LT.off=document.createElement('canvas');const o=LT.off;o.width=cv.width;o.height=cv.height;const oc=o.getContext('2d');oc.setTransform(dpr,0,0,dpr,0,0);drawSide(oc,W,H,wr,t,2);
     oc.setTransform(1,0,0,1,0,0);oc.globalCompositeOperation='destination-in';const m=oc.createLinearGradient(o.width*0.4,0,o.width*0.6,0);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(1,'rgba(0,0,0,1)');oc.fillStyle=m;oc.fillRect(0,0,o.width,o.height);oc.globalCompositeOperation='source-over';c.setTransform(1,0,0,1,0,0);c.drawImage(o,0,0);c.setTransform(dpr,0,0,dpr,0,0)}
-  /* 草地 */const sea=season(),night=isNight(),gy=H*0.86,cold=(wl.t!=null&&wl.t<=12)||(wr.t!=null&&wr.t<=12);
+  /* 草地 */const sea=season(),night=isNight(),gy=H*(opt.nest&&S.nxc?0.66:0.86),cold=(wl.t!=null&&wl.t<=12)||(wr.t!=null&&wr.t<=12);
   const pinkDay=(()=>{const k=Object.keys(treeToday()).length,nn=treeN();return k>0&&Math.floor(nn/7)>Math.floor((nn-k)/7)&&nn>=7})(),gk=pinkDay?'pk':sea;
   const GC={sp:['#b5e889','#86cc5e','#5aa63c'],su:['#3f9a3a','#2a7a2e','#1d5e22'],au:['#ead27a','#cfa548','#a8822c'],wi:['#f6f9fc','#e2e9f0','#b9c6d3'],pk:['#ffb0d6','#f27ab6','#d94c95']}[gk],nt=c2=>night?mix(c2,'#0d1a2a',0.45):c2;
   const gg=c.createLinearGradient(0,gy-20,0,H);gg.addColorStop(0,nt(GC[0]));gg.addColorStop(1,nt(GC[1]));c.fillStyle=gg;c.beginPath();c.moveTo(0,gy+10);c.quadraticCurveTo(W/2,gy-28,W,gy+10);c.lineTo(W,H);c.lineTo(0,H);c.fill();
@@ -2870,7 +2870,7 @@ function sceneDraw(cv,opt={}){const dpr=Math.min(2,devicePixelRatio||1),W=cv.cli
   if(cold){c.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<40;i++)c.fillRect(r()*W,gy+r()*(H-gy),1.5,1.5)}
   /* 樹 */const n=opt.n??treeN(),th=treeThirsty(),TW=Math.min(W,H*1.1),TH=H*0.82,img=treeImg(n,TW,TH,sea,th);
   const typh=wl.s==='typhoon'||wr.s==='typhoon',wind=typh?0.06:['rain','storm'].includes(wl.s)||['rain','storm'].includes(wr.s)?0.018:0.008,sway=Math.sin(t/1300)*wind+(typh?0.04:0);
-  const NXS=opt.nest&&S.nxc,TX=NXS?W*0.17:W/2,TS=NXS?0.62:1,TG=NXS?gy+22:gy+2;
+  const NXS=opt.nest&&S.nxc,TX=NXS?W*0.17:W/2,TS=NXS?0.62:1,TG=NXS?gy+(H-gy)*0.8:gy+2;
   if(NXS)nestDraw(c,W,H,t,gy,night);
   const gs=opt.grow??1;c.save();c.translate(TX,TG);c.transform(1,0,sway,1,0,0);c.scale(gs*TS,gs*TS);c.drawImage(img,-TW/2,-TH,TW,TH);c.restore();
   const ox=TX-TW*TS/2,oy=TG-TH*TS,leavesW=(img.leaves||[]).map(([x,y])=>[ox+x*TS+sway*(TH-y)*TS,oy+y*TS]);
@@ -3024,9 +3024,9 @@ function nestImgLoad(e){if(S.nimg[e]!==undefined)return;S.nimg[e]=null;F.getDoc(
 function nestStageImg(e,st){const o=S.nimg[e];const i=o?.im?.[st];return i&&i.complete&&i.naturalWidth?i:null}
 const NAV={};function nestAvImg(uid,e,sleepy){const ks=[`e${nk2(e)}_${sleepy?'sleep':'wave'}`,`e${nk2(e)}_wave`];let src='';for(const k of ks){const x=S.qs?.[qId(uid,k)];if(x&&safeSrc(x.src)){src=x.src;break}}if(!src)src=qHeadSrc(uid);if(!src)return null;
   let i=NAV[src];if(!i){i=new Image();i.src=src;NAV[src]=i}return i.complete&&i.naturalWidth?i:null}
-function nestDraw(c,W,H,t,gy,night){const n=S.nxc;if(!n)return;const E=NE[n.e],HW=Math.min(W*0.62,H*0.52),hx=W*0.54,by=gy+4;let bx,byy,bw,bh;
+function nestDraw(c,W,H,t,gy,night){const n=S.nxc;if(!n)return;const E=NE[n.e],HW=Math.min(W*0.62,H*0.52),hx=W*0.54,by=gy+(H-gy)*0.5;let bx,byy,bw,bh;
   const im=nestStageImg(n.e,n.st);
-  if(im){const r=im.naturalHeight/im.naturalWidth;bw=HW;bh=HW*r;if(bh>H*0.55){bh=H*0.55;bw=bh/r}bx=hx-bw/2;byy=by-bh;c.drawImage(im,bx,byy,bw,bh)}
+  if(im){const r=im.naturalHeight/im.naturalWidth;bw=HW;bh=HW*r;if(bh>H*0.55){bh=H*0.55;bw=bh/r}bx=hx-bw/2;byy=by-bh;const sg=c.createRadialGradient(hx,by-4,4,hx,by-4,bw*0.55);sg.addColorStop(0,'rgba(40,30,20,.28)');sg.addColorStop(1,'rgba(40,30,20,0)');c.save();c.fillStyle=sg;c.scale(1,0.22);c.beginPath();c.arc(hx,(by-4)/0.22,bw*0.55,0,Math.PI*2);c.fill();c.restore();c.drawImage(im,bx,byy,bw,bh)}
   else{bw=HW*0.82;bh=HW*0.66;bx=hx-bw/2;byy=by-bh;c.save();c.fillStyle=night?'rgba(255,255,255,.22)':'rgba(255,255,255,.6)';c.strokeStyle='#a1887f';c.lineWidth=2;c.setLineDash([6,5]);
     c.beginPath();c.moveTo(bx+bw*0.1,byy+bh*0.42);c.lineTo(hx,byy);c.lineTo(bx+bw*0.9,byy+bh*0.42);c.lineTo(bx+bw*0.82,byy+bh*0.42);c.lineTo(bx+bw*0.82,by);c.lineTo(bx+bw*0.18,by);c.lineTo(bx+bw*0.18,byy+bh*0.42);c.closePath();c.fill();c.stroke();c.setLineDash([]);
     c.fillStyle=night?'#fff':'#6d4c41';c.font='bold 12px system-ui,sans-serif';c.textAlign='center';c.fillText('🚧 施工中',hx,byy+bh*0.68);c.font='11px system-ui,sans-serif';c.fillText(E.s[n.st],hx,byy+bh*0.86);c.restore()}
@@ -3049,7 +3049,7 @@ function nxTiles(){const n=S.nxc;if(!n)return '';const E=NE[n.e],gi=ngIdx(n.lv),
 function ngOpen(){const n=S.nxc||nxCalc(),i=ngIdx(n.lv);if(i===0)return mqSheet();toast(`「${NG[i][0]}」製作中，很快就會開放 🛠️`)}
 /* 小窩頁 */
 const NSTY='溫馨可愛的繪本插畫風格，柔和的粗線條，溫暖的奶油色調配珊瑚紅點綴，簡單平塗加一點陰影，純白色背景，沒有文字、沒有浮水印。';
-function nePrompt(e){const E=NE[e];return `${NSTY}\n請畫一張正方形的 2×2 四格圖，每格是同一棟房子在不同階段的外觀，從左上、右上、左下到右下逐漸變得更完整、更豪華。\n・每格只有房子本體與腳下一小塊地面，置中、大小一致、正面偏 3/4 角度\n・四格之間留白色間距，不要格線\n・不要天空、不要人物、不要任何文字\n時代：${E.n}（${E.p}）\n第 1 格（左上）：${E.s[0]}\n第 2 格（右上）：${E.s[1]}\n第 3 格（左下）：${E.s[2]}\n第 4 格（右下）：${E.s[3]}${e?'\n我上傳的那張圖是之前的小窩，請沿用一樣的畫風、線條和配色。':''}`}
+function nePrompt(e){const E=NE[e];return `${NSTY}\n請畫一張正方形的 2×2 四格圖，每格是同一棟房子在不同階段的外觀，從左上、右上、左下到右下逐漸變得更完整、更豪華。\n・每格只有房子本體，直接蓋在平地上、底部是平的，不要畫成浮空島、不要岩石底座或地面切面，置中、大小一致、正面偏 3/4 角度\n・四格之間留白色間距，不要格線\n・不要天空、不要人物、不要任何文字\n時代：${E.n}（${E.p}）\n第 1 格（左上）：${E.s[0]}\n第 2 格（右上）：${E.s[1]}\n第 3 格（左下）：${E.s[2]}\n第 4 格（右下）：${E.s[3]}${e?'\n我上傳的那張圖是之前的小窩，請沿用一樣的畫風、線條和配色。':''}`}
 function nqSheet(e){const [h,w]=treePair(),items=[];for(const [who,role] of [[h,'老公'],[w,'老婆']])if(who)for(const [k,lab] of NP)items.push({k:`e${nk2(e)}_${k}`,lab,cat:'era',who,role});return {id:'e'+nk2(e),who:h,role:'era',title:`時代裝・${NE[e].n}`,items}}
 function nqPrompt(e){const E=NE[e],sh=nqSheet(e),list=sh.items.map((x,i)=>`${i+1}. ${x.role}・${x.lab}`).join('\n');
   return `我上傳的兩張照片：第一張是老公、第二張是老婆。請把他們畫成可愛的 Q 版貼圖角色，保留髮型、瀏海、眼鏡、膚色、臉型等特徵，看得出是本人。\n服裝主題：${E.n}（${E.p}）——${E.c}。\n畫成一張正方形的「4×4 貼圖表」，共 16 格：\n・每格一樣大、排列整齊，格子之間留白，角色在每格正中間，不要超出格子\n・每格只有一個人：前 8 格是老公、後 8 格是老婆\n・大頭小身的 Q 版比例、粗線條、柔和溫暖的顏色，16 格畫風和長相要一致\n・純白色背景，不要格線、不要寫任何文字或數字\n16 格依序（由左到右、由上到下）：\n${list}`}
@@ -3874,8 +3874,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.11d';
+const APP_VER='2026.12.11e';
 const CHANGES=[
+  ['2026.12.11e',['🏠 小窩改成穩穩蓋在草地上（地平線拉高、加上影子），不會再像飄在空中；外觀提示詞也改成「直接蓋在平地上」']],
   ['2026.12.11d',['🏠 小窩移到畫面正中央，愛情樹改站在左前方，不會擋住房子']],
   ['2026.12.11c',['✂️ 匯入 Gemini 圖時會自動裁掉每格的外框線，貼圖和小窩外觀去背更乾淨']],
   ['2026.12.11b',['🏠 小窩等級上線！小窩蓋在愛情樹旁邊，50 個時代、1000 級，從地球初生的熔岩洞穴一路蓋到宇宙愛情城','💑 打卡、澆水、傳訊息、心情、記帳、玩遊戲都會加分，兩個人都做就是 2 倍；每週 3 個共同任務、見面打卡、紀念日另外加分，永遠不會扣分','🎨 每個時代的外觀和 Q 版時代裝，用 Gemini 畫好後在「🏠 我們的小窩」匯入','🧠 第 1 款遊戲「默契大考驗」：每天 5 題，兩人都答完才一起揭曉'],[['打開我們的小窩','nest'],['玩默契大考驗','mq']]],
