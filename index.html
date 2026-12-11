@@ -3026,10 +3026,10 @@ function nestImgLoad(e){if(S.nimg[e]!==undefined)return;S.nimg[e]=null;F.getDoc(
 function nestStageImg(e,st){const o=S.nimg[e];const i=o?.im?.[st];return i&&i.complete&&i.naturalWidth?i:null}
 const NAV={};function nestAvImg(uid,e,sleepy){const ks=[`e${nk2(e)}_${sleepy?'sleep':'wave'}`,`e${nk2(e)}_wave`];let src='';for(const k of ks){const x=S.qs?.[qId(uid,k)];if(x&&safeSrc(x.raw||x.src)){src=x.raw||x.src;break}}if(!src)src=qHeadSrc(uid);if(!src)return null;
   let i=NAV[src];if(!i){i=new Image();i.src=src;NAV[src]=i}return i.complete&&i.naturalWidth?i:null}
-function nestRainbow(c,W,H,t,hx,by,R,L,Rt,boost){if(!L&&!Rt)return;c.save();c.beginPath();c.rect(L?0:W/2,0,L&&Rt?W:W/2,H);c.clip();const a=(boost?0.75:0.45)*(0.85+0.15*Math.sin(t/1500));
-  ['#ff5252','#ffab40','#ffee58','#69f0ae','#40c4ff','#7c4dff'].forEach((col,i)=>{c.globalAlpha=a;c.strokeStyle=col;c.lineWidth=Math.max(4,R*0.045);c.beginPath();c.arc(hx,by,R-i*c.lineWidth,Math.PI,Math.PI*2);c.stroke()});c.restore();c.globalAlpha=1}
+function nestRainbow(c,W,H,t,hx,cy,R,L,Rt,boost){if(!L&&!Rt)return;c.save();c.beginPath();c.rect(L?0:W/2,0,L&&Rt?W:W/2,H);c.clip();const a=(boost?0.42:0.3)*(0.85+0.15*Math.sin(t/2000)),lw=Math.max(2.5,R*0.024);
+  ['#ffc4c4','#ffdcb8','#fff3b8','#c8f0cf','#c4e2ff','#dccbff'].forEach((col,i)=>{c.globalAlpha=a;c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';c.beginPath();c.arc(hx,cy,R-i*lw,Math.PI*1.14,Math.PI*1.86);c.stroke()});c.restore();c.globalAlpha=1}
 function nestDraw(c,W,H,t,gy,night,wl,wr,both){const n=S.nxc;if(!n)return;const E=NE[n.e],HW=Math.min(W*0.62,H*0.52),hx=W*0.54,by=gy+(H-gy)*0.5;let bx,byy,bw,bh;
-  const im=nestStageImg(n.e,n.st);{const sun=w=>!night&&w&&['clear','partly'].includes(w.s),ah=im?Math.min(HW*im.naturalHeight/im.naturalWidth,H*0.55):HW*0.66,R=Math.max(HW*0.62,ah*1.15);let L=sun(wl),Rt=sun(wr);if(both&&!L&&!Rt){L=Rt=true}nestRainbow(c,W,H,t,hx,by,R,L,Rt,both)}
+  const im=nestStageImg(n.e,n.st);{const sun=w=>!night&&w&&['clear','partly'].includes(w.s),ah=im?Math.min(HW*im.naturalHeight/im.naturalWidth,H*0.55):HW*0.66,aw=im?ah*im.naturalWidth/im.naturalHeight:HW*0.82,R=aw*0.6,cy=by-ah+R*0.72;nestRainbow(c,W,H,t,hx,cy,R,sun(wl),sun(wr),both)}
   if(im){const r=im.naturalHeight/im.naturalWidth;bw=HW;bh=HW*r;if(bh>H*0.55){bh=H*0.55;bw=bh/r}bx=hx-bw/2;byy=by-bh;const sg=c.createRadialGradient(hx,by-4,4,hx,by-4,bw*0.55);sg.addColorStop(0,'rgba(40,30,20,.28)');sg.addColorStop(1,'rgba(40,30,20,0)');c.save();c.fillStyle=sg;c.scale(1,0.22);c.beginPath();c.arc(hx,(by-4)/0.22,bw*0.55,0,Math.PI*2);c.fill();c.restore();c.drawImage(im,bx,byy,bw,bh)}
   else{bw=HW*0.82;bh=HW*0.66;bx=hx-bw/2;byy=by-bh;c.save();c.fillStyle=night?'rgba(255,255,255,.22)':'rgba(255,255,255,.6)';c.strokeStyle='#a1887f';c.lineWidth=2;c.setLineDash([6,5]);
     c.beginPath();c.moveTo(bx+bw*0.1,byy+bh*0.42);c.lineTo(hx,byy);c.lineTo(bx+bw*0.9,byy+bh*0.42);c.lineTo(bx+bw*0.82,byy+bh*0.42);c.lineTo(bx+bw*0.82,by);c.lineTo(bx+bw*0.18,by);c.lineTo(bx+bw*0.18,byy+bh*0.42);c.closePath();c.fill();c.stroke();c.setLineDash([]);
@@ -3878,8 +3878,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.11j';
+const APP_VER='2026.12.11k';
 const CHANGES=[
+  ['2026.12.11k',['🌈 彩虹改成淡淡的淺色，只在晴天那一側出現在小窩屋頂上方；陰天、下雨不會有彩虹']],
   ['2026.12.11j',['😊 貼圖分類整理：改成「老公」「老婆」兩個分頁，時代裝每個時代一個分頁；拿掉小丸、圓圓、情侶、日常、早安晚安、道歉、生氣、想你、開心這些分頁']],
   ['2026.12.11i',['🌈 晴天時小窩上方會出現彩虹；下雨會打雷閃電、起霧有濃霧','🌗 老公、老婆兩邊天氣不同時，畫面左右各一半：例如老公晴天、老婆下雨，就是半道彩虹配上另一邊的閃電']],
   ['2026.12.11h',['🧍 小窩門口的 Q 版人物改用沒有字的原圖，不會再出現「揮手」等文字']],
