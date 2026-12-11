@@ -3058,7 +3058,7 @@ function nestSheet(){openSheet({title:'🏠 我們的小窩',left:'關閉',body:
 function nestSheetRender(){const el=$('#nxS');if(!el)return;const n=S.nxc||nxCalc(),E=NE[n.e],bd=el.closest('.body'),sTop=bd?.scrollTop||0,ids=n.ids,pct=n.need?Math.round(n.into/n.need*100):100,w=nxWk(),done=nxWkDone(w,ids),tasks=nxWkTasks(w);
   const todayRows=Object.keys(NXP).map(a=>{const who=ids.filter(u=>nxHas(u,n.tk)[a]);return `<span class="${who.length?'on':''}">${who.length===2?'✅✅':who.length?'✅':'⬜'} ${NXP_LAB[a]} <small>+${NXP[a]}${ids.length>1?'／人':''}</small></span>`}).join('');
   const met=ids.some(u=>(S.nx[u]?.d||{})[n.tk]?.meet);
-  const eras=[n.e,...(n.e<49&&(n.lv%20>=15||n.lv%20===0)?[n.e+1]:[])];
+  const isH=S.uid===treePair()[0],eras=isH?[n.e,...(n.e<49&&(n.lv%20>=15||n.lv%20===0)?[n.e+1]:[])]:[];
   el.innerHTML=`<div class="nxHead"><b>Lv.${n.lv}・${esc(E.s[n.st])}</b><span>第 ${n.e+1} 時代・${esc(E.n)}（${esc(E.p)}）</span><span>稱號「${esc(E.t)}」</span><i class="nxBar"><em style="width:${pct}%"></em></i><small>${n.need?`這一級 ${n.into}/${n.need} 分・累計 ${n.xp} 分`:'已經滿級，新地圖準備中 🎉'}</small></div>
   <div class="nxBox"><b>☀️ 今天 ${Math.min(200,n.today.p)}/200 分${n.today.bonus?`＋加碼 ${n.today.bonus}`:''}</b><div class="nxToday">${todayRows}</div><small>兩個人都做，分數就是 2 倍；每天最多 200 分，見面、紀念日、每週任務另外加。</small></div>
   <div class="nxBox"><b>📅 本週共同任務 ${done.size}/3${done.size>=3?' 🎉 +300':''}</b>${tasks.map((t,i)=>`<label class="nxTask${done.has(String(i))?' on':''}"><input type="checkbox" data-wt="${i}" ${done.has(String(i))?'checked disabled':''}><span>${esc(t)}</span></label>`).join('')}<small>其中一人勾就算完成；三個都完成加 300 分。</small></div>
@@ -3069,7 +3069,7 @@ function nestSheetRender(){const el=$('#nxS');if(!el)return;const n=S.nxc||nxCal
     <div class="qbtns"><button type="button" data-np="${e}">📋 外觀提示詞</button><a class="qgm" href="https://gemini.google.com/app" target="_blank" rel="noopener">✨ 打開 Gemini</a></div>
     <button type="button" class="btn" data-ni="${e}">📥 匯入外觀 2×2 圖</button>
     <div class="qbtns"><button type="button" data-nq="${e}">📋 時代裝提示詞</button><button type="button" data-nqi="${e}">📥 匯入時代裝</button></div></div>`}).join('')}
-  <details class="nxBox"><summary><b>🗺️ 50 個時代時間線</b></summary><ol class="nxTl">${NE.map((x,i)=>`<li class="${i<n.e?'ok':i===n.e?'cur':''}"><b>Lv${i*20+1}–${i*20+20}</b> ${esc(x.n)}・${esc(x.p)}<small>${i<=n.e?'「'+esc(x.t)+'」':'🔒'}</small></li>`).join('')}</ol></details>
+  <details class="nxBox"><summary><b>🗺️ 50 個時代時間線</b></summary><ol class="nxTl">${NE.map((x,i)=>`<li class="${i<n.e?'ok':i===n.e?'cur':''}"><b>Lv${i*20+1}–${i*20+20}</b> ${i>n.e&&!isH?'？？？ 升級後揭曉':esc(x.n)+'・'+esc(x.p)}<small>${i<=n.e?'「'+esc(x.t)+'」':'🔒'}</small></li>`).join('')}</ol></details>
   <details class="nxBox"><summary><b>🎮 遊戲輪替</b></summary><ol class="nxTl">${NG.map((g,i)=>`<li class="${i===ngIdx(n.lv)?'cur':i<ngIdx(n.lv)?'ok':''}"><b>Lv${g[2]}–${(NG[i+1]?.[2]||1001)-1}</b> ${g[1]} ${esc(g[0])}</li>`).join('')}</ol><small>同一時間只開一款，升到下一款時上一款會關閉。</small></details>`;
   el.querySelectorAll('[data-wt]').forEach(b=>b.onchange=()=>{const x=nxMe();x.wk=x.wk||{};x.wk[w]={...(x.wk[w]||{}),[b.dataset.wt]:Date.now()};nxSave();nestTick();nestSheetRender();fx('great')});
   const mb=$('#nxMeet');if(mb)mb.onclick=nestMeet;
@@ -3874,8 +3874,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.11e';
+const APP_VER='2026.12.11f';
 const CHANGES=[
+  ['2026.12.11f',['🤫 小窩的外觀與時代裝匯入只有老公看得到；還沒到的時代名稱和時代裝貼圖會先藏起來，升級時才揭曉']],
   ['2026.12.11e',['🏠 小窩改成穩穩蓋在草地上（地平線拉高、加上影子），不會再像飄在空中；外觀提示詞也改成「直接蓋在平地上」']],
   ['2026.12.11d',['🏠 小窩移到畫面正中央，愛情樹改站在左前方，不會擋住房子']],
   ['2026.12.11c',['✂️ 匯入 Gemini 圖時會自動裁掉每格的外框線，貼圖和小窩外觀去背更乾淨']],
@@ -4083,7 +4084,7 @@ const STK={anim:'',txt:false,set:'',gen:{}};S.qs={};
 const qOf=k=>QX.find(x=>x[0]===k)||null;
 const qShort=u=>u==='cp'?'cp':String(u).slice(0,8);
 const qId=(who,k)=>`qs_${qShort(who)}_${k}`;
-const qList=()=>Object.values(S.qs).filter(x=>safeSrc(x.src));
+const qList=()=>Object.values(S.qs).filter(x=>safeSrc(x.src)&&!(x.cat==='era'&&+String(x.k||'').slice(1,3)-1>(S.nxc?.e??0)));
 const qRefuse=s=>/cannot|can't|can not|unable|sorry|not able|I'm not|identify|consent|guidelines|as an ai/i.test(String(s||''));
 const qChar=u=>{const c=S.couple.qchar?.[u];return c&&c.d&&!qRefuse(c.d)?c:null};
 const svgSrc=k=>{const s=stk(k);return s?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')):''};
@@ -4374,7 +4375,7 @@ function ntcSplit(cat){const G={now:[],night:[]},seen=new Set();const all=[[S.ui
 
 /* 👵 簡易模式 */
 const simpleOn=()=>{const v=S.me?.simple;if(v===true||v===false)return v;try{return !!S.uid&&treePair()[1]===S.uid}catch{return false}};
-const FMAP=[['💬','聊天','和另一半傳訊息、照片、語音、貼圖','chat'],['✅','打卡','每天一起打卡，記錄連續天數','ci'],['🌳','愛情樹','每天幫愛情樹澆一次水，看它長大','tree'],['💰','記帳本','記錄花費和收入，月底自動整理','led'],
+const FMAP=[['💬','聊天','和另一半傳訊息、照片、語音、貼圖','chat'],['✅','打卡','每天一起打卡，記錄連續天數','ci'],['🌳','愛情樹','每天幫愛情樹澆一次水，看它長大','tree'],['🏠','小窩','我們一起蓋的小窩，越常互動越豪華','nest'],['🧠','默契大考驗','每天 5 題，看看兩個人有多默契','mq'],['💰','記帳本','記錄花費和收入，月底自動整理','led'],
   ['💗','想你','一鍵告訴對方「我想你了」','miss'],['😊','心情','設定我現在的心情','mood'],['👉','敲一敲','輕輕敲對方一下','knock'],['🎯','轉轉樂','兩個人一起抽籤決定吃什麼','wheel'],['🔮','星座運勢','今天的運勢和兩人契合度','hs'],
   ['📆','行事曆','記下約會和重要的日子','cal'],['⏳','時光膠囊','寫一封信，到未來某天才能打開','tc'],['📰','AI 週報','這一週小窩發生的趣事','wk'],['🕰️','時光軸','我們一起走過的日子','tl']];
 function tdDo(a){const b=document.createElement('button');b.type='button';b.dataset.td=a;b.hidden=true;$('#sToday').appendChild(b);b.click();b.remove()}
@@ -4384,7 +4385,7 @@ function simpleApply(){const on=simpleOn();document.body.classList.toggle('simpl
   const st=$('#smState');if(st)st.textContent=on?'已開啟':'未開啟';const el=$('#tdSimple');if(!el)return;if(!on){el.innerHTML='';return}
   let ci=false,tw=false;try{ci=ciWho(ciKey(Date.now())).includes(S.uid)}catch{}try{tw=!!treeToday()[S.uid]}catch{}
   el.innerHTML=`<div class="smGrid"><button type="button" data-td="chat"><span>💬</span>聊天</button><button type="button" data-td="ci" ${ci?'disabled':''}><span>✅</span>${ci?'今天已打卡':'打卡'}</button>
-    <button type="button" data-td="tree"><span>🌳</span>愛情樹<small>${tw?'今天澆過了':'今天還沒澆水'}</small></button><button type="button" data-td="led"><span>💰</span>記帳</button></div>
+    <button type="button" data-td="tree"><span>🌳</span>愛情樹<small>${tw?'今天澆過了':'今天還沒澆水'}</small></button><button type="button" data-td="led"><span>💰</span>記帳</button>${(()=>{try{const n=S.nxc;if(!n||ngIdx(n.lv)!==0)return '';const a=mqAns(S.uid,n.tk).length>=5;return `<button type="button" data-td="mq"><span>🧠</span>默契大考驗<small>${a?'今天答完了':'今天 5 題還沒答'}</small></button><button type="button" data-td="nest"><span>🏠</span>小窩<small>Lv.${n.lv}</small></button>`}catch{return ''}})()}</div>
     <button type="button" class="smAll" id="smAll">📋 全部功能</button><button type="button" class="smOff" id="smOff">關閉簡易模式</button>`;
   $('#smAll').onclick=fmapSheet;$('#smOff').onclick=()=>smSet(false)}
 async function smSet(v){try{await saveMe({simple:v})}catch(e){fail(e);return}simpleApply();toast(v?'已開啟簡易模式 👵':'已關閉簡易模式，看得到全部功能了');if(!v)renderToday()}
