@@ -2798,13 +2798,22 @@ function drawSide(c,W,H,w,t,side,split){const h=hourF(),[a,b]=skyCols(h,w.s),gr=
   const night=isNight(),r=rngOf(side+7);
   if(night&&(w.s==='clear'||w.s==='partly'))for(let i=0;i<40;i++){const x=r()*W,y=r()*H*0.55,tw=(Math.sin(t/600+i)+1)/2;c.fillStyle=`rgba(255,255,230,${0.3+tw*0.6})`;c.fillRect(x,y,1.6,1.6)}
   /* 太陽／月亮（兩邊同一個時間） */
-  const sx=k=>W*(0.08+0.84*k),sy=k=>H*0.42-Math.sin(Math.PI*k)*H*0.3,R=Math.max(14,W*0.045);
-  if(!night){const k=(h-6)/12,x=sx(k),y=sy(k);const hot=w.t!=null&&w.t>=32,cov={cloudy:.35,rain:.15,storm:.08,fog:.25,typhoon:.12,snow:.3}[w.s]??1;c.globalAlpha=cov;
+  const sx=k=>W*(0.12+0.76*k),sy=k=>H*0.5-Math.sin(Math.PI*k)*H*0.23,R=Math.max(14,W*0.045);
+  if(!night&&h>=6&&h<=18){const k=(h-6)/12,x=sx(k),y=sy(k);const hot=w.t!=null&&w.t>=32,cov={cloudy:.35,rain:.15,storm:.08,fog:.25,typhoon:.12,snow:.3}[w.s]??1;c.globalAlpha=cov;
     const sg=c.createRadialGradient(x,y,R*0.3,x,y,R*2.4);sg.addColorStop(0,'rgba(255,240,150,.9)');sg.addColorStop(1,'rgba(255,240,150,0)');c.fillStyle=sg;c.beginPath();c.arc(x,y,R*2.4,0,Math.PI*2);c.fill();c.fillStyle='#ffd23f';c.beginPath();c.arc(x,y,R,0,Math.PI*2);c.fill();
     if(hot){c.fillStyle='#222';c.fillRect(x-R*0.75,y-R*0.25,R*0.65,R*0.38);c.fillRect(x+R*0.1,y-R*0.25,R*0.65,R*0.38);c.fillRect(x-R*0.1,y-R*0.15,R*0.2,R*0.08)}
     c.fillStyle='#e8a800';c.beginPath();c.arc(x,y+R*0.35,R*0.35,0.15*Math.PI,0.85*Math.PI);c.lineWidth=2;c.strokeStyle='#c98a00';c.stroke();c.globalAlpha=1}
-  else{const k=((h<6?h+24:h)-18)/12,x=sx(k),y=sy(k),cov={cloudy:.4,rain:.2,storm:.1,fog:.3,typhoon:.15}[w.s]??1;c.globalAlpha=cov;c.fillStyle='rgba(255,250,220,.15)';c.beginPath();c.arc(x,y,R*2,0,Math.PI*2);c.fill();
-    c.fillStyle='#fff6c8';c.beginPath();c.arc(x,y,R*0.9,0,Math.PI*2);c.fill();const ph=moonPhase();if(Math.abs(ph-0.5)>0.03){c.fillStyle=a;const dx=(ph<0.5?-1:1)*R*2*(1-Math.abs(ph-0.5)*2);c.beginPath();c.arc(x+dx,y,R*0.92,0,Math.PI*2);c.fill()}c.globalAlpha=1}
+  /* 月亮：依真實月相決定形狀和升落時間（滿月傍晚升起、上弦月中午升起、下弦月半夜升起），雲多會擋住、下雨看不到 */
+  {const ph=moonPhase(),tr=(12+ph*24)%24;let dh=h-tr;if(dh<-12)dh+=24;if(dh>12)dh-=24;const k=(dh+6)/12;
+    const vis={clear:1,partly:0.9,cloudy:0.28,fog:0.3,rain:0,storm:0,typhoon:0,snow:0}[w.s]??1,lit=(1-Math.cos(2*Math.PI*ph))/2;
+    if(k>0&&k<1&&vis>0&&lit>0.03){const x=sx(k),y=sy(k),Rm=R*0.9,day=!night;c.save();c.globalAlpha=vis*(day?0.5:1);
+      if(!day){const hg=c.createRadialGradient(x,y,Rm*0.5,x,y,Rm*(1.6+lit*1.4));hg.addColorStop(0,`rgba(255,250,220,${0.12+lit*0.25})`);hg.addColorStop(1,'rgba(255,250,220,0)');c.fillStyle=hg;c.beginPath();c.arc(x,y,Rm*(1.6+lit*1.4),0,Math.PI*2);c.fill()}
+      c.fillStyle=day?'rgba(255,255,255,.12)':'rgba(255,250,220,.07)';c.beginPath();c.arc(x,y,Rm,0,Math.PI*2);c.fill();
+      const rx=Rm*Math.cos(2*Math.PI*ph),wax=ph<0.5;c.fillStyle=day?'#ffffff':'#fff6c8';c.beginPath();
+      if(wax)c.arc(x,y,Rm,-Math.PI/2,Math.PI/2,false);else c.arc(x,y,Rm,Math.PI/2,Math.PI*1.5,false);
+      c.ellipse(x,y,Math.abs(rx),Rm,0,wax?Math.PI/2:Math.PI*1.5,wax?-Math.PI/2:Math.PI/2,rx>0);c.fill();
+      c.globalAlpha*=0.18;c.fillStyle='#b8a978';for(const [ox,oy,rr] of [[0.25,-0.2,0.18],[-0.1,0.3,0.13],[0.35,0.35,0.1],[-0.35,-0.15,0.12]]){c.beginPath();c.arc(x+ox*Rm,y+oy*Rm,rr*Rm,0,Math.PI*2);c.fill()}
+      c.restore();c.globalAlpha=1}}
   /* 雲 */const nc={clear:1,partly:3,cloudy:6,rain:6,storm:7,fog:2,typhoon:6,snow:5}[w.s]||1,dark=['rain','storm','typhoon'].includes(w.s),spd=w.s==='typhoon'?0.08:0.012;
   for(let i=0;i<nc;i++){const x=((r()*W+t*spd*(0.5+r()))%(W+160))-80,y=H*(0.06+r()*0.3),s=W*(0.07+r()*0.06);c.fillStyle=dark?`rgba(95,105,120,${night?.7:.85})`:night?'rgba(200,210,230,.25)':'rgba(255,255,255,.9)';for(const [dx,dy,rr] of [[0,0,1],[s*.8,s*.1,.8],[-s*.8,s*.15,.75],[s*.3,-s*.4,.7]]){c.beginPath();c.arc(x+dx,y+dy,s*0.55*rr,0,Math.PI*2);c.fill()}}
   /* 天氣粒子 */
@@ -4035,8 +4044,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.11t';
+const APP_VER='2026.12.11u';
 const CHANGES=[
+  ['2026.12.11u',['🌙 月亮照真實月相變化：新月、眉月、上弦月、盈凸月、滿月、虧凸月、下弦月、殘月；升起和落下的時間也照月相（上弦月白天就看得到淡淡的月亮）','☁️ 多雲時月亮會被雲擋住、陰天只露一點、下雨看不到月亮；太陽和月亮的位置往下移，不會再擋到標題']],
   ['2026.12.11t',['🐾 修正：重新打開動物圖鑑時，已匯入的動物動作圖會正確顯示 ✅ 和插圖']],
   ['2026.12.11s',['🐾 動物停留時間加長：每隻會待 30～60 秒才離開']],
   ['2026.12.11r',['💗 河流和大海改成一座愛心池塘，可以看到池塘裡面：石子、水草、睡蓮，魚在水裡游、偶爾跳出水面','🦆 所有水系動物都住進池塘：有的在水面划水，有的在水裡游']],
