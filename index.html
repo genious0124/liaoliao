@@ -2759,7 +2759,10 @@ const TGS=['種子剛冒出土，長出兩片綠色愛心形的子葉','小嫩�
   '樹冠裡多了一個小鳥巢','樹上掛起一串小燈泡','樹上蓋了一間可愛的小樹屋','最茂盛的愛心樹：小樹屋、鞦韆、鳥巢、燈泡都在，樹幹上刻著一個愛心'];
 function tgPrompt(){return `溫馨可愛的繪本插畫風格，和我上傳的小窩、Q 版角色是同一個畫風；柔和的粗線條、溫暖的顏色。\n請畫一張正方形的「4×4 愛情樹成長表」，共 16 格，畫的是同一棵樹從小長到大的過程：\n・每格一樣大、排列整齊，格子之間留白，不要格線、不要外框、不要任何文字或數字\n・每格只有一棵樹，樹幹底部在每一格的同一個高度、左右置中，四周至少留 8% 空白，不要碰到格子邊緣\n・從第 1 格到第 16 格，樹越來越大、越來越茂盛，第 16 格的樹要幾乎填滿整格\n・樹冠是愛心形狀，由粉紅色和綠色的葉子交織而成；樹幹是溫暖的咖啡色\n・純白色背景，不要地面、不要草地、不要天空、不要影子\n16 格依序（由左到右、由上到下）：\n${TGS.map((x,i)=>`第 ${i+1} 格：${x}`).join('\n')}`}
 S.tg=null;let tgLoading=false;
-function tgLoad(){if(S.tg!==null||tgLoading)return;tgLoading=true;F.getDoc(F.doc(fs,'users','__treeimg')).then(d=>{const v=d.exists()?d.data():null;S.tg=v&&Array.isArray(v.s)&&v.s.length===16?{s:v.s,m:v.m||[],im:v.s.map(mkImg)}:{};LT.cache.clear?.()}).catch(()=>{}).finally(()=>{tgLoading=false})}
+/* iPhone 存成 PNG 檔案較大，單筆資料上限 1MB，所以 16 張各存一筆（__treeimg_1～16），__treeimg 只放位置資料 */
+function tgLoad(){if(S.tg!==null||tgLoading)return;tgLoading=true;F.getDoc(F.doc(fs,'users','__treeimg')).then(async d=>{const v=d.exists()?d.data():null;if(!v||!v.n){S.tg={};return}
+    const parts=await Promise.all([...Array(16)].map((_,k)=>k+1).map(i=>F.getDoc(F.doc(fs,'users','__treeimg_'+i)).then(x=>x.exists()?x.data().s||[]:[])));const all=parts.flat();
+    S.tg=all.length===16?{s:all,m:v.m||[],im:all.map(mkImg)}:{};LT.cache.clear?.()}).catch(()=>{}).finally(()=>{tgLoading=false})}
 function tgImg(n,W,H,sea,thirsty){const g=S.tg;if(!g||!g.im)return null;const st=Math.min(15,treeLv(n)-1),im=g.im[st],m=g.m[st],big=g.m[15];if(!imOk(im)||!m||!big)return null;
   const key=['tg',st,W,H,sea,thirsty].join('|');if(LT.cache.has(key))return LT.cache.get(key);
   const N=im.naturalWidth,k=H*0.96/((big[3]-big[1])||N),cv=document.createElement('canvas');cv.width=Math.round(W);cv.height=Math.round(H);const c=cv.getContext('2d');
@@ -2773,14 +2776,14 @@ function tgImg(n,W,H,sea,thirsty){const g=S.tg;if(!g||!g.im)return null;const st
 function tgPanel(){if(S.uid!==treePair()[0])return '';const ok=S.tg&&S.tg.s;return `<div class="nxBox" style="margin-top:10px"><b>🎨 愛情樹插圖（只有你看得到）${ok?' ✅':''}</b><small>用 Gemini 畫 16 個成長階段的 4×4 圖，匯入後愛情樹會換成插圖，依等級一格一格長大；Lv.16 之後維持最茂盛的樣子。季節、天氣、節日裝飾和動物照樣會出現。</small>
   ${ok?`<div class="nxPv">${S.tg.s.slice(0,4).map(x=>`<img src="${x}" alt="">`).join('')}</div>`:''}<div class="qbtns"><button type="button" id="tgP">📋 提示詞</button><a class="qgm" href="https://gemini.google.com/app" target="_blank" rel="noopener">✨ 打開 Gemini</a></div><button type="button" class="btn" id="tgI">📥 匯入 4×4 成長圖</button>${ok?'<button type="button" class="nxLater" id="tgX">還原成原本的樹</button>':''}</div>`}
 function tgBind(){const p=$('#tgP');if(p)p.onclick=()=>nxCopy(tgPrompt());const i=$('#tgI');if(i)i.onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='image/*';f.style.cssText='position:fixed;left:-999px;top:0;opacity:0';document.body.appendChild(f);f.onchange=()=>{const x=f.files[0];f.remove();if(x)tgImport(x)};f.click()};
-  const x=$('#tgX');if(x)x.onclick=async()=>{if(!confirm('確定要還原成原本程式畫的愛情樹嗎？匯入的插圖會刪除。'))return;try{await F.setDoc(F.doc(fs,'users','__treeimg'),{s:[],m:[],ts:Date.now()});S.tg={};LT.cache.clear?.();toast('已還原');treeSet()}catch(e){fail(e)}}}
+  const x=$('#tgX');if(x)x.onclick=async()=>{if(!confirm('確定要還原成原本程式畫的愛情樹嗎？匯入的插圖會刪除。'))return;try{await F.setDoc(F.doc(fs,'users','__treeimg'),{n:0,m:[],ts:Date.now()});S.tg={};LT.cache.clear?.();toast('已還原');treeSet()}catch(e){fail(e)}}}
 async function tgFrame(src){const img=await loadImg(src),N=384,cv=document.createElement('canvas');cv.width=cv.height=N;const c=cv.getContext('2d',{willReadFrequently:true});c.fillStyle='#fff';c.fillRect(0,0,N,N);const k=Math.min(N/img.naturalWidth,N/img.naturalHeight);c.drawImage(img,(N-img.naturalWidth*k)/2,N-img.naturalHeight*k,img.naturalWidth*k,img.naturalHeight*k);cutWhite(c,N);
   const d=c.getImageData(0,0,N,N).data;let x0=N,y0=N,x1=-1,y1=-1;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(d[(y*N+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
-  let out=cv.toDataURL('image/webp',.78);if(!out.startsWith('data:image/webp'))out=cv.toDataURL('image/png');cv.width=cv.height=0;return {src:out,m:x1<0?[0,0,N,N]:[x0,y0,x1+1,y1+1]}}
+  let out=cv.toDataURL('image/webp',.75);if(!out.startsWith('data:image/webp'))out=cv.toDataURL('image/png');cv.width=cv.height=0;return {src:out,m:x1<0?[0,0,N,N]:[x0,y0,x1+1,y1+1]}}
 async function tgImport(f){const u=URL.createObjectURL(f);openSheet({title:'📥 匯入愛情樹成長圖',left:'取消',body:`<p class="qlk" id="tgMsg">✂️ 切圖中…</p><div class="nxPv" id="tgG"></div><button class="btn" type="button" id="tgGo" disabled>✅ 換成新的愛情樹</button><small style="color:var(--mute)">順序是由左到右、由上到下，第 1 格是種子、第 16 格是最茂盛的樣子。</small>`});
   const out=[];try{const cells=await qSlice(u,4);for(let i=0;i<16;i++){out.push(await tgFrame(cells[i]));const g=$('#tgG');if(!g)return;g.insertAdjacentHTML('beforeend',`<img src="${out[i].src}" alt="">`);$('#tgMsg').textContent=`✂️ 切圖中… ${i+1}/16`}
     $('#tgMsg').textContent='看一下 16 格有沒有切對，沒問題就換上去';$('#tgGo').disabled=false}catch(er){$('#tgMsg').textContent='⚠️ '+friendly(er);return}finally{URL.revokeObjectURL(u)}
-  $('#tgGo').onclick=async()=>{const b=$('#tgGo');b.disabled=true;b.textContent='儲存中…';try{await F.setDoc(F.doc(fs,'users','__treeimg'),{s:out.map(x=>x.src),m:out.map(x=>x.m),ts:Date.now(),by:S.uid});S.tg={s:out.map(x=>x.src),m:out.map(x=>x.m),im:out.map(x=>mkImg(x.src))};LT.cache.clear?.();toast('🌳 愛情樹換上新插圖了');closeSheet?.()}catch(er){fail(er);b.disabled=false;b.textContent='✅ 換成新的愛情樹'}}}
+  $('#tgGo').onclick=async()=>{const b=$('#tgGo');b.disabled=true;b.textContent='儲存中…';try{for(let i=0;i<16;i++){b.textContent=`儲存中… ${i+1}/16`;await F.setDoc(F.doc(fs,'users','__treeimg_'+(i+1)),{s:[out[i].src],ts:Date.now()})}await F.setDoc(F.doc(fs,'users','__treeimg'),{n:16,m:out.map(x=>x.m),ts:Date.now(),by:S.uid});S.tg={s:out.map(x=>x.src),m:out.map(x=>x.m),im:out.map(x=>mkImg(x.src))};LT.cache.clear?.();toast('🌳 愛情樹換上新插圖了');closeSheet?.()}catch(er){fail(er);b.disabled=false;b.textContent='✅ 換成新的愛情樹'}}}
 function treeImg(n,W,H,sea,thirsty){tgLoad();{const g=tgImg(n,W,H,sea,thirsty);if(g)return g}const key=[n,W,H,sea,thirsty].join('|');if(LT.cache.has(key))return LT.cache.get(key);
   const cv=document.createElement('canvas'),dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);const c=cv.getContext('2d');c.scale(dpr,dpr);
   const bx=W/2,by=H*0.97;
@@ -3170,7 +3173,7 @@ function nestImgLoad(e){if(S.nimg[e]!==undefined)return;S.nimg[e]=null;F.getDoc(
   if(!v||!Array.isArray(v.s)){S.nimg[e]={s:[],im:[]};return}const im=v.s.map(src=>{if(!src)return null;const i=new Image();i.src=src;return i});S.nimg[e]={s:v.s,im};if($('#nxS'))nestSheetRender()}).catch(()=>{S.nimg[e]=undefined})}
 S.nbg={};S.nwk={};const mkImg=src=>{if(!src)return null;const i=new Image();i.src=src;return i},imOk=i=>!!(i&&i.complete&&i.naturalWidth);
 function nestAuxLoad(e){if(S.nbg[e]===undefined){S.nbg[e]=null;F.getDoc(F.doc(fs,'users','__nbg_'+nk2(e))).then(d=>{const v=d.exists()?d.data():null;S.nbg[e]=v&&v.s?{s:v.s,im:mkImg(v.s)}:{};if($('#nxS'))nestSheetRender()}).catch(()=>{S.nbg[e]=undefined})}
-  if(S.nwk[e]===undefined){S.nwk[e]=null;F.getDoc(F.doc(fs,'users','__nwk_'+nk2(e))).then(d=>{const v=d.exists()?d.data():null;S.nwk[e]=v&&Array.isArray(v.h)?{hs:v.h,ws:v.w||[],h:v.h.map(mkImg),w:(v.w||[]).map(mkImg)}:{};if($('#nxS'))nestSheetRender()}).catch(()=>{S.nwk[e]=undefined})}}
+  if(S.nwk[e]===undefined){S.nwk[e]=null;F.getDoc(F.doc(fs,'users','__nwk_'+nk2(e))).then(async d=>{const v=d.exists()?d.data():null;if(v&&!v.w){try{const x=await F.getDoc(F.doc(fs,'users','__nwk_'+nk2(e)+'_w'));if(x.exists())v.w=x.data().w}catch{}}S.nwk[e]=v&&Array.isArray(v.h)?{hs:v.h,ws:v.w||[],h:v.h.map(mkImg),w:(v.w||[]).map(mkImg)}:{};if($('#nxS'))nestSheetRender()}).catch(()=>{S.nwk[e]=undefined})}}
 function darkImg(im){if(!im._dk){const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;const x=cv.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(18,26,58,.5)';x.fillRect(0,0,cv.width,cv.height);im._dk=cv}return im._dk}
 function cutWhiteWH(c,W,H){const d=c.getImageData(0,0,W,H),p=d.data,seen=new Uint8Array(W*H),q=[];const white=i=>p[i*4]>232&&p[i*4+1]>232&&p[i*4+2]>232;
   for(let x=0;x<W;x++)q.push(x,(H-1)*W+x);for(let y=0;y<H;y++)q.push(y*W,y*W+W-1);
@@ -3259,7 +3262,7 @@ async function nestFrame(src){const img=await loadImg(src),N=256,cv=document.cre
 async function nestWkImport(e,f){const u=URL.createObjectURL(f);openSheet({title:`📥 匯入走路動作：${NE[e].n}`,left:'取消',body:`<p class="qlk" id="nwMsg">✂️ 切圖中…</p><div class="nxPv" id="nwG"></div><button class="btn" type="button" id="nwGo" disabled>✅ 存進小窩</button><small style="color:var(--mute)">第 1、2 排是老公、老婆走路，第 3、4 排是揮手、跳、坐、背影。</small>`});
   const out=[];try{const cells=await qSlice(u,4);for(let i=0;i<16;i++){out.push(await nestFrame(cells[i]));const g=$('#nwG');if(!g)return;g.insertAdjacentHTML('beforeend',`<img src="${out[i]}" alt="">`);$('#nwMsg').textContent=`✂️ 切圖中… ${i+1}/16`}
     $('#nwMsg').textContent='看一下有沒有切對，沒問題就存起來';$('#nwGo').disabled=false}catch(er){$('#nwMsg').textContent='⚠️ '+friendly(er);return}finally{URL.revokeObjectURL(u)}
-  $('#nwGo').onclick=async()=>{const b=$('#nwGo');b.disabled=true;b.textContent='儲存中…';try{await F.setDoc(F.doc(fs,'users','__nwk_'+nk2(e)),{h:[...out.slice(0,4),...out.slice(8,12)],w:[...out.slice(4,8),...out.slice(12,16)],ts:Date.now(),by:S.uid});S.nwk[e]=undefined;nestAuxLoad(e);toast('🚶 走路動作已更新');nestSheet()}catch(er){fail(er);b.disabled=false;b.textContent='✅ 存進小窩'}}}
+  $('#nwGo').onclick=async()=>{const b=$('#nwGo');b.disabled=true;b.textContent='儲存中…';try{await F.setDoc(F.doc(fs,'users','__nwk_'+nk2(e)+'_w'),{w:[...out.slice(4,8),...out.slice(12,16)],ts:Date.now()});await F.setDoc(F.doc(fs,'users','__nwk_'+nk2(e)),{h:[...out.slice(0,4),...out.slice(8,12)],ts:Date.now(),by:S.uid});S.nwk[e]=undefined;nestAuxLoad(e);toast('🚶 走路動作已更新');nestSheet()}catch(er){fail(er);b.disabled=false;b.textContent='✅ 存進小窩'}}}
 async function nxCopy(t){try{await navigator.clipboard.writeText(t);toast('已複製提示詞，到 Gemini 貼上就可以 ✨')}catch{openSheet({title:'📋 提示詞',left:'關閉',body:`<p style="margin:0;color:var(--mute);font-size:13px">長按下面的文字全選、複製</p><textarea rows="14" readonly style="font-size:13px">${esc(t)}</textarea>`})}}
 function nestSheet(){openSheet({title:'🏠 我們的小窩',left:'關閉',body:`<div id="nxS"></div>`});nestSheetRender()}
 function nestSheetRender(){const el=$('#nxS');if(!el)return;const n=S.nxc||nxCalc(),E=NE[n.e],bd=el.closest('.body'),sTop=bd?.scrollTop||0,ids=n.ids,pct=n.need?Math.round(n.into/n.need*100):100,w=nxWk(),done=nxWkDone(w,ids),tasks=nxWkTasks(w);
@@ -4092,8 +4095,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.11y';
+const APP_VER='2026.12.11z';
 const CHANGES=[
+  ['2026.12.11z',['🌳 修正：匯入愛情樹成長圖時出現「發生了一點問題」（圖片太大超過單筆上限，改成分開存）']],
   ['2026.12.11y',['🌳 愛情樹可以換成 Gemini 插圖：16 個成長階段，依等級一格一格長大；冬天樹冠積雪、春天飄花瓣、秋天落葉，節日裝飾和動物照樣會出現']],
   ['2026.12.11x',['😴 睡覺符號只留白色的 Z Z Z']],
   ['2026.12.11w',['🪧 晚上 10 點到早上 6 點，小窩門口會掛一塊木牌，每晚換一句（甜甜的、壞壞的、跟著時代變的），點一下可以看完整內容','🌙 新增「夜晚模式」：在「🏠 我們的小窩」裡開啟，兩個人都開了才會出現 🌶️ 微辣的牌子']],
