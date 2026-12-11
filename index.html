@@ -3149,7 +3149,19 @@ const NAV={};function nestAvImg(uid,e,sleepy){const ks=[`e${nk2(e)}_${sleepy?'sl
 function nestRainbow(c,W,H,t,hx,cy,R,L,Rt,boost){if(!L&&!Rt)return;c.save();c.beginPath();c.rect(L?0:W/2,0,L&&Rt?W:W/2,H);c.clip();const a=(boost?0.42:0.3)*(0.85+0.15*Math.sin(t/2000)),lw=Math.max(2.5,R*0.024);
   ['#ffc4c4','#ffdcb8','#fff3b8','#c8f0cf','#c4e2ff','#dccbff'].forEach((col,i)=>{c.globalAlpha=a;c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';c.beginPath();c.arc(hx,cy,R-i*lw,Math.PI*1.14,Math.PI*1.86);c.stroke()});c.restore();c.globalAlpha=1}
 const NWS={};
-function nestTap(x,y){for(const [u,o] of Object.entries(NWS)){const h=o.hit;if(!h||x<h.x-h.s*0.4||x>h.x+h.s*0.4||y<h.y-h.s||y>h.y+4)continue;o.react=performance.now()+1400;try{navigator.vibrate?.(20)}catch{}
+const NSIGN={sweet:['💤 營業時間已結束，明早 6 點再見','🤫 兩人世界中，請勿打擾','🌙 正在做同一個夢','🧸 抱抱充電中，充滿為止'],
+  cheeky:['🚫 閒雜人等勿入，小動物也不行','🔒 今晚門已上鎖，鑰匙在枕頭下','🙈 裡面發生什麼事，月亮都不知道'],
+  spicy:['💋 請勿打擾，正在做愛心','🛏️ 床很小，所以要抱很緊','🔥 小窩溫度上升中，請勿靠近','😈 今晚不睡覺，明天請假','🌶️ 微辣模式已開啟，敬請期待續集','🚪 敲門請小聲，裡面很忙']};
+const NSIGN_ERA=e=>e<=4?['🔥 原始人正在學習「鑽木取火」','🦴 洞穴已客滿，請找別的洞']:e===5?['🛶 獨木舟已靠岸，船長休息中']:e<=9?['🏺 法老與王后已就寢']:e<=19?['📜 今晚不看奏摺，只看彼此']:e===20?['👑 國王與王后正在處理國事']:e===21?['⛺ 蒙古包搖晃屬正常現象']:e<=30?['💃 宮廷舞會私人場，謝絕參觀']:e===31?['🌊 聽著海浪聲入睡中']:e<=41?['🕰️ 時鐘已停，今晚只有我們']:e<=45?['📵 手機已關機，人在床上']:e===46?['☁️ 天空之城謝絕訪客']:e===47?['🚀 太空艙進入零重力模式']:['🌌 正在探索彼此的宇宙'];
+const nmBoth=()=>{const ids=treePair().filter(Boolean);return ids.length===2&&ids.every(u=>S.users?.[u]?.nm)};
+function nestSignText(e){const now=Date.now(),hr=new Date().getHours(),k=ciKey(hr<6?now-864e5:now),r=rngOf(+k.slice(1)*7+e);const pool=[...NSIGN.sweet,...NSIGN.cheeky,...NSIGN_ERA(e),...(nmBoth()?[...NSIGN.spicy,...NSIGN.spicy]:[])];return pool[Math.floor(r()*pool.length)]}
+function nestSign(c,x,by,W,t,e){const txt=nestSignText(e);c.save();c.font='600 11px system-ui,sans-serif';const maxW=Math.min(W*0.5,196),words=[...txt],lines=[];let cur='';for(const ch of words){if(c.measureText(cur+ch).width>maxW-14&&cur){lines.push(cur);cur=ch}else cur+=ch}if(cur)lines.push(cur);
+  const lh=14,bw=Math.min(maxW,Math.max(...lines.map(l=>c.measureText(l).width))+16),bh=lines.length*lh+10,sw=Math.sin(t/1800)*0.02,top=by-28-bh;
+  c.fillStyle='#6d4c33';c.fillRect(x-2,top+bh-2,4,by-(top+bh)+6);c.translate(x,top);c.rotate(sw);
+  const g=c.createLinearGradient(0,0,0,bh);g.addColorStop(0,'#c98b55');g.addColorStop(1,'#9c6436');c.fillStyle=g;c.strokeStyle='#5d3a1f';c.lineWidth=2;c.beginPath();c.roundRect?c.roundRect(-bw/2,0,bw,bh,5):c.rect(-bw/2,0,bw,bh);c.fill();c.stroke();
+  c.fillStyle='#4a2c15';for(const sx of [-bw/2+5,bw/2-5]){c.beginPath();c.arc(sx,5,1.6,0,Math.PI*2);c.fill()}
+  c.fillStyle='#fff6e3';c.textAlign='center';c.textBaseline='middle';lines.forEach((l,i)=>c.fillText(l,0,5+lh/2+i*lh+1));c.restore();NWS._sign={x:x-bw/2,y:top,w:bw,h:bh,txt}}
+function nestTap(x,y){const sg=NWS._sign;if(sg&&x>sg.x-6&&x<sg.x+sg.w+6&&y>sg.y-6&&y<sg.y+sg.h+30){toast(sg.txt);return true}for(const [u,o] of Object.entries(NWS)){if(u==='_sign')continue;const h=o.hit;if(!h||x<h.x-h.s*0.4||x>h.x+h.s*0.4||y<h.y-h.s||y>h.y+4)continue;o.react=performance.now()+1400;try{navigator.vibrate?.(20)}catch{}
     if(u===S.uid)toast('💗 '+['開心跳一下！','今天也要一起加油','嘿嘿 ✨'][Math.floor(Math.random()*3)]);else knock();return true}return false}
 function nwStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy){let o=NWS[u];const door=()=>({x:hx+(i?1:-1)*bw*0.06,y:by+4}),lo=Math.max(W*0.08,bx-bw*0.1),hi=Math.min(W*0.94,bx+bw*1.15),y0=by+6,y1=Math.min(pondGeo(W,H,true).cy-pondGeo(W,H,true).h*0.62-6,by+(H-by)*0.6),rnd=Math.random;
   if(!o){o=NWS[u]={x:bx+bw*(0.72+i*0.14),y:by+8+i*10,mode:'idle',until:t+1200+i*900,last:t,dir:1,tx:0,ty:0}}const dt=Math.min(120,Math.max(0,t-o.last));o.last=t;
@@ -3185,7 +3197,7 @@ function nestDraw(c,W,H,t,gy,night,wl,wr,both){const n=S.nxc;if(!n)return;const 
   if(anyIn&&sleepT){const zx=hx+bw*0.08,zy=byy+bh*0.32;c.save();c.textAlign='center';c.lineJoin='round';
     for(let i=0;i<3;i++){const p=((t/1600)+i/3)%1,fsz2=Math.round(14+p*14);c.globalAlpha=Math.min(1,(1-p)*1.6)*(p<0.08?p/0.08:1);c.font=`900 ${fsz2}px system-ui,sans-serif`;
       const x=zx+p*26+Math.sin(p*7+i)*4,y=zy-p*58;c.lineWidth=4;c.strokeStyle='rgba(40,50,90,.85)';c.strokeText('Z',x,y);c.fillStyle='#ffffff';c.fillText('Z',x,y)}
-    c.globalAlpha=0.95;c.font='18px serif';c.fillText('💤',zx-14,zy+6);c.restore();c.globalAlpha=1}
+    c.globalAlpha=0.95;c.font='18px serif';c.fillText('💤',zx-14,zy+6);c.restore();c.globalAlpha=1;nestSign(c,Math.min(W-100,bx+bw*0.86),by,W,t,n.e)}else NWS._sign=null;
   c.restore()}
 /* 樹頁的小窩卡片 */
 function nestCard(){const el=$('#tvNest');if(!el)return;const n=S.nxc;if(!n){el.innerHTML='';return}const E=NE[n.e],g=NG[ngIdx(n.lv)],pct=n.need?Math.round(n.into/n.need*100):100;
@@ -3225,6 +3237,7 @@ function nestSheetRender(){const el=$('#nxS');if(!el)return;const n=S.nxc||nxCal
   el.innerHTML=`<div class="nxHead"><b>Lv.${n.lv}・${esc(E.s[n.st])}</b><span>第 ${n.e+1} 時代・${esc(E.n)}（${esc(E.p)}）</span><span>稱號「${esc(E.t)}」</span><i class="nxBar"><em style="width:${pct}%"></em></i><small>${n.need?`這一級 ${n.into}/${n.need} 分・累計 ${n.xp} 分`:'已經滿級，新地圖準備中 🎉'}</small></div>
   <div class="nxBox"><b>☀️ 今天 ${Math.min(200,n.today.p)}/200 分${n.today.bonus?`＋加碼 ${n.today.bonus}`:''}</b><div class="nxToday">${todayRows}</div><small>兩個人都做，分數就是 2 倍；每天最多 200 分，見面、紀念日、每週任務另外加。</small></div>
   <div class="nxBox"><b>📅 本週共同任務 ${done.size}/3${done.size>=3?' 🎉 +300':''}</b>${tasks.map((t,i)=>`<label class="nxTask${done.has(String(i))?' on':''}"><input type="checkbox" data-wt="${i}" ${done.has(String(i))?'checked disabled':''}><span>${esc(t)}</span></label>`).join('')}<small>其中一人勾就算完成；三個都完成加 300 分。</small></div>
+  <div class="nxBox"><b>🌙 夜晚模式</b><label class="nxTask"><input type="checkbox" id="nxNm" ${S.users?.[S.uid]?.nm?'checked':''}><span>我要開啟（晚上 6 點到早上 6 點）</span></label><small>${(()=>{const p=partnerId();return p?`${esc(uName(p))}：${S.users?.[p]?.nm?'已開啟 🌙':'還沒開啟'}`:''})()}・兩個人都開啟，小窩門口的牌子和之後的遊戲才會出現 🌶️ 微辣內容。</small></div>
   <div class="nxBox"><b>📍 見面打卡 ${met?'✅ 今天已見面 +100':''}</b><small>兩個人都在 1 公里內就算見面，一天一次 +100 分。請兩個人都按一次，讓位置更新。</small>${met?'':'<button type="button" class="btn" id="nxMeet">📍 我們見面了</button>'}</div>
   ${eras.map(e=>{const o=S.nimg[e],has=o&&o.s?.filter(Boolean).length,[h,wf]=treePair(),q=nqSheet(e).items.filter(x=>S.qs?.[qId(x.who,x.k)]).length;return `<div class="nxBox nxImg"><b>🎨 第 ${e+1} 時代：${esc(NE[e].n)}${e!==n.e?'（下一個）':''}</b>
     <div class="nxPv">${[0,1,2,3].map(i=>o?.s?.[i]?`<img src="${o.s[i]}" alt="">`:`<span>${i+1}</span>`).join('')}</div>
@@ -3238,7 +3251,7 @@ function nestSheetRender(){const el=$('#nxS');if(!el)return;const n=S.nxc||nxCal
   <details class="nxBox"><summary><b>🗺️ 50 個時代時間線</b></summary><ol class="nxTl">${NE.map((x,i)=>`<li class="${i<n.e?'ok':i===n.e?'cur':''}"><b>Lv${i*20+1}–${i*20+20}</b> ${i>n.e&&!isH?'？？？ 升級後揭曉':esc(x.n)+'・'+esc(x.p)}<small>${i<=n.e?'「'+esc(x.t)+'」':'🔒'}</small></li>`).join('')}</ol></details>
   <details class="nxBox"><summary><b>🎮 遊戲輪替</b></summary><ol class="nxTl">${NG.map((g,i)=>`<li class="${i===ngIdx(n.lv)?'cur':i<ngIdx(n.lv)?'ok':''}"><b>Lv${g[2]}–${(NG[i+1]?.[2]||1001)-1}</b> ${g[1]} ${esc(g[0])}</li>`).join('')}</ol><small>同一時間只開一款，升到下一款時上一款會關閉。</small></details>`;
   el.querySelectorAll('[data-wt]').forEach(b=>b.onchange=()=>{const x=nxMe();x.wk=x.wk||{};x.wk[w]={...(x.wk[w]||{}),[b.dataset.wt]:Date.now()};nxSave();nestTick();nestSheetRender();fx('great')});
-  const mb=$('#nxMeet');if(mb)mb.onclick=nestMeet;
+  const mb=$('#nxMeet');if(mb)mb.onclick=nestMeet;const nm=$('#nxNm');if(nm)nm.onchange=async()=>{try{await saveMe({nm:nm.checked});toast(nm.checked?'🌙 夜晚模式已開啟':'夜晚模式已關閉')}catch(e){fail(e)}};
   el.querySelectorAll('[data-np]').forEach(b=>b.onclick=()=>nxCopy(nePrompt(+b.dataset.np)));
   el.querySelectorAll('[data-nq]').forEach(b=>b.onclick=()=>nxCopy(nqPrompt(+b.dataset.nq)));
   const pick=cb=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.style.cssText='position:fixed;left:-999px;top:0;opacity:0';document.body.appendChild(i);i.onchange=()=>{const f=i.files[0];i.remove();if(f)cb(f)};i.click()};
@@ -4047,8 +4060,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.11v';
+const APP_VER='2026.12.11w';
 const CHANGES=[
+  ['2026.12.11w',['🪧 晚上 10 點到早上 6 點，小窩門口會掛一塊木牌，每晚換一句（甜甜的、壞壞的、跟著時代變的），點一下可以看完整內容','🌙 新增「夜晚模式」：在「🏠 我們的小窩」裡開啟，兩個人都開了才會出現 🌶️ 微辣的牌子']],
   ['2026.12.11v',['😴 晚上 10 點兩人進小窩睡覺後，門口會飄出一串大大的「Z Z Z」，一看就知道在睡覺']],
   ['2026.12.11u',['🌙 月亮照真實月相變化：新月、眉月、上弦月、盈凸月、滿月、虧凸月、下弦月、殘月；升起和落下的時間也照月相（上弦月白天就看得到淡淡的月亮）','☁️ 多雲時月亮會被雲擋住、陰天只露一點、下雨看不到月亮；太陽和月亮的位置往下移，不會再擋到標題']],
   ['2026.12.11t',['🐾 修正：重新打開動物圖鑑時，已匯入的動物動作圖會正確顯示 ✅ 和插圖']],
