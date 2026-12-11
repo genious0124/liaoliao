@@ -2900,11 +2900,15 @@ function zPrompt(si){const rows=ZSH[si].map((i,r)=>{const z=ZOO[i],el=ZEL[z[0]],
   const n=rows.length;for(let r=n;r<4;r++)rows.push(`第 ${r+1} 排：空白，不要畫任何東西`);
   return `${ZSTY}\n請畫一張正方形的「4×4 動物動作表」，共 16 格：\n・每一排是同一隻動物，從左到右是 4 個動作\n・每格一樣大、排列整齊，格子之間留白，不要格線、不要外框、不要任何文字或數字\n・每格只有一隻動物，全身入鏡、在格子正中間，四周至少留 10% 空白，不要碰到格子邊緣\n・同一排 4 格的動物長相、顏色、大小要一模一樣，只有動作不同\n・純白色背景，不要地面、不要影子以外的背景\n${ZSH[si].some(i=>ZEL[ZOO[i][0]])?'・每一隻的外型都要表現出自己的元素或傳說特色，彼此明顯不同，不可以只是換顏色\n':''}${rows.join('\n')}`}
 S.zsp={};const ZLD={};
-function zSpr(i){const f=S.zsp[i];if(f)return f;const si=ZSH.findIndex(x=>x.includes(i));if(si<0||ZLD[si])return null;ZLD[si]=1;
-  F.getDoc(F.doc(fs,'users','__zsp_'+String(si+1).padStart(2,'0'))).then(d=>{const v=d.exists()?d.data():null;if(v&&v.a)for(const k in v.a)S.zsp[k]=(v.a[k]||[]).map(mkImg)}).catch(()=>{ZLD[si]=0});return null}
+function zLoad(si){if(ZLD[si])return ZLD[si];ZLD[si]=F.getDoc(F.doc(fs,'users','__zsp_'+String(si+1).padStart(2,'0'))).then(d=>{const v=d.exists()?d.data():null;if(v&&v.a)for(const k in v.a)S.zsp[k]=(v.a[k]||[]).map(mkImg)}).catch(()=>{ZLD[si]=0});return ZLD[si]}
+function zSpr(i){const f=S.zsp[i];if(f)return f;const si=ZSH.findIndex(x=>x.includes(i));if(si>=0)zLoad(si);return null}
+/* 打開圖鑑時把所有動作圖都讀進來，更新匯入狀態和縮圖 */
+function zDexRefresh(){Promise.all(ZSH.map((g,si)=>zLoad(si))).then(()=>{if(!$('#sheet .dexGrid'))return;
+  document.querySelectorAll('#sheet [data-zs]').forEach(el=>{const g=ZSH[+el.dataset.zs];el.textContent=g.every(i=>S.zsp[i])?'✅':'⬜'});
+  document.querySelectorAll('#sheet [data-dxi]').forEach(el=>{const f=S.zsp[+el.dataset.dxi];if(f&&f[0]&&!el.querySelector('img'))el.innerHTML=`<img src="${f[0].src}" alt="" style="width:1.6em;height:1.6em;object-fit:contain">`})})}
 function zSprDraw(c,a,fi,x,y,faceR,fs,rot,top){const fr=zSpr(a.idx),im=fr&&(fr[fi]||fr[0]);if(!imOk(im))return false;const s=fs*1.45;c.save();c.translate(x,y);if(rot)c.rotate(rot);if(!faceR)c.scale(-1,1);c.drawImage(im,-s/2,top?-s*0.1:-s*0.92,s,s);c.restore();return true}
 function zImportPanel(){if(S.uid!==treePair()[0])return '';return `<details class="nxBox" style="margin-top:10px"><summary><b>🎨 動物動作圖（只有你看得到）</b></summary><small>每張 4×4 是 4 隻動物、每隻 4 個動作。用 Gemini 畫好後匯入，動物就會換成會動的插圖；還沒匯入的動物維持原本的樣子。生圖時可以上傳小窩外觀或 Q 版貼圖當畫風參考。</small>
-  ${ZSH.map((g,si)=>{const ok=g.every(i=>S.zsp[i]);return `<div class="zsRow"><span>${ok?'✅':'⬜'} 第 ${si+1} 張：${g.map(i=>esc(ZOO[i][0])).join('、')}</span><div class="qbtns"><button type="button" data-zp="${si}">📋 提示詞</button><button type="button" data-zi="${si}">📥 匯入</button></div></div>`}).join('')}</details>`}
+  ${ZSH.map((g,si)=>{const ok=g.every(i=>S.zsp[i]);return `<div class="zsRow"><span><i data-zs="${si}" style="font-style:normal">${ok?'✅':'⬜'}</i> 第 ${si+1} 張：${g.map(i=>esc(ZOO[i][0])).join('、')}</span><div class="qbtns"><button type="button" data-zp="${si}">📋 提示詞</button><button type="button" data-zi="${si}">📥 匯入</button></div></div>`}).join('')}</details>`}
 async function zImport(si,f){const u=URL.createObjectURL(f),g=ZSH[si];openSheet({title:`📥 匯入動物：第 ${si+1} 張`,left:'取消',body:`<p class="qlk" id="zMsg">✂️ 切圖中…</p><div class="nxPv" id="zG"></div><button class="btn" type="button" id="zGo" disabled>✅ 存進圖鑑</button><small style="color:var(--mute)">每一排依序是：${g.map(i=>esc(ZOO[i][0])).join('、')}</small>`});
   const out=[];try{const cells=await qSlice(u,4);for(let k=0;k<g.length*4;k++){out.push(await zFrame(cells[k]));const el=$('#zG');if(!el)return;el.insertAdjacentHTML('beforeend',`<img src="${out[k]}" alt="">`);$('#zMsg').textContent=`✂️ 切圖中… ${k+1}/${g.length*4}`}
     $('#zMsg').textContent='看一下有沒有切對，沒問題就存起來';$('#zGo').disabled=false}catch(er){$('#zMsg').textContent='⚠️ '+friendly(er);return}finally{URL.revokeObjectURL(u)}
@@ -3378,8 +3382,8 @@ function mqYest(){const t=Date.now()-864e5,k=ciKey(t),pid=partnerId(),a=mqAns(S.
 function zooTap(a){const z=a.z,id='a'+a.idx,isNew=!S.tree.dex[id];if(isNew){S.tree.dex={...S.tree.dex,[id]:Date.now()};F.updateDoc(F.doc(fs,'users',TREE_ID),{[`dex.${id}`]:Date.now()}).catch(()=>F.setDoc(F.doc(fs,'users',TREE_ID),{dex:{[id]:Date.now()}},{merge:true}).catch(()=>{}))}
   const n=Object.keys(S.tree.dex).length,rare=z[5]<=1;
   openSheet({title:isNew?'🎉 發現新朋友！':'📖 動物圖鑑',left:'關閉',body:`<div class="zooCard"><span>${z[1]}</span><b>${esc(z[0])}${rare?' ✨稀有':''}</b><p>${esc(z[6])}</p><small>圖鑑 ${n} / ${ZOO.length}</small></div>`});if(isNew)fx(rare?'great':'great')}
-function dexSheet(){const n=Object.keys(S.tree.dex).length;openSheet({title:`📖 動物圖鑑 ${n} / ${ZOO.length}`,left:'關閉',body:`<p style="margin:0;color:var(--mute);font-size:13px">動物會依照時間、天氣和季節出現，點牠就能收進圖鑑。稀有的要靠運氣！</p><div class="dexGrid">${ZOO.map((z,i)=>S.tree.dex['a'+i]?`<div class="dx on"><span>${(zSpr(i)||[])[0]?.src?`<img src="${S.zsp[i][0].src}" alt="" style="width:1.6em;height:1.6em;object-fit:contain">`:z[1]}</span><b>${esc(z[0])}</b></div>`:`<div class="dx"><span>❔</span><b>${z[5]<=1?'稀有':'???'}</b></div>`).join('')}</div>${zImportPanel()}`});
-  document.querySelectorAll('#sheet [data-zp]').forEach(b=>b.onclick=()=>nxCopy(zPrompt(+b.dataset.zp)));
+function dexSheet(){const n=Object.keys(S.tree.dex).length;openSheet({title:`📖 動物圖鑑 ${n} / ${ZOO.length}`,left:'關閉',body:`<p style="margin:0;color:var(--mute);font-size:13px">動物會依照時間、天氣和季節出現，點牠就能收進圖鑑。稀有的要靠運氣！</p><div class="dexGrid">${ZOO.map((z,i)=>S.tree.dex['a'+i]?`<div class="dx on"><span data-dxi="${i}">${(zSpr(i)||[])[0]?.src?`<img src="${S.zsp[i][0].src}" alt="" style="width:1.6em;height:1.6em;object-fit:contain">`:z[1]}</span><b>${esc(z[0])}</b></div>`:`<div class="dx"><span>❔</span><b>${z[5]<=1?'稀有':'???'}</b></div>`).join('')}</div>${zImportPanel()}`});
+  zDexRefresh();document.querySelectorAll('#sheet [data-zp]').forEach(b=>b.onclick=()=>nxCopy(zPrompt(+b.dataset.zp)));
   const pick=cb=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.style.cssText='position:fixed;left:-999px;top:0;opacity:0';document.body.appendChild(i);i.onchange=()=>{const f=i.files[0];i.remove();if(f)cb(f)};i.click()};
   document.querySelectorAll('#sheet [data-zi]').forEach(b=>b.onclick=()=>pick(f=>zImport(+b.dataset.zi,f)))}
 function citySheet(){let on=true;try{on=localStorage.getItem('city-auto')!=='0'}catch{}const cur=cityOf(S.uid)[0];
@@ -4031,8 +4035,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.11s';
+const APP_VER='2026.12.11t';
 const CHANGES=[
+  ['2026.12.11t',['🐾 修正：重新打開動物圖鑑時，已匯入的動物動作圖會正確顯示 ✅ 和插圖']],
   ['2026.12.11s',['🐾 動物停留時間加長：每隻會待 30～60 秒才離開']],
   ['2026.12.11r',['💗 河流和大海改成一座愛心池塘，可以看到池塘裡面：石子、水草、睡蓮，魚在水裡游、偶爾跳出水面','🦆 所有水系動物都住進池塘：有的在水面划水，有的在水裡游']],
   ['2026.12.11q',['🐟 新增 81 種動物：魚類、海洋生物、台灣與馬祖在地動物、昆蟲、奇珍異獸、東西方傳說、原創元素小精靈','🏺 時代限定動物：恐龍時代有小恐龍、冰河時期有猛獁象寶寶…跟著小窩時代出現','🏮 節日限定：過年有年獸、中秋有月兔、七夕有鵲橋喜鵲；兩人同時在線才會出現鴛鴦和比翼鳥']],
