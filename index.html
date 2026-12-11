@@ -3020,7 +3020,7 @@ function sceneDraw(cv,opt={}){const dpr=Math.min(2,devicePixelRatio||1),W=cv.cli
   const PG=pondGeo(W,H,!!NXS);pondDraw(c,PG,t,night);
   const gs=opt.grow??1;c.save();c.translate(TX,TG);c.transform(1,0,sway,1,0,0);c.scale(gs*TS,gs*TS);c.drawImage(img,-TW/2,-TH,TW,TH);c.restore();
   const ox=TX-TW*TS/2,oy=TG-TH*TS,leavesW=(img.leaves||[]).map(([x,y])=>[ox+x*TS+sway*(TH-y)*TS,oy+y*TS]);
-  if(img.gem&&leavesW.length){if(sea==='wi'||cold){c.fillStyle='rgba(255,255,255,.88)';leavesW.slice(0,14).forEach(([x,y])=>{c.beginPath();c.ellipse(x,y-3,7,3.2,0,0,Math.PI*2);c.fill()})}
+  if(img.gem&&leavesW.length){const tw=(img.gbw||0)*TS;if(cold&&tw>40){const rr=Math.max(2,Math.min(6,tw*0.035));c.fillStyle='rgba(255,255,255,.8)';[...leavesW].sort((a,b)=>a[1]-b[1]).slice(0,Math.min(10,Math.ceil(leavesW.length/3))).forEach(([x,y])=>{c.beginPath();c.ellipse(x,y-rr*0.4,rr,rr*0.45,0,0,Math.PI*2);c.fill()})}
     if(sea==='sp'||sea==='au'){const col=sea==='sp'?'#ffc1d9':'#e9a23b';for(let i=0;i<10;i++){const L=leavesW[i%leavesW.length],p=((t/4200)+i/10)%1,x=L[0]+Math.sin(p*6+i)*14+p*22,y=L[1]+p*(TG-L[1]);c.globalAlpha=(1-p)*0.9;c.fillStyle=col;c.beginPath();c.ellipse(x,y,3.2,2,p*6,0,Math.PI*2);c.fill()}c.globalAlpha=1}}
   /* 節日裝飾 */const sp=specialDay();if(sp.length&&n>=7){const L=leavesW;
     if(sp.includes('xmas')){L.forEach(([x,y],i)=>{if(i%3)return;const on=(Math.floor(t/500)+i)%2;c.fillStyle=['#ff5252','#ffd740','#69f0ae','#40c4ff'][i%4];c.globalAlpha=on?1:0.4;c.beginPath();c.arc(x,y,2.5,0,Math.PI*2);c.fill()});c.globalAlpha=1;c.font='22px serif';c.textAlign='center';c.fillText('⭐',TX+sway*TH*TS,oy+(img.top||0)*TS-2)}
@@ -4095,8 +4095,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.12b';
+const APP_VER='2026.12.12c';
 const CHANGES=[
+  ['2026.12.12c',['❄️ 愛情樹的積雪改成只在天冷（12°C 以下）出現，雪會跟著樹的大小變小變少，嫩芽和小樹苗不會被蓋住']],
   ['2026.12.12b',['🌳 修正：匯入愛情樹成長圖一直出現「發生了一點問題」的原因（資料格式不被資料庫接受），現在可以正常存檔']],
   ['2026.12.12a',['🌳 愛情樹設定裡可以看到 16 格插圖和目前在第幾格，還能播放「預覽 16 格成長動畫」']],
   ['2026.12.11z',['🌳 修正：匯入愛情樹成長圖時出現「發生了一點問題」（圖片太大超過單筆上限，改成分開存）']],
