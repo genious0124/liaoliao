@@ -3028,6 +3028,16 @@ const NAV={};function nestAvImg(uid,e,sleepy){const ks=[`e${nk2(e)}_${sleepy?'sl
   let i=NAV[src];if(!i){i=new Image();i.src=src;NAV[src]=i}return i.complete&&i.naturalWidth?i:null}
 function nestRainbow(c,W,H,t,hx,cy,R,L,Rt,boost){if(!L&&!Rt)return;c.save();c.beginPath();c.rect(L?0:W/2,0,L&&Rt?W:W/2,H);c.clip();const a=(boost?0.42:0.3)*(0.85+0.15*Math.sin(t/2000)),lw=Math.max(2.5,R*0.024);
   ['#ffc4c4','#ffdcb8','#fff3b8','#c8f0cf','#c4e2ff','#dccbff'].forEach((col,i)=>{c.globalAlpha=a;c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';c.beginPath();c.arc(hx,cy,R-i*lw,Math.PI*1.14,Math.PI*1.86);c.stroke()});c.restore();c.globalAlpha=1}
+const NWS={};
+function nwStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy){let o=NWS[u];const door=()=>({x:hx+(i?1:-1)*bw*0.06,y:by+4}),lo=Math.max(W*0.08,bx-bw*0.1),hi=Math.min(W*0.94,bx+bw*1.15),y0=by+6,y1=Math.min(H-16,by+(H-by)*0.7),rnd=Math.random;
+  if(!o){o=NWS[u]={x:bx+bw*(0.72+i*0.14),y:by+8+i*10,mode:'idle',until:t+1200+i*900,last:t,dir:1,tx:0,ty:0}}const dt=Math.min(120,Math.max(0,t-o.last));o.last=t;
+  if(sleepT){o.mode='in';o.until=0;const d=door();o.x=d.x;o.y=d.y;return o}
+  if(sleepy){if(o.mode!=='nap'){o.mode='nap';o.x=bx+bw*(0.78+i*0.12);o.y=by+8+i*8}return o}else if(o.mode==='nap'){o.mode='idle';o.until=t+500}
+  if(o.mode==='in'){if(t>o.until){const d=door();o.x=d.x;o.y=d.y+6;o.mode='idle';o.until=t+900}return o}
+  if(o.mode==='idle'&&t>o.until){if(rnd()<0.14){const d=door();o.mode='toHouse';o.tx=d.x;o.ty=d.y}else{o.mode='walk';o.tx=lo+rnd()*(hi-lo);o.ty=y0+rnd()*(y1-y0)}}
+  if(o.mode==='walk'||o.mode==='toHouse'){const dx=o.tx-o.x,dy=o.ty-o.y,dist=Math.hypot(dx,dy),sp=0.03*dt;if(Math.abs(dx)>1)o.dir=dx<0?-1:1;
+    if(dist<=sp){o.x=o.tx;o.y=o.ty;if(o.mode==='toHouse'){o.mode='in';o.until=t+18000+rnd()*25000}else{o.mode='idle';o.until=t+2000+rnd()*4500}}else{o.x+=dx/dist*sp;o.y+=dy/dist*sp}}
+  return o}
 function nestDraw(c,W,H,t,gy,night,wl,wr,both){const n=S.nxc;if(!n)return;const E=NE[n.e],HW=Math.min(W*0.62,H*0.52),hx=W*0.54,by=gy+(H-gy)*0.5;let bx,byy,bw,bh;
   const im=nestStageImg(n.e,n.st);{const sun=w=>!night&&w&&['clear','partly'].includes(w.s),ah=im?Math.min(HW*im.naturalHeight/im.naturalWidth,H*0.55):HW*0.66,aw=im?ah*im.naturalWidth/im.naturalHeight:HW*0.82,R=aw*0.6,cy=by-ah+R*0.72;nestRainbow(c,W,H,t,hx,cy,R,sun(wl),sun(wr),both)}
   if(im){const r=im.naturalHeight/im.naturalWidth;bw=HW;bh=HW*r;if(bh>H*0.55){bh=H*0.55;bw=bh/r}bx=hx-bw/2;byy=by-bh;const sg=c.createRadialGradient(hx,by-4,4,hx,by-4,bw*0.55);sg.addColorStop(0,'rgba(40,30,20,.28)');sg.addColorStop(1,'rgba(40,30,20,0)');c.save();c.fillStyle=sg;c.scale(1,0.22);c.beginPath();c.arc(hx,(by-4)/0.22,bw*0.55,0,Math.PI*2);c.fill();c.restore();c.drawImage(im,bx,byy,bw,bh)}
@@ -3040,8 +3050,11 @@ function nestDraw(c,W,H,t,gy,night,wl,wr,both){const n=S.nxc;if(!n)return;const 
   if(n.sub>=3){const x=bx+bw*0.12,y=byy+bh*0.1,wv=Math.sin(t/300)*3;c.strokeStyle='#795548';c.lineWidth=2;c.beginPath();c.moveTo(x,y+26);c.lineTo(x,y-6);c.stroke();c.fillStyle='#e8706a';c.beginPath();c.moveTo(x,y-6);c.quadraticCurveTo(x+9,y-6+wv,x+18,y-2);c.lineTo(x,y+4);c.fill()}
   if(n.sub>=4){ef(18);c.fillText(['🐈','🐕','🐇','🐥','🦔'][n.si%5],bx+bw*0.42+Math.sin(t/900)*6,by+10)}
   if(n.weeds){c.strokeStyle='#7a8b3a';c.lineWidth=1.6;c.beginPath();for(let i=0;i<14;i++){const x=bx+bw*i/13,h=6+((i*37)%7);c.moveTo(x,by+2);c.quadraticCurveTo(x+3,by-h*0.6,x+5,by-h);c.moveTo(x,by+2);c.quadraticCurveTo(x-3,by-h*0.5,x-4,by-h*0.8)}c.stroke();ef(14);c.fillText('🕸️',bx+bw*0.86,byy+16)}
-  const s=Math.max(40,HW*0.27),ids=n.ids;ids.forEach((u,i)=>{const sleepy=!nxDay(n.tk,[u]).any,img=nestAvImg(u,n.e,sleepy),x=bx+bw*0.7+i*s*0.62,y=by-s+14+Math.sin(t/600+i*2)*2;
-    if(img)c.drawImage(img,x,y,s,s);if(sleepy){ef(13);c.fillText('💤',x+s*0.85,y+8-((t/60)%10))}});
+  const s0=Math.max(40,HW*0.27),hr=new Date().getHours(),sleepT=hr>=22||hr<6;let anyIn=false;
+  n.ids.map((u,i)=>{const sleepy=!nxDay(n.tk,[u]).any,o=nwStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy);return {u,i,o,sleepy}}).sort((a,b)=>a.o.y-b.o.y).forEach(({u,i,o,sleepy})=>{
+    if(o.mode==='in'){anyIn=true;return}const img=nestAvImg(u,n.e,sleepy&&o.mode==='nap');if(!img)return;const k=0.9+0.25*Math.max(0,Math.min(1,(o.y-by)/Math.max(1,H-by))),s=s0*k,hop=o.mode==='walk'||o.mode==='toHouse'?Math.abs(Math.sin(t/140))*4:Math.sin(t/600+i*2)*1.5;
+    c.save();c.translate(o.x,0);c.scale(o.dir,1);c.drawImage(img,-s/2,o.y-s-hop,s,s);c.restore();if(o.mode==='nap'){ef(13);c.fillText('💤',o.x+s*0.4,o.y-s+8-((t/60)%10))}});
+  if(anyIn&&sleepT){ef(16);c.globalAlpha=0.6+0.4*Math.sin(t/700);c.fillText('💤',hx+bw*0.1,byy+bh*0.25-((t/90)%12));c.globalAlpha=1}
   c.restore()}
 /* 樹頁的小窩卡片 */
 function nestCard(){const el=$('#tvNest');if(!el)return;const n=S.nxc;if(!n){el.innerHTML='';return}const E=NE[n.e],g=NG[ngIdx(n.lv)],pct=n.need?Math.round(n.into/n.need*100):100;
@@ -3878,8 +3891,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.11k';
+const APP_VER='2026.12.11l';
 const CHANGES=[
+  ['2026.12.11l',['🚶 小窩裡的 Q 版人物會在草地上到處走動，偶爾進房子休息；晚上 10 點進房子睡覺，早上 6 點起床再出來走走','😴 當天還沒互動的人，會在門口打瞌睡']],
   ['2026.12.11k',['🌈 彩虹改成淡淡的淺色，只在晴天那一側出現在小窩屋頂上方；陰天、下雨不會有彩虹']],
   ['2026.12.11j',['😊 貼圖分類整理：改成「老公」「老婆」兩個分頁，時代裝每個時代一個分頁；拿掉小丸、圓圓、情侶、日常、早安晚安、道歉、生氣、想你、開心這些分頁']],
   ['2026.12.11i',['🌈 晴天時小窩上方會出現彩虹；下雨會打雷閃電、起霧有濃霧','🌗 老公、老婆兩邊天氣不同時，畫面左右各一半：例如老公晴天、老婆下雨，就是半道彩虹配上另一邊的閃電']],
