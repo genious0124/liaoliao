@@ -3012,7 +3012,9 @@ function nxCalc(){const ids=treePair().filter(Boolean),born=S.nest.born||dayStar
   return {xp,...L,e,st,sub,si:Math.floor((L.lv-1)/5),today,weeds,ids,tk}}
 function nestTick(){try{if(!S.uid)return;nxWatch();const prev=S.nxc,n=nxCalc();S.nxc=n;nestImgLoad(n.e);if(n.lv%20>=15||n.lv%20===0)nestImgLoad(Math.min(49,n.e+1));
     if(!prev||prev.xp!==n.xp||prev.weeds!==n.weeds){if(!$('#sToday').classList.contains('hide'))renderToday();if(LT.open)nestCard();if($('#nxS'))nestSheetRender()}if($('#mqS'))mqRender();
-    nestLvCheck()}catch(e){console.warn('nest',e)}}
+    nestLvCheck();
+    const ne=n.e+1,o=S.nimg[ne];if(ne<50&&S.uid===treePair()[0]&&(n.lv%20>=15||n.lv%20===0)&&o&&!o.s?.filter(Boolean).length&&!document.hidden){let k='';try{k=localStorage.getItem('nx-ask')||''}catch{}
+      if(k!==String(ne)){try{localStorage.setItem('nx-ask',String(ne))}catch{}setTimeout(()=>toast(`🎨 小窩快升到第 ${ne+1} 時代「${NE[ne].n}」了，記得到「🏠 我們的小窩」幫它生圖`),2500)}}}catch(e){console.warn('nest',e)}}
 function nestLvCheck(){const n=S.nxc;if(!n||document.hidden||!S.nest.born)return;let seen=0;try{seen=+localStorage.getItem('nx-lv')||0}catch{}
   if(!seen){try{localStorage.setItem('nx-lv',String(n.lv))}catch{}return}if(n.lv<=seen)return;try{localStorage.setItem('nx-lv',String(n.lv))}catch{}
   const eOld=Math.floor((seen-1)/20),sOld=Math.floor((seen-1)/5);
@@ -3874,8 +3876,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.11f';
+const APP_VER='2026.12.11g';
 const CHANGES=[
+  ['2026.12.11g',['🎨 快進入下一個時代時（每個時代第 15 級起），會提醒老公幫下一個時代生圖']],
   ['2026.12.11f',['🤫 小窩的外觀與時代裝匯入只有老公看得到；還沒到的時代名稱和時代裝貼圖會先藏起來，升級時才揭曉']],
   ['2026.12.11e',['🏠 小窩改成穩穩蓋在草地上（地平線拉高、加上影子），不會再像飄在空中；外觀提示詞也改成「直接蓋在平地上」']],
   ['2026.12.11d',['🏠 小窩移到畫面正中央，愛情樹改站在左前方，不會擋住房子']],
