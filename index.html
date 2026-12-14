@@ -907,8 +907,8 @@ function openSheet({title,left='取消',right='',body,onRight}){
   $('#sheet').innerHTML=`<div class="navrow"><button class="nb" data-x>${esc(left)}</button><h2>${esc(title)}</h2>${right?`<button class="nb" data-ok style="font-weight:600">${esc(right)}</button>`:'<span style="min-width:60px"></span>'}</div><div class="body">${body}</div>`;
   sheetSave=onRight;const o=$('#ov');o.classList.remove('hide');requestAnimationFrame(()=>o.classList.add('in'));
 }
-function closeSheet(){const o=$('#ov');o.classList.remove('in');setTimeout(()=>o.classList.add('hide'),300);sheetSave=null}
-$('#ov').addEventListener('click',async e=>{if(e.target.id==='ov'||e.target.closest('[data-x]'))return closeSheet();const ok=e.target.closest('[data-ok]');if(ok&&sheetSave){ok.disabled=true;try{if(await sheetSave()!==false)closeSheet()}finally{ok.disabled=false}}});
+function closeSheet(){const o=$('#ov');o.classList.remove('in');setTimeout(()=>o.classList.add('hide'),300);sheetSave=null;if(S.cyKeep&&!$('#cyS'))setTimeout(()=>{if(S.cyKeep&&!$('#ov').classList.contains('in'))cyOpen()},420)}
+$('#ov').addEventListener('click',async e=>{if(e.target.id==='ov'||e.target.closest('[data-x]')){if($('#cyS'))S.cyKeep=false;return closeSheet()}const ok=e.target.closest('[data-ok]');if(ok&&sheetSave){ok.disabled=true;try{if(await sheetSave()!==false)closeSheet()}finally{ok.disabled=false}}});
 
 /* ---------- rooms list ---------- */
 function renderRooms(){
@@ -2284,7 +2284,8 @@ function cyMap(Y){const m=new Map(),add=(k,o)=>{if(!m.has(k))m.set(k,[]);m.get(k
   for(const ev of S.couple?.events||[]){const b=String(ev.date||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(b)add(`${Y}-${b[2]}-${b[3]}`,{sp:`${/生日/.test(ev.name||'')?'🎂':'💝'} ${ev.name||''}`})}
   for(const k in m)m.get(k).sort((a,b)=>(a.t||0)-(b.t||0));return m}
 const CY={y:new Date().getFullYear(),m:null,d:null};
-function cySheet(){CY.y=new Date().getFullYear();CY.m=null;CY.d=null;openSheet({title:'📆 我們的年曆',left:'關閉',body:'<div id="cyS"></div>'});cyRender()}
+function cySheet(){CY.y=new Date().getFullYear();CY.m=null;CY.d=null;cyOpen()}
+function cyOpen(){S.cyKeep=true;openSheet({title:'📆 我們的年曆',left:'關閉',body:'<div id="cyS"></div>'});cyRender()}
 function cyRender(){const el=$('#cyS');if(!el)return;const Y=CY.y,M=cyMap(Y),td=cyDS(Date.now()),hol=k=>TWH[k],[h]=treePair(),p=partnerId();
   const dots=k=>(M.get(k)||[]).filter(x=>x.e).slice(0,3).map(x=>`<em style="background:${cyCol(x.e)}"></em>`).join('');
   const top=`<div class="cyAdd"><input id="cyQ" maxlength="40" placeholder="✏️ 快速記一個行程…"><input id="cyQd" type="date" value="${CY.d||td}"><button type="button" id="cyQb">＋</button></div>
@@ -4537,8 +4538,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.14g';
+const APP_VER='2026.12.14h';
 const CHANGES=[
+  ['2026.12.14h',['📆 年曆打開後，新增、編輯、刪除行程或同步設定完成都會回到年曆（停在原本看的月份和日期），要按左上「關閉」才會回首頁']],
   ['2026.12.14g',['✂️ 剪綵改成只在進入新時代時才剪：同一個時代裡的 4 個階段升級會自動換外觀，經驗值照常累積，這個時代升滿進到下一個時代才需要剪綵','🟢 史萊姆只顯示你取的名字']],
   ['2026.12.14f',['✂️ 修正：按「等一下再剪」小窩就不會換外觀，要剪綵後才會變新樣子（任一人剪就算）；「我們的小窩」裡有「現在剪綵」，下次打開 App 也會再問一次','🏘️ 新增「切換小窩」：「我們的小窩」裡可以選任何一個已經開啟的小窩外觀，只改變自己看到的']],
   ['2026.12.14e',['🏠 小窩拿掉「本週共同任務」','🏠 小窩每日得分改成每項 +10 分，打卡 +20 分','🏠 修正：寫「抒發心情」沒有算進小窩分數']],
