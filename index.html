@@ -3490,6 +3490,7 @@ function nestLvCheck(){const n=S.nxc;if(!n||document.hidden||!S.nest.born)return
 function treeGrowFx2(){try{fx('great')}catch{}}
 /* 時代圖片：Gemini 2×2 匯入後存在 users/__nimg_XX */
 function nestImgLoad(e){if(S.nimg[e]!==undefined)return;S.nimg[e]=null;F.getDoc(F.doc(fs,'users','__nimg_'+nk2(e))).then(d=>{const v=d.exists()?d.data():null;
+  if(v&&!Array.isArray(v.s)&&v.n){Promise.all([0,1,2,3].map(k=>F.getDoc(F.doc(fs,'users','__nimg_'+nk2(e)+'_'+k)).then(x=>x.exists()?x.data().s||'':'').catch(()=>''))).then(ss=>{S.nimg[e]={s:ss,im:ss.map(src=>src?mkImg(src):null)};if($('#nxS'))nestSheetRender()});return}
   if(!v||!Array.isArray(v.s)){S.nimg[e]={s:[],im:[]};return}const im=v.s.map(src=>{if(!src)return null;const i=new Image();i.src=src;return i});S.nimg[e]={s:v.s,im};if($('#nxS'))nestSheetRender()}).catch(()=>{S.nimg[e]=undefined})}
 S.nbg={};S.nwk={};const mkImg=src=>{if(!src)return null;const i=new Image();i.src=src;return i},imOk=i=>!!(i&&i.complete&&i.naturalWidth);
 function nestAuxLoad(e){if(S.nbg[e]===undefined){S.nbg[e]=null;F.getDoc(F.doc(fs,'users','__nbg_'+nk2(e))).then(d=>{const v=d.exists()?d.data():null;S.nbg[e]=v&&v.s?{s:v.s,im:mkImg(v.s)}:{};if($('#nxS'))nestSheetRender()}).catch(()=>{S.nbg[e]=undefined})}
@@ -3713,7 +3714,7 @@ async function nestCell(src){const img=await loadImg(src),N=560,cv=document.crea
 async function nestImport(e,f){const u=URL.createObjectURL(f);openSheet({title:`📥 匯入外觀：${NE[e].n}`,left:'取消',body:`<p class="qlk" id="niMsg">✂️ 切圖中…</p><div class="nxPv big" id="niG"></div><button class="btn" type="button" id="niGo" disabled>✅ 存進小窩</button><small style="color:var(--mute)">順序是左上、右上、左下、右下，會依等級一格一格出現。</small>`});
   const out=[];try{const cells=await qSlice(u,2);for(let i=0;i<4;i++){out.push(await nestCell(cells[i]));const g=$('#niG');if(!g)return;g.insertAdjacentHTML('beforeend',`<img src="${out[i]}" alt="">`);$('#niMsg').textContent=`✂️ 切圖中… ${i+1}/4`}
     $('#niMsg').textContent='看一下有沒有切對，沒問題就存起來';$('#niGo').disabled=false}catch(er){$('#niMsg').textContent='⚠️ '+friendly(er);return}finally{URL.revokeObjectURL(u)}
-  $('#niGo').onclick=async()=>{const b=$('#niGo');b.disabled=true;b.textContent='儲存中…';try{await F.setDoc(F.doc(fs,'users','__nimg_'+nk2(e)),{s:out,ts:Date.now(),by:S.uid});S.nimg[e]=undefined;nestImgLoad(e);toast('🏠 小窩外觀已更新');nestSheet()}catch(er){fail(er);b.disabled=false;b.textContent='✅ 存進小窩'}}}
+  $('#niGo').onclick=async()=>{const b=$('#niGo');b.disabled=true;b.textContent='儲存中…';try{for(let k=0;k<4;k++)await F.setDoc(F.doc(fs,'users','__nimg_'+nk2(e)+'_'+k),{s:out[k],ts:Date.now()});await F.setDoc(F.doc(fs,'users','__nimg_'+nk2(e)),{n:4,ts:Date.now(),by:S.uid});S.nimg[e]=undefined;nestImgLoad(e);toast('🏠 小窩外觀已更新');nestSheet()}catch(er){fail(er);b.disabled=false;b.textContent='✅ 存進小窩'}}}
 /* 剪綵：外觀換階段在 App 內剪，進新時代另外推播 */
 function nestCut(era){const n=S.nxc;if(!n)return;const key='s'+n.si,E=NE[n.e],pid=partnerId(),pc=pid&&(S.nx[pid]?.cut||{})[key],mine=(nxMe().cut||{})[key];if(mine)return;
   if(era){const pk='e'+n.e,x=nxMe();if(!(x.pushed||{})[pk]&&!(pid&&(S.nx[pid]?.pushed||{})[pk])){x.pushed={...(x.pushed||{}),[pk]:Date.now()};nxSave();const room=S.rooms[0]?.id;if(room)pushOthers(room,`🏠 小窩進入新時代「${E.n}」！稱號「${E.t}」，快來剪綵 ✂️`,false,'nest')}}
@@ -4538,8 +4539,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.14h';
+const APP_VER='2026.12.14i';
 const CHANGES=[
+  ['2026.12.14i',['🏠 修正：匯入小窩外觀 2×2 圖時，圖比較精細（例如恐龍時代的大樹）會出現「發生了一點問題」：iPhone 存出來的圖比較大，超過資料庫一筆的上限，現在改成四張分開存']],
   ['2026.12.14h',['📆 年曆打開後，新增、編輯、刪除行程或同步設定完成都會回到年曆（停在原本看的月份和日期），要按左上「關閉」才會回首頁']],
   ['2026.12.14g',['✂️ 剪綵改成只在進入新時代時才剪：同一個時代裡的 4 個階段升級會自動換外觀，經驗值照常累積，這個時代升滿進到下一個時代才需要剪綵','🟢 史萊姆只顯示你取的名字']],
   ['2026.12.14f',['✂️ 修正：按「等一下再剪」小窩就不會換外觀，要剪綵後才會變新樣子（任一人剪就算）；「我們的小窩」裡有「現在剪綵」，下次打開 App 也會再問一次','🏘️ 新增「切換小窩」：「我們的小窩」裡可以選任何一個已經開啟的小窩外觀，只改變自己看到的']],
