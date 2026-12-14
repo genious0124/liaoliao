@@ -3444,7 +3444,7 @@ const NE=`地球初生|火山大地|熔岩洞穴,有火光的洞穴,有溫泉的
 const NG=[['默契大考驗','🧠',1],['你有多了解我','🔍',84],['遠距約會任務卡','💌',167],['情話接龍','💬',251],['心動挑戰','💓',334],['真心話轉盤','🎡',417],['我們的第一次','📸',501],['見面兌換券','🎟️',584],['密室情書','🔐',667],['今晚的小秘密','🌙',751],['AI 情境劇場','🎭',834],['愛情大富翁','🎲',917]];
 const NP=[['wave','揮手'],['love','比愛心'],['jump','開心跳'],['shy','害羞'],['sleep','打瞌睡'],['cut','剪綵'],['point','指著房子'],['kiss','飛吻']];
 const NWT=['一起拍今天的晚餐傳到聊天室','互相說一句「謝謝你」','視訊或通話聊 10 分鐘','分享一首最近在聽的歌','各傳一張今天的天空','說一個對方的優點','一起決定下次見面要吃什麼','互傳一張小時候的照片','一起看同一部影片或影集','寫一句情話給對方','互相推薦一支 YouTube 影片','睡前聊今天最開心的一件事','同一天吃同一種食物，拍照比一比','各傳一張做鬼臉的自拍','一起規劃一個小約會','問對方一個從來沒問過的問題','聊一個最近的小煩惱','三天都一起打卡','幫對方挑一件衣服（網購頁面也算）','一起聽同一首歌，說說感想','用貼圖聊 5 分鐘不打字','傳一段語音說「我愛你」','回憶第一次約會的一個細節','兩個人都幫愛情樹澆水'];
-const NXP={ci:10,tree:5,msg:5,mood:5,led:5,dy:5,game:15},NXP_LAB={ci:'打卡',tree:'澆水',msg:'傳訊息',mood:'心情',led:'記帳',dy:'抒發心情',game:'本期遊戲'};
+const NXP={ci:20,tree:10,msg:10,mood:10,led:10,dy:10,game:10},NXP_LAB={ci:'打卡',tree:'澆水',msg:'傳訊息',mood:'心情',led:'記帳',dy:'抒發心情',game:'本期遊戲'};
 const NEST_ID='__nest',nk2=e=>String(e+1).padStart(2,'0');
 S.nx={};S.nest={born:0};S.nimg={};S.nxc=null;const nxUnsub={};let nestUnsub=null;
 const NX_NEED=n=>30+Math.round(90*(n-1)/999);
@@ -3459,7 +3459,7 @@ async function nxSave(){S.nxDirty=true;try{await F.setDoc(F.doc(fs,'users','nx_'
 function nxMark(kind){try{if(!S.uid)return;const k=ciKey(Date.now()),x=nxMe();x.d=x.d||{};const o=x.d[k]||(x.d[k]={});if(o[kind])return;o[kind]=1;nxSave();nestTick()}catch{}}
 function nxSpecial(k){const m=+k.slice(5,7),d=+k.slice(7,9),hit=t=>{if(!isFinite(t))return false;const x=new Date(t);return x.getMonth()+1===m&&x.getDate()===d};
   try{if(hit(parseDate(S.couple?.start)))return true;for(const e of S.couple?.events||[])if(/生日|紀念/.test(e.name||'')&&hit(parseDate(e.date)))return true}catch{}return false}
-function nxHas(u,k){const o=(S.nx[u]?.d||{})[k]||{};return {ci:!!(S.ci[k]||{})[u],tree:!!(S.tree.w[k]||{})[u],msg:!!o.msg,mood:!!o.mood,led:!!o.led,game:!!o.game}}
+function nxHas(u,k){const o=(S.nx[u]?.d||{})[k]||{};return {ci:!!(S.ci[k]||{})[u],tree:!!(S.tree.w[k]||{})[u],msg:!!o.msg,mood:!!o.mood,led:!!o.led,dy:!!o.dy||!!(S.dy?.[u+'|'+k.slice(1,7)]||{})[k],game:!!o.game}}
 function nxDay(k,ids){let p=0,any=false;for(const u of ids){const h=nxHas(u,k);for(const a in NXP)if(h[a]){p+=NXP[a];any=true}}p=Math.min(200,p);let bonus=0;
   if(ids.some(u=>(S.nx[u]?.d||{})[k]?.meet)){bonus+=100;any=true}if(any&&nxSpecial(k))bonus+=200;return {p,bonus,any}}
 const nxWk=()=>ymd(wkMon(Date.now()));
@@ -3468,7 +3468,7 @@ function nxWkTasks(w){const r=rngOf(+w),idx=[...NWT.keys()];for(let i=idx.length
 function nxCalc(){const ids=treePair().filter(Boolean),born=S.nest.born||dayStart(Date.now()),bk=ciKey(born),tk=ciKey(Date.now()),keys=new Set();
   const add=o=>{for(const k in o||{})if(/^d\d{8}$/.test(k)&&k>=bk&&k<=tk)keys.add(k)};add(S.ci);add(S.tree.w);for(const u of ids)add(S.nx[u]?.d);
   let xp=0,last='',today={p:0,bonus:0,any:false};for(const k of keys){const r=nxDay(k,ids);xp+=r.p+r.bonus;if(r.any&&k>last)last=k;if(k===tk)today=r}
-  const bw=ymd(wkMon(born)),wks=new Set();for(const u of ids)for(const w in (S.nx[u]?.wk||{}))if(w>=bw)wks.add(w);for(const w of wks)if(nxWkDone(w,ids).size>=3)xp+=300;
+  const bw=ymd(wkMon(born)),wks=new Set();for(const u of ids)for(const w in (S.nx[u]?.wk||{}))if(w>=bw)wks.add(w);
   const L=nxLevel(xp),e=Math.min(49,Math.floor((L.lv-1)/20)),st=Math.floor(((L.lv-1)%20)/5),sub=(L.lv-1)%5;
   const lastT=last?new Date(+last.slice(1,5),+last.slice(5,7)-1,+last.slice(7,9)).getTime():born,weeds=dayStart(Date.now())-lastT>=3*864e5;
   return {xp,...L,e,st,sub,si:Math.floor((L.lv-1)/5),today,weeds,ids,tk}}
@@ -3665,8 +3665,8 @@ function nestSheetRender(){const el=$('#nxS');if(!el)return;const n=S.nxc||nxCal
   const met=ids.some(u=>(S.nx[u]?.d||{})[n.tk]?.meet);
   const isH=S.uid===treePair()[0],eras=isH?[n.e,...(n.e<49&&(n.lv%20>=15||n.lv%20===0)?[n.e+1]:[])]:[];
   el.innerHTML=`<div class="nxHead"><b>Lv.${n.lv}・${esc(E.s[n.st])}</b><span>第 ${n.e+1} 時代・${esc(E.n)}（${esc(E.p)}）</span><span>稱號「${esc(E.t)}」</span><i class="nxBar"><em style="width:${pct}%"></em></i><small>${n.need?`這一級 ${n.into}/${n.need} 分・累計 ${n.xp} 分`:'已經滿級，新地圖準備中 🎉'}</small></div>
-  <div class="nxBox"><b>☀️ 今天 ${Math.min(200,n.today.p)}/200 分${n.today.bonus?`＋加碼 ${n.today.bonus}`:''}</b><div class="nxToday">${todayRows}</div><small>兩個人都做，分數就是 2 倍；每天最多 200 分，見面、紀念日、每週任務另外加。</small></div>
-  <div class="nxBox"><b>📅 本週共同任務 ${done.size}/3${done.size>=3?' 🎉 +300':''}</b>${tasks.map((t,i)=>`<label class="nxTask${done.has(String(i))?' on':''}"><input type="checkbox" data-wt="${i}" ${done.has(String(i))?'checked disabled':''}><span>${esc(t)}</span></label>`).join('')}<small>其中一人勾就算完成；三個都完成加 300 分。</small></div>
+  <div class="nxBox"><b>☀️ 今天 ${Math.min(200,n.today.p)}/200 分${n.today.bonus?`＋加碼 ${n.today.bonus}`:''}</b><div class="nxToday">${todayRows}</div><small>兩個人都做，分數就是 2 倍；每天最多 200 分，見面、紀念日另外加。</small></div>
+
   <div class="nxBox"><b>🌙 夜晚模式</b><label class="nxTask"><input type="checkbox" id="nxNm" ${S.users?.[S.uid]?.nm?'checked':''}><span>我要開啟（晚上 6 點到早上 6 點）</span></label><small>${(()=>{const p=partnerId();return p?`${esc(uName(p))}：${S.users?.[p]?.nm?'已開啟 🌙':'還沒開啟'}`:''})()}・兩個人都開啟，小窩門口的牌子和之後的遊戲才會出現 🌶️ 微辣內容。</small></div>${slBox()}<div class="nxBox"><b>🔋 省電模式</b><label class="nxTask"><input type="checkbox" id="nxEco" ${ecoOn()?'checked':''}><span>小窩畫面動得慢一點、少一點小特效，比較省電</span></label></div>
   <div class="nxBox"><b>📍 見面打卡 ${met?'✅ 今天已見面 +100':''}</b><small>兩個人都在 1 公里內就算見面，一天一次 +100 分。請兩個人都按一次，讓位置更新。</small>${met?'':'<button type="button" class="btn" id="nxMeet">📍 我們見面了</button>'}</div>
   ${eras.map(e=>{const o=S.nimg[e],has=o&&o.s?.filter(Boolean).length,[h,wf]=treePair(),q=nqSheet(e).items.filter(x=>S.qs?.[qId(x.who,x.k)]).length;return `<div class="nxBox nxImg"><b>🎨 第 ${e+1} 時代：${esc(NE[e].n)}${e!==n.e?'（下一個）':''}</b>
@@ -4531,8 +4531,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.14d';
+const APP_VER='2026.12.14e';
 const CHANGES=[
+  ['2026.12.14e',['🏠 小窩拿掉「本週共同任務」','🏠 小窩每日得分改成每項 +10 分，打卡 +20 分','🏠 修正：寫「抒發心情」沒有算進小窩分數']],
   ['2026.12.14d',['📆 年曆拿掉待辦，只記行程','📆 行程可以設定日期區間（例如旅行 12/20～12/23），月曆上每一天都會標出來','📋 點開行程按「用同樣的行程換日期新增」，內容自動帶入，只要改日期']],
   ['2026.12.14c',['📆 首頁的年曆卡片不再顯示行程內容，點進去才看得到','🧸 夾娃娃機裡只看得到扭蛋（上面是問號），夾中才知道是什麼獎品','📝「抒發心情」多了入口：首頁下方快捷鍵、簡易模式、全部功能、聊天室「＋」']],
   ['2026.12.14b',['📷 照片 30 天自動刪除從第一次打開新版算起，先給 3 天緩衝：這 3 天內超過 30 天的舊照片不會刪，請先按 ❤️ 收藏或下載想留的']],
