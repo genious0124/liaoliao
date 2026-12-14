@@ -287,7 +287,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
 #errPill{position:fixed;left:50%;bottom:calc(var(--sab,0px) + 90px);transform:translateX(-50%);z-index:70;background:#3a2a24;color:#fff;border-radius:99px;padding:10px 16px;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .clbar{height:12px;border-radius:99px;background:var(--fill);overflow:hidden}.clbar i{display:block;height:100%;border-radius:99px}.clrow{display:flex;justify-content:space-between;font-size:15px;padding:4px 0;border-bottom:.5px solid var(--sep)}
 /* 簡易模式、通知中心 */
-body.simple #sToday #coupleCard,body.simple #sToday .hstrip,body.simple #sToday .tdQuick,body.simple #sToday .homex:not(#tdSimple){display:none!important}
+body.simple #sToday .tdQuick,body.simple #sToday .homex:not(#tdSimple):not(#tdHs),body.simple #sToday .hstrip>.hcard:not(#morning){display:none!important}
+body.simple #todayScroll{display:flex;flex-direction:column}body.simple #todayScroll>*{flex:none}body.simple .tdHead{order:0}body.simple #coupleCard{order:1}body.simple #tdHs{order:2}body.simple .hstrip{order:3}body.simple #tdSimple{order:4}body.simple #todayScroll>.pad{order:9}
 .smGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 12px}.smGrid button{background:var(--card);border-radius:22px;padding:22px 8px;font-size:22px;font-weight:800;color:var(--ink);box-shadow:0 2px 10px rgba(232,112,106,.12);display:grid;justify-items:center;gap:6px}
 .smGrid button span{font-size:52px;line-height:1}.smGrid button small{font-size:14px;font-weight:600;color:var(--mute)}.smGrid button:disabled{opacity:.6}
 .smAll{width:100%;padding:16px;border-radius:18px;background:var(--brand);color:#fff;font-size:19px;font-weight:800}.smOff{width:100%;margin-top:10px;padding:10px;color:var(--mute);font-size:14px}
@@ -4602,8 +4603,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.14l';
+const APP_VER='2026.12.14m';
 const CHANGES=[
+  ['2026.12.14m',['🏡 精簡首頁也會顯示：日期、我們在一起第幾天（含想你／心情／紀念日／時光軸）、今日星座運勢、今日早安圖，下面才是常用大按鈕','🔮 修正深色模式時星座運勢卡片的標題和星座名稱看不清楚']],
   ['2026.12.14l',['🍬 全部按鈕換成可愛風格：圓圓的果凍按鈕、按下去會彈一下、圖示變圓、輸入框圓角','🏡 首頁改成「精簡首頁」：只放 4～6 個常用大按鈕，按「✏️ 自訂常用按鈕」可以自己選、排順序；想看全部卡片按「看完整首頁」','💾 新增「一鍵備份全部資料」（我的 → 安全）：文字、照片、語音打包成 zip 存到手機','📷 照片超過 30 天要刪除前會先跳出確認：先下載再刪、保留 7 天或直接刪除','🔔 推播管理：每種通知分開設定（新增抒發心情、年曆提醒、照片到期），可以一次全部改，勿擾時段有「睡覺／上班」快速設定','📱 小窩畫面太卡時會自動開省電模式','🎈 新手導覽：第一次打開會介紹主要功能（我的 → 新手導覽可以再看）','🎤 語音輸入：年曆、抒發心情、記帳旁邊有 🎤，記帳可以直接說「午餐拉麵 一百五十元」']],
   ['2026.12.14k',['📆 年曆和抒發心情的左右切換鍵變大，比較好按']],
   ['2026.12.14j',['🎨 老公的「我們的小窩」一定看得到「目前時代」和「下一個時代」的匯入區（不用等到快升級），以前的時代收在「🕰️ 以前的時代」裡，可以重新匯入']],
@@ -5468,6 +5470,7 @@ button:not(:disabled):not(.cmGo):not([data-cyd]):not(.rc):not(.cell):active{tran
 .smGrid button:nth-child(6n+1){background:linear-gradient(160deg,#fff,#ffeef0)}.smGrid button:nth-child(6n+2){background:linear-gradient(160deg,#fff,#eef8ff)}.smGrid button:nth-child(6n+3){background:linear-gradient(160deg,#fff,#effbea)}.smGrid button:nth-child(6n+4){background:linear-gradient(160deg,#fff,#fff6e3)}.smGrid button:nth-child(6n+5){background:linear-gradient(160deg,#fff,#f3edff)}.smGrid button:nth-child(6n+6){background:linear-gradient(160deg,#fff,#ffeefa)}
 @media (prefers-color-scheme:dark){.smGrid button:nth-child(n){background:linear-gradient(160deg,#2c1f1a,#3a2620)}}
 .smGrid button span{filter:drop-shadow(0 3px 2px rgba(0,0,0,.12))}
+.tdCard.hs,.tdCard.hs b,.tdCard.hs small{color:#3a2a32}.tdCard.hs .hsTop b{color:#8e3fa8}.tdCard.hs .hsTop span{color:#7a6a74}
 .smEdit{display:block;margin:0 auto 10px;background:var(--card);border-radius:999px;padding:8px 18px;font-size:14px;font-weight:700;color:var(--brand);box-shadow:0 3px 0 rgba(232,112,106,.14)}
 .cyB,.cySeg button,.nxSw button,.dpC,.nfB{border-radius:18px}
 .mic{flex:none;width:44px;height:44px;border-radius:50%;background:linear-gradient(180deg,#fff,#ffe6ea);box-shadow:0 3px 0 rgba(232,112,106,.2);font-size:20px}
