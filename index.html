@@ -1555,7 +1555,8 @@ function notifyNew(roomId,m){
   const viewing=!document.hidden&&S.room===roomId&&S.pane==='chat';if(viewing)return;
   const r=S.rooms.find(x=>x.id===roomId),title=uName(m.uid)+(r&&S.rooms.length>1?'（'+(r.name||'')+'）':''),body=previewOf(m);
   if(document.hidden){
-    if('Notification' in window&&Notification.permission==='granted')navigator.serviceWorker?.ready.then(reg=>reg.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',tag:roomId})).catch(()=>{});
+    /* 已經有推播的手機交給推播通知就好，避免同一則訊息跳兩次 */if(S.me?.push?.endpoint&&aiUrl())return;
+    if('Notification' in window&&Notification.permission==='granted')navigator.serviceWorker?.ready.then(reg=>reg.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',tag:'room-'+roomId})).catch(()=>{});
     return;
   }
   const b=$('#banner');b.innerHTML=`${av(m.uid,'s')}<div style="flex:1;min-width:0"><b>${esc(title)}</b><span>${esc(body)}</span></div>`;b.dataset.room=roomId;
@@ -5027,8 +5028,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.15b';
+const APP_VER='2026.12.15c';
 const CHANGES=[
+  ['2026.12.15c',['🔔 修正傳訊息時同一則通知跳兩次（一次中文、一次英文，貼圖也重複）']],
   ['2026.12.15b',['🌱 菜園搬到小窩右前方，改成坐在地上的立體木框菜圃，不再和愛情樹重疊']],
   ['2026.12.15a',['📍 真實狀態同步：小窩工具列按「📍 狀態」選上班、通勤、洗澡、吃飯、運動、追劇、逛街、讀書，你的角色就會在小窩做那件事（每個時代有自己天馬行空的版本，老公在各時代匯入「生活狀態」圖）','👗 衣櫃：「我們的小窩」可以換穿已開啟時代的服裝，對方也看得到，可以約好穿情侶裝','🌱 小窩菜園：左下角 4 格菜園，種下種子後兩個人要輪流澆水 3 天才成熟，收成的菜和釣到的魚會放進食材櫃','🍳 一起做飯：用食材做 8 道料理，兩人在線時一個切菜、一個顧鍋；做好的料理會擺在小窩前面一整天','✍️ 夜空寫字：晚上用手指在小窩天空畫愛心或寫字，送出後變成閃亮星星再炸成煙火，對方同步看到','🥚 史萊姆寶寶：兩人在線、史萊姆一起玩會累積感情值，滿了會生一顆蛋，兩個人都摸過就孵化，寶寶會跟在你們中間','🏆 小窩紀念牆：成就、剪綵、第一次遇見的水中朋友、實現的願望、第一次做的料理、寶寶誕生、漫畫，全部掛在牆上','🎨 菜園與料理圖、生活狀態圖都可以用 Gemini 畫（提示詞在「我們的小窩」）']],
   ['2026.12.14s',['🌙 晚上被叫醒改版：拿掉程式畫的睡帽和「呵～」，改成每個時代自己的睡衣和睡帽（老公在「我們的小窩」各時代按「📋 睡衣動作提示詞／📥 匯入睡衣動作」），角色會拖著腳步慢慢走出來、打哈欠、揉眼睛']],
