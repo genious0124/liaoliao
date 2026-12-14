@@ -2243,6 +2243,61 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mic]');if(
   r.onresult=ev=>{let t='';for(const x of ev.results)t+=x[0].transcript;if(b.dataset.micnum){const m=micAmt(t);if(m){const a=document.getElementById(b.dataset.micnum);if(a){a.value=m.n;a.dispatchEvent(new Event('input',{bubbles:true}))}t=m.rest}}inp.value=(base+t).trimStart();inp.dispatchEvent(new Event('input',{bubbles:true}))};
   r.onerror=ev=>{if(/not-allowed|service-not-allowed/.test(ev.error)){inp.focus();toast('沒有麥克風權限，可以改點鍵盤上的 🎤 說話')}};r.onend=()=>{micRec=null;b.classList.remove('on')};
   try{r.start();toast('🎤 請說話…說完會自動停止')}catch{micRec=null;b.classList.remove('on');inp.focus();toast('請點鍵盤上的 🎤 麥克風說話')}});
+
+/* ---------- 📖 我們的漫畫：每週一話四格漫畫。App 整理這週大事 → 老公複製 Gemini 提示詞去畫 → 匯入，兩個人都看得到 ---------- */
+S.mh=null;let mhUnsub=null;
+function loadMh(){if(mhUnsub||!fs)return;mhUnsub=F.onSnapshot(F.doc(fs,'users','__mh'),d=>{const v=d.exists()?d.data():{};S.mh={eps:v.eps&&typeof v.eps==='object'?v.eps:{}};if($('#mhS'))mhRender()},()=>{})}
+const mhIsH=()=>S.uid===treePair()[0],mhWk=t=>ymd(wkMon(t)),mhRange=wk=>{const a=new Date(+wk.slice(0,4),+wk.slice(4,6)-1,+wk.slice(6,8)).getTime();return [a,a+7*864e5]},mhLab=wk=>{const [a]=mhRange(wk),b=a+6*864e5,f=t=>`${new Date(t).getMonth()+1}/${new Date(t).getDate()}`;return `${f(a)}～${f(b)}`};
+const MHIMG={};
+async function mhImg(wk){if(MHIMG[wk])return MHIMG[wk];try{const d=await F.getDoc(F.doc(fs,'users','__mh_'+wk));MHIMG[wk]=d.exists()?d.data().s||'':''}catch{MHIMG[wk]=''}return MHIMG[wk]}
+function mhSheet(){openSheet({title:'📖 我們的漫畫',left:'關閉',body:'<div id="mhS"><p style="color:var(--mute)">讀取中…</p></div>'});loadMh();mhRender()}
+function mhRender(){const el=$('#mhS');if(!el)return;if(!S.mh){setTimeout(mhRender,300);return}const eps=Object.entries(S.mh.eps).sort((a,b)=>b[0].localeCompare(a[0])),isH=mhIsH(),cur=mhWk(Date.now()),prev=mhWk(Date.now()-7*864e5);
+  el.innerHTML=`${isH?`<div class="mhMk"><b>✏️ 畫這週的漫畫</b><small>App 會整理那一週你們的大事，排成四格，產生 Gemini 提示詞給你。</small><div class="cySeg"><button type="button" data-mhw="${prev}">上週 ${mhLab(prev)}${S.mh.eps[prev]?' ✔':''}</button><button type="button" data-mhw="${cur}">這週 ${mhLab(cur)}${S.mh.eps[cur]?' ✔':''}</button></div></div>`:''}
+   ${eps.length?eps.map(([wk,e])=>`<div class="mhEp"><div class="mhT"><b>第 ${e.n} 話・${esc(e.title||'')}</b><small>${mhLab(wk)}</small></div><button type="button" class="mhI" data-mhv="${wk}"><span>讀取中…</span></button>${isH?`<button type="button" class="del" style="color:var(--mute)" data-mhd="${wk}">刪除這一話</button>`:''}</div>`).join(''):`<div class="emptyst"><p>${isH?'還沒有漫畫，選上面的「上週」或「這週」開始畫第 1 話 📖':'老公還沒畫第 1 話，敬請期待 📖'}</p></div>`}`;
+  el.querySelectorAll('[data-mhw]').forEach(b=>b.onclick=()=>{closeSheet();setTimeout(()=>mhMake(b.dataset.mhw),330)});
+  el.querySelectorAll('[data-mhv]').forEach(b=>{mhImg(b.dataset.mhv).then(src=>{if(src)b.innerHTML=`<img src="${src}" alt="漫畫">`;else b.innerHTML='<span>圖片讀不到</span>'});b.onclick=async()=>{const src=await mhImg(b.dataset.mhv);if(src)mhFull(src)}});
+  el.querySelectorAll('[data-mhd]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure='1';b.textContent='再按一次確定刪除';return}const wk=b.dataset.mhd;try{await F.deleteDoc(F.doc(fs,'users','__mh_'+wk));const eps={...(S.mh?.eps||{})};delete eps[wk];await F.setDoc(F.doc(fs,'users','__mh'),{eps});delete MHIMG[wk];toast('已刪除')}catch(e){fail(e)}})}
+function mhFull(src){let el=$('#mhFull');if(!el){el=document.createElement('div');el.id='mhFull';document.body.appendChild(el);el.onclick=()=>el.classList.remove('in')}el.innerHTML=`<img src="${src}" alt="漫畫"><small>點一下關閉</small>`;el.classList.add('in')}
+async function mhMoments(wk){const [a,b]=mhRange(wk),out=[],[h,w]=treePair(),inR=t=>t>=a&&t<b,dk=t=>ciKey(t),md=t=>`${new Date(t).getMonth()+1}/${new Date(t).getDate()}`,nm=u=>u===h?'老公':'老婆';
+  for(let t=a;t<b&&t<=Date.now();t+=864e5){const k=dk(t);if([h,w].some(u=>(S.nx[u]?.d||{})[k]?.meet))out.push({w:10,d:t,t:`${md(t)} 我們見面了！兩個人終於在一起，開心地吃東西、聊天`})}
+  for(const e of S.evs||[])for(const o of cyOcc(e,new Date(a).getFullYear()).concat(new Date(b).getFullYear()!==new Date(a).getFullYear()?cyOcc(e,new Date(b).getFullYear()):[])){const t=typeof o==='object'?o.t:o;if(inR(t)&&!(typeof o==='object'&&o.i))out.push({w:8,d:t,t:`${md(t)} 行程「${e.title}」${e.who==='both'?'，兩個人一起':''}`})}
+  for(let t=a;t<b&&t<=Date.now();t+=864e5){const n=mdayNo(t);try{const s2=await F.getDoc(F.doc(fs,'users','__dq'+n));if(s2.exists()){const v=s2.data(),A=v.a||{},q=v.q||dqText(n);if(h&&w&&A[h]?.t&&A[w]?.t)out.push({w:6,d:t,t:`每日一問「${q}」老公回答「${String(A[h].t).slice(0,24)}」，老婆回答「${String(A[w].t).slice(0,24)}」`})}}catch{}}
+  for(const u of [h,w].filter(Boolean))for(const ym of new Set([dyYM(a),dyYM(b-1)])){const x=await dyLoad(u,ym);for(const [k,v] of Object.entries(x)){const t=new Date(+k.slice(1,5),+k.slice(5,7)-1,+k.slice(7)).getTime();if(inR(t)&&(v.t||v.m))out.push({w:5,d:t,t:`${md(t)} ${nm(u)}的心情 ${v.m||''}：「${String(v.t||'').replace(/\s+/g,' ').slice(0,30)}」`})}}
+  try{const r=S.rooms[0]?.id;if(r){const q=await F.getDocs(F.query(F.collection(fs,'rooms',r,'msgs'),F.where('ts','>=',a),F.where('ts','<',b),F.limit(800)));const M=q.docs.map(d=>d.data()),tx=M.filter(m=>m.text&&m.text.length>=4&&m.text.length<=24);
+    if(M.length)out.push({w:4,d:a,t:`這週我們聊了 ${M.length} 則訊息${M.filter(m=>/想你/.test(m.text||'')).length?`，說了 ${M.filter(m=>/想你/.test(m.text||'')).length} 次想你`:''}`});
+    const sweet=tx.filter(m=>/愛|想你|晚安|抱|親|寶|喜歡|哈哈/.test(m.text)).slice(-3);for(const m of sweet)out.push({w:3,d:m.ts,t:`${nm(m.uid)}在聊天室說：「${m.text}」`})}}catch{}
+  const fill=['兩個人每天都打卡、幫愛情樹澆水，小樹慢慢長大','睡前互傳晚安，隔著螢幕說想你','小窩裡的史萊姆跳來跳去，偷吃了一隻小動物','老公和老婆在小窩前面一起散步、牽手'];for(const f of fill)if(out.length<4)out.push({w:1,d:b,t:f});
+  return out.sort((x,y)=>y.w-x.w||x.d-y.d)}
+async function mhMake(wk){openSheet({title:`📖 畫漫畫・${mhLab(wk)}`,left:'關閉',body:'<div id="mhM"><p style="color:var(--mute)">正在整理這週的大事…</p></div>'});const mm=await mhMoments(wk);const el=$('#mhM');if(!el)return;
+  const n=(S.mh?.eps?.[wk]?.n)||(Object.keys(S.mh?.eps||{}).filter(k=>k<wk).length+1),pick=mm.slice(0,4).sort((x,y)=>x.d-y.d);
+  el.innerHTML=`<p style="margin:0;font-size:14px;color:var(--mute)">這週找到 ${mm.length} 件事，已經挑好 4 格（可以改文字、或從下面換掉）。</p>
+   <input id="mhTitle" maxlength="20" placeholder="這一話的標題" value="${esc(S.mh?.eps?.[wk]?.title||'')}">
+   ${[0,1,2,3].map(i=>`<label class="mhP"><b>第 ${i+1} 格${i===3?'（收尾）':''}</b><textarea id="mhP${i}" maxlength="120">${esc(pick[i]?.t||'')}</textarea></label>`).join('')}
+   ${mm.length>4?`<details><summary style="font-size:14px;color:var(--brand)">其他可以用的大事（點一下放進第 4 格）</summary><div class="mhAlt">${mm.slice(4,16).map((x,i)=>`<button type="button" data-mha="${i+4}">${esc(x.t)}</button>`).join('')}</div></details>`:''}
+   <button type="button" class="btn" id="mhCopy">📋 複製 Gemini 提示詞</button>
+   <small style="color:var(--mute)">到 Gemini 上傳你們的角色貼圖表（目前時代的服裝那張）當參考，再貼上提示詞。畫好後回來按下面匯入。</small>
+   <button type="button" class="del" style="color:var(--brand)" id="mhImp">📥 匯入第 ${n} 話的漫畫圖</button><input type="file" id="mhFile" accept="image/*" class="hide">`;
+  el.querySelectorAll('[data-mha]').forEach(b=>b.onclick=()=>{$('#mhP3').value=mm[+b.dataset.mha].t;toast('已放進第 4 格')});
+  const prompt=()=>{const T=$('#mhTitle').value.trim()||'我們的一週',P=[0,1,2,3].map(i=>$('#mhP'+i).value.trim()||'兩個人開心地在一起');
+    return `請參考我上傳的角色貼圖表（前 8 格是老公、後 8 格是老婆），畫一張「四格漫畫」，主角就是這對情侶：
+・2×2 四格（閱讀順序：左上 → 右上 → 左下 → 右下），每格一樣大，格子有圓角黑框，格子之間留白
+・Q 版、大頭小身、粗線條、柔和溫暖的顏色；兩人的臉型、髮型、瀏海、眼鏡、膚色、服裝都要和參考圖一致，四格長相一致
+・對白用繁體中文，放在對話框裡，每格最多兩句、字要大要清楚，不要錯字
+・最上方畫一條標題列，寫「第 ${n} 話：${T}」
+・純白背景，整張圖是正方形
+
+第 1 格：${P[0]}
+第 2 格：${P[1]}
+第 3 格：${P[2]}
+第 4 格（溫馨或搞笑的收尾，可以有愛心或小史萊姆）：${P[3]}`};
+  $('#mhCopy').onclick=async()=>{const t=prompt();try{await navigator.clipboard.writeText(t);toast('📋 已複製，到 Gemini 貼上')}catch{openSheet({title:'📋 提示詞',left:'關閉',body:`<textarea style="min-height:50dvh">${esc(t)}</textarea>`})}};
+  $('#mhImp').onclick=()=>$('#mhFile').click();
+  $('#mhFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const b=$('#mhImp');b.disabled=true;b.textContent='處理中…';
+    try{const img=await loadImg(URL.createObjectURL(f));let side=1500,src='';for(let k=0;k<6;k++){const sc=Math.min(1,side/Math.max(img.naturalWidth,img.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.round(img.naturalWidth*sc);cv.height=Math.round(img.naturalHeight*sc);const c2=cv.getContext('2d');c2.fillStyle='#fff';c2.fillRect(0,0,cv.width,cv.height);c2.drawImage(img,0,0,cv.width,cv.height);src=cv.toDataURL('image/jpeg',k<3?0.86-k*0.08:0.7);if(src.length<900000)break;side*=0.82}
+      const T=$('#mhTitle').value.trim()||'我們的一週',isNew=!S.mh?.eps?.[wk];await F.setDoc(F.doc(fs,'users','__mh_'+wk),{s:src,ts:Date.now()});await F.setDoc(F.doc(fs,'users','__mh'),{eps:{[wk]:{n,title:T,ts:Date.now()}}},{merge:true});MHIMG[wk]=src;
+      if(isNew){const r=S.rooms[0]?.id;if(r)pushOthers(r,`📖 我們的漫畫第 ${n} 話更新了：「${T}」`,false,'nest')}closeSheet();toast(`📖 第 ${n} 話已經上架！`);setTimeout(mhSheet,350)}
+    catch(er){fail(er);b.disabled=false;b.textContent=`📥 匯入第 ${n} 話的漫畫圖`}}}
+function mhNudge(){try{if(!mhIsH())return;const d=new Date();if(d.getDay()!==1&&d.getDay()!==2)return;const prev=mhWk(Date.now()-7*864e5);if(localStorage.getItem('mhNudge')===prev)return;loadMh();setTimeout(()=>{if(S.mh&&!S.mh.eps[prev]){localStorage.setItem('mhNudge',prev);toast('📖 上週的漫畫可以畫囉（全部功能 → 我們的漫畫）')}},3000)}catch{}}
 /* ---------- 📝 抒發心情：每天一篇小日記，兩個人都看得到；寫了算小窩經驗值，晚上 9 點提醒 ---------- */
 S.dy={};const DY_MD=['😊','🥰','😌','🤩','😴','🥲','😢','😡','😰','🤒'],dyYM=t=>{const d=new Date(t);return `${d.getFullYear()}${pad(d.getMonth()+1)}`};
 async function dyLoad(u,ym,force){const k=u+'|'+ym;if(S.dy[k]&&!force)return S.dy[k];try{const d=await F.getDoc(F.doc(fs,'users',`dy_${u}_${ym}`)),v=d.exists()?d.data():{};S.dy[k]=v.x&&typeof v.x==='object'?v.x:{}}catch{S.dy[k]=S.dy[k]||{}}return S.dy[k]}
@@ -3411,7 +3466,7 @@ function sceneDraw(cv,opt={}){const dpr=Math.min(2,devicePixelRatio||1),W=cv.cli
   const trW=img.trunk?[ox+img.trunk[0]*TS,oy+img.trunk[1]*TS,oy+img.trunk[2]*TS]:null;
   if(!opt.still){const Z=cv._zoo||(cv._zoo={anim:[],spawnAt:0,target:2});if(opt.reset){Z.spawnAt=0}Z.pond=PG;zooSpawn(Z,W,H,{leaves:leavesW,trunk:trW},wl,wr);zooDraw(Z,c,W,H,t);pondSurface(c,PG,t,night);cv._anims=Z.anim}
   if(opt.both&&!NXS){for(let i=0;i<5;i++){c.globalAlpha=0.35;c.strokeStyle=['#ff5252','#ffab40','#ffee58','#69f0ae','#40c4ff'][i];c.lineWidth=5;c.beginPath();c.arc(TX,gy+30,W*0.42*TS-i*6,Math.PI*1.08,Math.PI*1.92);c.stroke()}c.globalAlpha=1}
-  sceneAmb(c,W,H,t,gy,night,eco||opt.still);
+  sceneAmb(c,W,H,t,gy,night,eco||opt.still);if(NXS&&LV.CH)lvFx(c,W,H,t,LV.CH);
   if(LT.fx)LT.fx(c,W,H,t,img,ox,oy,TW*TS,TH*TS)}
 /* ---- 澆水 ---- */
 async function treeWater(){if(treeToday()[S.uid]){toast('今天已經澆過囉，明天再來 💧');return false}const before=treeN(),k=ciKey(Date.now());
@@ -3441,13 +3496,13 @@ async function wxBoth(){const [h,w]=treePair(),cs=[cityOf(h),w?cityOf(w):null].f
 /* ---- 愛情樹全畫面 ---- */
 function treeOpen(){LT.open=true;let el=$('#treeV');if(!el){el=document.createElement('div');el.id='treeV';el.className='treeV hide';document.body.appendChild(el);
     el.innerHTML=`<div class="tvTop"><button type="button" id="tvX" aria-label="關閉">✕</button><b id="tvName"></b><button type="button" id="tvSet" aria-label="設定">⚙️</button></div>
-    <div class="tvCity"><span id="tvL"></span><span id="tvR"></span></div><canvas id="treeCv"></canvas><div class="bingo tgrow hide" id="treeGrow"></div>
-    <div class="tvCard"><div class="tvNest" id="tvNest"></div><div class="tvStat" id="tvStat"></div><div class="tvWho" id="tvWho"></div><button type="button" class="btn tvWater" id="tvWater">💧 澆水</button><div class="tvBtns"><button type="button" id="tvDex">📖 動物圖鑑</button><button type="button" id="tvCityB">📍 我的城市</button></div><p class="tvTip">點樹旁邊的動物可以收進圖鑑</p></div>`;
-    $('#tvX').onclick=treeClose;$('#tvWater').onclick=async()=>{const b=$('#tvWater');b.disabled=true;try{await treeWater()}catch(e){fail(e)}treeInfo()};$('#tvDex').onclick=dexSheet;$('#tvSet').onclick=treeSet;$('#tvCityB').onclick=citySheet;
+    <div class="tvCity"><span id="tvL"></span><span id="tvR"></span></div><canvas id="treeCv"></canvas><div class="lvBar" id="lvBar"></div><div class="bingo tgrow hide" id="treeGrow"></div>
+    <div class="tvCard"><div class="tvNest" id="tvNest"></div><div class="tvStat" id="tvStat"></div><div class="tvWho" id="tvWho"></div><button type="button" class="btn tvWater" id="tvWater">💧 澆水</button><div class="tvBtns"><button type="button" id="tvDex">📖 動物圖鑑</button><button type="button" id="tvMh">📚 我們的漫畫</button><button type="button" id="tvCityB">📍 我的城市</button></div><p class="tvTip">點樹旁邊的動物可以收進圖鑑</p></div>`;
+    $('#tvX').onclick=treeClose;$('#tvWater').onclick=async()=>{const b=$('#tvWater');b.disabled=true;try{await treeWater()}catch(e){fail(e)}treeInfo()};$('#tvDex').onclick=dexSheet;$('#tvMh').onclick=mhSheet;$('#tvSet').onclick=treeSet;$('#tvCityB').onclick=citySheet;
     $('#treeCv').addEventListener('click',e=>{const r=e.target.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(nestTap(x,y))return;let best=null,bd=900;for(const a of ($('#treeCv')._anims||[])){if(a.px==null)continue;const d=(a.px-x)**2+(a.py-12-y)**2;if(d<bd){bd=d;best=a}}if(best)zooTap(best)})}
-  el.classList.remove('hide');document.body.classList.add('ledOn');treeInfo();wxBoth();treeMsCheck();if($('#treeCv')._zoo)$('#treeCv')._zoo.spawnAt=0;treeLoop();
+  el.classList.remove('hide');document.body.classList.add('ledOn');treeInfo();wxBoth();treeMsCheck();if($('#treeCv')._zoo)$('#treeCv')._zoo.spawnAt=0;treeLoop();lvStart();
   let asked='';try{asked=localStorage.getItem('city-asked')||''}catch{}if(!asked)setTimeout(()=>cityAuto(true),800)}
-function treeClose(){LT.open=false;$('#treeV')?.classList.add('hide');document.body.classList.remove('ledOn')}
+function treeClose(){LT.open=false;lvStop();$('#treeV')?.classList.add('hide');document.body.classList.remove('ledOn')}
 function treeInfo(){if(!$('#treeV'))return;const n=treeN(),[st,se]=treeStage(n),td=treeToday(),[hus,wife]=treePair(),cl=cityOf(hus),cr=wife?cityOf(wife):cl;
   $('#tvName').textContent=`${se} ${treeName()}`;
   const lab=(id,c)=>{const w=LT.wx[c[0]];const L=w?wxLabel(w):{e:'…',l:''};return `${id?av(id):''}<span><b>${c[0]} ${w&&w.t!=null?w.t+'°C':''}</b><small>${L.e} ${L.l}</small></span>`};
@@ -3570,6 +3625,37 @@ const NAV={};function nestAvImg(uid,e,sleepy){const ks=[`e${nk2(e)}_${sleepy?'sl
 function nestRainbow(c,W,H,t,hx,cy,R,L,Rt,boost){if(!L&&!Rt)return;c.save();c.beginPath();c.rect(L?0:W/2,0,L&&Rt?W:W/2,H);c.clip();const a=(boost?0.42:0.3)*(0.85+0.15*Math.sin(t/2000)),lw=Math.max(2.5,R*0.024);
   ['#ffc4c4','#ffdcb8','#fff3b8','#c8f0cf','#c4e2ff','#dccbff'].forEach((col,i)=>{c.globalAlpha=a;c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';c.beginPath();c.arc(hx,cy,R-i*lw,Math.PI*1.14,Math.PI*1.86);c.stroke()});c.restore();c.globalAlpha=1}
 const NWS={};
+/* ---------- 💞 小窩即時同在：兩個人同時打開小窩時，一起散步、可以互傳牽手／擁抱／煙火／親親 ---------- */
+const LV={on:false,other:{},seen:{},unsub:[],hb:0,act:null,inv:0};
+const LVA={hand:['🤝','牽手',9000],hug:['🤗','擁抱',6000],fw:['🎆','放煙火',6000],kiss:['💋','親親',5000]};
+function lvBeat(){if(!S.uid)return;F.setDoc(F.doc(fs,'users','lv_'+S.uid),{at:Date.now()},{merge:true}).catch(()=>{})}
+function lvStart(){if(LV.on||!S.uid||!fs)return;LV.on=true;lvBeat();clearInterval(LV.hb);LV.hb=setInterval(()=>{if(!document.hidden&&LV.on)lvBeat();lvBar()},20000);
+  for(const u of treePair().filter(Boolean))LV.unsub.push(F.onSnapshot(F.doc(fs,'users','lv_'+u),d=>{const v=d.exists()?d.data():{};LV.other[u]=v;const a=+v.actAt||0;
+    if(LV.seen[u]===undefined)LV.seen[u]=a;else if(a>LV.seen[u]){LV.seen[u]=a;if(Date.now()-a<20000&&LVA[v.act])lvPlay(v.act,u)}lvBar()},()=>{}));lvBar()}
+function lvStop(){if(!LV.on)return;LV.on=false;clearInterval(LV.hb);LV.unsub.forEach(f=>{try{f()}catch{}});LV.unsub=[];LV.act=null;if(S.uid)F.setDoc(F.doc(fs,'users','lv_'+S.uid),{at:0},{merge:true}).catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(LV.on&&!document.hidden){lvBeat();lvBar()}});
+const lvOn=u=>{if(u===S.uid)return LV.on&&!document.hidden;const v=LV.other[u];return !!v&&+v.at>Date.now()-50000};
+const lvBoth=()=>{const [h,w]=treePair();return LV.on&&!!h&&!!w&&lvOn(h)&&lvOn(w)};
+function lvBar(){const el=$('#lvBar');if(!el)return;const p=partnerId();if(!p){el.innerHTML='';return}
+  if(lvBoth())el.innerHTML=`<b>💞 你們現在都在小窩</b><div class="lvB">${Object.entries(LVA).map(([k,[e,n]])=>`<button type="button" data-lv="${k}"><span>${e}</span>${n}</button>`).join('')}</div>`;
+  else el.innerHTML=`<small>${esc(uName(p))}現在不在小窩</small><button type="button" class="lvInv" id="lvInv">📣 叫${esc(uName(p))}來小窩</button>`;
+  el.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>lvSend(b.dataset.lv));
+  $('#lvInv')?.addEventListener('click',()=>{if(Date.now()-LV.inv<5*60e3)return toast('剛剛叫過了，等一下下 😊');LV.inv=Date.now();const r=S.rooms[0]?.id;if(r)pushOthers(r,'🏠 在小窩等你，快來一起玩！',true,'nest');toast('📣 已經叫'+uName(p)+'了')})}
+function lvSend(k){if(!lvBoth())return lvBar();if(LV.act&&performance.now()-LV.act.t0<1500)return;const at=Date.now();LV.seen[S.uid]=at;lvPlay(k,S.uid);F.setDoc(F.doc(fs,'users','lv_'+S.uid),{at,act:k,actAt:at},{merge:true}).catch(()=>{})}
+function lvPlay(k,from){const [e,n,dur]=LVA[k];LV.act={k,from,t0:performance.now(),dur};try{navigator.vibrate?.([30,40,30])}catch{}if(from!==S.uid)toast(`${e} ${uName(from)}跟你${n}！`)}
+const lvActOn=()=>LV.act&&performance.now()-LV.act.t0<LV.act.dur;
+function lvHash(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return ((h>>>0)%10000)/10000}
+/* 兩人在線時：用同一個時間表決定散步路線，兩邊手機看到的位置一樣，而且會走在一起 */
+function lvTarget(i,lo,hi,y0,y1){const seg=Math.floor(Date.now()/7000),[h,w]=treePair(),base=h+'|'+w+'|'+seg,x=lo+(hi-lo)*(0.15+0.7*lvHash(base+'x')),y=y0+(y1-y0)*lvHash(base+'y');return {x:x+(i?14:-14),y:y+(i?3:0)}}
+function lvFx(c,W,H,t,CH){if(!lvActOn())return;const a=LV.act,k=(performance.now()-a.t0)/a.dur,P=CH.map(x=>x.o).filter(o=>o.mode!=='in');if(!P.length&&a.k!=='fw')return;
+  const mx=P.length?P.reduce((s,o)=>s+o.x,0)/P.length:W/2,my=P.length?Math.min(...P.map(o=>o.y)):H*0.6,top=my-Math.min(W,H)*0.17;c.save();c.textAlign='center';c.textBaseline='middle';
+  if(a.k==='fw'){const r=rngOf(Math.floor(a.t0));for(let b=0;b<5;b++){const bt=k*a.dur/1000-b*0.7;if(bt<0||bt>1.8)continue;const bx=W*(0.15+0.7*r()),bys=H*(0.12+0.25*r()),col=['#ff5c8a','#ffd54f','#7fd6ff','#b39ddb','#8ee07a'][b%5];for(let i=0;i<26;i++){const an=i/26*Math.PI*2,rr=bt*70*(1-bt*0.22);c.globalAlpha=Math.max(0,1-bt/1.8);c.fillStyle=i%2?col:'#fff7c2';c.beginPath();c.arc(bx+Math.cos(an)*rr,bys+Math.sin(an)*rr+bt*bt*18,2.4,0,Math.PI*2);c.fill()}}}
+  else{const e=LVA[a.k][0],pulse=1+0.12*Math.sin(t/160);c.globalAlpha=Math.min(1,k*6,(1-k)*6);c.font=`${Math.round(30*pulse)}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`;c.fillText(a.k==='hand'?'💞':e,mx,top);
+    for(let i=0;i<7;i++){const p=((k*2.2)+i/7)%1;c.globalAlpha=Math.max(0,(1-p))*Math.min(1,(1-k)*5);c.font='14px serif';c.fillText(i%2?'💗':'💕',mx+Math.sin(p*6+i)*30,my-20-p*70)}
+    if(a.k==='hug'||a.k==='kiss'){c.globalAlpha=Math.min(1,k*5,(1-k)*5);c.font='bold 13px system-ui,sans-serif';c.fillStyle=night0()?'#fff':'#5d4037';c.fillText(a.k==='hug'?'抱抱～':'啾～',mx,top-26)}}
+  c.restore()}
+const night0=()=>{try{return isNight()}catch{return false}};
+
 /* ---------- 🟢 史萊姆寵物：老公老婆各一隻，跟在主人旁邊，打開小窩時偶爾吞掉動物昆蟲 ---------- */
 const SLC={水:'#5ec8f2',火:'#ff7a45',風:'#8fe3cf',木:'#7ccf5a',土:'#c9a26b',冰:'#bfe9ff',雷:'#ffd84a',光:'#fff09a',暗:'#9a78d6',金:'#f2c94c'};
 const SLST=['小水滴','小史萊姆','大史萊姆','史萊姆王'],slStage=xp=>xp<5?0:xp<20?1:xp<60?2:3,slNext=[5,20,60,null];
@@ -3666,6 +3752,8 @@ function nestTap(x,y){if(slTap(x,y))return true;const sg=NWS._sign;if(sg&&x>sg.x
 function nwStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy){let o=NWS[u];const door=()=>({x:hx+(i?1:-1)*bw*0.06,y:by+4}),lo=Math.max(W*0.08,bx-bw*0.1),hi=Math.min(W*0.94,bx+bw*1.15),y0=by+6,y1=Math.min(pondGeo(W,H,true).cy-pondGeo(W,H,true).h*0.62-6,by+(H-by)*0.6),rnd=Math.random;
   if(!o){o=NWS[u]={x:bx+bw*(0.72+i*0.14),y:by+8+i*10,mode:'idle',until:t+1200+i*900,last:t,dir:1,tx:0,ty:0}}const dt=Math.min(120,Math.max(0,t-o.last));o.last=t;
   if(sleepT){o.mode='in';o.until=0;const d=door();o.x=d.x;o.y=d.y;return o}
+  if(lvBoth()){if(o.mode==='in'||o.mode==='nap'){const d=door();o.x=d.x;o.y=d.y+6}let tg;if(lvActOn()){const cx=(lo+hi)/2,cy=(y0+y1)/2,gap=LV.act.k==='hug'||LV.act.k==='kiss'?7:15;tg={x:cx+(i?gap:-gap),y:cy}}else tg=lvTarget(i,lo,hi,y0,y1);
+    const dx=tg.x-o.x,dy=tg.y-o.y,dist=Math.hypot(dx,dy),sp=(lvActOn()?0.09:0.035)*dt;if(dist>1.5){o.mode='walk';if(Math.abs(dx)>1)o.dir=dx<0?-1:1;const m=Math.min(sp,dist);o.x+=dx/dist*m;o.y+=dy/dist*m}else{o.mode='idle';o.dir=lvActOn()?(i?-1:1):o.dir}o.until=t+800;return o}
   if(sleepy){if(o.mode!=='nap'){o.mode='nap';o.x=bx+bw*(0.78+i*0.12);o.y=by+8+i*8}return o}else if(o.mode==='nap'){o.mode='idle';o.until=t+500}
   if(o.mode==='in'){if(t>o.until){const d=door();o.x=d.x;o.y=d.y+6;o.mode='idle';o.until=t+900}return o}
   if(o.mode==='idle'&&t>o.until){if(rnd()<0.14){const d=door();o.mode='toHouse';o.tx=d.x;o.ty=d.y}else{o.mode='walk';o.tx=lo+rnd()*(hi-lo);o.ty=y0+rnd()*(y1-y0)}}
@@ -3687,14 +3775,15 @@ function nestDraw(c,W,H,t,gy,night,wl,wr,both){const n0=S.nxc;if(!n0)return;cons
   if(n.sub>=4){ef(18);c.fillText(['🐈','🐕','🐇','🐥','🦔'][n.si%5],bx+bw*0.42+Math.sin(t/900)*6,by+10)}
   if(n.weeds){c.strokeStyle='#7a8b3a';c.lineWidth=1.6;c.beginPath();for(let i=0;i<14;i++){const x=bx+bw*i/13,h=6+((i*37)%7);c.moveTo(x,by+2);c.quadraticCurveTo(x+3,by-h*0.6,x+5,by-h);c.moveTo(x,by+2);c.quadraticCurveTo(x-3,by-h*0.5,x-4,by-h*0.8)}c.stroke();ef(14);c.fillText('🕸️',bx+bw*0.86,byy+16)}
   const s0=Math.max(40,HW*0.27),hr=new Date().getHours(),sleepT=hr>=22||hr<6;let anyIn=false;
-  const CH=n.ids.map((u,i)=>{const sleepy=!nxDay(n.tk,[u]).any,o=nwStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy);return {u,i,o,sleepy}});
-  [...CH,...slFrame(CH,t,W,H,by,hx,bw,sleepT)].sort((a,b)=>a.o.y-b.o.y).forEach(it=>{if(it.sl){slPaint(c,it,t,night);return}const {u,i,o,sleepy}=it;
+  const CH=n.ids.map((u,i)=>{const sleepy=!nxDay(n.tk,[u]).any&&!(LV.on&&lvOn(u)),o=nwStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy);return {u,i,o,sleepy}});
+  LV.CH=CH;[...CH,...slFrame(CH,t,W,H,by,hx,bw,sleepT)].sort((a,b)=>a.o.y-b.o.y).forEach(it=>{if(it.sl){slPaint(c,it,t,night);return}const {u,i,o,sleepy}=it;
     if(o.mode==='in'){anyIn=true;o.hit=null;return}const fr=S.nwk[n.e]?.[u===treePair()[0]?'h':'w'],walk=o.mode==='walk'||o.mode==='toHouse',react=o.react>t;let img=null,flip=true,fs=1,hop;
     if(fr&&imOk(fr[0])){const near=o.mode==='toHouse'&&Math.hypot(o.tx-o.x,o.ty-o.y)<45;img=react?fr[5]:walk?(near?fr[7]:fr[Math.floor(t/150)%4]):o.mode==='nap'?fr[6]:fr[4];if(near)flip=false;if(!imOk(img))img=fr[0];fs=1.2;hop=react?Math.abs(Math.sin((o.react-t)/1400*Math.PI*2))*16:walk?Math.abs(Math.sin(t/150))*1.5:0}
     else{img=nestAvImg(u,n.e,sleepy&&o.mode==='nap');hop=react?Math.abs(Math.sin((o.react-t)/1400*Math.PI*2))*16:walk?Math.abs(Math.sin(t/140))*4:Math.sin(t/600+i*2)*1.5}
     if(!img)return;const k=0.9+0.25*Math.max(0,Math.min(1,(o.y-by)/Math.max(1,H-by))),s=s0*k*fs;o.hit={x:o.x,y:o.y,s};
     {const sh=Math.max(0.45,1-hop/40);c.fillStyle='rgba(30,25,15,.22)';c.beginPath();c.ellipse(o.x+s*0.06,o.y-1,s*0.3*sh,s*0.07*sh,0,0,Math.PI*2);c.fill()}
-    {const br=walk?1:1+0.018*Math.sin(t/650+i*2);c.save();c.translate(o.x,o.y);c.scale(flip?o.dir:1,br);c.drawImage(img,-s/2,-s-hop/br,s,s);c.restore()}if(o.mode==='nap'){ef(13);c.fillText('💤',o.x+s*0.35,o.y-s+8-((t/60)%10))}
+    {const br=walk?1:1+0.018*Math.sin(t/650+i*2);c.save();c.translate(o.x,o.y);c.scale(flip?o.dir:1,br);c.drawImage(img,-s/2,-s-hop/br,s,s);c.restore()}
+    if(LV.on&&lvOn(u)){c.save();c.font='bold 10px system-ui,sans-serif';c.textAlign='center';const lb=u===S.uid?'我':'在線',tw=c.measureText(lb).width+16,ly=o.y-s-hop-10;c.fillStyle='rgba(255,255,255,.88)';c.beginPath();c.roundRect(o.x-tw/2,ly-8,tw,15,8);c.fill();c.fillStyle='#38c172';c.beginPath();c.arc(o.x-tw/2+7,ly-0.5,3,0,Math.PI*2);c.fill();c.fillStyle='#4a3b35';c.fillText(lb,o.x+3,ly+3);c.restore()}if(o.mode==='nap'){ef(13);c.fillText('💤',o.x+s*0.35,o.y-s+8-((t/60)%10))}
     if(react){const kk=1-(o.react-t)/1400;ef(16);c.globalAlpha=1-kk;c.fillText(u===S.uid?'💗':'👉',o.x+Math.sin(kk*9)*6,o.y-s-8-kk*30);c.globalAlpha=1}});
   if(anyIn&&sleepT){const zx=hx+bw*0.08,zy=byy+bh*0.32;c.save();c.textAlign='center';c.lineJoin='round';
     for(let i=0;i<3;i++){const p=((t/1600)+i/3)%1,fsz2=Math.round(14+p*14);c.globalAlpha=Math.min(1,(1-p)*1.6)*(p<0.08?p/0.08:1);c.font=`900 ${fsz2}px system-ui,sans-serif`;
@@ -4604,8 +4693,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.14n';
+const APP_VER='2026.12.14o';
 const CHANGES=[
+  ['2026.12.14o',['💞 小窩即時同在：兩個人同時打開小窩時，角色會標「在線」、一起散步，下方可以互傳 🤝 牽手、🤗 擁抱、🎆 放煙火、💋 親親，兩邊同時看到動畫；對方不在時可以按「📣 叫他來小窩」','📖 新功能「我們的漫畫」：每週一話四格漫畫。App 會整理那一週的見面、行程、每日一問、心情日記、聊天，排成四格並產生 Gemini 提示詞，老公畫好匯入後兩個人都看得到（全部功能 → 我們的漫畫，或小窩裡的「📚 我們的漫畫」）']],
   ['2026.12.14n',['🏠 修正：拿掉本週任務時，連以前已經完成的週任務分數也被扣掉，小窩等級掉回去；現在以前賺到的分數補回來了']],
   ['2026.12.14m',['🏡 精簡首頁也會顯示：日期、我們在一起第幾天（含想你／心情／紀念日／時光軸）、今日星座運勢、今日早安圖，下面才是常用大按鈕','🔮 修正深色模式時星座運勢卡片的標題和星座名稱看不清楚']],
   ['2026.12.14l',['🍬 全部按鈕換成可愛風格：圓圓的果凍按鈕、按下去會彈一下、圖示變圓、輸入框圓角','🏡 首頁改成「精簡首頁」：只放 4～6 個常用大按鈕，按「✏️ 自訂常用按鈕」可以自己選、排順序；想看全部卡片按「看完整首頁」','💾 新增「一鍵備份全部資料」（我的 → 安全）：文字、照片、語音打包成 zip 存到手機','📷 照片超過 30 天要刪除前會先跳出確認：先下載再刪、保留 7 天或直接刪除','🔔 推播管理：每種通知分開設定（新增抒發心情、年曆提醒、照片到期），可以一次全部改，勿擾時段有「睡覺／上班」快速設定','📱 小窩畫面太卡時會自動開省電模式','🎈 新手導覽：第一次打開會介紹主要功能（我的 → 新手導覽可以再看）','🎤 語音輸入：年曆、抒發心情、記帳旁邊有 🎤，記帳可以直接說「午餐拉麵 一百五十元」']],
@@ -4730,6 +4820,8 @@ const HELP=[
   ['⏳','時光膠囊',`<ul><li>「今天」頁的時光膠囊卡片，或輸入框左邊的「＋」→「⏳ 時光膠囊」。</li><li>寫下標題和內容，選打開日期（1 個月後、半年後、一年後、下次紀念日，或自己選），按「封存」。</li><li>時間到之前誰都打不開（包括自己），只看得到是誰寫的、哪天打開；還沒打開前寫的人可以刪除。</li><li>那天早上 9 點兩個人都會收到通知，「今天」頁的卡片也會發光。打開時會有拆禮物的動畫，也可以傳到聊天室一起看。</li><li>內容會用小窩鑰匙加密。</li></ul>`],
   ['☀️','今天（第一頁）',`<ul><li>打開 App 第一頁就是「今天」：在一起天數、今日打卡、另一半的心情、每日一問、回憶、行程、記帳摘要和常用捷徑。</li><li>✅ 打卡：每天按一下「打卡」，兩個人都打卡才算一天，🔥 連續天數會一起累積。漏掉的日子按「補打卡」隨時都能補，補完連續天數會接起來。</li><li>👉 敲一敲：點另一半的頭像，她的手機會震動、收到通知，畫面上會有手指咚咚敲的動畫。</li><li>😊 心情：右邊「我的心情」可以選 8 種心情，也可以按「＋自訂」新增（AI 會幫忙配圖案），自訂的兩個人都能用。</li><li>📅 回憶只會顯示照片：一年前、兩年前、半年前、一個月前或一週前的今天拍的照片。</li></ul>`],
   ['💰','記帳本',`<ul><li>輸入框左邊的「＋」→「💰 記帳本」。上方切換「記帳（支出）」和「入帳（收入）」，兩邊分開記錄。</li><li>日期預設今天，可以自己改；點一個分類（也可以按「＋自訂」新增，AI 會幫忙配圖案），再輸入細項和金額，按「記一筆」。</li><li>兩個人記的會加在一起，不分誰記的；點一筆（有 ✏️ 的地方）可以修改日期、分類、細項、金額，記錯成記帳或入帳也能在裡面切換，也可以刪除。</li><li>還不知道金額可以先空白，之後點那筆補上；有待補的會在上方出現「還有 N 筆金額待補」。</li><li>上方 ◀ ▶ 可以看以前的月份，每個月自動從新月份開始。</li><li>📌 固定支出：每月 1～5 號，App 裡會跳出提醒，手機也會在早上 9 點推播（要先設定 Cloudflare KV）。繳完按「已繳」就會記一筆；金額空白的會先問你金額。右上 ⚙️ 可以新增、修改、刪除提醒項目和自訂分類。</li><li>📒 每筆都會自動整理到記事本的「○月記帳紀錄」和「○月入帳紀錄」。</li><li>📤 匯出 Excel：一個月一個檔，「記帳」「入帳」各一頁，欄位是 A 日期、B 分類、C 細項、D 金額。</li><li>🧧 AI 月總結：每月第一次打開 App 會自動幫上個月做總結並存到記事本，也可以隨時按「🤖 AI 月總結」。</li><li>記帳內容會跟聊天一樣用小窩鑰匙加密。</li></ul>`],
+  ['💞','小窩即時同在',`<ul><li>兩個人同時打開小窩（愛情樹畫面）時，角色頭上會出現「在線」，兩個人會一起散步。</li><li>小窩下方會出現 🤝 牽手、🤗 擁抱、🎆 放煙火、💋 親親，按一下兩邊手機同時播動畫。</li><li>對方不在小窩時，按「📣 叫他來小窩」會推播邀請（5 分鐘只能叫一次）。</li><li>晚上 22:00～06:00 兩個人還是在屋裡睡覺，煙火一樣看得到。</li></ul>`],
+  ['📖','我們的漫畫',`<ul><li>「全部功能 → 📖 我們的漫畫」或小窩裡的「📚 我們的漫畫」。每週一話，兩個人都看得到，點圖可以放大。</li><li><b>老公畫漫畫：</b>選「上週」或「這週」，App 會整理那一週的見面、行程、每日一問、心情日記、聊天，自動挑 4 件事排成四格。文字可以自己改，也可以從「其他可以用的大事」換。</li><li>按「📋 複製 Gemini 提示詞」，到 Gemini 先上傳目前時代的角色貼圖表當參考，再貼上提示詞。</li><li>畫好後回來按「📥 匯入第 N 話的漫畫圖」，就會上架，並通知老婆。</li><li>每週一、二打開 App 時，如果上週還沒畫，會提醒老公。</li></ul>`],
   ['🧸','夾娃娃機',`<ul><li>「今天」頁的「🎮 遊戲館」→「🧸 夾娃娃機」。</li><li><b>玩法：</b>用方向鍵把爪子往裡、往外、往左、往右移，地上的粉紅色虛線圈就是爪子會落下的位置，對準扭蛋後按「抓！」（30 秒沒按會自動抓）。</li><li><b>機率：</b>爪子有對準扭蛋才會夾起來，夾起來後有 80% 會成功送到出口，20% 會半路滑掉；沒對準就會空手而回。</li><li><b>獎品：</b>按右上 ⚙️ 設定，兩個人共用同一組獎品（例如：今天吃拉麵、幫你按摩 10 分鐘）。</li><li>夾中會有彩球、煙火、愛心雨或拉炮其中一種慶祝動畫，結果也會自動傳到聊天室。可以一直玩，不限次數。</li></ul>`],
   ['📝','抒發心情',`<ul><li>「今天」頁的「📝 抒發心情」卡片。每天一篇，選一個心情、寫下今天發生的事，也可以加一張照片（日記的照片不會被 30 天自動刪除）。</li><li>上方的月曆可以翻看以前的日記：藍點、粉紅點代表那天誰有寫；點日期就能看兩個人那天的心情，自己的可以回頭修改。</li><li>最下面可以搜尋最近一年的日記。</li><li>當天有寫可以拿到小窩經驗值 5 分；如果到晚上 9 點還沒寫，會推播提醒你。</li></ul>`],
   ['🟢','史萊姆寵物',`<ul><li>老公、老婆各有一隻史萊姆，在小窩裡跟在主人旁邊跳來跳去，晚上跟你們一起進屋睡覺。</li><li><b>吞食：</b>打開小窩時，史萊姆偶爾會撲向普通動物或昆蟲一口吞掉（神獸、媽祖限定、節日限定不會被吃），被吃掉的動物會自動收進圖鑑。每隻每天最多吃 3 隻。</li><li><b>進化：</b>小水滴 → 小史萊姆 → 大史萊姆 → 史萊姆王（戴皇冠）。從第 3 階段起，吃到什麼元素的動物就會變成那種元素的樣子（火、水、木、雷、冰、光、暗、風、金、土），偶爾還會偽裝成動物躲起來，點一下就會現形。</li><li><b>取名：</b>「🏠 我們的小窩」→「🟢 我們的史萊姆」可以改名、看進化進度。點小窩裡的史萊姆會撒嬌。</li></ul>`],
@@ -4775,7 +4867,7 @@ $('#secCell').onclick=()=>secSheet();
 $('#fzCell').onclick=()=>fzSheet();
 $('#ftCell').onclick=()=>ftSheet();
 function enterApp(){
-  if(started)return;started=true;show('sToday');loadCi();loadTc();loadTree();loadNest();setTimeout(()=>cityAuto(false),4000);setTimeout(hsLoad,3500);setTimeout(wxBoth,5000);setTimeout(wkAuto,6000);setTimeout(dyRemind,7000);setTimeout(onbMaybe,2500);setTimeout(bkState,3000);setTimeout(photoPurge,12000);if(/[?&]dy=1/.test(location.search))setTimeout(()=>dySheet(),1500);if(/[?&]tc=1/.test(location.search))setTimeout(tcSheet,1800);whatsNew();setTimeout(checkVersion,8000);beat(true);
+  if(started)return;started=true;show('sToday');loadCi();loadTc();loadTree();loadNest();setTimeout(()=>cityAuto(false),4000);setTimeout(hsLoad,3500);setTimeout(wxBoth,5000);setTimeout(wkAuto,6000);setTimeout(dyRemind,7000);setTimeout(onbMaybe,2500);setTimeout(mhNudge,9000);setTimeout(bkState,3000);setTimeout(photoPurge,12000);if(/[?&]dy=1/.test(location.search))setTimeout(()=>dySheet(),1500);if(/[?&]tc=1/.test(location.search))setTimeout(tcSheet,1800);whatsNew();setTimeout(checkVersion,8000);beat(true);
   loadDq();loadTl();loadCstk();qLoad();foodLoad();loadEv();loadStats();loadWheel();loadLedger();if(/[?&]led=1/.test(location.search))setTimeout(()=>{LD.dueOpen=true;ledOpen();history.replaceState(null,'',location.pathname)},1500);
   {const L=S.me?.live;if(L&&L.until>Date.now()&&navigator.geolocation)liveWatchOn(L.until)}setTimeout(loadMemory,2500);
   loadCfg().then(()=>{if(pushOK()&&Notification.permission==='granted')pushSubscribe().catch(()=>{});iceReady()});
@@ -5156,8 +5248,8 @@ const simpleOn=()=>{const v=S.me?.simple;if(v===true||v===false)return v;return 
 const HM_DEF=['chat','ci','tree','nest','cal','dy'],hmList=()=>{const v=S.me?.hm;const ok=Array.isArray(v)?v.filter(k=>FMAP.some(f=>f[3]===k)):[];return ok.length>=4?ok.slice(0,6):HM_DEF};
 const FMAP=[['💬','聊天','和另一半傳訊息、照片、語音、貼圖','chat'],['✅','打卡','每天一起打卡，記錄連續天數','ci'],['🌳','愛情樹','每天幫愛情樹澆一次水，看它長大','tree'],['🏠','小窩','我們一起蓋的小窩，越常互動越豪華','nest'],['🧠','默契大考驗','每天 5 題，看看兩個人有多默契','mq'],['💰','記帳本','記錄花費和收入，月底自動整理','led'],
   ['💗','想你','一鍵告訴對方「我想你了」','miss'],['😊','心情','設定我現在的心情','mood'],['👉','敲一敲','輕輕敲對方一下','knock'],['🧸','夾娃娃機','夾出今天的獎品決定吃什麼','wheel'],['🔮','星座運勢','今天的運勢和兩人契合度','hs'],
-  ['📆','年曆','待辦、行程、國定假日一次看','cal'],['📝','抒發心情','每天一篇小日記，兩個人都看得到','dy'],['⏳','時光膠囊','寫一封信，到未來某天才能打開','tc'],['📰','AI 週報','這一週小窩發生的趣事','wk'],['🔔','推播管理','每種通知分開開關、設定勿擾時段','ntc'],['💾','備份資料','把全部資料打包存到手機','bk'],['🕰️','時光軸','我們一起走過的日子','tl']];
-function tdDo(a){if(a==='ntc'){show('sMe');setTimeout(()=>$('#ntCell').click(),200);return}if(a==='bk'){show('sMe');setTimeout(()=>$('#bkCell').click(),200);return}const b=document.createElement('button');b.type='button';b.dataset.td=a;b.hidden=true;$('#sToday').appendChild(b);b.click();b.remove()}
+  ['📆','年曆','待辦、行程、國定假日一次看','cal'],['📝','抒發心情','每天一篇小日記，兩個人都看得到','dy'],['⏳','時光膠囊','寫一封信，到未來某天才能打開','tc'],['📰','AI 週報','這一週小窩發生的趣事','wk'],['📖','我們的漫畫','每週一話的四格漫畫連載','mh'],['🔔','推播管理','每種通知分開開關、設定勿擾時段','ntc'],['💾','備份資料','把全部資料打包存到手機','bk'],['🕰️','時光軸','我們一起走過的日子','tl']];
+function tdDo(a){if(a==='mh'){mhSheet();return}if(a==='ntc'){show('sMe');setTimeout(()=>$('#ntCell').click(),200);return}if(a==='bk'){show('sMe');setTimeout(()=>$('#bkCell').click(),200);return}const b=document.createElement('button');b.type='button';b.dataset.td=a;b.hidden=true;$('#sToday').appendChild(b);b.click();b.remove()}
 function fmapSheet(){openSheet({title:'📋 全部功能',left:'關閉',body:`<div class="fmap">${FMAP.map(([e,n,d,a])=>`<button type="button" data-fm="${a}"><span>${e}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div><p style="margin:0;color:var(--mute);font-size:13px">更多說明：我的 → 功能使用說明</p>`});
   $('#sheet .body').addEventListener('click',e=>{const b=e.target.closest('[data-fm]');if(!b)return;closeSheet();setTimeout(()=>tdDo(b.dataset.fm),250)})}
 function simpleApply(){const on=simpleOn();document.body.classList.toggle('simple',on);let picked=null;try{picked=localStorage.getItem('fz')}catch{}const f=on&&!picked?FZ.l:(FZ[fzGet()]||FZ.m);document.documentElement.style.setProperty('--fz',f[1]);document.documentElement.style.setProperty('--zm',f[2]);
@@ -5448,6 +5540,15 @@ setInterval(()=>{try{if(S.listMode||!S.roomsReady||!S.uid)return;const lst=$('#s
 
 </script>
 <style id="cute">
+.lvBar{margin:6px 12px 0;background:var(--card);border-radius:20px;padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;box-shadow:0 3px 0 rgba(232,112,106,.12)}.lvBar:empty{display:none}.lvBar>b{width:100%;text-align:center;font-size:14px;color:var(--brand)}.lvBar>small{color:var(--mute);font-size:13px}
+.lvB{display:flex;gap:6px;width:100%}.lvB button{flex:1;background:linear-gradient(180deg,#fff,#ffeef2);border-radius:16px;padding:6px 0;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;box-shadow:0 3px 0 rgba(232,112,106,.18)}.lvB button span{font-size:22px;line-height:1.2}
+.lvInv{background:var(--brand);color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;box-shadow:0 3px 0 #cf5953}
+@media (prefers-color-scheme:dark){.lvB button{background:linear-gradient(180deg,#3a2a26,#2e211d)}}
+.mhMk{background:var(--card);border-radius:18px;padding:12px;display:grid;gap:8px}.mhMk small{color:var(--mute)}.mhEp{display:grid;gap:6px}.mhT{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.mhT small{color:var(--mute)}
+.mhI{display:block;width:100%;min-height:120px;border-radius:18px;background:var(--card);overflow:hidden;box-shadow:0 4px 14px rgba(232,112,106,.12)}.mhI img{width:100%;display:block}.mhI span{color:var(--mute);font-size:13px}
+.mhP{display:grid;gap:4px}.mhP b{font-size:14px}.mhP textarea{min-height:8dvh!important}.mhAlt{display:grid;gap:4px;margin-top:6px}.mhAlt button{text-align:left;background:var(--card);border-radius:12px;padding:8px 10px;font-size:13px}
+#mhFull{position:fixed;inset:0;z-index:350;background:rgba(0,0,0,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px}#mhFull.in{display:flex}#mhFull img{max-width:100%;max-height:88dvh;border-radius:12px}#mhFull small{color:#ccc}
+
 /* ===== 🍬 可愛風格：圓圓的按鈕、果凍感、按下去會彈一下 ===== */
 body{font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif}
 button{transition:transform .14s cubic-bezier(.3,1.6,.5,1),box-shadow .14s,filter .14s}
