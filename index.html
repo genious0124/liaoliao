@@ -3662,31 +3662,63 @@ function wishRender(){const el=$('#wsS');if(!el)return;if(!S.wish){el.innerHTML=
   el.querySelectorAll('[data-wsd]').forEach(b=>b.onclick=async()=>{const id=b.dataset.wsd,w=S.wish[id];const v=!w.done;try{await F.setDoc(F.doc(fs,'users','__wish'),{items:{[id]:{done:v}}},{merge:true});if(v){toast('🎉 願望實現了！');try{fx('great')}catch{}}}catch(e){fail(e)}});
   el.querySelectorAll('[data-wsx]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure='1';b.textContent='確定?';return}try{await F.setDoc(F.doc(fs,'users','__wish'),{items:{[b.dataset.wsx]:{x:1}}},{merge:true})}catch(e){fail(e)}})}
 
-/* ---------- 🎣 一起釣魚（愛心池塘）：拋竿 → 浮標往下沉時按「拉！」 ---------- */
-const FISHJ=[['舊靴子','👢'],['空罐子','🥫'],['一團海草','🌿'],['漂流瓶','🍾']];
+/* ---------- 🎣 一起釣魚：角色走到愛心池塘邊坐下，手拿魚竿；兩個人都在釣就並排坐 ---------- */
+const FISHJ=[['舊靴子','👢'],['空罐子','🥫'],['一團海草','🌿'],['漂流瓶','🍾']];S.nfs={};
 const fishToday=u=>+((S.nx?.[u]?.fish||{})[ciKey(Date.now())]||0);
-function fishGo(){const f=LV.fish;if(f&&['cast','wait','bite'].includes(f.st))return fishPull();if(!LV.pg)return toast('先打開小窩');const pg=LV.pg;LV.fish={st:'cast',t0:performance.now(),bx:pg.cx+(Math.random()-.5)*pg.w*0.45,by:pg.cy+(Math.random()-.2)*pg.h*0.25,bite:performance.now()+600+2000+Math.random()*4500};ndSfx('cast');nkTools()}
+function nfsLoad(e){if(S.nfs[e]!==undefined)return;S.nfs[e]=null;Promise.all(['','_w'].map(x=>F.getDoc(F.doc(fs,'users','__nfs_'+nk2(e)+x)).then(d=>d.exists()?d.data():{}).catch(()=>({})))).then(([a,b])=>{S.nfs[e]={h:(a.h||[]).map(mkImg),w:(b.w||[]).map(mkImg)};if($('#nxS'))nestSheetRender()})}
+const fishOn=u=>u===S.uid?!!LV.fish:!!(LV.pf?.[u]?.on&&Date.now()-(LV.pf[u].at||0)<120000);
+function fishSeat(u,W,H){const pg=pondGeo(W,H,true),k=u===treePair()[0]?0:1;return {x:pg.cx-pg.w*(0.34-k*0.19),y:pg.cy-pg.h*0.6}}
+function fishBob(o,s){const pg=LV.pg;return {x:o.x+s*0.95,y:pg?pg.cy-pg.h*0.12:o.y+30}}
+function lvSet(o){F.setDoc(F.doc(fs,'users','lv_'+S.uid),{at:Date.now(),...o},{merge:true}).catch(()=>{})}
+function fishGo(){const f=LV.fish;if(f&&['cast','wait','bite'].includes(f.st))return fishPull();if(f)return;if(!LV.pg)return toast('先打開小窩');LV.fish={st:'go',t0:performance.now()};lvSet({fs:1,fsAt:Date.now()});nkTools()}
 function fishPull(){const f=LV.fish;if(!f)return;if(f.st==='bite'){fishCatch();return}f.st='done';f.t0=performance.now();f.res=null;toast('太早拉了，魚嚇跑了 🐟💨');nkTools()}
 function fishCatch(){const f=LV.fish;f.st='done';f.t0=performance.now();ndSfx('catch');let res;
   if(Math.random()<0.12){const j=FISHJ[Math.floor(Math.random()*FISHJ.length)];res={n:j[0],e:j[1]};toast(`🎣 釣到了…${j[0]} ${j[1]}？哈哈`)}
   else{const pool=ZOO.map((z,i)=>[z,i]).filter(([z])=>['swim','paddle'].includes(z[2])&&!zProt(z));const [z,i]=pool[Math.floor(Math.random()*pool.length)]||[['小魚','🐟'],-1];res={n:z[0],e:z[1]};
     if(i>=0){const id='a'+i;if(!S.tree.dex[id]){S.tree.dex={...S.tree.dex,[id]:Date.now()};F.updateDoc(F.doc(fs,'users',TREE_ID),{[`dex.${id}`]:Date.now()}).catch(()=>{});toast(`🎣 釣到了 ${z[0]} ${z[1]}！新的，收進圖鑑了`)}else toast(`🎣 釣到了 ${z[0]} ${z[1]}！`)}
     const me=nxMe(),k=ciKey(Date.now()),fsh={};for(const [kk,v] of Object.entries(me.fish||{}))if(kk>=ciKey(Date.now()-3*864e5))fsh[kk]=v;fsh[k]=(+fsh[k]||0)+1;me.fish=fsh;nxSave()}
-  f.res=res;try{navigator.vibrate?.([20,30,60])}catch{}nkTools()}
-function fishStep(c,t,night){const f=LV.fish;if(!f)return;const now=performance.now(),me=(LV.CH||[]).find(x=>x.u===S.uid)?.o;if(!me||me.mode==='in'){if(f.st!=='done')LV.fish=null;return}
-  const sz=me.hit?.s||40,hx=me.x+sz*0.25,hy=me.y-sz*0.62;let bx=f.bx,by=f.by;
-  if(f.st==='cast'){const k=Math.min(1,(now-f.t0)/600);bx=hx+(f.bx-hx)*k;by=hy+(f.by-hy)*k-Math.sin(k*Math.PI)*40;if(k>=1)f.st='wait'}
-  else if(f.st==='wait'){by+=Math.sin(now/300)*1.5;if(now>f.bite){f.st='bite';f.t1=now;ndSfx('bite');try{navigator.vibrate?.(80)}catch{}nkTools()}}
-  else if(f.st==='bite'){by+=4+Math.sin(now/60)*2;if(now-f.t1>1300){f.st='done';f.t0=now;f.res=null;toast('魚跑掉了～再試一次 🎣');nkTools()}}
-  else if(f.st==='done'){if(now-f.t0>1600){LV.fish=null;nkTools();return}}
-  c.save();if(f.st!=='done'){c.strokeStyle=night?'rgba(255,255,255,.6)':'rgba(60,40,30,.55)';c.lineWidth=1;c.beginPath();c.moveTo(me.x+sz*0.05,me.y-sz*0.55);c.lineTo(hx+sz*0.12,hy-sz*0.18);c.stroke();c.strokeStyle='#8d6e63';c.lineWidth=2;c.beginPath();c.moveTo(me.x+sz*0.05,me.y-sz*0.55);c.lineTo(hx+sz*0.12,hy-sz*0.18);c.stroke();
-    c.strokeStyle=night?'rgba(255,255,255,.45)':'rgba(60,40,30,.4)';c.lineWidth=1;c.beginPath();c.moveTo(hx+sz*0.12,hy-sz*0.18);c.quadraticCurveTo((hx+bx)/2,Math.max(hy,by)+10,bx,by);c.stroke();
-    c.fillStyle='#fff';c.beginPath();c.arc(bx,by,4.5,0,Math.PI*2);c.fill();c.fillStyle='#ff5252';c.beginPath();c.arc(bx,by,4.5,Math.PI,0);c.fill();
-    if(f.st==='bite'){c.strokeStyle='rgba(255,255,255,.8)';for(let k=0;k<2;k++){const r=((now-f.t1)/400+k*0.5)%1;c.globalAlpha=1-r;c.beginPath();c.ellipse(bx,by+3,6+r*14,2+r*5,0,0,Math.PI*2);c.stroke()}c.globalAlpha=1;c.font='bold 20px system-ui,sans-serif';c.fillStyle='#ff5252';c.textAlign='center';c.fillText('！',bx,by-14)}}
-  else if(f.res){const k=(now-f.t0)/1600;c.globalAlpha=Math.min(1,(1-k)*3);c.font=`${26}px "Apple Color Emoji","Segoe UI Emoji",serif`;c.textAlign='center';c.fillText(f.res.e,f.bx+(hx-f.bx)*k*0.5,f.by-k*60-Math.sin(k*Math.PI)*20)}
+  f.res=res;lvSet({fr:{e:res.e,n:res.n,at:Date.now()}});try{navigator.vibrate?.([20,30,60])}catch{}nkTools()}
+/* 每一格的狀態：0、1 等魚；2 甩竿；3 魚上鉤；4 用力拉；5 舉起釣到的東西；6 沒釣到；7 等到打瞌睡 */
+function fishPose(u){const now=performance.now();if(u===S.uid){const f=LV.fish;if(!f)return 0;if(f.st==='cast')return 2;if(f.st==='bite')return 3;if(f.st==='done')return f.res?(now-f.t0<350?4:5):6;if(f.st==='wait')return now-f.tw>6000&&Math.floor(now/1600)%3===0?7:Math.floor(now/700)%2;return 0}
+  const p=LV.pf?.[u];if(p?.res&&Date.now()-p.res.at<2200)return Date.now()-p.res.at<350?4:5;return Math.floor(now/700)%2}
+function fishFrame(u,e){const F2=S.nfs[e];if(F2===undefined){nfsLoad(e);return null}if(!F2)return null;const L=u===treePair()[0]?F2.h:F2.w,im=L?.[fishPose(u)];return imOk(im)?im:null}
+function fishStep(c,t,night){const f=LV.fish;if(!f)return;const now=performance.now(),me=(LV.CH||[]).find(x=>x.u===S.uid)?.o;if(!me||me.mode==='in'){LV.fish=null;lvSet({fs:0});nkTools();return}
+  if(f.st==='go'){if(me.mode==='fish'){f.st='cast';f.t0=now;ndSfx('cast')}else if(now-f.t0>15000){LV.fish=null;lvSet({fs:0});nkTools()}return}
+  if(f.st==='cast'&&now-f.t0>650){f.st='wait';f.tw=now;f.bite=now+2200+Math.random()*5000}
+  else if(f.st==='wait'&&now>f.bite){f.st='bite';f.t1=now;ndSfx('bite');try{navigator.vibrate?.(80)}catch{}nkTools()}
+  else if(f.st==='bite'&&now-f.t1>1300){f.st='done';f.t0=now;f.res=null;toast('魚跑掉了～再試一次 🎣');nkTools()}
+  else if(f.st==='done'&&now-f.t0>2200){LV.fish=null;lvSet({fs:0});nkTools()}}
+/* 魚竿（沒有匯入圖片時由程式畫）、釣線、浮標、釣到的東西 */
+function fishRod(c,u,o,s,t,night,hasImg){if(o.mode!=='fish')return;const now=performance.now(),mine=u===S.uid,f=mine?LV.fish:null,st=mine?f?.st:'wait',b=fishBob(o,s);if(mine&&f?.st==='go')return;
+  const tip={x:o.x+s*0.46,y:o.y-s*(hasImg?0.93:0.98)};c.save();
+  if(!hasImg){c.strokeStyle='#8d6e63';c.lineWidth=Math.max(2,s*0.04);c.lineCap='round';c.beginPath();c.moveTo(o.x+s*0.1,o.y-s*0.42);c.lineTo(tip.x,tip.y);c.stroke()}
+  let bx=b.x,by=b.y;if(st==='cast'){const k=Math.min(1,(now-f.t0)/650);bx=tip.x+(b.x-tip.x)*k;by=tip.y+(b.y-tip.y)*k-Math.sin(k*Math.PI)*36}else if(st==='bite')by+=4+Math.sin(now/60)*2;else by+=Math.sin(now/300+(mine?0:2))*1.5;
+  const showBob=st!=='done';if(showBob){c.strokeStyle=night?'rgba(255,255,255,.55)':'rgba(60,40,30,.45)';c.lineWidth=1;c.beginPath();c.moveTo(tip.x,tip.y);c.quadraticCurveTo((tip.x+bx)/2,Math.max(tip.y,by)-4,bx,by);c.stroke();
+    c.fillStyle='#fff';c.beginPath();c.arc(bx,by,4.2,0,Math.PI*2);c.fill();c.fillStyle='#ff5252';c.beginPath();c.arc(bx,by,4.2,Math.PI,0);c.fill();
+    c.strokeStyle='rgba(255,255,255,.55)';const r=((now/1200)+(mine?0:0.5))%1;c.globalAlpha=1-r;c.beginPath();c.ellipse(bx,by+3,5+r*10,1.5+r*3,0,0,Math.PI*2);c.stroke();c.globalAlpha=1;
+    if(st==='bite'){c.font='bold 20px system-ui,sans-serif';c.fillStyle='#ff5252';c.textAlign='center';c.fillText('！',bx,by-12)}}
+  const res=mine?(st==='done'?f.res:null):(LV.pf?.[u]?.res&&Date.now()-LV.pf[u].res.at<2200?LV.pf[u].res:null),k0=mine?(now-(f?.t0||0))/2200:(Date.now()-(LV.pf?.[u]?.res?.at||0))/2200;
+  if(res){c.globalAlpha=Math.min(1,(1-k0)*3);c.font='24px "Apple Color Emoji","Segoe UI Emoji",serif';c.textAlign='center';const sp=Math.sin(Math.min(1,k0*2.5)*Math.PI*0.5);c.fillText(res.e,b.x+(tip.x-b.x)*sp,b.y-(b.y-tip.y+10)*sp-k0*14)}
   c.restore()}
+function fishStool(c,o,s){c.save();c.fillStyle='rgba(30,25,15,.2)';c.beginPath();c.ellipse(o.x,o.y+1,s*0.28,s*0.06,0,0,Math.PI*2);c.fill();c.fillStyle='#a1887f';c.beginPath();c.roundRect(o.x-s*0.2,o.y-s*0.14,s*0.4,s*0.1,4);c.fill();c.fillStyle='#795548';c.fillRect(o.x-s*0.16,o.y-s*0.05,s*0.04,s*0.06);c.fillRect(o.x+s*0.12,o.y-s*0.05,s*0.04,s*0.06);c.restore()}
+function nfPrompt(e){const E=NE[e];return `我上傳的三張圖：第一張是老公照片、第二張是老婆照片、第三張是我們這個時代的 Q 版時代裝貼圖。請把他們畫成可愛的 Q 版角色，臉、髮型、眼鏡、服裝和配件都要和第三張貼圖一模一樣（${E.c}），畫風也一樣。
+畫成一張正方形的「4×4 釣魚動作表」，共 16 格：
+・每格一樣大、排列整齊，格子之間留白，不要格線、不要外框、不要任何文字或數字
+・每格只有一個人，全身入鏡、在格子正中間，四周至少留 10% 空白，不要碰到格子邊緣
+・每一格都是「側面朝右，坐在一顆小石頭上」，屁股和腳底在每一格的同一個高度，16 格角色大小一致
+・雙手握著一支木頭釣竿，釣竿從身體前面往右上方斜斜伸出去，竿尖在格子的右上角附近；不要畫釣魚線、不要畫浮標、不要畫水（App 會自己畫）
+・大頭小身的 Q 版比例、粗線條、柔和溫暖的顏色，純白色背景
+16 格依序（由左到右、由上到下）：
+第 1 排（1–4 格）：老公 ① 坐著拿竿安靜等魚 ② 坐著拿竿等魚、身體微微晃一下（跟①只差一點點，連起來像在呼吸）③ 把釣竿往前甩出去 ④ 魚上鉤了，眼睛睜大、雙手抓緊釣竿
+第 2 排（5–8 格）：老公 ⑤ 身體往後仰、用力把釣竿往上拉 ⑥ 一手拿釣竿、一手舉起一條魚，笑得很開心 ⑦ 沒釣到，垂頭喪氣、釣竿垂下來 ⑧ 等太久，拿著釣竿打瞌睡（頭往下點）
+第 3 排（9–12 格）：老婆 ① 坐著拿竿安靜等魚 ② 坐著拿竿等魚、身體微微晃一下 ③ 把釣竿往前甩出去 ④ 魚上鉤了，眼睛睜大、雙手抓緊釣竿
+第 4 排（13–16 格）：老婆 ⑤ 身體往後仰、用力把釣竿往上拉 ⑥ 一手拿釣竿、一手舉起一條魚，笑得很開心 ⑦ 沒釣到，嘟嘴失望、釣竿垂下來 ⑧ 等太久，拿著釣竿打瞌睡`}
+async function nestFsImport(e,f){const u=URL.createObjectURL(f);openSheet({title:`📥 匯入釣魚動作：${NE[e].n}`,left:'取消',body:`<p class="qlk" id="nfMsg">✂️ 切圖中…</p><div class="nxPv" id="nfG"></div><button class="btn" type="button" id="nfGo" disabled>✅ 存進小窩</button><small style="color:var(--mute)">第 1、2 排是老公，第 3、4 排是老婆。每格都要是坐著、拿釣竿、面向右邊。</small>`});
+  const out=[];try{const cells=await qSlice(u,4);for(let i=0;i<16;i++){out.push(await nestFrame(cells[i]));const g=$('#nfG');if(!g)return;g.insertAdjacentHTML('beforeend',`<img src="${out[i]}" alt="">`);$('#nfMsg').textContent=`✂️ 切圖中… ${i+1}/16`}
+    $('#nfMsg').textContent='看一下有沒有切對，沒問題就存起來';$('#nfGo').disabled=false}catch(er){$('#nfMsg').textContent='⚠️ '+friendly(er);return}finally{URL.revokeObjectURL(u)}
+  $('#nfGo').onclick=async()=>{const b=$('#nfGo');b.disabled=true;b.textContent='儲存中…';try{await F.setDoc(F.doc(fs,'users','__nfs_'+nk2(e)+'_w'),{w:out.slice(8,16),ts:Date.now()});await F.setDoc(F.doc(fs,'users','__nfs_'+nk2(e)),{h:out.slice(0,8),ts:Date.now(),by:S.uid});S.nfs[e]=undefined;nfsLoad(e);toast('🎣 釣魚動作已更新');nestSheet()}catch(er){fail(er);b.disabled=false;b.textContent='✅ 存進小窩'}}}
 /* 小窩下方的工具列：釣魚、願望清單、音效 */
-function nkTools(){const el=$('#nkTools');if(!el)return;const p=partnerId(),f=LV.fish,st=f?.st,lab=st==='bite'?'🎣 拉！':st==='cast'||st==='wait'?'🎣 等魚上鉤…':'🎣 釣魚',snd=ND.on.bgm?'🎵 音效＋音樂':ND.on.fx?'🔊 音效':'🔇 安靜';
+function nkTools(){const el=$('#nkTools');if(!el)return;const p=partnerId(),f=LV.fish,st=f?.st,lab=st==='bite'?'🎣 拉！':st==='go'?'🚶 走去池塘…':st==='cast'||st==='wait'?'🎣 等魚上鉤…':st==='done'?'🎣 收竿中…':'🎣 釣魚',snd=ND.on.bgm?'🎵 音效＋音樂':ND.on.fx?'🔊 音效':'🔇 安靜';
   el.innerHTML=`<button type="button" id="ntF" class="${st==='bite'?'hot':''}">${lab}<small>今天 我 ${fishToday(S.uid)}${p?`・${esc(uName(p))} ${fishToday(p)}`:''}</small></button><button type="button" id="ntW">🌠 願望<small>${Object.values(S.wish||{}).filter(w=>w&&!w.x&&!w.done).length} 個</small></button><button type="button" id="ntS">${snd}<small>點一下切換</small></button>`;
   $('#ntF').onclick=fishGo;$('#ntW').onclick=wishSheet;$('#ntS').onclick=()=>{const o=ND.on;if(!o.fx&&!o.bgm)o.fx=true;else if(o.fx&&!o.bgm)o.bgm=true;else{o.fx=false;o.bgm=false}try{localStorage.setItem('nsnd',JSON.stringify(o))}catch{}ndCtx();if(o.fx)ndSfx('cast');toast(o.bgm?'🎵 開啟音效和輕音樂':o.fx?'🔊 開啟小窩音效':'🔇 關閉聲音');nkTools()}}
 /* ---------- 🔊 小窩音效（全部用程式合成，不用下載音檔）：鳥叫、雨聲、蟲鳴、輕音樂 ---------- */
@@ -3734,8 +3766,8 @@ const LVA={hand:['🤝','牽手',9000],hug:['🤗','擁抱',6000],fw:['🎆','�
 function lvBeat(){if(!S.uid)return;F.setDoc(F.doc(fs,'users','lv_'+S.uid),{at:Date.now()},{merge:true}).catch(()=>{})}
 function lvStart(){if(LV.on||!S.uid||!fs)return;LV.on=true;lvBeat();nkListen();nkFav();loadWish();setTimeout(()=>{nkBar();nkTools()},50);ndCtx();clearInterval(LV.hb);LV.hb=setInterval(()=>{if(!document.hidden&&LV.on)lvBeat();lvBar()},20000);
   for(const u of treePair().filter(Boolean))LV.unsub.push(F.onSnapshot(F.doc(fs,'users','lv_'+u),d=>{const v=d.exists()?d.data():{};LV.other[u]=v;const a=+v.actAt||0;
-    if(u!==S.uid)setTimeout(()=>{nkPh();if(!LV.fish)nkTools()},30);if(LV.seen[u]===undefined)LV.seen[u]=a;else if(a>LV.seen[u]){LV.seen[u]=a;if(Date.now()-a<20000&&LVA[v.act])lvPlay(v.act,u)}lvBar()},()=>{}));lvBar()}
-function lvStop(){if(!LV.on)return;LV.on=false;LV.fish=null;ndRain(false);clearInterval(LV.hb);LV.unsub.forEach(f=>{try{f()}catch{}});LV.unsub=[];LV.act=null;if(S.uid)F.setDoc(F.doc(fs,'users','lv_'+S.uid),{at:0},{merge:true}).catch(()=>{})}
+    if(u!==S.uid){LV.pf=LV.pf||{};const pv=LV.pf[u]||{};LV.pf[u]={on:!!v.fs,at:+v.fsAt||0,res:v.fr&&v.fr.at&&(!pv.res||v.fr.at>pv.res.at)&&Date.now()-v.fr.at<5000?v.fr:pv.res};setTimeout(()=>{nkPh();if(!LV.fish)nkTools()},30)}if(LV.seen[u]===undefined)LV.seen[u]=a;else if(a>LV.seen[u]){LV.seen[u]=a;if(Date.now()-a<20000&&LVA[v.act])lvPlay(v.act,u)}lvBar()},()=>{}));lvBar()}
+function lvStop(){if(!LV.on)return;LV.on=false;if(LV.fish){LV.fish=null;lvSet({fs:0})}ndRain(false);clearInterval(LV.hb);LV.unsub.forEach(f=>{try{f()}catch{}});LV.unsub=[];LV.act=null;if(S.uid)F.setDoc(F.doc(fs,'users','lv_'+S.uid),{at:0},{merge:true}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(LV.on&&!document.hidden){lvBeat();lvBar()}});
 const lvOn=u=>{if(u===S.uid)return LV.on&&!document.hidden;const v=LV.other[u];return !!v&&+v.at>Date.now()-50000};
 const lvBoth=()=>{const [h,w]=treePair();return LV.on&&!!h&&!!w&&lvOn(h)&&lvOn(w)};
@@ -3857,6 +3889,7 @@ function nestTap(x,y){if(starTap(x,y))return true;{const f=LV.frame;if(f&&x>=f.x
 function nwStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy){let o=NWS[u];const door=()=>({x:hx+(i?1:-1)*bw*0.06,y:by+4}),lo=Math.max(W*0.08,bx-bw*0.1),hi=Math.min(W*0.94,bx+bw*1.15),y0=by+6,y1=Math.min(pondGeo(W,H,true).cy-pondGeo(W,H,true).h*0.62-6,by+(H-by)*0.6),rnd=Math.random;
   if(!o){o=NWS[u]={x:bx+bw*(0.72+i*0.14),y:by+8+i*10,mode:'idle',until:t+1200+i*900,last:t,dir:1,tx:0,ty:0}}const dt=Math.min(120,Math.max(0,t-o.last));o.last=t;
   if(sleepT){const awake=LV.on&&Date.now()-(LV.lastMsg||0)<180000;if(!awake){o.wk=0;if(o.mode==='in'||o.mode==='nap'||!LV.on){o.mode='in';o.until=0;const d=door();o.x=d.x;o.y=d.y;return o}if(o.mode!=='toHouse'){const d=door();o.mode='toHouse';o.tx=d.x;o.ty=d.y}}else if(!o.wk){o.wk=1;if(o.mode==='in'){const d=door();o.x=d.x;o.y=d.y+6;o.mode='idle';o.until=t+600}}}
+  if(fishOn(u)&&!(sleepT&&!o.wk&&o.mode==='in')){const sp2=fishSeat(u,W,H);if(o.mode==='in'||o.mode==='nap'){const d=door();o.x=d.x;o.y=d.y+6}const dx=sp2.x-o.x,dy=sp2.y-o.y,dist=Math.hypot(dx,dy),sp=0.06*dt;if(dist>1.5){o.mode='walk';if(Math.abs(dx)>1)o.dir=dx<0?-1:1;const m=Math.min(sp,dist);o.x+=dx/dist*m;o.y+=dy/dist*m}else{o.mode='fish';o.dir=1;o.x=sp2.x;o.y=sp2.y}o.until=t+800;return o}else if(o.mode==='fish'){o.mode='idle';o.until=t+800}
   if(lvBoth()){if(o.mode==='in'||o.mode==='nap'){const d=door();o.x=d.x;o.y=d.y+6}let tg;if(lvActOn()){const cx=(lo+hi)/2,cy=(y0+y1)/2,gap=LV.act.k==='hug'||LV.act.k==='kiss'?7:15;tg={x:cx+(i?gap:-gap),y:cy}}else tg=lvTarget(i,lo,hi,y0,y1);
     const dx=tg.x-o.x,dy=tg.y-o.y,dist=Math.hypot(dx,dy),sp=(lvActOn()?0.09:0.035)*dt;if(dist>1.5){o.mode='walk';if(Math.abs(dx)>1)o.dir=dx<0?-1:1;const m=Math.min(sp,dist);o.x+=dx/dist*m;o.y+=dy/dist*m}else{o.mode='idle';o.dir=lvActOn()?(i?-1:1):o.dir}o.until=t+800;return o}
   if(sleepy){if(o.mode!=='nap'){o.mode='nap';o.x=bx+bw*(0.78+i*0.12);o.y=by+8+i*8}return o}else if(o.mode==='nap'){o.mode='idle';o.until=t+500}
@@ -3886,9 +3919,11 @@ function nestDraw(c,W,H,t,gy,night,wl,wr,both){const n0=S.nxc;if(!n0)return;cons
     if(o.mode==='in'){anyIn=true;o.hit=null;return}const fr=S.nwk[n.e]?.[u===treePair()[0]?'h':'w'],walk=o.mode==='walk'||o.mode==='toHouse',react=o.react>t;let img=null,flip=true,fs=1,hop;
     if(fr&&imOk(fr[0])){const near=o.mode==='toHouse'&&Math.hypot(o.tx-o.x,o.ty-o.y)<45;img=react?fr[5]:walk?(near?fr[7]:fr[Math.floor(t/150)%4]):o.mode==='nap'?fr[6]:fr[4];if(near)flip=false;if(!imOk(img))img=fr[0];fs=1.2;hop=react?Math.abs(Math.sin((o.react-t)/1400*Math.PI*2))*16:walk?Math.abs(Math.sin(t/150))*1.5:0}
     else{img=nestAvImg(u,n.e,sleepy&&o.mode==='nap');hop=react?Math.abs(Math.sin((o.react-t)/1400*Math.PI*2))*16:walk?Math.abs(Math.sin(t/140))*4:Math.sin(t/600+i*2)*1.5}
-    if(!img)return;const k=0.9+0.25*Math.max(0,Math.min(1,(o.y-by)/Math.max(1,H-by))),s=s0*k*fs;o.hit={x:o.x,y:o.y,s};
+    let fImg=null;if(o.mode==='fish'){fImg=fishFrame(u,n.e);if(fImg){img=fImg;flip=false;fs=1.2}hop=0}
+    if(!img)return;const k=0.9+0.25*Math.max(0,Math.min(1,(o.y-by)/Math.max(1,H-by))),s=s0*k*fs;o.hit={x:o.x,y:o.y,s};if(o.mode==='fish'&&!fImg)fishStool(c,o,s);
     {const sh=Math.max(0.45,1-hop/40);c.fillStyle='rgba(30,25,15,.22)';c.beginPath();c.ellipse(o.x+s*0.06,o.y-1,s*0.3*sh,s*0.07*sh,0,0,Math.PI*2);c.fill()}
     {const br=walk?1:1+0.018*Math.sin(t/650+i*2);c.save();c.translate(o.x,o.y);c.scale(flip?o.dir:1,br);c.drawImage(img,-s/2,-s-hop/br,s,s);c.restore()}
+    fishRod(c,u,o,s,t,night,!!fImg);
     if(LV.on&&lvOn(u)){c.save();c.font='bold 10px system-ui,sans-serif';c.textAlign='center';const lb=u===S.uid?'我':'在線',tw=c.measureText(lb).width+16,ly=o.y-s-hop-10;c.fillStyle='rgba(255,255,255,.88)';c.beginPath();c.roundRect(o.x-tw/2,ly-8,tw,15,8);c.fill();c.fillStyle='#38c172';c.beginPath();c.arc(o.x-tw/2+7,ly-0.5,3,0,Math.PI*2);c.fill();c.fillStyle='#4a3b35';c.fillText(lb,o.x+3,ly+3);c.restore()}if(o.mode==='nap'){ef(13);c.fillText('💤',o.x+s*0.35,o.y-s+8-((t/60)%10))}
     if(react){const kk=1-(o.react-t)/1400;ef(16);c.globalAlpha=1-kk;c.fillText(u===S.uid?'💗':'👉',o.x+Math.sin(kk*9)*6,o.y-s-8-kk*30);c.globalAlpha=1}
     if(sleepT&&o.wk){c.save();c.fillStyle=u===treePair()[0]?'#5c7cfa':'#f06595';const hx2=o.x,hy=o.y-s*0.97-hop;c.beginPath();c.moveTo(hx2-s*0.2,hy+s*0.1);c.lineTo(hx2+s*0.26,hy-s*0.12);c.lineTo(hx2+s*0.2,hy+s*0.1);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(hx2+s*0.27,hy-s*0.12,s*0.05,0,Math.PI*2);c.fill();if(Math.floor(t/3000)%3===0){c.font='bold 11px system-ui,sans-serif';c.textAlign='center';c.fillStyle=night?'#fff':'#5d4037';c.fillText('呵～',o.x-s*0.3,o.y-s-hop)}c.restore()}else mdDraw(c,u,o,s,hop,t)});
@@ -3947,7 +3982,7 @@ function nestSheetRender(){const el=$('#nxS');if(!el)return;const n=S.nxc||nxCal
     <div class="qbtns"><button type="button" data-nq="${e}">📋 時代裝提示詞</button><button type="button" data-nqi="${e}">📥 匯入時代裝</button></div>
     <small>遠景 ${S.nbg[e]?.s?'✅':'⬜'}・走路動作 ${S.nwk[e]?.hs?'✅':'⬜'}</small>
     <div class="qbtns"><button type="button" data-nbp="${e}">📋 遠景提示詞</button><button type="button" data-nbi="${e}">📥 匯入遠景</button></div>
-    <div class="qbtns"><button type="button" data-nwp="${e}">📋 走路動作提示詞</button><button type="button" data-nwi="${e}">📥 匯入走路動作</button></div></div>`};return eras.map(box).join('')+(pastE.length?`<details class="nxBox" id="nxPast"><summary><b>🕰️ 以前的時代（要重新匯入圖片時用）</b></summary>${pastE.map(box).join('')}</details>`:'')})()}
+    <div class="qbtns"><button type="button" data-nwp="${e}">📋 走路動作提示詞</button><button type="button" data-nwi="${e}">📥 匯入走路動作</button></div><div class="qbtns"><button type="button" data-nfp="${e}">📋 釣魚動作提示詞</button><button type="button" data-nfi="${e}">📥 匯入釣魚動作</button></div><small style="color:var(--mute)">🎣 釣魚動作：${S.nfs[e]?.h?.length?'已匯入 ✅':(nfsLoad(e),'還沒匯入（先用程式畫的魚竿）')}</small></div>`};return eras.map(box).join('')+(pastE.length?`<details class="nxBox" id="nxPast"><summary><b>🕰️ 以前的時代（要重新匯入圖片時用）</b></summary>${pastE.map(box).join('')}</details>`:'')})()}
   <details class="nxBox"><summary><b>🗺️ 50 個時代時間線</b></summary><ol class="nxTl">${NE.map((x,i)=>`<li class="${i<n.e?'ok':i===n.e?'cur':''}"><b>Lv${i*20+1}–${i*20+20}</b> ${i>n.e&&!isH?'？？？ 升級後揭曉':esc(x.n)+'・'+esc(x.p)}<small>${i<=n.e?'「'+esc(x.t)+'」':'🔒'}</small></li>`).join('')}</ol></details>
   <details class="nxBox"><summary><b>🎮 遊戲輪替</b></summary><ol class="nxTl">${NG.map((g,i)=>`<li class="${i===ngIdx(n.lv)?'cur':i<ngIdx(n.lv)?'ok':''}"><b>Lv${g[2]}–${(NG[i+1]?.[2]||1001)-1}</b> ${g[1]} ${esc(g[0])}</li>`).join('')}</ol><small>同一時間只開一款，升到下一款時上一款會關閉。</small></details>`;
   el.querySelectorAll('[data-wt]').forEach(b=>b.onchange=()=>{const x=nxMe();x.wk=x.wk||{};x.wk[w]={...(x.wk[w]||{}),[b.dataset.wt]:Date.now()};nxSave();nestTick();nestSheetRender();fx('great')});
@@ -3958,9 +3993,9 @@ function nestSheetRender(){const el=$('#nxS');if(!el)return;const n=S.nxc||nxCal
   el.querySelectorAll('[data-ni]').forEach(b=>b.onclick=()=>pick(f=>nestImport(+b.dataset.ni,f)));
   el.querySelectorAll('[data-nqi]').forEach(b=>b.onclick=()=>pick(f=>qImport(nqSheet(+b.dataset.nqi),f)));
   el.querySelectorAll('[data-nbp]').forEach(b=>b.onclick=()=>nxCopy(nbPrompt(+b.dataset.nbp)));
-  el.querySelectorAll('[data-nwp]').forEach(b=>b.onclick=()=>nxCopy(nwPrompt(+b.dataset.nwp)));
+  el.querySelectorAll('[data-nwp]').forEach(b=>b.onclick=()=>nxCopy(nwPrompt(+b.dataset.nwp)));el.querySelectorAll('[data-nfp]').forEach(b=>b.onclick=()=>nxCopy(nfPrompt(+b.dataset.nfp)));
   el.querySelectorAll('[data-nbi]').forEach(b=>b.onclick=()=>pick(f=>nestBgImport(+b.dataset.nbi,f)));
-  el.querySelectorAll('[data-nwi]').forEach(b=>b.onclick=()=>pick(f=>nestWkImport(+b.dataset.nwi,f)));
+  el.querySelectorAll('[data-nwi]').forEach(b=>b.onclick=()=>pick(f=>nestWkImport(+b.dataset.nwi,f)));el.querySelectorAll('[data-nfi]').forEach(b=>b.onclick=()=>pick(f=>nestFsImport(+b.dataset.nfi,f)));
   if(bd)bd.scrollTop=sTop}
 function nestMeet(){const b=$('#nxMeet');if(b){b.disabled=true;b.textContent='定位中…'}const done=()=>{if(b){b.disabled=false;b.textContent='📍 我們見面了'}};
   if(!navigator.geolocation){toast('這支手機不能定位');return done()}
@@ -4801,8 +4836,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.14p';
+const APP_VER='2026.12.14q';
 const CHANGES=[
+  ['2026.12.14q',['🎣 釣魚重新設計：角色會走到愛心池塘邊坐下、手拿魚竿釣魚；兩個人同時釣魚會並排坐在池塘邊，看得到對方的浮標和釣到的魚','🎨 老公的「我們的小窩」每個時代多了「📋 釣魚動作提示詞／📥 匯入釣魚動作」，用 Gemini 畫好坐著拿魚竿的 8 個動作；還沒匯入前先用程式畫的板凳和魚竿']],
   ['2026.12.14p',['💬 小窩即時聊天：小窩下方可以直接打字，字會從角色頭上冒泡泡，同時存進聊天室（標「🏠 小窩裡說的」），按 📜 看紀錄','🌙 晚上 22:00 後在小窩說話，兩個人會戴睡帽、揉著眼睛走出來，3 分鐘沒人說話就回屋裡睡覺','📮 對方不在小窩時說的話會放進信箱（插紅旗），對方下次進小窩，角色會一句一句唸出來','🎄 節日自動佈置：聖誕樹和雪人、跨年煙火、春節春聯燈籠、情人節和七夕玫瑰、中秋月餅、紀念日和生日蛋糕氣球','🎣 一起釣魚：愛心池塘拋竿，浮標沉下去時按「拉！」，釣到的魚收進圖鑑，顯示兩人今天各釣幾隻','🌠 星空許願：晚上兩人都在小窩時偶爾有流星，點流星許願，存進願望清單，實現了可以打勾','😊 角色跟著心情變：想你頭上有小雲朵、難過下小雨、開心蹦蹦跳，好累走慢慢','🖼️ 門前相框：房子旁邊輪播你們 ❤️ 收藏的照片，點一下看大圖','🟢 史萊姆一起玩：兩人都在線時偶爾一起跳、甚至合體成大史萊姆；「我們的史萊姆」可以叫牠去找東西吃','🔊 小窩音效：鳥叫、雨聲、蟲鳴和輕音樂，全部用程式合成，預設安靜，點「🔇」切換']],
   ['2026.12.14o',['💞 小窩即時同在：兩個人同時打開小窩時，角色會標「在線」、一起散步，下方可以互傳 🤝 牽手、🤗 擁抱、🎆 放煙火、💋 親親，兩邊同時看到動畫；對方不在時可以按「📣 叫他來小窩」','📖 新功能「我們的漫畫」：每週一話四格漫畫。App 會整理那一週的見面、行程、每日一問、心情日記、聊天，排成四格並產生 Gemini 提示詞，老公畫好匯入後兩個人都看得到（全部功能 → 我們的漫畫，或小窩裡的「📚 我們的漫畫」）']],
   ['2026.12.14n',['🏠 修正：拿掉本週任務時，連以前已經完成的週任務分數也被扣掉，小窩等級掉回去；現在以前賺到的分數補回來了']],
