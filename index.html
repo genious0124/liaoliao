@@ -3535,6 +3535,7 @@ function nxCalc(){const ids=treePair().filter(Boolean),born=S.nest.born||dayStar
   const add=o=>{for(const k in o||{})if(/^d\d{8}$/.test(k)&&k>=bk&&k<=tk)keys.add(k)};add(S.ci);add(S.tree.w);for(const u of ids)add(S.nx[u]?.d);
   let xp=0,last='',today={p:0,bonus:0,any:false};for(const k of keys){const r=nxDay(k,ids);xp+=r.p+r.bonus;if(r.any&&k>last)last=k;if(k===tk)today=r}
   const bw=ymd(wkMon(born)),wks=new Set();for(const u of ids)for(const w in (S.nx[u]?.wk||{}))if(w>=bw)wks.add(w);
+  /* 本週任務已經拿掉，但以前完成過的週任務分數保留（不會再新增） */for(const w of wks)if(nxWkDone(w,ids).size>=3)xp+=300;
   const L=nxLevel(xp),e=Math.min(49,Math.floor((L.lv-1)/20)),st=Math.floor(((L.lv-1)%20)/5),sub=(L.lv-1)%5;
   const lastT=last?new Date(+last.slice(1,5),+last.slice(5,7)-1,+last.slice(7,9)).getTime():born,weeds=dayStart(Date.now())-lastT>=3*864e5;
   return {xp,...L,e,st,sub,si:Math.floor((L.lv-1)/5),today,weeds,ids,tk}}
@@ -4603,8 +4604,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.14m';
+const APP_VER='2026.12.14n';
 const CHANGES=[
+  ['2026.12.14n',['🏠 修正：拿掉本週任務時，連以前已經完成的週任務分數也被扣掉，小窩等級掉回去；現在以前賺到的分數補回來了']],
   ['2026.12.14m',['🏡 精簡首頁也會顯示：日期、我們在一起第幾天（含想你／心情／紀念日／時光軸）、今日星座運勢、今日早安圖，下面才是常用大按鈕','🔮 修正深色模式時星座運勢卡片的標題和星座名稱看不清楚']],
   ['2026.12.14l',['🍬 全部按鈕換成可愛風格：圓圓的果凍按鈕、按下去會彈一下、圖示變圓、輸入框圓角','🏡 首頁改成「精簡首頁」：只放 4～6 個常用大按鈕，按「✏️ 自訂常用按鈕」可以自己選、排順序；想看全部卡片按「看完整首頁」','💾 新增「一鍵備份全部資料」（我的 → 安全）：文字、照片、語音打包成 zip 存到手機','📷 照片超過 30 天要刪除前會先跳出確認：先下載再刪、保留 7 天或直接刪除','🔔 推播管理：每種通知分開設定（新增抒發心情、年曆提醒、照片到期），可以一次全部改，勿擾時段有「睡覺／上班」快速設定','📱 小窩畫面太卡時會自動開省電模式','🎈 新手導覽：第一次打開會介紹主要功能（我的 → 新手導覽可以再看）','🎤 語音輸入：年曆、抒發心情、記帳旁邊有 🎤，記帳可以直接說「午餐拉麵 一百五十元」']],
   ['2026.12.14k',['📆 年曆和抒發心情的左右切換鍵變大，比較好按']],
