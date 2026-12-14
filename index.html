@@ -3291,7 +3291,7 @@ function drawSide(c,W,H,w,t,side,split){const h=solarH(),hc=hourF(),[a,b]=skyCol
   if(w.s==='fog'){c.fillStyle='rgba(235,239,243,.35)';c.fillRect(0,0,W,H);for(let i=0;i<7;i++){const y=H*(0.15+i*0.12),x=((t*0.01*(i%2?1:-1))%W+W)%W;const fg=c.createLinearGradient(0,y-30,0,y+30);fg.addColorStop(0,'rgba(240,244,248,0)');fg.addColorStop(.5,'rgba(240,244,248,.75)');fg.addColorStop(1,'rgba(240,244,248,0)');c.fillStyle=fg;c.fillRect(x-W,y-30,W*2,60)}}
   if(w.t!=null&&w.t>=32&&w.s!=='rain'){c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=2;for(let i=0;i<6;i++){const y=H*0.8-i*10;c.beginPath();for(let x=0;x<=W;x+=12)c.lineTo(x,y+Math.sin(x/18+t/300+i)*3);c.stroke()}}}
 /* ---- 動物 ---- */
-const COAST=['基隆','宜蘭','花蓮','台東','屏東','高雄','澎湖','金門','南竿','北竿','東引'],MAZU=['南竿','北竿','東引'],wType=c=>COAST.includes(c)?'sea':'river',pondGeo=(W,H,nest)=>nest?{cx:W*0.6,cy:H*0.915,w:W*0.5,h:H*0.13}:{cx:W*0.77,cy:H*0.93,w:W*0.38,h:H*0.1};
+const COAST=['基隆','宜蘭','花蓮','台東','屏東','高雄','澎湖','金門','南竿','北竿','東引'],MAZU=['南竿','北竿','東引'],wType=c=>COAST.includes(c)?'sea':'river',pondGeo=(W,H,nest)=>nest?{cx:W*0.535,cy:H*0.915,w:W*0.44,h:H*0.13}:{cx:W*0.77,cy:H*0.93,w:W*0.38,h:H*0.1};
 function heartPath(c,P,k=1){const {cx,cy}=P,w=P.w*k,h=P.h*k;c.beginPath();c.moveTo(cx,cy-h*0.22);c.bezierCurveTo(cx,cy-h*0.62,cx-w*0.5,cy-h*0.62,cx-w*0.5,cy-h*0.1);c.bezierCurveTo(cx-w*0.5,cy+h*0.2,cx-w*0.14,cy+h*0.32,cx,cy+h*0.5);c.bezierCurveTo(cx+w*0.14,cy+h*0.32,cx+w*0.5,cy+h*0.2,cx+w*0.5,cy-h*0.1);c.bezierCurveTo(cx+w*0.5,cy-h*0.62,cx,cy-h*0.62,cx,cy-h*0.22);c.closePath()}
 function heartPts(P,k,n){const {cx,cy}=P,w=P.w*k,h=P.h*k,seg=[[[cx,cy-h*0.22],[cx,cy-h*0.62],[cx-w*0.5,cy-h*0.62],[cx-w*0.5,cy-h*0.1]],[[cx-w*0.5,cy-h*0.1],[cx-w*0.5,cy+h*0.2],[cx-w*0.14,cy+h*0.32],[cx,cy+h*0.5]],[[cx,cy+h*0.5],[cx+w*0.14,cy+h*0.32],[cx+w*0.5,cy+h*0.2],[cx+w*0.5,cy-h*0.1]],[[cx+w*0.5,cy-h*0.1],[cx+w*0.5,cy-h*0.62],[cx,cy-h*0.62],[cx,cy-h*0.22]]],o=[];
   for(let i=0;i<n;i++){const u=i/n*4,si=Math.floor(u),tt=u-si,[p0,p1,p2,p3]=seg[si],m=1-tt;o.push([m*m*m*p0[0]+3*m*m*tt*p1[0]+3*m*tt*tt*p2[0]+tt*tt*tt*p3[0],m*m*m*p0[1]+3*m*m*tt*p1[1]+3*m*tt*tt*p2[1]+tt*tt*tt*p3[1]])}return o}
@@ -3821,17 +3821,25 @@ function farmRender(){const el=$('#fmS');if(!el)return;if(!S.farm){setTimeout(fa
   el.querySelectorAll('[data-fhv]').forEach(b=>b.onclick=()=>farmHarvest(b.dataset.fhv));
   el.querySelectorAll('[data-ckr]').forEach(b=>b.onclick=()=>{if(!b.classList.contains('ok'))return toast('食材還不夠喔');closeSheet();setTimeout(()=>cookStart(b.dataset.ckr),330)})}
 /* 小窩畫面裡的菜園（左下角 4 格） */
-function farmDraw(c,W,H,t,night){if(!S.farm){loadFarm();return}const x0=W*0.03,y0=H*0.83,pw=W*0.135,ph=H*0.06,dk=ciKey(Date.now());LV.plots=[];c.save();
-  for(let k=0;k<4;k++){const x=x0+(k%2)*(pw+6),y=y0+Math.floor(k/2)*(ph+6),id='p'+k,p=S.farm.plots[id],st=plotStage(p);LV.plots.push({id,x,y,w:pw,h:ph});
-    c.fillStyle=night?'#4e3a2c':'#8d6e4f';c.beginPath();c.roundRect(x,y,pw,ph,6);c.fill();c.strokeStyle=night?'rgba(0,0,0,.25)':'rgba(60,40,20,.25)';c.lineWidth=1;for(let r=1;r<3;r++){c.beginPath();c.moveTo(x+4,y+ph*r/3);c.lineTo(x+pw-4,y+ph*r/3);c.stroke()}
-    if(st<0)continue;const cx=x+pw/2,by=y+ph*0.78,sw=Math.sin(t/700+k)*0.08;c.save();c.translate(cx,by);c.rotate(sw);
-    if(st===0){c.fillStyle='#5d4037';for(let i=0;i<3;i++){c.beginPath();c.arc((i-1)*8,-2,2,0,Math.PI*2);c.fill()}}
+function farmDraw(c,W,H,t,night){if(!S.farm){loadFarm();return}const dk=ciKey(Date.now()),cx=W*0.885,y0=H*0.835,y1=H*0.96,hwT=W*0.085,hwB=W*0.11;LV.plots=[];c.save();
+  const P=(u,v)=>{const hw=hwT+(hwB-hwT)*v;return [cx+(u-0.5)*2*hw,y0+v*(y1-y0)]},quad=(u0,v0,u1,v1)=>{c.beginPath();c.moveTo(...P(u0,v0));c.lineTo(...P(u1,v0));c.lineTo(...P(u1,v1));c.lineTo(...P(u0,v1));c.closePath()},nt=x=>night?mix(x,'#0d1a2a',0.4):x;
+  /* 落地陰影＋木框（有厚度，坐在地上） */const th=Math.max(4,H*0.012);
+  c.fillStyle='rgba(25,20,10,.28)';c.beginPath();c.ellipse(cx+3,y1+th*0.8,hwB*1.12,th*1.6,0,0,Math.PI*2);c.fill();
+  {const [ax,ay]=P(0,1),[bx,by]=P(1,1);c.fillStyle=nt('#6d4c35');c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.lineTo(bx,by+th);c.lineTo(ax,ay+th);c.fill()}
+  c.fillStyle=nt('#a1785a');quad(0,0,1,1);c.fill();c.strokeStyle=nt('#7b553b');c.lineWidth=1;c.stroke();
+  const g=0.05,pd=0.07,cells=[[pd,pd,0.5-g/2,0.5-g/2],[0.5+g/2,pd,1-pd,0.5-g/2],[pd,0.5+g/2,0.5-g/2,1-pd],[0.5+g/2,0.5+g/2,1-pd,1-pd]];
+  for(let k=0;k<4;k++){const [u0,v0,u1,v1]=cells[k],id='p'+k,p=S.farm.plots[id],st=plotStage(p);
+    const sg=c.createLinearGradient(0,P(0,v0)[1],0,P(0,v1)[1]);sg.addColorStop(0,nt('#5a3e2b'));sg.addColorStop(1,nt('#6f4c33'));c.fillStyle=sg;quad(u0,v0,u1,v1);c.fill();
+    c.strokeStyle=nt('rgba(35,22,12,.45)');c.lineWidth=1;for(let r=1;r<3;r++){const v=v0+(v1-v0)*r/3;c.beginPath();c.moveTo(...P(u0+0.02,v));c.lineTo(...P(u1-0.02,v));c.stroke()}
+    const [lx,ty]=P(u0,v0),[rx,by2]=P(u1,v1),[lx2]=P(u0,v1),[rx0]=P(u1,v0);LV.plots.push({id,x:Math.min(lx,lx2),y:ty,w:Math.max(rx,rx0)-Math.min(lx,lx2),h:by2-ty});
+    if(st<0)continue;const [px,py]=P((u0+u1)/2,v0+(v1-v0)*0.72),cw=(P(u1,v1)[0]-P(u0,v1)[0]),zs=k<2?0.9:1,sw=Math.sin(t/700+k)*0.08;c.save();c.translate(px,py);c.rotate(sw);c.scale(zs,zs);
+    if(st===0){c.fillStyle='#3e2a1c';for(let i=0;i<3;i++){c.beginPath();c.ellipse((i-1)*cw*0.22,-1,2.2,1.4,0,0,Math.PI*2);c.fill()}}
     else if(st<3){const z=st===1?0.6:1;c.strokeStyle='#4caf50';c.lineWidth=2;c.beginPath();c.moveTo(0,0);c.lineTo(0,-12*z);c.stroke();c.fillStyle='#66bb6a';c.beginPath();c.ellipse(-6*z,-11*z,6*z,3*z,-0.6,0,Math.PI*2);c.ellipse(6*z,-13*z,6*z,3*z,0.6,0,Math.PI*2);c.fill()}
-    else{const im=cropImg(p.c),sz=Math.min(pw,ph*1.6);if(im)c.drawImage(night?darkImg(im):im,-sz/2,-sz*0.95,sz,sz);else{c.font=`${Math.round(sz*0.7)}px "Apple Color Emoji","Segoe UI Emoji",serif`;c.textAlign='center';c.textBaseline='bottom';c.fillText(CROPS.find(q=>q[0]===p.c)?.[2]||'🌱',0,0)}c.globalAlpha=0.6+0.4*Math.sin(t/300);c.font='10px serif';c.fillText('✨',sz*0.35,-sz*0.8);c.globalAlpha=1}
-    c.restore();if(st<3&&!(p.w?.[dk]||{})[S.uid]){c.font='11px serif';c.textAlign='center';c.globalAlpha=0.7+0.3*Math.sin(t/400);c.fillText('💧',x+pw-8,y+10);c.globalAlpha=1}}
+    else{const im=cropImg(p.c),sz=cw*1.05;if(im)c.drawImage(night?darkImg(im):im,-sz/2,-sz*0.92,sz,sz);else{c.font=`${Math.round(sz*0.7)}px "Apple Color Emoji","Segoe UI Emoji",serif`;c.textAlign='center';c.textBaseline='bottom';c.fillText(CROPS.find(q=>q[0]===p.c)?.[2]||'🌱',0,0)}c.globalAlpha=0.6+0.4*Math.sin(t/300);c.font='10px serif';c.fillText('✨',sz*0.35,-sz*0.8);c.globalAlpha=1}
+    c.restore();if(st<3&&!(p.w?.[dk]||{})[S.uid]){const [qx,qy]=P(u1-0.06,v0);c.font='10px serif';c.textAlign='center';c.globalAlpha=0.7+0.3*Math.sin(t/400);c.fillText('💧',qx,qy+8);c.globalAlpha=1}}
   const L=S.farm.last;if(L&&L.at&&ciKey(L.at)===dk){const r=RCP.find(q=>q[0]===L.r);if(r){const tx=W*0.5,ty=H*0.985;c.fillStyle='#d7a46a';c.beginPath();c.ellipse(tx,ty-4,22,6,0,0,Math.PI*2);c.fill();const im=dishImg(r[0]);if(im)c.drawImage(im,tx-16,ty-34,32,32);else{c.font='24px "Apple Color Emoji","Segoe UI Emoji",serif';c.textAlign='center';c.textBaseline='bottom';c.fillText(r[2],tx,ty-4)}LV.dish={x:tx,y:ty-20,r}}}else LV.dish=null;
   c.restore()}
-function farmTap(x,y){for(const p of LV.plots||[])if(x>=p.x&&x<=p.x+p.w&&y>=p.y-14&&y<=p.y+p.h){farmSheet(p.id);return true}const d=LV.dish;if(d&&Math.hypot(x-d.x,y-d.y)<26){toast(`${d.r[2]} 今天一起做的${d.r[1]}，好香～`);return true}return false}
+function farmTap(x,y){for(const p of LV.plots||[])if(x>=p.x-3&&x<=p.x+p.w+3&&y>=p.y-16&&y<=p.y+p.h+3){farmSheet(p.id);return true}const d=LV.dish;if(d&&Math.hypot(x-d.x,y-d.y)<26){toast(`${d.r[2]} 今天一起做的${d.r[1]}，好香～`);return true}return false}
 /* 🍳 做飯：開始的人切菜，另一半顧鍋；只有一個人時兩件事都自己來 */
 const CK={};
 async function cookStart(k){const r=RCP.find(q=>q[0]===k);if(!r)return;{const req={};r[3].split(',').forEach(x=>req[x]=(req[x]||0)+1);if(!Object.entries(req).every(([x,c])=>((S.farm?.pantry||{})[x]||0)>=c))return toast('食材還不夠喔');}const both=lvBoth();if(!both){CK.solo=true;ckOpen({r:k,by:S.uid,at:Date.now(),ch:{},sr:{}});return}CK.solo=false;try{const v={r:k,by:S.uid,at:Date.now(),ch:{},sr:{}};await farmField('cook',v,{cook:v});toast('🍳 開始做飯！另一半要一起顧鍋')}catch(e){fail(e)}}
@@ -5019,8 +5027,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.15a';
+const APP_VER='2026.12.15b';
 const CHANGES=[
+  ['2026.12.15b',['🌱 菜園搬到小窩右前方，改成坐在地上的立體木框菜圃，不再和愛情樹重疊']],
   ['2026.12.15a',['📍 真實狀態同步：小窩工具列按「📍 狀態」選上班、通勤、洗澡、吃飯、運動、追劇、逛街、讀書，你的角色就會在小窩做那件事（每個時代有自己天馬行空的版本，老公在各時代匯入「生活狀態」圖）','👗 衣櫃：「我們的小窩」可以換穿已開啟時代的服裝，對方也看得到，可以約好穿情侶裝','🌱 小窩菜園：左下角 4 格菜園，種下種子後兩個人要輪流澆水 3 天才成熟，收成的菜和釣到的魚會放進食材櫃','🍳 一起做飯：用食材做 8 道料理，兩人在線時一個切菜、一個顧鍋；做好的料理會擺在小窩前面一整天','✍️ 夜空寫字：晚上用手指在小窩天空畫愛心或寫字，送出後變成閃亮星星再炸成煙火，對方同步看到','🥚 史萊姆寶寶：兩人在線、史萊姆一起玩會累積感情值，滿了會生一顆蛋，兩個人都摸過就孵化，寶寶會跟在你們中間','🏆 小窩紀念牆：成就、剪綵、第一次遇見的水中朋友、實現的願望、第一次做的料理、寶寶誕生、漫畫，全部掛在牆上','🎨 菜園與料理圖、生活狀態圖都可以用 Gemini 畫（提示詞在「我們的小窩」）']],
   ['2026.12.14s',['🌙 晚上被叫醒改版：拿掉程式畫的睡帽和「呵～」，改成每個時代自己的睡衣和睡帽（老公在「我們的小窩」各時代按「📋 睡衣動作提示詞／📥 匯入睡衣動作」），角色會拖著腳步慢慢走出來、打哈欠、揉眼睛']],
   ['2026.12.14r',['🎣 兩人並排釣魚時位置拉開一點，不會疊在一起；史萊姆會乖乖坐到旁邊，不擋住主人']],
