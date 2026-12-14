@@ -3667,7 +3667,7 @@ const FISHJ=[['舊靴子','👢'],['空罐子','🥫'],['一團海草','🌿'],[
 const fishToday=u=>+((S.nx?.[u]?.fish||{})[ciKey(Date.now())]||0);
 function nfsLoad(e){if(S.nfs[e]!==undefined)return;S.nfs[e]=null;Promise.all(['','_w'].map(x=>F.getDoc(F.doc(fs,'users','__nfs_'+nk2(e)+x)).then(d=>d.exists()?d.data():{}).catch(()=>({})))).then(([a,b])=>{S.nfs[e]={h:(a.h||[]).map(mkImg),w:(b.w||[]).map(mkImg)};if($('#nxS'))nestSheetRender()})}
 const fishOn=u=>u===S.uid?!!LV.fish:!!(LV.pf?.[u]?.on&&Date.now()-(LV.pf[u].at||0)<120000);
-function fishSeat(u,W,H){const pg=pondGeo(W,H,true),k=u===treePair()[0]?0:1;return {x:pg.cx-pg.w*(0.34-k*0.19),y:pg.cy-pg.h*0.6}}
+function fishSeat(u,W,H){const pg=pondGeo(W,H,true),k=u===treePair()[0]?0:1;return {x:pg.cx-pg.w*(0.42-k*0.3),y:pg.cy-pg.h*0.6}}
 function fishBob(o,s){const pg=LV.pg;return {x:o.x+s*0.95,y:pg?pg.cy-pg.h*0.12:o.y+30}}
 function lvSet(o){F.setDoc(F.doc(fs,'users','lv_'+S.uid),{at:Date.now(),...o},{merge:true}).catch(()=>{})}
 function fishGo(){const f=LV.fish;if(f&&['cast','wait','bite'].includes(f.st))return fishPull();if(f)return;if(!LV.pg)return toast('先打開小窩');LV.fish={st:'go',t0:performance.now()};lvSet({fs:1,fsAt:Date.now()});nkTools()}
@@ -3690,7 +3690,7 @@ function fishStep(c,t,night){const f=LV.fish;if(!f)return;const now=performance.
   else if(f.st==='done'&&now-f.t0>2200){LV.fish=null;lvSet({fs:0});nkTools()}}
 /* 魚竿（沒有匯入圖片時由程式畫）、釣線、浮標、釣到的東西 */
 function fishRod(c,u,o,s,t,night,hasImg){if(o.mode!=='fish')return;const now=performance.now(),mine=u===S.uid,f=mine?LV.fish:null,st=mine?f?.st:'wait',b=fishBob(o,s);if(mine&&f?.st==='go')return;
-  const tip={x:o.x+s*0.46,y:o.y-s*(hasImg?0.93:0.98)};c.save();
+  const pz=hasImg?fishPose(u):0,tip={x:o.x+s*0.46,y:o.y-s*(hasImg?(pz===6||pz===7?0.5:0.93):0.98)};c.save();
   if(!hasImg){c.strokeStyle='#8d6e63';c.lineWidth=Math.max(2,s*0.04);c.lineCap='round';c.beginPath();c.moveTo(o.x+s*0.1,o.y-s*0.42);c.lineTo(tip.x,tip.y);c.stroke()}
   let bx=b.x,by=b.y;if(st==='cast'){const k=Math.min(1,(now-f.t0)/650);bx=tip.x+(b.x-tip.x)*k;by=tip.y+(b.y-tip.y)*k-Math.sin(k*Math.PI)*36}else if(st==='bite')by+=4+Math.sin(now/60)*2;else by+=Math.sin(now/300+(mine?0:2))*1.5;
   const showBob=st!=='done';if(showBob){c.strokeStyle=night?'rgba(255,255,255,.55)':'rgba(60,40,30,.45)';c.lineWidth=1;c.beginPath();c.moveTo(tip.x,tip.y);c.quadraticCurveTo((tip.x+bx)/2,Math.max(tip.y,by)-4,bx,by);c.stroke();
@@ -3809,7 +3809,7 @@ function slFrame(CH,t,W,H,by,hx,bw,sleepT){const out=[];CH.forEach(({u,i,o})=>{c
   const dt=Math.min(120,Math.max(0,t-q.last));q.last=t;q.st=st;q.el=st>=2?(d.el||''):'';q.col=SLC[q.el]||(u===treePair()[0]?'#7fc8ff':'#ffa6c9');q.R=Math.max(10,bw*[0.045,0.06,0.075,0.088][st]);q.u=u;
   if(o.mode==='in'){q.mode='in';q.x=o.x;q.y=o.y;return}if(q.mode==='in'){q.mode='follow';q.x=o.x;q.y=o.y+6}
   const Z=$('#treeCv')?._zoo,now=performance.now(),mine=u===S.uid;
-  if(q.mode==='follow'){const side=(i?-1:1),pl=lvBoth()&&CH.length>1&&CH.every(x=>x.o.mode!=='in')?slPlay():null;q.pl=pl;const tx=pl?(CH[0].o.x+CH[1].o.x)/2+(pl==='merge'?0:(i?14:-14)+Math.sin(t/260+i*3)*6):o.x+side*Math.max(26,bw*0.12),ty=pl?Math.max(CH[0].o.y,CH[1].o.y)+16:o.y+6,dx=tx-q.x,dy=ty-q.y,dist=Math.hypot(dx,dy);
+  if(q.mode==='follow'){const side=(i?-1:1)*(o.mode==='fish'?-1.6:1),pl=lvBoth()&&CH.length>1&&CH.every(x=>x.o.mode!=='in')?slPlay():null;q.pl=pl;const tx=pl?(CH[0].o.x+CH[1].o.x)/2+(pl==='merge'?0:(i?14:-14)+Math.sin(t/260+i*3)*6):o.x+side*Math.max(26,bw*0.12),ty=pl?Math.max(CH[0].o.y,CH[1].o.y)+16:o.y+6,dx=tx-q.x,dy=ty-q.y,dist=Math.hypot(dx,dy);
     if(dist>4){const sp=(dist>120?0.09:0.045)*dt;q.x+=dx/dist*Math.min(sp,dist);q.y+=dy/dist*Math.min(sp,dist);if(Math.abs(dx)>1)q.dir=dx<0?-1:1}
     if(mine&&Z&&t>q.hunt&&slToday(u)<3&&!pl){const cand=Z.anim.filter(a=>a.px!=null&&!['egg','grave','swim','paddle','dragon','fly','hang'].includes(a.k)&&!zProt(a.z)&&now-a.born>1500&&a.life-(now-a.born)>6000&&a.py>H*0.3);
       if(cand.length){cand.sort((a,b)=>Math.hypot(a.px-q.x,a.py-q.y)-Math.hypot(b.px-q.x,b.py-q.y));q.tg=cand[0];q.mode='hunt'}else q.hunt=t+15000}
@@ -4836,8 +4836,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.14q';
+const APP_VER='2026.12.14r';
 const CHANGES=[
+  ['2026.12.14r',['🎣 兩人並排釣魚時位置拉開一點，不會疊在一起；史萊姆會乖乖坐到旁邊，不擋住主人']],
   ['2026.12.14q',['🎣 釣魚重新設計：角色會走到愛心池塘邊坐下、手拿魚竿釣魚；兩個人同時釣魚會並排坐在池塘邊，看得到對方的浮標和釣到的魚','🎨 老公的「我們的小窩」每個時代多了「📋 釣魚動作提示詞／📥 匯入釣魚動作」，用 Gemini 畫好坐著拿魚竿的 8 個動作；還沒匯入前先用程式畫的板凳和魚竿']],
   ['2026.12.14p',['💬 小窩即時聊天：小窩下方可以直接打字，字會從角色頭上冒泡泡，同時存進聊天室（標「🏠 小窩裡說的」），按 📜 看紀錄','🌙 晚上 22:00 後在小窩說話，兩個人會戴睡帽、揉著眼睛走出來，3 分鐘沒人說話就回屋裡睡覺','📮 對方不在小窩時說的話會放進信箱（插紅旗），對方下次進小窩，角色會一句一句唸出來','🎄 節日自動佈置：聖誕樹和雪人、跨年煙火、春節春聯燈籠、情人節和七夕玫瑰、中秋月餅、紀念日和生日蛋糕氣球','🎣 一起釣魚：愛心池塘拋竿，浮標沉下去時按「拉！」，釣到的魚收進圖鑑，顯示兩人今天各釣幾隻','🌠 星空許願：晚上兩人都在小窩時偶爾有流星，點流星許願，存進願望清單，實現了可以打勾','😊 角色跟著心情變：想你頭上有小雲朵、難過下小雨、開心蹦蹦跳，好累走慢慢','🖼️ 門前相框：房子旁邊輪播你們 ❤️ 收藏的照片，點一下看大圖','🟢 史萊姆一起玩：兩人都在線時偶爾一起跳、甚至合體成大史萊姆；「我們的史萊姆」可以叫牠去找東西吃','🔊 小窩音效：鳥叫、雨聲、蟲鳴和輕音樂，全部用程式合成，預設安靜，點「🔇」切換']],
   ['2026.12.14o',['💞 小窩即時同在：兩個人同時打開小窩時，角色會標「在線」、一起散步，下方可以互傳 🤝 牽手、🤗 擁抱、🎆 放煙火、💋 親親，兩邊同時看到動畫；對方不在時可以按「📣 叫他來小窩」','📖 新功能「我們的漫畫」：每週一話四格漫畫。App 會整理那一週的見面、行程、每日一問、心情日記、聊天，排成四格並產生 Gemini 提示詞，老公畫好匯入後兩個人都看得到（全部功能 → 我們的漫畫，或小窩裡的「📚 我們的漫畫」）']],
