@@ -3735,6 +3735,29 @@ setInterval(()=>{const act=LT.open&&!document.hidden&&(ND.on.fx||ND.on.bgm);if(!
   if(ND.on.bgm){if(!ND.next||ND.next<n)ND.next=n+0.1;while(ND.next<n+1.3){const st=ND_MEL[ND.ni%ND_MEL.length],f=392*Math.pow(2,st/12);ndTone(f,0.55,'triangle',0.03,ND.next);if(ND.ni%4===0)ndTone(f/2,1.4,'sine',0.02,ND.next);ND.ni++;ND.next+=0.55}}},1000);
 /* ---------- 🟢 史萊姆一起玩：兩個人都在線時，偶爾一起跳、甚至合體 ---------- */
 function slPlay(){const seg=Math.floor(Date.now()/40000),off=Date.now()%40000,[h,w]=treePair(),r=lvHash(h+'|'+w+'|'+seg+'sl');return off<14000&&r<0.45?(r<0.15?'merge':'play'):null}
+
+/* ---------- 🌙 晚上被叫醒：每個時代有自己的睡衣、睡帽，揉著眼睛、打哈欠走出來（Gemini 圖） ---------- */
+S.nsl={};
+function nslLoad(e){if(S.nsl[e]!==undefined)return;S.nsl[e]=null;Promise.all(['','_w'].map(x=>F.getDoc(F.doc(fs,'users','__nsl_'+nk2(e)+x)).then(d=>d.exists()?d.data():{}).catch(()=>({})))).then(([a,b])=>{S.nsl[e]={h:(a.h||[]).map(mkImg),w:(b.w||[]).map(mkImg)};if($('#nxS'))nestSheetRender()})}
+/* 0–3 睡眼惺忪走路；4 打哈欠；5 揉眼睛；6 站著發呆；7 點頭打盹 */
+function nslFrame(u,e,o,t){const F2=S.nsl[e];if(F2===undefined){nslLoad(e);return null}if(!F2)return null;const L=u===treePair()[0]?F2.h:F2.w;if(!L||!L.length)return null;const walk=o.mode==='walk'||o.mode==='toHouse';
+  const k=walk?Math.floor(t/190)%4:[6,6,4,6,5,6,7,6][Math.floor(t/1400)%8];const im=L[k];return imOk(im)?im:null}
+function nslPrompt(e){const E=NE[e];return `我上傳的三張圖：第一張是老公照片、第二張是老婆照片、第三張是我們這個時代的 Q 版時代裝貼圖。請把他們畫成可愛的 Q 版角色，臉、髮型、眼鏡和畫風都要和第三張貼圖一樣。
+主題：「半夜被叫醒、睡眼惺忪走出家門」。兩個人換上「${E.n}」風格的睡衣和睡帽：把這個時代的服裝（${E.c}）改成柔軟寬鬆的睡衣版本，睡帽也要用這個時代的元素來設計（例如這個時代的代表動物、圖案、配件），老公和老婆的睡帽造型不一樣但成對，顏色柔和、看起來很好睡。
+畫成一張正方形的「4×4 動作表」，共 16 格：
+・每格一樣大、排列整齊，格子之間留白，不要格線、不要外框、不要任何文字或數字，也不要畫 Z 或 💤 符號
+・每格只有一個人，全身入鏡、在格子正中間，四周至少留 10% 空白，不要碰到格子邊緣
+・腳底在每一格的同一個高度，16 格角色大小一致，眼睛半睜半閉、頭髮有點亂
+・大頭小身的 Q 版比例、粗線條、柔和溫暖的顏色，純白色背景
+16 格依序（由左到右、由上到下）：
+第 1 排（1–4 格）：老公 側面朝右、拖著腳步慢慢走路的 4 個連續動作：左腳在前、雙腳併攏、右腳在前、雙腳併攏（身體有點駝、手臂垂下）
+第 2 排（5–8 格）：老公 ⑤ 正面張大嘴打哈欠、一手摀嘴 ⑥ 正面用手背揉眼睛 ⑦ 正面站著發呆、眼睛半閉 ⑧ 站著頭往下點、快睡著
+第 3 排（9–12 格）：老婆 側面朝右、拖著腳步慢慢走路的 4 個連續動作：左腳在前、雙腳併攏、右腳在前、雙腳併攏（可以抱著一個小枕頭）
+第 4 排（13–16 格）：老婆 ⑤ 正面張大嘴打哈欠、一手摀嘴 ⑥ 正面用手背揉眼睛 ⑦ 正面站著發呆、眼睛半閉 ⑧ 站著頭往下點、快睡著`}
+async function nestSlImport(e,f){const u=URL.createObjectURL(f);openSheet({title:`📥 匯入睡衣動作：${NE[e].n}`,left:'取消',body:`<p class="qlk" id="nsMsg">✂️ 切圖中…</p><div class="nxPv" id="nsG"></div><button class="btn" type="button" id="nsGo" disabled>✅ 存進小窩</button><small style="color:var(--mute)">第 1、2 排是老公（走路 4 格、打哈欠、揉眼睛、發呆、打盹），第 3、4 排是老婆。</small>`});
+  const out=[];try{const cells=await qSlice(u,4);for(let i=0;i<16;i++){out.push(await nestFrame(cells[i]));const g=$('#nsG');if(!g)return;g.insertAdjacentHTML('beforeend',`<img src="${out[i]}" alt="">`);$('#nsMsg').textContent=`✂️ 切圖中… ${i+1}/16`}
+    $('#nsMsg').textContent='看一下有沒有切對，沒問題就存起來';$('#nsGo').disabled=false}catch(er){$('#nsMsg').textContent='⚠️ '+friendly(er);return}finally{URL.revokeObjectURL(u)}
+  $('#nsGo').onclick=async()=>{const b=$('#nsGo');b.disabled=true;b.textContent='儲存中…';try{await F.setDoc(F.doc(fs,'users','__nsl_'+nk2(e)+'_w'),{w:out.slice(8,16),ts:Date.now()});await F.setDoc(F.doc(fs,'users','__nsl_'+nk2(e)),{h:out.slice(0,8),ts:Date.now(),by:S.uid});S.nsl[e]=undefined;nslLoad(e);toast('🌙 睡衣動作已更新');nestSheet()}catch(er){fail(er);b.disabled=false;b.textContent='✅ 存進小窩'}}}
 /* 剪綵前不換外觀：畫面顯示「已經剪綵」的最新階段（任一人剪就算）；每個人可以自己選要看哪一個已開啟的小窩 */
 function nxCutEra(){let m=0;for(const u of treePair().filter(Boolean))for(const k in (S.nx[u]?.cut||{})){const v=+String(k).slice(1);if(isFinite(v)&&Math.floor(v/4)>m)m=Math.floor(v/4)}return m}
 function nxV(n){const ce=nxCutEra(),mx=n.e<=ce?n.si:ce*4+3,pk=S.nx?.[S.uid]?.view,si=(pk!=null&&pk!==''&&+pk>=0&&+pk<=mx)?+pk:mx;return {si,e:Math.floor(si/4),st:si%4,mx,pend:n.e>ce}}
@@ -3895,7 +3918,7 @@ function nwStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy){let o=NWS[u];const door=()=
   if(sleepy){if(o.mode!=='nap'){o.mode='nap';o.x=bx+bw*(0.78+i*0.12);o.y=by+8+i*8}return o}else if(o.mode==='nap'){o.mode='idle';o.until=t+500}
   if(o.mode==='in'){if(t>o.until){const d=door();o.x=d.x;o.y=d.y+6;o.mode='idle';o.until=t+900}return o}
   if(o.mode==='idle'&&t>o.until){if(rnd()<(sleepT?0:0.14)){const d=door();o.mode='toHouse';o.tx=d.x;o.ty=d.y}else{o.mode='walk';o.tx=lo+rnd()*(hi-lo);o.ty=y0+rnd()*(y1-y0)}}
-  if(o.mode==='walk'||o.mode==='toHouse'){const dx=o.tx-o.x,dy=o.ty-o.y,dist=Math.hypot(dx,dy),sp=0.03*dt*mdSpeed(u);if(Math.abs(dx)>1)o.dir=dx<0?-1:1;
+  if(o.mode==='walk'||o.mode==='toHouse'){const dx=o.tx-o.x,dy=o.ty-o.y,dist=Math.hypot(dx,dy),sp=0.03*dt*mdSpeed(u)*(o.wk?0.6:1);if(Math.abs(dx)>1)o.dir=dx<0?-1:1;
     if(dist<=sp){o.x=o.tx;o.y=o.ty;if(o.mode==='toHouse'){o.mode='in';o.until=sleepT?0:t+18000+rnd()*25000}else{o.mode='idle';o.until=t+2000+rnd()*4500}}else{o.x+=dx/dist*sp;o.y+=dy/dist*sp}}
   return o}
 function nestDraw(c,W,H,t,gy,night,wl,wr,both){const n0=S.nxc;if(!n0)return;const V0=nxV(n0),n={...n0,e:V0.e,st:V0.st,si:V0.si};const E=NE[n.e],HW=Math.min(W*0.62,H*0.52),hx=W*0.54,by=gy+(H-gy)*0.5;let bx,byy,bw,bh,ph=0;
@@ -3919,6 +3942,7 @@ function nestDraw(c,W,H,t,gy,night,wl,wr,both){const n0=S.nxc;if(!n0)return;cons
     if(o.mode==='in'){anyIn=true;o.hit=null;return}const fr=S.nwk[n.e]?.[u===treePair()[0]?'h':'w'],walk=o.mode==='walk'||o.mode==='toHouse',react=o.react>t;let img=null,flip=true,fs=1,hop;
     if(fr&&imOk(fr[0])){const near=o.mode==='toHouse'&&Math.hypot(o.tx-o.x,o.ty-o.y)<45;img=react?fr[5]:walk?(near?fr[7]:fr[Math.floor(t/150)%4]):o.mode==='nap'?fr[6]:fr[4];if(near)flip=false;if(!imOk(img))img=fr[0];fs=1.2;hop=react?Math.abs(Math.sin((o.react-t)/1400*Math.PI*2))*16:walk?Math.abs(Math.sin(t/150))*1.5:0}
     else{img=nestAvImg(u,n.e,sleepy&&o.mode==='nap');hop=react?Math.abs(Math.sin((o.react-t)/1400*Math.PI*2))*16:walk?Math.abs(Math.sin(t/140))*4:Math.sin(t/600+i*2)*1.5}
+    if(sleepT&&o.wk&&o.mode!=='fish'){const sl=nslFrame(u,n.e,o,t);if(sl){img=sl;fs=1.2;flip=o.mode==='walk'||o.mode==='toHouse';hop=0}}
     let fImg=null;if(o.mode==='fish'){fImg=fishFrame(u,n.e);if(fImg){img=fImg;flip=false;fs=1.2}hop=0}
     if(!img)return;const k=0.9+0.25*Math.max(0,Math.min(1,(o.y-by)/Math.max(1,H-by))),s=s0*k*fs;o.hit={x:o.x,y:o.y,s};if(o.mode==='fish'&&!fImg)fishStool(c,o,s);
     {const sh=Math.max(0.45,1-hop/40);c.fillStyle='rgba(30,25,15,.22)';c.beginPath();c.ellipse(o.x+s*0.06,o.y-1,s*0.3*sh,s*0.07*sh,0,0,Math.PI*2);c.fill()}
@@ -3926,7 +3950,7 @@ function nestDraw(c,W,H,t,gy,night,wl,wr,both){const n0=S.nxc;if(!n0)return;cons
     fishRod(c,u,o,s,t,night,!!fImg);
     if(LV.on&&lvOn(u)){c.save();c.font='bold 10px system-ui,sans-serif';c.textAlign='center';const lb=u===S.uid?'我':'在線',tw=c.measureText(lb).width+16,ly=o.y-s-hop-10;c.fillStyle='rgba(255,255,255,.88)';c.beginPath();c.roundRect(o.x-tw/2,ly-8,tw,15,8);c.fill();c.fillStyle='#38c172';c.beginPath();c.arc(o.x-tw/2+7,ly-0.5,3,0,Math.PI*2);c.fill();c.fillStyle='#4a3b35';c.fillText(lb,o.x+3,ly+3);c.restore()}if(o.mode==='nap'){ef(13);c.fillText('💤',o.x+s*0.35,o.y-s+8-((t/60)%10))}
     if(react){const kk=1-(o.react-t)/1400;ef(16);c.globalAlpha=1-kk;c.fillText(u===S.uid?'💗':'👉',o.x+Math.sin(kk*9)*6,o.y-s-8-kk*30);c.globalAlpha=1}
-    if(sleepT&&o.wk){c.save();c.fillStyle=u===treePair()[0]?'#5c7cfa':'#f06595';const hx2=o.x,hy=o.y-s*0.97-hop;c.beginPath();c.moveTo(hx2-s*0.2,hy+s*0.1);c.lineTo(hx2+s*0.26,hy-s*0.12);c.lineTo(hx2+s*0.2,hy+s*0.1);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(hx2+s*0.27,hy-s*0.12,s*0.05,0,Math.PI*2);c.fill();if(Math.floor(t/3000)%3===0){c.font='bold 11px system-ui,sans-serif';c.textAlign='center';c.fillStyle=night?'#fff':'#5d4037';c.fillText('呵～',o.x-s*0.3,o.y-s-hop)}c.restore()}else mdDraw(c,u,o,s,hop,t)});
+    if(!(sleepT&&o.wk))mdDraw(c,u,o,s,hop,t)});
   nkDraw(c,CH,t,s0,night);
   if(anyIn&&sleepT){const zx=hx+bw*0.08,zy=byy+bh*0.32;c.save();c.textAlign='center';c.lineJoin='round';
     for(let i=0;i<3;i++){const p=((t/1600)+i/3)%1,fsz2=Math.round(14+p*14);c.globalAlpha=Math.min(1,(1-p)*1.6)*(p<0.08?p/0.08:1);c.font=`900 ${fsz2}px system-ui,sans-serif`;
@@ -3982,7 +4006,7 @@ function nestSheetRender(){const el=$('#nxS');if(!el)return;const n=S.nxc||nxCal
     <div class="qbtns"><button type="button" data-nq="${e}">📋 時代裝提示詞</button><button type="button" data-nqi="${e}">📥 匯入時代裝</button></div>
     <small>遠景 ${S.nbg[e]?.s?'✅':'⬜'}・走路動作 ${S.nwk[e]?.hs?'✅':'⬜'}</small>
     <div class="qbtns"><button type="button" data-nbp="${e}">📋 遠景提示詞</button><button type="button" data-nbi="${e}">📥 匯入遠景</button></div>
-    <div class="qbtns"><button type="button" data-nwp="${e}">📋 走路動作提示詞</button><button type="button" data-nwi="${e}">📥 匯入走路動作</button></div><div class="qbtns"><button type="button" data-nfp="${e}">📋 釣魚動作提示詞</button><button type="button" data-nfi="${e}">📥 匯入釣魚動作</button></div><small style="color:var(--mute)">🎣 釣魚動作：${S.nfs[e]?.h?.length?'已匯入 ✅':(nfsLoad(e),'還沒匯入（先用程式畫的魚竿）')}</small></div>`};return eras.map(box).join('')+(pastE.length?`<details class="nxBox" id="nxPast"><summary><b>🕰️ 以前的時代（要重新匯入圖片時用）</b></summary>${pastE.map(box).join('')}</details>`:'')})()}
+    <div class="qbtns"><button type="button" data-nwp="${e}">📋 走路動作提示詞</button><button type="button" data-nwi="${e}">📥 匯入走路動作</button></div><div class="qbtns"><button type="button" data-nfp="${e}">📋 釣魚動作提示詞</button><button type="button" data-nfi="${e}">📥 匯入釣魚動作</button></div><div class="qbtns"><button type="button" data-nsp="${e}">📋 睡衣動作提示詞</button><button type="button" data-nsi="${e}">📥 匯入睡衣動作</button></div><small style="color:var(--mute)">🎣 釣魚動作：${S.nfs[e]?.h?.length?'已匯入 ✅':(nfsLoad(e),'還沒匯入（先用程式畫的魚竿）')}・🌙 睡衣動作：${S.nsl[e]?.h?.length?'已匯入 ✅':(nslLoad(e),'還沒匯入')}</small></div>`};return eras.map(box).join('')+(pastE.length?`<details class="nxBox" id="nxPast"><summary><b>🕰️ 以前的時代（要重新匯入圖片時用）</b></summary>${pastE.map(box).join('')}</details>`:'')})()}
   <details class="nxBox"><summary><b>🗺️ 50 個時代時間線</b></summary><ol class="nxTl">${NE.map((x,i)=>`<li class="${i<n.e?'ok':i===n.e?'cur':''}"><b>Lv${i*20+1}–${i*20+20}</b> ${i>n.e&&!isH?'？？？ 升級後揭曉':esc(x.n)+'・'+esc(x.p)}<small>${i<=n.e?'「'+esc(x.t)+'」':'🔒'}</small></li>`).join('')}</ol></details>
   <details class="nxBox"><summary><b>🎮 遊戲輪替</b></summary><ol class="nxTl">${NG.map((g,i)=>`<li class="${i===ngIdx(n.lv)?'cur':i<ngIdx(n.lv)?'ok':''}"><b>Lv${g[2]}–${(NG[i+1]?.[2]||1001)-1}</b> ${g[1]} ${esc(g[0])}</li>`).join('')}</ol><small>同一時間只開一款，升到下一款時上一款會關閉。</small></details>`;
   el.querySelectorAll('[data-wt]').forEach(b=>b.onchange=()=>{const x=nxMe();x.wk=x.wk||{};x.wk[w]={...(x.wk[w]||{}),[b.dataset.wt]:Date.now()};nxSave();nestTick();nestSheetRender();fx('great')});
@@ -3993,9 +4017,9 @@ function nestSheetRender(){const el=$('#nxS');if(!el)return;const n=S.nxc||nxCal
   el.querySelectorAll('[data-ni]').forEach(b=>b.onclick=()=>pick(f=>nestImport(+b.dataset.ni,f)));
   el.querySelectorAll('[data-nqi]').forEach(b=>b.onclick=()=>pick(f=>qImport(nqSheet(+b.dataset.nqi),f)));
   el.querySelectorAll('[data-nbp]').forEach(b=>b.onclick=()=>nxCopy(nbPrompt(+b.dataset.nbp)));
-  el.querySelectorAll('[data-nwp]').forEach(b=>b.onclick=()=>nxCopy(nwPrompt(+b.dataset.nwp)));el.querySelectorAll('[data-nfp]').forEach(b=>b.onclick=()=>nxCopy(nfPrompt(+b.dataset.nfp)));
+  el.querySelectorAll('[data-nwp]').forEach(b=>b.onclick=()=>nxCopy(nwPrompt(+b.dataset.nwp)));el.querySelectorAll('[data-nfp]').forEach(b=>b.onclick=()=>nxCopy(nfPrompt(+b.dataset.nfp)));el.querySelectorAll('[data-nsp]').forEach(b=>b.onclick=()=>nxCopy(nslPrompt(+b.dataset.nsp)));
   el.querySelectorAll('[data-nbi]').forEach(b=>b.onclick=()=>pick(f=>nestBgImport(+b.dataset.nbi,f)));
-  el.querySelectorAll('[data-nwi]').forEach(b=>b.onclick=()=>pick(f=>nestWkImport(+b.dataset.nwi,f)));el.querySelectorAll('[data-nfi]').forEach(b=>b.onclick=()=>pick(f=>nestFsImport(+b.dataset.nfi,f)));
+  el.querySelectorAll('[data-nwi]').forEach(b=>b.onclick=()=>pick(f=>nestWkImport(+b.dataset.nwi,f)));el.querySelectorAll('[data-nfi]').forEach(b=>b.onclick=()=>pick(f=>nestFsImport(+b.dataset.nfi,f)));el.querySelectorAll('[data-nsi]').forEach(b=>b.onclick=()=>pick(f=>nestSlImport(+b.dataset.nsi,f)));
   if(bd)bd.scrollTop=sTop}
 function nestMeet(){const b=$('#nxMeet');if(b){b.disabled=true;b.textContent='定位中…'}const done=()=>{if(b){b.disabled=false;b.textContent='📍 我們見面了'}};
   if(!navigator.geolocation){toast('這支手機不能定位');return done()}
@@ -4836,8 +4860,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.14r';
+const APP_VER='2026.12.14s';
 const CHANGES=[
+  ['2026.12.14s',['🌙 晚上被叫醒改版：拿掉程式畫的睡帽和「呵～」，改成每個時代自己的睡衣和睡帽（老公在「我們的小窩」各時代按「📋 睡衣動作提示詞／📥 匯入睡衣動作」），角色會拖著腳步慢慢走出來、打哈欠、揉眼睛']],
   ['2026.12.14r',['🎣 兩人並排釣魚時位置拉開一點，不會疊在一起；史萊姆會乖乖坐到旁邊，不擋住主人']],
   ['2026.12.14q',['🎣 釣魚重新設計：角色會走到愛心池塘邊坐下、手拿魚竿釣魚；兩個人同時釣魚會並排坐在池塘邊，看得到對方的浮標和釣到的魚','🎨 老公的「我們的小窩」每個時代多了「📋 釣魚動作提示詞／📥 匯入釣魚動作」，用 Gemini 畫好坐著拿魚竿的 8 個動作；還沒匯入前先用程式畫的板凳和魚竿']],
   ['2026.12.14p',['💬 小窩即時聊天：小窩下方可以直接打字，字會從角色頭上冒泡泡，同時存進聊天室（標「🏠 小窩裡說的」），按 📜 看紀錄','🌙 晚上 22:00 後在小窩說話，兩個人會戴睡帽、揉著眼睛走出來，3 分鐘沒人說話就回屋裡睡覺','📮 對方不在小窩時說的話會放進信箱（插紅旗），對方下次進小窩，角色會一句一句唸出來','🎄 節日自動佈置：聖誕樹和雪人、跨年煙火、春節春聯燈籠、情人節和七夕玫瑰、中秋月餅、紀念日和生日蛋糕氣球','🎣 一起釣魚：愛心池塘拋竿，浮標沉下去時按「拉！」，釣到的魚收進圖鑑，顯示兩人今天各釣幾隻','🌠 星空許願：晚上兩人都在小窩時偶爾有流星，點流星許願，存進願望清單，實現了可以打勾','😊 角色跟著心情變：想你頭上有小雲朵、難過下小雨、開心蹦蹦跳，好累走慢慢','🖼️ 門前相框：房子旁邊輪播你們 ❤️ 收藏的照片，點一下看大圖','🟢 史萊姆一起玩：兩人都在線時偶爾一起跳、甚至合體成大史萊姆；「我們的史萊姆」可以叫牠去找東西吃','🔊 小窩音效：鳥叫、雨聲、蟲鳴和輕音樂，全部用程式合成，預設安靜，點「🔇」切換']],
@@ -4966,7 +4991,7 @@ const HELP=[
   ['⏳','時光膠囊',`<ul><li>「今天」頁的時光膠囊卡片，或輸入框左邊的「＋」→「⏳ 時光膠囊」。</li><li>寫下標題和內容，選打開日期（1 個月後、半年後、一年後、下次紀念日，或自己選），按「封存」。</li><li>時間到之前誰都打不開（包括自己），只看得到是誰寫的、哪天打開；還沒打開前寫的人可以刪除。</li><li>那天早上 9 點兩個人都會收到通知，「今天」頁的卡片也會發光。打開時會有拆禮物的動畫，也可以傳到聊天室一起看。</li><li>內容會用小窩鑰匙加密。</li></ul>`],
   ['☀️','今天（第一頁）',`<ul><li>打開 App 第一頁就是「今天」：在一起天數、今日打卡、另一半的心情、每日一問、回憶、行程、記帳摘要和常用捷徑。</li><li>✅ 打卡：每天按一下「打卡」，兩個人都打卡才算一天，🔥 連續天數會一起累積。漏掉的日子按「補打卡」隨時都能補，補完連續天數會接起來。</li><li>👉 敲一敲：點另一半的頭像，她的手機會震動、收到通知，畫面上會有手指咚咚敲的動畫。</li><li>😊 心情：右邊「我的心情」可以選 8 種心情，也可以按「＋自訂」新增（AI 會幫忙配圖案），自訂的兩個人都能用。</li><li>📅 回憶只會顯示照片：一年前、兩年前、半年前、一個月前或一週前的今天拍的照片。</li></ul>`],
   ['💰','記帳本',`<ul><li>輸入框左邊的「＋」→「💰 記帳本」。上方切換「記帳（支出）」和「入帳（收入）」，兩邊分開記錄。</li><li>日期預設今天，可以自己改；點一個分類（也可以按「＋自訂」新增，AI 會幫忙配圖案），再輸入細項和金額，按「記一筆」。</li><li>兩個人記的會加在一起，不分誰記的；點一筆（有 ✏️ 的地方）可以修改日期、分類、細項、金額，記錯成記帳或入帳也能在裡面切換，也可以刪除。</li><li>還不知道金額可以先空白，之後點那筆補上；有待補的會在上方出現「還有 N 筆金額待補」。</li><li>上方 ◀ ▶ 可以看以前的月份，每個月自動從新月份開始。</li><li>📌 固定支出：每月 1～5 號，App 裡會跳出提醒，手機也會在早上 9 點推播（要先設定 Cloudflare KV）。繳完按「已繳」就會記一筆；金額空白的會先問你金額。右上 ⚙️ 可以新增、修改、刪除提醒項目和自訂分類。</li><li>📒 每筆都會自動整理到記事本的「○月記帳紀錄」和「○月入帳紀錄」。</li><li>📤 匯出 Excel：一個月一個檔，「記帳」「入帳」各一頁，欄位是 A 日期、B 分類、C 細項、D 金額。</li><li>🧧 AI 月總結：每月第一次打開 App 會自動幫上個月做總結並存到記事本，也可以隨時按「🤖 AI 月總結」。</li><li>記帳內容會跟聊天一樣用小窩鑰匙加密。</li></ul>`],
-  ['💬','小窩聊天與小窩玩法',`<ul><li><b>小窩聊天：</b>打開小窩，下方輸入框直接打字，字會從你的角色頭上冒泡泡；對方說話也會從他的角色冒出來。所有話都會存進聊天室（標「🏠 小窩裡說的」），按 📜 可以看完整紀錄。</li><li><b>晚上叫醒：</b>22:00～06:00 角色在屋裡睡覺，只要有人在小窩說話，兩個人都會戴睡帽走出來；3 分鐘沒人說話就回去睡。</li><li><b>信箱：</b>對方不在小窩時你說的話，會放進門口的信箱（插紅旗）。對方下次進小窩，角色會一句一句唸出來，也可以點信箱再聽一次。</li><li><b>🎣 釣魚：</b>按「釣魚」拋竿，浮標出現紅色「！」往下沉時，馬上按「拉！」。太早拉或太慢都會讓魚跑掉；有時候會釣到舊靴子 😂。釣到的魚會收進圖鑑。</li><li><b>🌠 許願：</b>晚上兩個人都在小窩時，偶爾會有流星劃過，點流星就能許願；願望清單在小窩工具列或「我們的小窩」裡，實現了可以打勾。</li><li><b>心情：</b>你設定的心情會出現在角色身上（想你有小雲朵、難過下小雨、生氣冒 💢、開心蹦蹦跳）。</li><li><b>相框：</b>房子旁邊會輪播你們在照片瀏覽按 ❤️ 收藏的照片。</li><li><b>節日佈置：</b>聖誕節（12/15～12/26）、跨年、春節、情人節、七夕、中秋、紀念日和生日，小窩會自動佈置。</li><li><b>🔊 聲音：</b>工具列最右邊可以切換「安靜／音效／音效＋音樂」。</li></ul>`],
+  ['💬','小窩聊天與小窩玩法',`<ul><li><b>小窩聊天：</b>打開小窩，下方輸入框直接打字，字會從你的角色頭上冒泡泡；對方說話也會從他的角色冒出來。所有話都會存進聊天室（標「🏠 小窩裡說的」），按 📜 可以看完整紀錄。</li><li><b>晚上叫醒：</b>22:00～06:00 角色在屋裡睡覺，只要有人在小窩說話，兩個人都會穿著這個時代的睡衣、睡帽，揉著眼睛慢慢走出來（老公在「我們的小窩」各時代匯入「睡衣動作」圖）；3 分鐘沒人說話就回去睡。</li><li><b>信箱：</b>對方不在小窩時你說的話，會放進門口的信箱（插紅旗）。對方下次進小窩，角色會一句一句唸出來，也可以點信箱再聽一次。</li><li><b>🎣 釣魚：</b>按「釣魚」拋竿，浮標出現紅色「！」往下沉時，馬上按「拉！」。太早拉或太慢都會讓魚跑掉；有時候會釣到舊靴子 😂。釣到的魚會收進圖鑑。</li><li><b>🌠 許願：</b>晚上兩個人都在小窩時，偶爾會有流星劃過，點流星就能許願；願望清單在小窩工具列或「我們的小窩」裡，實現了可以打勾。</li><li><b>心情：</b>你設定的心情會出現在角色身上（想你有小雲朵、難過下小雨、生氣冒 💢、開心蹦蹦跳）。</li><li><b>相框：</b>房子旁邊會輪播你們在照片瀏覽按 ❤️ 收藏的照片。</li><li><b>節日佈置：</b>聖誕節（12/15～12/26）、跨年、春節、情人節、七夕、中秋、紀念日和生日，小窩會自動佈置。</li><li><b>🔊 聲音：</b>工具列最右邊可以切換「安靜／音效／音效＋音樂」。</li></ul>`],
   ['💞','小窩即時同在',`<ul><li>兩個人同時打開小窩（愛情樹畫面）時，角色頭上會出現「在線」，兩個人會一起散步。</li><li>小窩下方會出現 🤝 牽手、🤗 擁抱、🎆 放煙火、💋 親親，按一下兩邊手機同時播動畫。</li><li>對方不在小窩時，按「📣 叫他來小窩」會推播邀請（5 分鐘只能叫一次）。</li><li>晚上 22:00～06:00 兩個人還是在屋裡睡覺，煙火一樣看得到。</li></ul>`],
   ['📖','我們的漫畫',`<ul><li>「全部功能 → 📖 我們的漫畫」或小窩裡的「📚 我們的漫畫」。每週一話，兩個人都看得到，點圖可以放大。</li><li><b>老公畫漫畫：</b>選「上週」或「這週」，App 會整理那一週的見面、行程、每日一問、心情日記、聊天，自動挑 4 件事排成四格。文字可以自己改，也可以從「其他可以用的大事」換。</li><li>按「📋 複製 Gemini 提示詞」，到 Gemini 先上傳目前時代的角色貼圖表當參考，再貼上提示詞。</li><li>畫好後回來按「📥 匯入第 N 話的漫畫圖」，就會上架，並通知老婆。</li><li>每週一、二打開 App 時，如果上週還沒畫，會提醒老公。</li></ul>`],
   ['🧸','夾娃娃機',`<ul><li>「今天」頁的「🎮 遊戲館」→「🧸 夾娃娃機」。</li><li><b>玩法：</b>用方向鍵把爪子往裡、往外、往左、往右移，地上的粉紅色虛線圈就是爪子會落下的位置，對準扭蛋後按「抓！」（30 秒沒按會自動抓）。</li><li><b>機率：</b>爪子有對準扭蛋才會夾起來，夾起來後有 80% 會成功送到出口，20% 會半路滑掉；沒對準就會空手而回。</li><li><b>獎品：</b>按右上 ⚙️ 設定，兩個人共用同一組獎品（例如：今天吃拉麵、幫你按摩 10 分鐘）。</li><li>夾中會有彩球、煙火、愛心雨或拉炮其中一種慶祝動畫，結果也會自動傳到聊天室。可以一直玩，不限次數。</li></ul>`],
