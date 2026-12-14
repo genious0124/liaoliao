@@ -496,6 +496,7 @@ body.ledOn .ov{z-index:31}.viewer:not(.hide)~.ov,.ov.in{z-index:31}
 .cmCtl{display:flex;align-items:center;gap:26px;margin-top:4px}.cmPad{display:grid;grid-template:repeat(3,48px)/repeat(3,48px);gap:2px}.cmPad button{border:0;border-radius:12px;background:linear-gradient(#fff,#e6dcf5);color:#5b3f8c;font-size:18px;font-weight:800;box-shadow:0 4px 0 #a48cc9;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;touch-action:none;user-select:none;-webkit-user-select:none}.cmPad button small{font-size:9px;font-weight:600;margin-top:2px}.cmPad button:active{transform:translateY(3px);box-shadow:0 1px 0 #a48cc9}.cmPad .u{grid-area:1/2}.cmPad .l{grid-area:2/1}.cmPad .r{grid-area:2/3}.cmPad .d{grid-area:3/2}
 .cmGo{width:96px;height:96px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ff9db8,#ff2d6b 60%,#c2124a);color:#fff;font-size:24px;font-weight:900;box-shadow:0 7px 0 #8a0d35,0 10px 22px rgba(0,0,0,.4)}.cmGo:active{transform:translateY(5px);box-shadow:0 2px 0 #8a0d35}.cmGo:disabled{filter:grayscale(.6) brightness(.8)}
 #cmRes{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,10,35,.45);z-index:2}#cmRes.hide{display:none}.cmCard{background:#fff;color:#4a2f6e;border-radius:24px;padding:22px 26px;text-align:center;display:grid;gap:6px;min-width:240px;animation:cmPop .45s cubic-bezier(.2,1.6,.4,1)}.cmCard em{font-style:normal;font-size:64px;line-height:1}.cmCard b{font-size:24px;color:#ff2d6b}.cmCard p{margin:0;font-size:18px}.cmCard p strong{font-size:22px;margin-left:4px}.cmCard small{color:#9a86b8}@keyframes cmPop{from{transform:scale(.3);opacity:0}}#cmFx{position:fixed;inset:0;pointer-events:none;z-index:3}
+.nxSw{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:300px;overflow:auto}.nxSw button{background:var(--bg);border-radius:12px;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px}.nxSw button.on{box-shadow:inset 0 0 0 2px var(--brand)}.nxSw img{width:100%;aspect-ratio:1;object-fit:contain}.nxSw em{font-style:normal;font-size:26px;aspect-ratio:1;display:grid;place-items:center;width:100%}.nxSw small{font-size:10px!important;text-align:center;line-height:1.2}.nxPend{background:#fff3e0!important}
 .slRow{display:flex;gap:10px;align-items:center}.slCv{width:60px;height:60px;flex:none;background:linear-gradient(#e9f7ff,#fff);border-radius:12px}.slName{display:flex;gap:6px;margin-top:4px}.slName input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font:inherit;background:var(--bg);color:var(--text)}.slName .btn{padding:6px 12px;width:auto}
 .nxBox{background:var(--fill);border-radius:14px;padding:10px 12px;display:grid;gap:6px}.nxBox>b,.nxBox summary b{font-size:15px}.nxBox small{color:var(--mute);font-size:12px}.nxBox summary{cursor:pointer;list-style:none}
 .nxToday{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:13.5px}.nxToday span{color:var(--mute)}.nxToday span.on{color:var(--ink)}.nxToday small{font-size:11px}
@@ -3472,13 +3473,17 @@ function nxCalc(){const ids=treePair().filter(Boolean),born=S.nest.born||dayStar
   const L=nxLevel(xp),e=Math.min(49,Math.floor((L.lv-1)/20)),st=Math.floor(((L.lv-1)%20)/5),sub=(L.lv-1)%5;
   const lastT=last?new Date(+last.slice(1,5),+last.slice(5,7)-1,+last.slice(7,9)).getTime():born,weeds=dayStart(Date.now())-lastT>=3*864e5;
   return {xp,...L,e,st,sub,si:Math.floor((L.lv-1)/5),today,weeds,ids,tk}}
-function nestTick(){try{if(!S.uid)return;nxWatch();const prev=S.nxc,n=nxCalc();S.nxc=n;nestImgLoad(n.e);nestAuxLoad(n.e);if(n.lv%20>=15||n.lv%20===0){nestImgLoad(Math.min(49,n.e+1));nestAuxLoad(Math.min(49,n.e+1))}
+function nestTick(){try{if(!S.uid)return;nxWatch();const prev=S.nxc,n=nxCalc();S.nxc=n;nestImgLoad(n.e);nestAuxLoad(n.e);{const V=nxV(n);if(V.e!==n.e){nestImgLoad(V.e);nestAuxLoad(V.e)}}if(n.lv%20>=15||n.lv%20===0){nestImgLoad(Math.min(49,n.e+1));nestAuxLoad(Math.min(49,n.e+1))}
     if(!prev||prev.xp!==n.xp||prev.weeds!==n.weeds){if(!$('#sToday').classList.contains('hide'))renderToday();if(LT.open)nestCard();if($('#nxS'))nestSheetRender()}if($('#mqS'))mqRender();
     nestLvCheck();
     const ne=n.e+1,o=S.nimg[ne];if(ne<50&&S.uid===treePair()[0]&&(n.lv%20>=15||n.lv%20===0)&&o&&!o.s?.filter(Boolean).length&&!document.hidden){let k='';try{k=localStorage.getItem('nx-ask')||''}catch{}
       if(k!==String(ne)){try{localStorage.setItem('nx-ask',String(ne))}catch{}setTimeout(()=>toast(`🎨 小窩快升到第 ${ne+1} 時代「${NE[ne].n}」了，記得到「🏠 我們的小窩」幫它生圖`),2500)}}}catch(e){console.warn('nest',e)}}
+
+/* 剪綵前不換外觀：畫面顯示「已經剪綵」的最新階段（任一人剪就算）；每個人可以自己選要看哪一個已開啟的小窩 */
+function nxCutMax(){let m=0;for(const u of treePair().filter(Boolean))for(const k in (S.nx[u]?.cut||{})){const v=+String(k).slice(1);if(isFinite(v)&&v>m)m=v}return m}
+function nxV(n){const mx=Math.min(n.si,nxCutMax()),pk=S.nx?.[S.uid]?.view,si=(pk!=null&&pk!==''&&+pk>=0&&+pk<=mx)?+pk:mx;return {si,e:Math.floor(si/4),st:si%4,mx,pend:n.si>nxCutMax()}}
 function nestLvCheck(){const n=S.nxc;if(!n||document.hidden||!S.nest.born)return;let seen=0;try{seen=+localStorage.getItem('nx-lv')||0}catch{}
-  if(!seen){try{localStorage.setItem('nx-lv',String(n.lv))}catch{}return}if(n.lv<=seen)return;try{localStorage.setItem('nx-lv',String(n.lv))}catch{}
+  if(!seen){try{localStorage.setItem('nx-lv',String(n.lv))}catch{}return}if(n.lv<=seen){const V=nxV(n);if(V.pend&&!S.cutAsked&&(LT.open||$('#nxS'))){S.cutAsked=1;setTimeout(()=>nestCut(n.e>Math.floor(nxCutMax()/4)),600)}return}S.cutAsked=1;try{localStorage.setItem('nx-lv',String(n.lv))}catch{}
   const eOld=Math.floor((seen-1)/20),sOld=Math.floor((seen-1)/5);
   if(n.e>eOld)setTimeout(()=>nestCut(true),600);else if(n.si>sOld)setTimeout(()=>nestCut(false),600);else{toast(`🏠 小窩升級了！Lv.${n.lv}・${NE[n.e].s[n.st]}`);if(LT.open)treeGrowFx2()}}
 function treeGrowFx2(){try{fx('great')}catch{}}
@@ -3600,7 +3605,7 @@ function nwStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy){let o=NWS[u];const door=()=
   if(o.mode==='walk'||o.mode==='toHouse'){const dx=o.tx-o.x,dy=o.ty-o.y,dist=Math.hypot(dx,dy),sp=0.03*dt;if(Math.abs(dx)>1)o.dir=dx<0?-1:1;
     if(dist<=sp){o.x=o.tx;o.y=o.ty;if(o.mode==='toHouse'){o.mode='in';o.until=t+18000+rnd()*25000}else{o.mode='idle';o.until=t+2000+rnd()*4500}}else{o.x+=dx/dist*sp;o.y+=dy/dist*sp}}
   return o}
-function nestDraw(c,W,H,t,gy,night,wl,wr,both){const n=S.nxc;if(!n)return;const E=NE[n.e],HW=Math.min(W*0.62,H*0.52),hx=W*0.54,by=gy+(H-gy)*0.5;let bx,byy,bw,bh,ph=0;
+function nestDraw(c,W,H,t,gy,night,wl,wr,both){const n0=S.nxc;if(!n0)return;const V0=nxV(n0),n={...n0,e:V0.e,st:V0.st,si:V0.si};const E=NE[n.e],HW=Math.min(W*0.62,H*0.52),hx=W*0.54,by=gy+(H-gy)*0.5;let bx,byy,bw,bh,ph=0;
   const bgI=S.nbg[n.e]?.im;if(imOk(bgI)){const bw2=W*1.04,bh2=bw2*bgI.naturalHeight/bgI.naturalWidth;c.save();c.globalAlpha=0.92;c.drawImage(night?darkImg(bgI):bgI,(W-bw2)/2,gy+6-bh2,bw2,bh2);c.restore()}
   const im=nestStageImg(n.e,n.st);{const sun=w=>!night&&w&&['clear','partly'].includes(w.s),ah=im?Math.min(HW*im.naturalHeight/im.naturalWidth,H*0.55):HW*0.66,aw=im?ah*im.naturalWidth/im.naturalHeight:HW*0.82,R=aw*0.6,cy=by-ah+R*0.72;nestRainbow(c,W,H,t,hx,cy,R,sun(wl),sun(wr),both)}
   if(im){const r=im.naturalHeight/im.naturalWidth;bw=HW;bh=HW*r;if(bh>H*0.55){bh=H*0.55;bw=bh/r}bx=hx-bw/2;byy=by-bh;const sg=c.createRadialGradient(hx,by-4,4,hx,by-4,bw*0.55);sg.addColorStop(0,'rgba(40,30,20,.28)');sg.addColorStop(1,'rgba(40,30,20,0)');c.save();c.fillStyle=sg;c.scale(1,0.22);c.beginPath();c.arc(hx,(by-4)/0.22,bw*0.55,0,Math.PI*2);c.fill();c.restore();c.drawImage(night?darkImg(im):im,bx,byy,bw,bh);
@@ -3630,7 +3635,7 @@ function nestDraw(c,W,H,t,gy,night,wl,wr,both){const n=S.nxc;if(!n)return;const 
     c.restore();c.globalAlpha=1;nestSign(c,Math.min(W-100,bx+bw*0.86),by,W,t,n.e)}else NWS._sign=null;
   c.restore()}
 /* 樹頁的小窩卡片 */
-function nestCard(){const el=$('#tvNest');if(!el)return;const n=S.nxc;if(!n){el.innerHTML='';return}const E=NE[n.e],g=NG[ngIdx(n.lv)],pct=n.need?Math.round(n.into/n.need*100):100;
+function nestCard(){const el=$('#tvNest');if(!el)return;const n0=S.nxc;if(!n0){el.innerHTML='';return}const V=nxV(n0),n={...n0,e:V.e,st:V.st},E=NE[n.e],g=NG[ngIdx(n.lv)],pct=n.need?Math.round(n.into/n.need*100):100;
   el.innerHTML=`<button type="button" class="nxCard" id="nxOpen"><b>🏠 小窩 Lv.${n.lv}・${esc(E.s[n.st])}</b><span>${esc(E.n)}・${esc(E.p)}｜「${esc(E.t)}」</span><i class="nxBar"><em style="width:${pct}%"></em></i><small>${n.need?`今天 ${Math.min(200,n.today.p)}/200 分・再 ${n.need-n.into} 分升級`:'已經滿級 🎉'}${n.weeds?'・門口長雜草了 🌿':''}</small></button><button type="button" class="nxGame" id="nxGame"><em>${g[1]}</em><span>${esc(g[0])}</span></button>`;
   $('#nxOpen').onclick=nestSheet;$('#nxGame').onclick=ngOpen}
 function nxTiles(){const n=S.nxc;if(!n)return '';const E=NE[n.e],gi=ngIdx(n.lv),g=NG[gi],pid=partnerId(),a=mqAns(S.uid,n.tk).length>=5,b=!!pid&&mqAns(pid,n.tk).length>=5;
@@ -3667,7 +3672,8 @@ function nestSheetRender(){const el=$('#nxS');if(!el)return;const n=S.nxc||nxCal
   el.innerHTML=`<div class="nxHead"><b>Lv.${n.lv}・${esc(E.s[n.st])}</b><span>第 ${n.e+1} 時代・${esc(E.n)}（${esc(E.p)}）</span><span>稱號「${esc(E.t)}」</span><i class="nxBar"><em style="width:${pct}%"></em></i><small>${n.need?`這一級 ${n.into}/${n.need} 分・累計 ${n.xp} 分`:'已經滿級，新地圖準備中 🎉'}</small></div>
   <div class="nxBox"><b>☀️ 今天 ${Math.min(200,n.today.p)}/200 分${n.today.bonus?`＋加碼 ${n.today.bonus}`:''}</b><div class="nxToday">${todayRows}</div><small>兩個人都做，分數就是 2 倍；每天最多 200 分，見面、紀念日另外加。</small></div>
 
-  <div class="nxBox"><b>🌙 夜晚模式</b><label class="nxTask"><input type="checkbox" id="nxNm" ${S.users?.[S.uid]?.nm?'checked':''}><span>我要開啟（晚上 6 點到早上 6 點）</span></label><small>${(()=>{const p=partnerId();return p?`${esc(uName(p))}：${S.users?.[p]?.nm?'已開啟 🌙':'還沒開啟'}`:''})()}・兩個人都開啟，小窩門口的牌子和之後的遊戲才會出現 🌶️ 微辣內容。</small></div>${slBox()}<div class="nxBox"><b>🔋 省電模式</b><label class="nxTask"><input type="checkbox" id="nxEco" ${ecoOn()?'checked':''}><span>小窩畫面動得慢一點、少一點小特效，比較省電</span></label></div>
+  ${(()=>{const V=nxV(n);let h='';for(let i=0;i<=V.mx;i++){const e=Math.floor(i/4),st=i%4,src=S.nimg[e]?.s?.[st];if(S.nimg[e]===undefined)nestImgLoad(e);h+=`<button type="button" data-nv="${i}" class="${i===V.si?'on':''}">${src?`<img src="${src}" alt="">`:'<em>🚧</em>'}<small>${esc(NE[e].s[st])}</small></button>`}
+  return `${V.pend?`<div class="nxBox nxPend"><b>✂️ 新外觀「${esc(NE[S.nxc.e].s[S.nxc.st])}」等你們剪綵</b><small>剪綵之前小窩會維持原本的樣子。</small><button type="button" class="btn" id="nxCutNow">✂️ 現在剪綵</button></div>`:''}<div class="nxBox"><b>🏘️ 切換小窩（只改變你自己看到的）</b><div class="nxSw">${h}</div><button type="button" class="del" style="color:var(--brand)" data-nv="">🆕 一直顯示最新的小窩</button><small>可以選任何一個已經剪綵開啟的小窩，另一半那邊不受影響。</small></div>`})()}<div class="nxBox"><b>🌙 夜晚模式</b><label class="nxTask"><input type="checkbox" id="nxNm" ${S.users?.[S.uid]?.nm?'checked':''}><span>我要開啟（晚上 6 點到早上 6 點）</span></label><small>${(()=>{const p=partnerId();return p?`${esc(uName(p))}：${S.users?.[p]?.nm?'已開啟 🌙':'還沒開啟'}`:''})()}・兩個人都開啟，小窩門口的牌子和之後的遊戲才會出現 🌶️ 微辣內容。</small></div>${slBox()}<div class="nxBox"><b>🔋 省電模式</b><label class="nxTask"><input type="checkbox" id="nxEco" ${ecoOn()?'checked':''}><span>小窩畫面動得慢一點、少一點小特效，比較省電</span></label></div>
   <div class="nxBox"><b>📍 見面打卡 ${met?'✅ 今天已見面 +100':''}</b><small>兩個人都在 1 公里內就算見面，一天一次 +100 分。請兩個人都按一次，讓位置更新。</small>${met?'':'<button type="button" class="btn" id="nxMeet">📍 我們見面了</button>'}</div>
   ${eras.map(e=>{const o=S.nimg[e],has=o&&o.s?.filter(Boolean).length,[h,wf]=treePair(),q=nqSheet(e).items.filter(x=>S.qs?.[qId(x.who,x.k)]).length;return `<div class="nxBox nxImg"><b>🎨 第 ${e+1} 時代：${esc(NE[e].n)}${e!==n.e?'（下一個）':''}</b>
     <div class="nxPv">${[0,1,2,3].map(i=>o?.s?.[i]?`<img src="${o.s[i]}" alt="">`:`<span>${i+1}</span>`).join('')}</div>
@@ -3681,7 +3687,7 @@ function nestSheetRender(){const el=$('#nxS');if(!el)return;const n=S.nxc||nxCal
   <details class="nxBox"><summary><b>🗺️ 50 個時代時間線</b></summary><ol class="nxTl">${NE.map((x,i)=>`<li class="${i<n.e?'ok':i===n.e?'cur':''}"><b>Lv${i*20+1}–${i*20+20}</b> ${i>n.e&&!isH?'？？？ 升級後揭曉':esc(x.n)+'・'+esc(x.p)}<small>${i<=n.e?'「'+esc(x.t)+'」':'🔒'}</small></li>`).join('')}</ol></details>
   <details class="nxBox"><summary><b>🎮 遊戲輪替</b></summary><ol class="nxTl">${NG.map((g,i)=>`<li class="${i===ngIdx(n.lv)?'cur':i<ngIdx(n.lv)?'ok':''}"><b>Lv${g[2]}–${(NG[i+1]?.[2]||1001)-1}</b> ${g[1]} ${esc(g[0])}</li>`).join('')}</ol><small>同一時間只開一款，升到下一款時上一款會關閉。</small></details>`;
   el.querySelectorAll('[data-wt]').forEach(b=>b.onchange=()=>{const x=nxMe();x.wk=x.wk||{};x.wk[w]={...(x.wk[w]||{}),[b.dataset.wt]:Date.now()};nxSave();nestTick();nestSheetRender();fx('great')});
-  const mb=$('#nxMeet');if(mb)mb.onclick=nestMeet;slBind();const ec=$('#nxEco');if(ec)ec.onchange=()=>{try{localStorage.setItem('eco',ec.checked?'1':'0')}catch{}toast(ec.checked?'🔋 省電模式已開啟':'省電模式已關閉')};const nm=$('#nxNm');if(nm)nm.onchange=async()=>{try{await saveMe({nm:nm.checked});toast(nm.checked?'🌙 夜晚模式已開啟':'夜晚模式已關閉')}catch(e){fail(e)}};
+  const mb=$('#nxMeet');if(mb)mb.onclick=nestMeet;slBind();$('#nxCutNow')?.addEventListener('click',()=>{const nn=S.nxc;nestCut(nn.e>Math.floor(nxCutMax()/4))});el.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{const x=nxMe();x.view=b.dataset.nv===''?null:+b.dataset.nv;nxSave();toast(b.dataset.nv===''?'🆕 會一直顯示最新的小窩':'🏘️ 已切換小窩');nestSheetRender();nestCard()});const ec=$('#nxEco');if(ec)ec.onchange=()=>{try{localStorage.setItem('eco',ec.checked?'1':'0')}catch{}toast(ec.checked?'🔋 省電模式已開啟':'省電模式已關閉')};const nm=$('#nxNm');if(nm)nm.onchange=async()=>{try{await saveMe({nm:nm.checked});toast(nm.checked?'🌙 夜晚模式已開啟':'夜晚模式已關閉')}catch(e){fail(e)}};
   el.querySelectorAll('[data-np]').forEach(b=>b.onclick=()=>nxCopy(nePrompt(+b.dataset.np)));
   el.querySelectorAll('[data-nq]').forEach(b=>b.onclick=()=>nxCopy(nqPrompt(+b.dataset.nq)));
   const pick=cb=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.style.cssText='position:fixed;left:-999px;top:0;opacity:0';document.body.appendChild(i);i.onchange=()=>{const f=i.files[0];i.remove();if(f)cb(f)};i.click()};
@@ -3716,8 +3722,8 @@ function nestCut(era){const n=S.nxc;if(!n)return;const key='s'+n.si,E=NE[n.e],pi
     <div class="nxCutImg">${im?`<img src="${im}" alt="">`:'<em>🚧</em>'}</div><i class="nxRib"></i>
     ${pc?`<p>💝 ${esc(uName(pid))} 已經剪綵了！</p><button type="button" class="btn" id="nxCutOk">好棒，去看看 🏠</button>`:`<button type="button" class="btn nxCutB" id="nxCutGo">✂️ 剪綵</button><button type="button" class="nxLater" id="nxCutOk">等一下再剪</button>`}</div>`;
   el.classList.remove('hide');const close=()=>el.classList.add('hide');$('#nxCutOk').onclick=close;
-  const go=$('#nxCutGo');if(go)go.onclick=()=>{const x=nxMe();x.cut={...(x.cut||{}),[key]:Date.now()};nxSave();el.querySelector('.nxRib').classList.add('cut');fx('great');try{navigator.vibrate?.(40)}catch{}
-    if(era){const room=S.rooms[0]?.id;if(room)pushOthers(room,`✂️ 剪綵了！我們一起住進「${E.s[n.st]}」🏠`,false,'nest')}setTimeout(close,1600)}}
+  const go=$('#nxCutGo');if(go)go.onclick=()=>{const x=nxMe();x.cut={...(x.cut||{}),[key]:Date.now()};x.view=null;nxSave();el.querySelector('.nxRib').classList.add('cut');fx('great');try{navigator.vibrate?.(40)}catch{}
+    if(era){const room=S.rooms[0]?.id;if(room)pushOthers(room,`✂️ 剪綵了！我們一起住進「${E.s[n.st]}」🏠`,false,'nest')}setTimeout(()=>{close();nestCard();if($('#nxS'))nestSheetRender()},1600)}}
 /* ---------- 🧠 默契大考驗（第 1 款遊戲，Lv1–83） ---------- */
 const MQ=`週末比較想：在家耍廢|出門走走
 早餐比較想吃：蛋餅|飯糰|吐司|不吃早餐
@@ -4531,8 +4537,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.14e';
+const APP_VER='2026.12.14f';
 const CHANGES=[
+  ['2026.12.14f',['✂️ 修正：按「等一下再剪」小窩就不會換外觀，要剪綵後才會變新樣子（任一人剪就算）；「我們的小窩」裡有「現在剪綵」，下次打開 App 也會再問一次','🏘️ 新增「切換小窩」：「我們的小窩」裡可以選任何一個已經開啟的小窩外觀，只改變自己看到的']],
   ['2026.12.14e',['🏠 小窩拿掉「本週共同任務」','🏠 小窩每日得分改成每項 +10 分，打卡 +20 分','🏠 修正：寫「抒發心情」沒有算進小窩分數']],
   ['2026.12.14d',['📆 年曆拿掉待辦，只記行程','📆 行程可以設定日期區間（例如旅行 12/20～12/23），月曆上每一天都會標出來','📋 點開行程按「用同樣的行程換日期新增」，內容自動帶入，只要改日期']],
   ['2026.12.14c',['📆 首頁的年曆卡片不再顯示行程內容，點進去才看得到','🧸 夾娃娃機裡只看得到扭蛋（上面是問號），夾中才知道是什麼獎品','📝「抒發心情」多了入口：首頁下方快捷鍵、簡易模式、全部功能、聊天室「＋」']],
