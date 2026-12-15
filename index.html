@@ -4114,7 +4114,7 @@ function nestDraw(c,W,H,t,gy,night,wl,wr,both){const n0=S.nxc;if(!n0)return;cons
     const stS=o.mode==='st'?stOf(u):null;let stImg=null;if(stS){stImg=stFrame(u,wearE(u,n.e),stS.i);if(stImg){img=stImg;fs=1.2;flip=false}hop=Math.abs(Math.sin(t/(stS.k==='sport'?160:900)))*(stS.k==='sport'?5:1.2)}
     let fImg=null;if(o.mode==='fish'){fImg=fishFrame(u,wearE(u,n.e));if(fImg){img=fImg;flip=false;fs=1.2}hop=0}
     if(!img)return;const k=0.9+0.25*Math.max(0,Math.min(1,(o.y-by)/Math.max(1,H-by))),s=s0*k*fs*(o.sc||1);o.hit={x:o.x,y:o.y,s};if(o.mode==='fish'&&!fImg)fishStool(c,o,s);
-    {const sh=Math.max(0.45,1-hop/40);c.fillStyle='rgba(30,25,15,.22)';c.beginPath();c.ellipse(o.x+s*0.06,o.y-1,s*0.3*sh,s*0.07*sh,0,0,Math.PI*2);c.fill()}
+    if(!['sit','bed'].includes(o.mode)||o.mode==='sit'&&!seatOf(u)){const sh=Math.max(0.45,1-hop/40);c.fillStyle='rgba(30,25,15,.22)';c.beginPath();c.ellipse(o.x+s*0.06,o.y-1,s*0.3*sh,s*0.07*sh,0,0,Math.PI*2);c.fill()}
     {const br=walk?1:1+0.018*Math.sin(t/650+i*2);c.save();c.translate(o.x,o.y);c.scale(flip?o.dir:1,br);c.drawImage(img,-s/2,-s-hop/br,s,s);c.restore()}
     fishRod(c,u,o,s,t,night,!!fImg);if(o.mode==='bed'){c.fillStyle=night?'#6b5b95':'#f8bbd0';c.beginPath();c.roundRect(o.x-s*0.42,o.y-s*0.42,s*0.84,s*0.44,8);c.fill()}
     if(stS){c.save();c.font='bold 10.5px system-ui,sans-serif';c.textAlign='center';const [,se,sn]=STS[stS.i],lb=`${se} ${sn}`,tw=c.measureText(lb).width+12;c.fillStyle='rgba(255,255,255,.92)';c.beginPath();c.roundRect(o.x-tw/2,o.y+4,tw,16,8);c.fill();c.fillStyle='#5d4037';c.fillText(lb,o.x,o.y+16);if(!stImg){c.font='20px "Apple Color Emoji","Segoe UI Emoji",serif';c.fillText(se,o.x+s*0.42,o.y-s*0.55+Math.sin(t/400)*2)}c.restore()}
@@ -4139,16 +4139,23 @@ const mpE=()=>{const n=S.nxc;return n?nxV(n).e:0};
 function mpHash(s){let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,0x5bd1e995);h^=h>>>15;h=Math.imul(h,0x27d4eb2d);h^=h>>>16;return (h>>>0)/4294967296}
 function mpOf(u){if(!u)return 'home';if(u===S.uid)return MP.cur;const v=LV.other?.[u];if(!v||!lvOn(u))return 'home';return MAPS[v.mp]?v.mp:'home'}
 function mpShow(u){const m=mpOf(u);if(m===MP.cur)return true;return MP.cur==='in'&&m==='home'&&!lvOn(u)&&mpSleep()}
-function mpBy(m,W,H){return H*({tree:0.83,farm:0.7,beach:0.79,hill:0.69,park:0.79,in:0.77}[m]||0.7)}
+function mpBy(m,W,H){if(m==='in'&&MP.inF)return MP.inF+(H-MP.inF)*0.42;return H*({tree:0.83,farm:0.7,beach:0.79,hill:0.69,park:0.79,in:0.77}[m]||0.7)}
 /* ---- 圖片（Gemini 匯入） ---- */
 function mpDoc1(cache,key,id){if(cache[key]!==undefined)return cache[key];cache[key]=null;F.getDoc(F.doc(fs,'users',id)).then(d=>{const v=d.exists()?d.data():null;cache[key]=v&&v.s?{s:v.s,im:mkImg(v.s)}:{}}).catch(()=>{cache[key]={}});return null}
 const mpBgIm=(e,m)=>{const o=mpDoc1(MP.mbg,e+'_'+m,'__mbg_'+nk2(e)+'_'+m);return o&&imOk(o.im)?o.im:null};
 const mpPhoto=e=>mpDoc1(MP.mph,e,'__mph_'+nk2(e));
 function mpSet16(cache,key,id){if(cache[key]!==undefined)return cache[key];cache[key]=null;Promise.all([F.getDoc(F.doc(fs,'users',id)),F.getDoc(F.doc(fs,'users',id+'_2'))]).then(([a,b])=>{const s=[...((a.exists()&&a.data().s)||[]),...((b.exists()&&b.data().s)||[])];cache[key]=s.length?{s,im:s.map(mkImg)}:{}}).catch(()=>{cache[key]={}});return null}
-const mob=(e,i)=>{const o=mpSet16(MP.mob,e,'__mob_'+nk2(e));const im=o?.im?.[i];return imOk(im)?im:null};
-const mres=i=>{const o=mpSet16(MP,'res','__mres');const im=o?.im?.[i];return imOk(im)?im:null};
+const mob=(e,i)=>{const o=mpSet16(MP.mob,e,'__mob_'+nk2(e));const im=o?.im?.[i];return imOk(im)?mpClean(im):null};
+const mres=i=>{const o=mpSet16(MP,'res','__mres');const im=o?.im?.[i];return imOk(im)?mpClean(im):null};
 const mpWorldIm=()=>{const o=mpDoc1(MP,'world','__mworld');return o&&imOk(o.im)?o.im:null};
 function mpObj(c,im,x,yb,w,emo,night){if(im){const h=w*im.naturalHeight/im.naturalWidth;c.drawImage(night?darkImg(im):im,x-w/2,yb-h,w,h);return {x:x-w/2,y:yb-h,w,h}}c.save();c.font=`${Math.round(w*0.72)}px "Apple Color Emoji","Segoe UI Emoji",serif`;c.textAlign='center';c.textBaseline='bottom';if(night)c.globalAlpha=0.85;c.fillText(emo,x,yb+w*0.06);c.restore();return {x:x-w/2,y:yb-w*0.8,w,h:w*0.8}}
+function mpFloor(im){if(im._fl!=null)return im._fl;try{const w=48,h=Math.round(48*im.naturalHeight/im.naturalWidth),cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);const p=x.getImageData(0,0,w,h).data,row=[];for(let y=0;y<h;y++){let r=0,g=0,b=0;for(let X=0;X<w;X++){const i=(y*w+X)*4;r+=p[i];g+=p[i+1];b+=p[i+2]}row.push([r/w,g/w,b/w])}
+  let best=0.62,bv=0;for(let y=Math.round(h*0.45);y<Math.round(h*0.9);y++){const a=row[Math.max(0,y-2)],b=row[Math.min(h-1,y+2)],v=Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]);if(v>bv){bv=v;best=y/h}}im._fl=best}catch{im._fl=0.62}return im._fl}
+/* 物件、居民圖去掉白邊 */
+function mpClean(im){if(!imOk(im))return null;if(im._cl)return im._cl;try{const w=im.naturalWidth,h=im.naturalHeight,cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,w,h),p=d.data,A=i=>p[i*4+3]<16;
+  for(let it=0;it<7;it++){const kill=[];for(let y=1;y<h-1;y++)for(let X=1;X<w-1;X++){const k=y*w+X,i=k*4;if(p[i+3]<16)continue;const r=p[i],g=p[i+1],b=p[i+2];if(r>196&&g>196&&b>196&&Math.max(r,g,b)-Math.min(r,g,b)<34&&(A(k-1)||A(k+1)||A(k-w)||A(k+w)))kill.push(i)}if(!kill.length)break;for(const i of kill)p[i+3]=0}
+  for(let y=1;y<h-1;y++)for(let X=1;X<w-1;X++){const k=y*w+X;if(p[k*4+3]>16&&(A(k-1)||A(k+1)||A(k-w)||A(k+w)))p[k*4+3]=Math.round(p[k*4+3]*0.55)}
+  x.putImageData(d,0,0);cv.naturalWidth=w;cv.naturalHeight=h;cv.complete=true;im._cl=cv;return cv}catch{return im}}
 /* ---- 換地圖 ---- */
 function mpGo(m,o={}){if(!MAPS[m]||!S.nxc)return;if(MP.fx)return;if(m===MP.cur){o.then?.();return}MP.fx={t0:performance.now(),to:m,from:MP.cur,sw:false,then:o.then,dir:o.dir||0}}
 function mpSwitch(f,W,H){const from=MP.cur,to=f.to;MP.cur=to;MP.seat=0;MP.ride=null;MP.walk=null;MP.build=0;MP.say=null;
@@ -4159,14 +4166,15 @@ function mpSwitch(f,W,H){const from=MP.cur,to=f.to;MP.cur=to;MP.seat=0;MP.ride=n
 /* ---- 角色在各地圖的動作（座位、摩天輪、床、堆沙堡、點地面走過去） ---- */
 function mpWalkTo(o,p,t,mode){const dt=Math.min(120,Math.max(0,t-(o.last||t)));o.last=t;const dx=p.x-o.x,dy=p.y-o.y,dist=Math.hypot(dx,dy),sp=0.06*dt;if(dist>1.5){o.mode='walk';if(Math.abs(dx)>1)o.dir=dx<0?-1:1;const k=Math.min(sp,dist);o.x+=dx/dist*k;o.y+=dy/dist*k}else{o.mode=mode;o.x=p.x;o.y=p.y;if(mode!=='idle')o.dir=1}o.until=t+800;return o}
 const MSEAT={home:[0.13,0.93,5,'🪑'],tree:[0.8,0.92,3,'🪑'],farm:[0.13,0.95,15,'🌾'],beach:[0.17,0.93,1,'🏖️'],hill:[0.5,0.66,2,'🪑'],park:[0.52,0.96,6,'🪑'],in:[0.5,0.8,7,'🛋️']};
-function mpSeatXY(m,W,H,i){const s=MSEAT[m];return {x:W*s[0]+(i?1:-1)*W*0.055,y:H*s[1]-H*0.012}}
+const SEATF={in:0.6,home:0.5,tree:0.55,farm:0.42,beach:0.55,hill:0.5,park:0.5};
+function mpSeatXY(m,W,H,i){const b=MP.seatBox;if(b)return {x:b.x+b.w*(0.5+(i?0.21:-0.21)),y:b.y+b.h*(SEATF[m]||0.55)};const s=MSEAT[m];return {x:W*s[0]+(i?1:-1)*W*0.055,y:H*s[1]-H*0.012}}
 function seatOf(u){if(u===S.uid)return MP.seat===MP.cur;const v=LV.other?.[u];return !!(v&&lvOn(u)&&v.seat&&v.seat===mpOf(u))}
 const RIDE={fw:30000,cr:20000};
 function rideOf(u){const r=u===S.uid?MP.ride:(lvOn(u)?LV.other?.[u]?.ride:null);return r&&RIDE[r.k]&&Date.now()-r.at<RIDE[r.k]&&mpOf(u)==='park'?r:null}
 function ridePos(r,i,W,H){const now=Date.now();if(r.k==='fw'){const g=MP.fwG||{cx:W*0.73,cy:H*0.4,R:Math.min(W*0.21,H*0.24)},b0=(r.at/30000)*Math.PI*2;let best=0,bd=9;for(let j=0;j<8;j++){let a=((b0+j*Math.PI/4-Math.PI/2)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;if(Math.abs(a)<bd){bd=Math.abs(a);best=j}}
     const a=(now/30000)*Math.PI*2+best*Math.PI/4;return {x:g.cx+g.R*Math.cos(a)+(i?6:-6),y:g.cy+g.R*Math.sin(a)+16,sc:0.42}}
   const g=MP.crG||{cx:W*0.26,cy:H*0.8,rx:W*0.17,ry:H*0.035},a=(now/6000)*Math.PI*2+i*Math.PI/3;return {x:g.cx+g.rx*Math.cos(a),y:g.cy+g.ry*Math.sin(a)-6+Math.sin(now/300+i*2)*3,sc:0.55}}
-function mpBed(W,H,i){return {x:W*(0.13+i*0.1),y:H*0.78}}
+function mpBed(W,H,i){const b=MP.bed;if(b)return {x:b.x+b.w*(0.36+i*0.26),y:b.y+b.h*0.6};return {x:W*(0.13+i*0.1),y:H*0.78}}
 function mpStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy){let o=NWS[u];const m=MP.cur;if(o)o.sc=0;MP.lm=MP.lm||{};if(u!==S.uid){const pm=mpOf(u);if(MP.lm[u]!==undefined&&MP.lm[u]!==pm&&o&&pm===m){o.x=m==='in'?W*0.5:W*0.03;o.y=by+(H-by)*0.3;o.mode='walk';o.tx=W*0.3;o.ty=o.y}MP.lm[u]=pm}
   if(m==='in'&&sleepT&&!(lvOn(u)&&mpAwake())){if(!o)o=nwStep(u,i,t,W,H,by,hx,bx,bw,false,false);const b=mpBed(W,H,i);o.x=b.x;o.y=b.y;o.mode='bed';o.dir=1;o.last=t;return o}
   const r=rideOf(u);if(r){if(!o)o=nwStep(u,i,t,W,H,by,hx,bx,bw,false,false);const p=ridePos(r,i,W,H);o.x=p.x;o.y=p.y;o.sc=p.sc;o.mode='sit';o.dir=1;o.last=t;o.rid=1;return o}
@@ -4193,17 +4201,27 @@ function mpFarmG(c,W,H,t,gy,night,nt){c.strokeStyle=nt('#a1785a');c.lineWidth=2;
   c.save();c.font='30px serif';c.textBaseline='bottom';c.globalAlpha=night?0.75:1;c.fillText('🌻',W*0.55,gy+16);c.fillText('🌻',W*0.62,gy+14);c.font='34px serif';c.fillText('🏡',W*0.78,gy+12);c.restore()}
 function mpTreeG(c,W,H,t,gy,night,nt){const r=rngOf(55);for(let i=0;i<7;i++){const x=W*(0.05+0.9*r()),y=gy+10+r()*14;c.fillStyle=nt('#5aa63c');c.beginPath();c.ellipse(x,y,16,9,0,0,Math.PI*2);c.fill();for(let k=0;k<4;k++){c.fillStyle=['#ff8fb5','#fff176','#ffffff'][k%3];c.beginPath();c.arc(x-9+k*6,y-3+(k%2)*3,2.4,0,Math.PI*2);c.fill()}}
   c.fillStyle=nt('#e9dcc6');for(let i=0;i<9;i++){const k=i/8,x=W*(0.62+0.06*Math.sin(i)),y=H*(0.98-k*0.2);c.beginPath();c.ellipse(x+k*W*0.08,y,12-k*6,4-k*2,0,0,Math.PI*2);c.fill()}}
-function mpRoom(c,W,H,t,night,e){const fy=H*0.62,bg=mpBgIm(e,'in');
-  if(bg){const s=Math.max(W/bg.naturalWidth,H/bg.naturalHeight),w=bg.naturalWidth*s,h=bg.naturalHeight*s;c.drawImage(night?darkImg(bg):bg,(W-w)/2,H-h,w,h)}
+function mpRoom(c,W,H,t,night,e){let fy=H*0.62;const bg=mpBgIm(e,'in');
+  if(bg){const s=Math.max(W/bg.naturalWidth,H/bg.naturalHeight),w=bg.naturalWidth*s,h=bg.naturalHeight*s;c.drawImage(night?darkImg(bg):bg,(W-w)/2,H-h,w,h);fy=Math.max(H*0.55,Math.min(H*0.84,H-h+mpFloor(bg)*h))}
   else{const WP=[['#fde2e4','#f6c9cf'],['#e2ece9','#c9ddd7'],['#fff1e6','#f5dcc6'],['#dfe7fd','#c5d3f6'],['#f0efeb','#dedbd2'],['#e8dff5','#d5c6ec']][e%6],nt=x=>night?mix(x,'#0d1a2a',0.35):x;c.fillStyle=nt(WP[0]);c.fillRect(0,0,W,fy);c.fillStyle=nt(WP[1]);for(let y=12;y<fy;y+=26)for(let x=(y/26%2)*13;x<W;x+=26){c.beginPath();c.arc(x,y,2.2,0,Math.PI*2);c.fill()}
     c.fillStyle=nt('#f3e6d4');c.fillRect(0,fy-8,W,8);const fg=c.createLinearGradient(0,fy,0,H);fg.addColorStop(0,nt('#c99a6b'));fg.addColorStop(1,nt('#a87850'));c.fillStyle=fg;c.fillRect(0,fy,W,H-fy);c.strokeStyle=nt('rgba(90,55,30,.35)');c.lineWidth=1;for(let i=-8;i<=8;i++){c.beginPath();c.moveTo(W/2+i*W*0.05,fy);c.lineTo(W/2+i*W*0.16,H);c.stroke()}
     const wx=W*0.06,wy=H*0.12,ww=W*0.24,wh=H*0.26;c.fillStyle=night?'#1c2b55':isNight()?'#1c2b55':'#bfe6ff';c.fillRect(wx,wy,ww,wh);c.font='18px serif';c.fillText(night?'🌙':'☁️',wx+ww*0.55,wy+wh*0.45);c.strokeStyle=nt('#8d6e63');c.lineWidth=5;c.strokeRect(wx,wy,ww,wh);c.lineWidth=2.5;c.beginPath();c.moveTo(wx+ww/2,wy);c.lineTo(wx+ww/2,wy+wh);c.moveTo(wx,wy+wh/2);c.lineTo(wx+ww,wy+wh/2);c.stroke()}
+  MP.inF=fy;const D=H-fy,Z=y=>0.78+0.32*(y-fy)/D;
   /* 時代合照牆 */const mx=nxCutEra(),cur=e,list=[];for(let k=Math.min(mx,Math.max(cur,0));k>=0&&list.length<4;k--)list.unshift(k);const f=Math.min(W*0.16,H*0.17),gap=f*0.22,x0=W*0.62-(list.length*(f+gap)-gap)/2;
-  list.forEach((k,j)=>{const x=x0+j*(f+gap),y=H*0.21+(j%2)*f*0.1,p=mpPhoto(k),ok=p&&imOk(p.im);c.save();c.translate(x+f/2,y+f/2);c.rotate((j%2?1:-1)*0.04);c.fillStyle='rgba(0,0,0,.18)';c.fillRect(-f/2+3,-f/2+4,f,f*1.1);c.fillStyle=night?'#c8b49a':'#fffaf0';c.fillRect(-f/2,-f/2,f,f*1.1);
+  list.forEach((k,j)=>{const x=x0+j*(f+gap),y=Math.max(H*0.22,Math.min(fy-f*1.5,fy*0.42))+(j%2)*f*0.1,p=mpPhoto(k),ok=p&&imOk(p.im);c.save();c.translate(x+f/2,y+f/2);c.rotate((j%2?1:-1)*0.04);c.fillStyle='rgba(0,0,0,.18)';c.fillRect(-f/2+3,-f/2+4,f,f*1.1);c.fillStyle=night?'#c8b49a':'#fffaf0';c.fillRect(-f/2,-f/2,f,f*1.1);
     if(ok){const im=p.im,s=Math.max((f-8)/im.naturalWidth,(f-8)/im.naturalHeight);c.save();c.beginPath();c.rect(-f/2+4,-f/2+4,f-8,f-8);c.clip();c.drawImage(night?darkImg(im):im,-im.naturalWidth*s/2,-f/2+4+(f-8)/2-im.naturalHeight*s/2,im.naturalWidth*s,im.naturalHeight*s);c.restore()}else{c.fillStyle='#f1e3cf';c.fillRect(-f/2+4,-f/2+4,f-8,f-8);c.font=`${Math.round(f*0.36)}px serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('📸',0,-f*0.05)}
     c.fillStyle='#8d6e63';c.font=`bold ${Math.max(8,Math.round(f*0.1))}px system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(NE[k].n.slice(0,6),0,f*0.47);c.restore();MP.frames.push({x,y,w:f,h:f*1.1,e:k,src:ok?p.s:''})});
-  mpObj(c,mob(e,14),W*0.5,H*0.93,W*0.5,'',night);if(!mob(e,14)){c.fillStyle=night?'#7a5568':'#f4b6c2';c.beginPath();c.ellipse(W*0.5,H*0.88,W*0.24,H*0.045,0,0,Math.PI*2);c.fill()}
-  MP.bed=mpObj(c,mob(e,8),W*0.18,H*0.83,W*0.34,'🛏️',night);mpObj(c,mob(e,12),W*0.39,H*0.75,W*0.08,'💡',night);mpObj(c,mob(e,11),W*0.68,H*0.71,W*0.16,'📚',night);MP.wd=mpObj(c,mob(e,9),W*0.88,H*0.74,W*0.2,'🗄️',night);mpObj(c,mob(e,10),W*0.74,H*0.95,W*0.2,'🍽️',night);mpObj(c,mob(e,13),W*0.95,H*0.99,W*0.12,'🪴',night)}
+  /* 家具：全部站在地板上，後面的小、前面的大，由後往前畫 */
+  {const rug=mob(e,14),ry=fy+D*0.6,rw=W*0.56*Z(ry);if(rug){const rh=rw*0.34;c.save();c.globalAlpha=0.95;c.drawImage(night?darkImg(rug):rug,W*0.5-rw/2,ry-rh/2,rw,rh);c.restore()}else{c.fillStyle=night?'#7a5568':'#f4b6c2';c.beginPath();c.ellipse(W*0.5,ry,rw/2,rw*0.14,0,0,Math.PI*2);c.fill()}}
+  const byH=(im,x,yb,h,emo)=>{const w=im?h*im.naturalWidth/im.naturalHeight:h;return mpObj(c,im,x,yb,w,emo,night)},byW=(im,x,yb,w,emo)=>mpObj(c,im,x,yb,w,emo,night),sh=(x,yb,w)=>{c.fillStyle='rgba(30,20,10,.22)';c.beginPath();c.ellipse(x,yb-1,w*0.42,Math.max(3,w*0.06),0,0,Math.PI*2);c.fill()};
+  let y=fy+D*0.06;sh(W*0.87,y,W*0.2);MP.wd=byH(mob(e,9),W*0.87,y,H*0.25*Z(y),'🗄️');
+  y=fy+D*0.05;sh(W*0.69,y,W*0.15);byH(mob(e,11),W*0.69,y,H*0.19*Z(y),'📚');
+  y=fy+D*0.16;sh(W*0.3,y,W*0.06);byH(mob(e,12),W*0.3,y,H*0.15*Z(y),'💡');
+  y=fy+D*0.36;sh(W*0.5,y,W*0.36);MP.seatBox=byW(mob(e,7),W*0.5,y,W*0.36*Z(y),'🛋️');
+  y=fy+D*0.78;sh(W*0.19,y,W*0.38);MP.bed=byW(mob(e,8),W*0.19,y,W*0.38*Z(y),'🛏️');
+  y=fy+D*0.95;sh(W*0.8,y,W*0.24);byW(mob(e,10),W*0.8,y,W*0.25*Z(y),'🍽️');
+  byH(mob(e,13),W*0.95,H*0.998,H*0.12,'🪴')}
+
 /* ---- 各地圖會動、可以點的東西 ---- */
 function mpBeachP(c,W,H,t,gy,night,nt,e){const sh=mpShore(H),PY=sh-(sh-gy)*0.62;MP.shore=sh;MP.py=PY;
   /* 游來游去的魚 */const sp=ZOO.map((z,i)=>[z,i]).filter(([z,i])=>z[2]==='swim'&&!zProt(z)&&fishOk(i));c.save();c.textAlign='center';c.textBaseline='middle';for(let j=0;j<Math.min(6,sp.length);j++){const [z]=sp[Math.floor(mpHash(ciKey(Date.now())+j)*sp.length)],v=0.012+0.01*mpHash('v'+j),d=j%2?1:-1,span=W+80,p=((t*v/16+j*97)%span),x=d>0?p-40:W+40-p,y=gy+(sh-gy)*(0.22+0.6*mpHash('y'+j))+Math.sin(t/600+j)*2,fs=13+(y-gy)/(sh-gy)*9;c.globalAlpha=night?0.35:0.55;c.font=`${Math.round(fs)}px "Apple Color Emoji","Segoe UI Emoji",serif`;c.save();c.translate(x,y);c.scale(d>0?-1:1,1);c.fillText(z[1],0,0);c.restore()}c.restore();c.globalAlpha=1;
@@ -4235,7 +4253,7 @@ const SOUV={shell:['🐚','貝殼'],clover:['🍀','四葉草'],star:['🌟','�
 const SURPM={home:'ribbon',tree:'clover',farm:'gcarrot',beach:'shell',hill:'star',park:'ticket',in:'photo'};
 function mpBench(c,x,yb,w,night){const nt=v=>night?mix(v,'#0d1a2a',0.42):v,h=w*0.5;c.save();c.fillStyle='rgba(30,25,15,.2)';c.beginPath();c.ellipse(x,yb,w*0.55,h*0.12,0,0,Math.PI*2);c.fill();c.fillStyle=nt('#6d4c35');for(const dx of [-0.42,0.38])c.fillRect(x+w*dx,yb-h*0.5,w*0.05,h*0.5);for(const dx of [-0.46,0.41])c.fillRect(x+w*dx,yb-h,w*0.05,h*0.55);
   c.fillStyle=nt('#b58660');c.beginPath();c.roundRect(x-w/2,yb-h*0.58,w,h*0.14,3);c.fill();c.fillStyle=nt('#c99a6b');c.beginPath();c.roundRect(x-w/2,yb-h*1.02,w,h*0.13,3);c.fill();c.beginPath();c.roundRect(x-w/2,yb-h*0.8,w,h*0.12,3);c.fill();c.restore();return {x:x-w/2,y:yb-h,w,h}}
-function mpSeatDraw(c,W,H,t,night,e){const m=MP.cur,s=MSEAT[m];if(!s)return;const w=m==='in'?W*0.36:W*0.27,im=mob(e,s[2]);MP.seatBox=!im&&s[3]==='🪑'?mpBench(c,W*s[0],H*s[1]+H*0.02,w*0.85,night):mpObj(c,im,W*s[0],H*s[1]+H*0.03,w,s[3],night)}
+function mpSeatDraw(c,W,H,t,night,e){const m=MP.cur,s=MSEAT[m];if(!s||m==='in')return;const w=W*0.27,im=mob(e,s[2]);if(im){c.fillStyle='rgba(30,25,15,.2)';c.beginPath();c.ellipse(W*s[0],H*s[1]+H*0.03,w*0.45,w*0.07,0,0,Math.PI*2);c.fill()}MP.seatBox=im?mpObj(c,im,W*s[0],H*s[1]+H*0.03,w,'',night):mpBench(c,W*s[0],H*s[1]+H*0.02,w*0.85,night)}
 function mpResDraw(c,W,H,t,night){const r=MRES[MP.cur];if(!r)return;const x=W*r[3],y=H*r[4],talk=MP.say&&MP.say.m===MP.cur&&performance.now()-MP.say.t0<5000,im=mres(r[0]+(talk?1:0))||mres(r[0]),s=Math.min(W,H)*0.12,hop=talk?Math.abs(Math.sin(t/160))*4:Math.abs(Math.sin(t/900))*1.5;
   c.fillStyle='rgba(30,25,15,.2)';c.beginPath();c.ellipse(x,y,s*0.3,s*0.07,0,0,Math.PI*2);c.fill();if(im)c.drawImage(night?darkImg(im):im,x-s/2,y-s-hop,s,s);else{c.save();c.font=`${Math.round(s*0.8)}px "Apple Color Emoji","Segoe UI Emoji",serif`;c.textAlign='center';c.textBaseline='bottom';c.fillText(r[1],x,y-hop);c.restore()}
   MP.resBox={x:x-s*0.5,y:y-s,w:s,h:s};if(mpRq(MP.cur)&&!mpRqDone(MP.cur)){c.save();c.font='bold 14px system-ui';c.textAlign='center';c.fillStyle='#ff7043';c.fillText('❗',x+s*0.35,y-s-2+Math.sin(t/300)*2);c.restore()}
@@ -5271,8 +5289,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.16a';
+const APP_VER='2026.12.16b';
 const CHANGES=[
+  ['2026.12.16b',['🛋️ 室內家具重新設計擺放：全部站在地板上、前大後小、地毯平鋪，圖片白邊自動去掉','🪑 坐下時會坐在椅子、沙發上，不再坐在地上；睡覺會躺在床上']],
   ['2026.12.16a',['🗺️ 地圖開啟：小窩分成 7 張地圖，加上天空之城世界地圖，角色可以在地圖之間走動','🏖️ 沙灘海釣、魚游來游去、沙堡、瓶中信；🎡 遊樂園摩天輪、旋轉木馬、夾娃娃機','🪑 雙人座位、🐢 小居民、🎁 每日驚喜和送禮、🌱 菜園 9 格與當季蔬果','🎨 所有 Gemini 提示詞改成 3D 立體公仔風格']],
   ['2026.12.15c',['🔔 修正傳訊息時同一則通知跳兩次（一次中文、一次英文，貼圖也重複）']],
   ['2026.12.15b',['🌱 菜園搬到小窩右前方，改成坐在地上的立體木框菜圃，不再和愛情樹重疊']],
