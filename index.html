@@ -3616,7 +3616,7 @@ function nkBar(){const el=$('#nkBar');if(!el)return;const p=partnerId(),on=p&&lv
   $('#nkGo').onclick=nkSend;$('#nkIn').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();nkSend()}};$('#nkLog').onclick=()=>{const r=nkRoom();if(!r)return;treeClose();show('sRooms');openRoom(r)}}
 function nkWrap(c,t,max){const out=[];let line='';for(const ch of t){if(c.measureText(line+ch).width>max&&line){out.push(line);line=ch;if(out.length>=2)break}else line+=ch}if(out.length<2&&line)out.push(line);else if(out.length>=2&&line)out[1]=out[1].slice(0,-1)+'…';return out.slice(0,2)}
 function nkDraw(c,CH,t,s0,night){const now=performance.now();for(const {u,o} of CH){const b=LV.bub[u];if(!b)continue;const age=now-b.t0;if(age>6500){delete LV.bub[u];continue}const a=Math.min(1,age/200,(6500-age)/600),sz=o.hit?.s||s0,x=o.x,y=o.mode==='in'?o.y-sz*0.9:o.y-sz-26;
-  c.save();c.globalAlpha=a;c.font='bold 12.5px system-ui,sans-serif';const L=nkWrap(c,(b.mail?'📮 ':'')+b.text,150),w=Math.max(...L.map(l=>c.measureText(l).width))+18,h=L.length*16+10,bx=Math.max(4,Math.min(c.canvas.width/(devicePixelRatio||1)-w-4,x-w/2)),by=y-h-(age<200?(200-age)/20:0);
+  c.save();c.globalAlpha=a;c.font='bold 12.5px system-ui,sans-serif';const L=nkWrap(c,(b.mail?'📮 ':'')+b.text,150),w=Math.max(...L.map(l=>c.measureText(l).width))+18,h=L.length*16+10,bx=Math.max(4,Math.min((c.canvas.clientWidth||c.canvas.width)-w-4,x-w/2)),by=y-h-(age<200?(200-age)/20:0);
   c.fillStyle=u===S.uid?'#fff4f6':'#ffffff';c.strokeStyle=u===treePair()[0]?'#7fc8ff':'#ffa6c9';c.lineWidth=2;c.beginPath();c.roundRect(bx,by,w,h,10);c.fill();c.stroke();c.beginPath();c.moveTo(x-5,by+h-1);c.lineTo(x,by+h+7);c.lineTo(x+5,by+h-1);c.fill();c.stroke();
   c.fillStyle='#3a2a32';c.textAlign='left';c.textBaseline='top';L.forEach((l,k)=>c.fillText(l,bx+9,by+6+k*16));c.restore()}}
 /* 心情反映在角色上 */
@@ -5391,8 +5391,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.16i';
+const APP_VER='2026.12.16j';
 const CHANGES=[
+  ['2026.12.16j',['💬 修正小窩對話框沒有跟著人物：角色走到右半邊時，對話框會卡在畫面中間']],
   ['2026.12.16i',['🌱 菜園可以配合背景圖調整方向：「🛠️ 擺放」選菜園後，拖四個角、⟲⟳ 旋轉、➖➕ 縮放，9 格菜園會跟著變形']],
   ['2026.12.16h',['📋 修正「全部功能」點了大部分沒反應：上一個視窗關閉的動畫會把剛打開的新視窗一起關掉']],
   ['2026.12.16g',['🗺️ 所有地圖的物品位置會先看背景圖自動判斷：地面高度、海岸線、海平面，物品不會浮在天上或放到海裡','🎣 沙灘釣魚：從沙灘走上棧道、走到海上的釣魚平台再坐下，兩人並肩坐在平台邊緣面向大海，魚線落在平台外的海面','🛠️ 新增「擺放」：工具列按 🛠️ 擺放，可以拖曳每張地圖的座位、居民、釣魚台、沙堡、摩天輪、家具、走動範圍等，➖➕ 調大小，儲存後兩人都看到']],
