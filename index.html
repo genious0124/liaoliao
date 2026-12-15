@@ -3434,7 +3434,7 @@ function pondSurface(c,P,t,night){const {cx,cy,w,h}=P;c.save();heartPath(c,P,0.9
 function sceneDraw(cv,opt={}){const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth||cv.width/dpr,H=cv.clientHeight||cv.height/dpr;if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const t=performance.now(),[hus,wife]=treePair(),cl=cityOf(hus),cr=wife?cityOf(wife):cl,wl=LT.wx[cl[0]]||{s:'clear',t:null},wr=LT.wx[cr[0]]||{s:'clear',t:null};
   LT.wk=[wl.s,wr.s].includes('typhoon')?3:[wl.s,wr.s].some(x=>['rain','storm'].includes(x))?1.8:1;const eco=ecoOn();
-  const split=cr[0]!==cl[0]||wr.s!==wl.s;drawSide(c,W,H,wl,t,1,split);
+  const MS=opt.nest&&S.nxc&&MP.cur!=='home',wm=MS?(wife&&S.uid===wife?wr:wl):wl,split=!MS&&(cr[0]!==cl[0]||wr.s!==wl.s);MP.wm=wm;drawSide(c,W,H,wm,t,1,split);
   if(split){if(!LT.off)LT.off=document.createElement('canvas');const o=LT.off;o.width=cv.width;o.height=cv.height;const oc=o.getContext('2d');oc.setTransform(dpr,0,0,dpr,0,0);drawSide(oc,W,H,wr,t,2,true);
     oc.setTransform(1,0,0,1,0,0);oc.globalCompositeOperation='destination-in';const m=oc.createLinearGradient(o.width*0.4,0,o.width*0.6,0);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(1,'rgba(0,0,0,1)');oc.fillStyle=m;oc.fillRect(0,0,o.width,o.height);oc.globalCompositeOperation='source-over';c.setTransform(1,0,0,1,0,0);c.drawImage(o,0,0);c.setTransform(dpr,0,0,dpr,0,0)}
   /* 草地 */const sea=season(),night=isNight(),gy=H*(opt.nest&&S.nxc?(MP.cur==='home'?0.66:0.58):0.86),cold=(wl.t!=null&&wl.t<=12)||(wr.t!=null&&wr.t<=12);
@@ -4147,7 +4147,7 @@ function mpShow(u){const m=mpOf(u);if(m===MP.cur)return true;return MP.cur==='in
 function mpBy(m,W,H){if(m==='in'&&MP.inF)return MP.inF+(H-MP.inF)*0.42;return H*({tree:0.83,farm:0.7,beach:0.79,hill:0.69,park:0.79,in:0.77}[m]||0.7)}
 /* ---- 圖片（Gemini 匯入） ---- */
 function mpDoc1(cache,key,id){if(cache[key]!==undefined)return cache[key];cache[key]=null;F.getDoc(F.doc(fs,'users',id)).then(d=>{const v=d.exists()?d.data():null;cache[key]=v&&v.s?{s:v.s,v:v.v||1,im:mkImg(v.s)}:{}}).catch(()=>{cache[key]={}});return null}
-const mpBgIm=(e,m)=>{const o=mpDoc1(MP.mbg,e+'_'+m,'__mbg_'+nk2(e)+'_'+m);if(m==='beach'&&o&&!(o.v>=2))return null;return o&&imOk(o.im)?o.im:null};
+const mpBgO=(e,m)=>{const o=mpDoc1(MP.mbg,e+'_'+m,'__mbg_'+nk2(e)+'_'+m);if(m==='beach'&&o&&!(o.v>=2))return null;return o&&imOk(o.im)?o:null},mpBgIm=(e,m)=>mpBgO(e,m)?.im||null;
 const mpPhoto=e=>mpDoc1(MP.mph,e,'__mph_'+nk2(e));
 function mpSet16(cache,key,id){if(cache[key]!==undefined)return cache[key];cache[key]=null;Promise.all([F.getDoc(F.doc(fs,'users',id)),F.getDoc(F.doc(fs,'users',id+'_2'))]).then(([a,b])=>{const s=[...((a.exists()&&a.data().s)||[]),...((b.exists()&&b.data().s)||[])];cache[key]=s.length?{s,im:s.map(mkImg)}:{}}).catch(()=>{cache[key]={}});return null}
 const mob=(e,i)=>{const o=mpSet16(MP.mob,e,'__mob_'+nk2(e));const im=o?.im?.[i];return imOk(im)?mpClean(im):null};
@@ -4169,7 +4169,13 @@ function mpLay(m){const e=mpE(),k=e+'_'+m;if(MP.lays[k]!==undefined)return MP.la
 function mpLayIn(k){const o={...k};if(o.field&&Array.isArray(o.field.qf)&&o.field.qf.length===8){const f=o.field.qf;o.field={...o.field,q:[[f[0],f[1]],[f[2],f[3]],[f[4],f[5]],[f[6],f[7]]]};delete o.field.qf}return o}
 function mpLayOut(k){const o=JSON.parse(JSON.stringify(k));if(o.field&&Array.isArray(o.field.q)){o.field.qf=o.field.q.flat();delete o.field.q}return o}
 function LY(m,key,def){const src=MP.edit&&MP.edit.m===m?MP.edit.lay:mpLay(m),o=src[key];return o?{...def,...o,user:1}:def}
-function mpGT(xf){const g=MP.gtop;if(!g)return 0;return g[Math.max(0,Math.min(g.length-1,Math.round(xf*(g.length-1))))]}
+function mpGT(xf){const g=MP.gtop;if(!g)return 0;const ix=(xf*(MP.cvW||1)-(MP.bgX||0))/(MP.bgW||MP.cvW||1);return g[Math.max(0,Math.min(g.length-1,Math.round(ix*(g.length-1))))]}
+/* 黃昏：整張圖染一點橘色（晚上已經另外調暗） */
+function mpDusk(c,W,H){const h=hourF();const k=h>=16.3&&h<18.6?1-Math.abs(h-17.6)/1.3:h>=5.2&&h<6.8?1-Math.abs(h-6)/0.8:0;if(k<=0)return;c.save();c.globalAlpha=Math.min(0.28,k*0.28);c.fillStyle='#ff9a5a';c.fillRect(0,0,W,H);c.restore()}
+/* 地圖頁的雨、雪：疊在整張圖上面 */
+function mpWx(c,W,H,t){const w=MP.wm;if(!w||MP.cur==='in'||MP.cur==='home')return;const r=rngOf(77);c.save();if(['rain','storm','typhoon'].includes(w.s)){const n=w.s==='rain'?60:100;c.strokeStyle='rgba(210,225,255,.5)';c.lineWidth=1.1;c.beginPath();for(let i=0;i<n;i++){const x=(r()*W*1.3+t*0.05)%(W*1.2)-W*0.1,y=(r()*H+t*0.6)%H;c.moveTo(x,y);c.lineTo(x-3,y+12)}c.stroke()}
+  else if(w.s==='snow'){c.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<50;i++){const x=(r()*W+Math.sin(t/900+i)*12)%W,y=(r()*H+t*0.03)%H;c.beginPath();c.arc(x,y,2,0,Math.PI*2);c.fill()}}
+  else if(w.s==='fog'){c.fillStyle='rgba(235,240,245,.22)';c.fillRect(0,0,W,H)}c.restore()}
 /* 預設位置不能浮在天上：至少在那一欄地面最高點往下一點 */
 function LP(key,W,H,def){const f=LY(MP.cur,key,def);let y=f.y*H;const x=f.x*W;if(!f.user&&MP.gtop)y=Math.max(y,mpGT(f.x)*H+H*0.05);const p={x,y,s:f.s||1};MP.anc[key]=p;return p}
 function mpGround(im){if(im._gt)return im._gt;const out=[];try{const w=32,h=Math.round(32*im.naturalHeight/im.naturalWidth),cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);const p=x.getImageData(0,0,w,h).data;for(let X=0;X<w;X++){let y=0;while(y<h&&p[(y*w+X)*4+3]<60)y++;out.push(y/h)}}catch{}im._gt=out;return out}
@@ -4177,7 +4183,7 @@ function mpBeachA(im){if(im._ba)return im._ba;const r={shore:[],surf:0.6};try{co
   for(let y=0;y<h;y++){let sx=-1;for(let X=0;X<w-3;X++)if(wat(X,y)&&wat(X+1,y)&&wat(X+2,y)){sx=X;break}r.shore.push(sx<0?1:sx/w)}
   let best=0.6,bv=0;for(let y=Math.round(h*0.35);y<Math.round(h*0.85);y++){let a=0,b=0,n=0;for(let X=Math.round(w*0.72);X<w;X++){const i1=(Math.max(0,y-2)*w+X)*4,i2=(Math.min(h-1,y+2)*w+X)*4;if(p[i1+3]<40||p[i2+3]<40)continue;a+=p[i1]+p[i1+1]+p[i1+2];b+=p[i2]+p[i2+1]+p[i2+2];n++}if(!n)continue;const v=Math.abs(a-b)/n;if(v>bv){bv=v;best=y/h}}r.surf=best}catch{}im._ba=r;return r}
 /* 沙灘：海平面高度、某個高度的海岸線 x */
-function mpShoreX(y,W,H){const A=MP.bA;if(!A)return W*BSH;const row=Math.round((y-A.top)/A.h*(A.shore.length-1));return W*(A.shore[Math.max(0,Math.min(A.shore.length-1,row))]??BSH)}
+function mpShoreX(y,W,H){const A=MP.bA;if(!A)return W*BSH;const row=Math.round((y-A.top)/A.h*(A.shore.length-1));return (MP.bgX||0)+(MP.bgW||W)*(A.shore[Math.max(0,Math.min(A.shore.length-1,row))]??BSH)}
 function mpWalkSet(W,H,by){const m=MP.cur;let d={x0:0.08,y0:(by+6)/H,x1:0.94,y1:(by+(H-by)*0.6)/H};if(m==='home')d.y1=(by+(H-by)*0.62)/H;
   if(m==='beach'){const y0=Math.max(by,(MP.shore||H*0.62)+H*0.06),y1=H*0.94;let xm=W;for(let y=y0;y<=y1;y+=6)xm=Math.min(xm,mpShoreX(y,W,H));d={x0:0.05,y0:y0/H,x1:Math.max(0.2,(xm-W*0.05)/W),y1:y1/H}}
   if(m==='in'&&MP.inF)d={x0:0.08,y0:(MP.inF+(H-MP.inF)*0.42)/H,x1:0.92,y1:0.95};
@@ -4342,7 +4348,7 @@ function mpTalk(m){const r=MRES[m],rq=mpRq(m),done=mpRqDone(m),pan=S.farm?.pantr
   const L=mpLines(m);MP.say.txt=L[Math.floor(Math.random()*L.length)];if(done&&Math.random()<0.4)MP.say.txt='剛剛謝謝你的禮物，好開心！'}
 function bagAdd(k,n){const x=nxMe();x.bag={...(x.bag||{})};x.bag[k]=Math.max(0,(x.bag[k]||0)+n);nxSave()}
 /* ---- 一起出遊、22:00 回家、HUD（箭頭、位置、轉場） ---- */
-function mpHud(c,W,H,t){const now=performance.now(),f=MP.fx;
+function mpHud(c,W,H,t){const now=performance.now(),f=MP.fx;MP.cvW=W;mpWx(c,W,H,t);{const tc=$('#treeV .tvCity');if(tc){const hd=MP.cur!=='home';if(tc._h!==hd){tc._h=hd;tc.style.visibility=hd?'hidden':''}}}
   if(now-MP.tl>3000){const dt=MP.tl?Math.min(6000,now-MP.tl):0;MP.tl=now;const p=partnerId();
     if(p&&lvBoth()&&!['home','in'].includes(MP.cur)&&mpOf(p)===MP.cur){MP.trip+=dt;let done='';try{done=localStorage.getItem('mpTrip')||''}catch{}if(MP.trip>=5*60e3&&done!==ciKey(Date.now())){try{localStorage.setItem('mpTrip',ciKey(Date.now()))}catch{}nxMark('trip');toast(`🚶‍♀️🚶 一起在${MAPS[MP.cur][1]}待了 5 分鐘，一起出遊 +10 分！`)}}
     if(mpSleep()&&!mpAwake()&&!['home','in'].includes(MP.cur)&&!f){if(MP.night!==ciKey(Date.now())){MP.night=ciKey(Date.now());toast('🌙 很晚了，一起回家睡覺囉')}mpGo('home')}}
@@ -4416,7 +4422,7 @@ function mpWorld(){const tv=$('#treeV'),cv=$('#treeCv');if(!tv||!cv)return;let e
 const S3D='3D 立體公仔風格（像 3D 動畫電影或盲盒公仔）：圓潤立體、柔和的光影和材質感、溫暖明亮的顏色';
 const MDESC={tree:['愛情樹庭院','一片柔軟的草地庭院，四周有花叢、矮籬笆、小石子路；畫面中間偏左要留一大片空地（App 會在那裡畫我們的愛情樹），不要畫大樹'],farm:['田園農場','遠方有田野、木柵欄、風車或這個時代的農具；畫面中間到下方是一大片平整的泥土空地（App 會在上面畫 9 格菜園），不要畫菜圃格子、不要畫房子'],beach:['海邊沙灘','畫面左邊約 45% 是沙灘（從地平線一路到畫面最下面都是平坦的沙灘，可以有這個時代風格的樹、礁石、貝殼）；右邊約 55% 是海洋的「側面剖面圖」：海平面是一條水平線，大約在畫面由上往下 60% 的位置；海平面以下畫成透明的海底剖面，看得到清澈的海水、往下延伸的海底沙地、珊瑚、海草和小氣泡；不要畫魚、不要畫碼頭或釣魚台（App 會自己畫會游的魚和釣魚台）'],hill:['星空山丘','一座圓圓的綠色小山丘，山頂在畫面正中間、留一小塊空地（App 會畫長椅），遠方有連綿的山和這個時代的地標剪影'],park:['遊樂園','遠方有這個時代風格的遊樂園帳篷、旗子、彩燈串、小攤位；中間和下方是寬敞的廣場地面；不要畫摩天輪、不要畫旋轉木馬（App 會畫會動的）']};
 function mbPrompt(e,m){const E=NE[e];if(m==='in')return `${S3D}，沒有文字、沒有浮水印。\n請畫一張正方形的「室內房間」背景：「${E.n}（${E.p}）」時代的家，從正面看進去的房間，像娃娃屋的剖面：後面是一面牆，下方約 40% 是地板。\n・牆面、地板的材質、窗戶、天花板燈都要符合「${E.n}」這個時代，可以天馬行空、越有創意越好\n・左邊牆上有一扇窗戶\n・牆面上方中間偏右要留一大片乾淨的空白牆面（App 會掛我們的合照）\n・房間裡不要放任何家具，地板要空曠（App 會另外擺家具）\n・不要人物、不要動物、不要文字`;
-  const [n,d]=MDESC[m];return `${S3D}，有遠近感，沒有文字、沒有浮水印。\n請畫一張正方形的遊戲場景背景圖：「${E.n}（${E.p}）」時代的「${n}」。\n・${d}\n・畫面最上面約 30% 是天空，天空一定要留純白色：不要雲、不要太陽、不要月亮（App 會自己畫天空和天氣）\n・畫面下方約 35% 要平坦、空曠，不要放東西（角色會在這裡走動）\n・場景裡的植物、建築、裝飾都要符合「${E.n}」這個時代，可以天馬行空、越有創意越好\n・不要人物、不要動物、不要文字`}
+  const [n,d]=MDESC[m];return `${S3D}，有遠近感，沒有文字、沒有浮水印。\n請畫一張正方形的遊戲場景背景圖：「${E.n}（${E.p}）」時代的「${n}」。\n・${d}\n・天空也要畫：畫面最上面約 30% 是符合這個時代的晴朗白天天空，可以有少量的雲；不要太陽、不要月亮（App 會依時間把畫面調成白天、黃昏、晚上，下雨、下雪也會自己加）\n・畫面下方約 35% 要平坦、空曠，不要放東西（角色會在這裡走動）\n・場景裡的植物、建築、裝飾都要符合「${E.n}」這個時代，可以天馬行空、越有創意越好\n・不要人物、不要動物、不要文字`}
 function moPrompt(e){const E=NE[e];return `${S3D}。\n請畫一張正方形的「4×4 家具與物件圖鑑」，共 16 格，全部都是「${E.n}（${E.p}）」時代的風格（參考：${E.c}），可以天馬行空、越有創意越好。\n・每格一樣大、排列整齊，格子之間留白，不要格線、不要外框、不要任何文字或數字\n・每格只有一樣東西，在格子正中間，四周至少留 10% 空白，不要碰到格子邊緣\n・統一用「正面、稍微俯視」的角度，純白色背景，不要地面、不要影子以外的背景\n16 格依序（由左到右、由上到下）：\n第 1 排：側面看的海邊木棧釣魚台尾端（平台上面是平的、可以坐兩個人，下面有幾根柱子）、沙灘雙人躺椅、山頂觀星雙人長椅、庭院雙人鞦韆\n第 2 排：菜園旁的廚房小屋、門前雙人長椅、遊樂園雙人長椅、雙人沙發\n第 3 排：雙人床、衣櫃、餐桌、書櫃\n第 4 排：檯燈、盆栽、圓形地毯（從上往下看的角度）、可以坐兩個人的稻草堆`}
 function mphPrompt(e){const E=NE[e];return `我上傳的三張圖：第一張是老公照片、第二張是老婆照片、第三張是我們這個時代的時代裝貼圖。\n請畫一張「${E.n}（${E.p}）」時代的兩人合照：兩個人穿著第三張圖的時代裝（${E.c}），站在這個時代最有代表性的景點前面，親密地靠在一起、開心地看著鏡頭，像旅遊紀念照。\n・${S3D}\n・臉、髮型、眼鏡、膚色要看得出是本人\n・正方形構圖，兩個人從頭到膝蓋入鏡、在畫面中間\n・不要文字、不要相框（App 會自己加相框）`}
 function mwPrompt(){return `${S3D}，沒有文字、沒有浮水印。\n請畫一張正方形的「天空之城」世界地圖：藍天白雲中漂浮著 6 座小島，小島之間用彩虹橋或木吊橋連起來，45 度俯視角。\n6 座小島的位置（一定要照這個位置）：\n・正中間（最大的一座）：有溫馨小房子的家園島\n・上方中間：長滿草的小山丘島，山頂有一張長椅和望遠鏡\n・左上：中間有一棵粉紅色大樹和鞦韆的庭院島\n・右上：有摩天輪和旋轉木馬的遊樂園島\n・左下：有 9 格菜園和小木屋的農場島\n・右下：有沙灘、海水和木棧釣魚台的海島\n・每座島都完整入鏡、彼此分開，不要碰到畫面邊緣\n・不要人物、不要文字`}
@@ -4428,12 +4434,12 @@ async function mpImport1(f,o){const u=URL.createObjectURL(f);openSheet({title:'�
     if(o.cut){const d=c.getImageData(0,0,W,H),p=d.data,seen=new Uint8Array(W*H),q=[];const wh=i=>p[i*4]>228&&p[i*4+1]>228&&p[i*4+2]>228;for(let x=0;x<W;x++)q.push(x);for(let y=0;y<H*0.5;y++)q.push(y*W,y*W+W-1);while(q.length){const i=q.pop();if(seen[i]||!wh(i))continue;seen[i]=1;p[i*4+3]=0;const x=i%W,y=(i/W)|0;if(x>0)q.push(i-1);if(x<W-1)q.push(i+1);if(y>0)q.push(i-W);if(y<H-1)q.push(i+W)}c.putImageData(d,0,0)}
     for(const qq of [.82,.7,.55]){out=cv.toDataURL('image/webp',qq);if(!out.startsWith('data:image/webp'))out=cv.toDataURL('image/jpeg',qq);if(out.length<850000)break}if(out.length>950000)throw new Error('圖片太大了，請換一張小一點的');
     $('#m1G').innerHTML=`<img src="${out}" alt="" style="width:100%;display:block">`;$('#m1Msg').textContent=o.cut?'看一下天空有沒有變透明（白色會換成 App 的天空）':'看一下圖片對不對';$('#m1Go').disabled=false}catch(er){$('#m1Msg').textContent='⚠️ '+friendly(er);return}finally{URL.revokeObjectURL(u)}
-  $('#m1Go').onclick=async()=>{const b=$('#m1Go');b.disabled=true;b.textContent='儲存中…';try{await F.setDoc(F.doc(fs,'users',o.id),{s:out,v:2,ts:Date.now(),by:S.uid});o.done();toast('✅ 已更新');nestSheet()}catch(er){fail(er);b.disabled=false;b.textContent='✅ 存進小窩'}}}
+  $('#m1Go').onclick=async()=>{const b=$('#m1Go');b.disabled=true;b.textContent='儲存中…';try{await F.setDoc(F.doc(fs,'users',o.id),{s:out,v:o.v||2,ts:Date.now(),by:S.uid});o.done();toast('✅ 已更新');nestSheet()}catch(er){fail(er);b.disabled=false;b.textContent='✅ 存進小窩'}}}
 async function mpImport16(f,o){const u=URL.createObjectURL(f);openSheet({title:'📥 '+o.title,left:'取消',body:`<p class="qlk" id="m6Msg">✂️ 切圖中…</p><div class="nxPv" id="m6G"></div><button class="btn" type="button" id="m6Go" disabled>✅ 存進小窩</button><small style="color:var(--mute)">${o.note||''}</small>`});
   const out=[];try{const cells=await qSlice(u,4);for(let i=0;i<16;i++){out.push(await nestFrame(cells[i]));const g=$('#m6G');if(!g)return;g.insertAdjacentHTML('beforeend',`<img src="${out[i]}" alt="">`);$('#m6Msg').textContent=`✂️ 切圖中… ${i+1}/16`}$('#m6Msg').textContent='看一下有沒有切對，沒問題就存起來';$('#m6Go').disabled=false}catch(er){$('#m6Msg').textContent='⚠️ '+friendly(er);return}finally{URL.revokeObjectURL(u)}
   $('#m6Go').onclick=async()=>{const b=$('#m6Go');b.disabled=true;b.textContent='儲存中…';try{await F.setDoc(F.doc(fs,'users',o.id+'_2'),{s:out.slice(8),ts:Date.now()});await F.setDoc(F.doc(fs,'users',o.id),{s:out.slice(0,8),ts:Date.now(),by:S.uid});o.done();toast('✅ 已更新');nestSheet()}catch(er){fail(er);b.disabled=false;b.textContent='✅ 存進小窩'}}}
 function mpArtGlobal(){if(S.uid!==treePair()[0])return '';const w=mpDoc1(MP,'world','__mworld'),r=mpSet16(MP,'res','__mres');return `<div class="nxBox"><b>☁️ 天空之城與居民（全部時代共用，只要做一次）</b><small>天空之城地圖 ${w?.s?'✅':'⬜'}・居民圖 ${r?.s?'✅':'⬜'}</small><div class="qbtns"><button type="button" id="mwP">📋 天空之城提示詞</button><button type="button" id="mwI">📥 匯入天空之城</button></div><div class="qbtns"><button type="button" id="mrP">📋 居民圖提示詞</button><button type="button" id="mrI">📥 匯入居民圖</button></div><small style="color:var(--mute)">這兩張不用上傳照片，直接貼提示詞就可以。</small></div>`}
-function mpArtEra(e){const st=m=>{const o=mpDoc1(MP.mbg,e+'_'+m,'__mbg_'+nk2(e)+'_'+m);return o?.s&&!(m==='beach'&&!(o.v>=2))?'✅':m==='beach'&&o?.s?'🔄 要重畫':'⬜'},ob=mpSet16(MP.mob,e,'__mob_'+nk2(e)),ph=mpPhoto(e);
+function mpArtEra(e){const st=m=>{const o=mpDoc1(MP.mbg,e+'_'+m,'__mbg_'+nk2(e)+'_'+m);return !o?.s?'⬜':m==='in'||(o.v||1)>=3?'✅':'🔄 建議重畫（含天空）'},ob=mpSet16(MP.mob,e,'__mob_'+nk2(e)),ph=mpPhoto(e);
   return `<div class="mpArt"><b>🗺️ 地圖背景（每個時代各一張）</b><small>${MART.map(m=>`${MAPS[m][0]}${MAPS[m][1]} ${st(m)}`).join('・')}</small>${MART.map(m=>`<div class="qbtns"><button type="button" data-mbp="${e}:${m}">📋 ${MAPS[m][0]} ${MAPS[m][1]}提示詞</button><button type="button" data-mbi="${e}:${m}">📥 匯入</button></div>`).join('')}
     <b>🪑 時代物件圖 ${ob?.s?'✅':'⬜'}</b><small>釣魚台、各地圖的雙人座位、室內家具，一張 4×4 就好。</small><div class="qbtns"><button type="button" data-mop="${e}">📋 物件圖提示詞</button><button type="button" data-moi="${e}">📥 匯入物件圖</button></div>
     <b>🪑 座位動作圖 ${S.nsit[e]?.h?.length?'✅':(nsitLoad(e),'⬜')}</b><small>坐椅子、靠肩膀、盪鞦韆、躺躺椅、躺床睡覺、騎木馬、堆沙堡、摩天輪揮手。要上傳老公、老婆照片和這個時代的時代裝貼圖。</small><div class="qbtns"><button type="button" data-nzp="${e}">📋 座位動作提示詞</button><button type="button" data-nzi="${e}">📥 匯入座位動作</button></div>
@@ -4443,12 +4449,12 @@ function mpArtBind(el){const q=(s,fn)=>el.querySelectorAll(s).forEach(b=>b.oncli
   $('#mwI')&&($('#mwI').onclick=()=>mpPick(f=>mpImport1(f,{title:'匯入天空之城',id:'__mworld',max:1100,note:'點小島的位置是照提示詞固定的，如果島的位置差很多，可以請 Gemini 重畫。',done:()=>{MP.world=undefined}})));
   $('#mrI')&&($('#mrI').onclick=()=>mpPick(f=>mpImport16(f,{title:'匯入居民圖',id:'__mres',note:'第 1～4 排：鴿子、松鼠、稻草人、海龜、貓頭鷹、兔子、小貓（各兩格），最後是禮物盒和瓶中信。',done:()=>{MP.res=undefined}})));
   q('[data-mbp]',b=>{const [e,m]=b.dataset.mbp.split(':');nxCopy(mbPrompt(+e,m))});
-  q('[data-mbi]',b=>{const [e0,m]=b.dataset.mbi.split(':'),e=+e0;mpPick(f=>mpImport1(f,{title:`匯入${MAPS[m][1]}背景：${NE[e].n}`,id:'__mbg_'+nk2(e)+'_'+m,cut:m!=='in',max:1000,note:m==='in'?'室內圖會鋪滿整個畫面。':'上方白色的天空會自動變透明，換成 App 的天空和天氣。',done:()=>{MP.mbg[e+'_'+m]=undefined}}))});
+  q('[data-mbi]',b=>{const [e0,m]=b.dataset.mbi.split(':'),e=+e0;mpPick(f=>mpImport1(f,{title:`匯入${MAPS[m][1]}背景：${NE[e].n}`,id:'__mbg_'+nk2(e)+'_'+m,cut:false,v:3,max:1100,note:'背景圖會鋪滿整個畫面（左右可能裁掉一點），白天、黃昏、晚上和下雨下雪由 App 自動加上。',done:()=>{MP.mbg[e+'_'+m]=undefined}}))});
   q('[data-mop]',b=>nxCopy(moPrompt(+b.dataset.mop)));q('[data-moi]',b=>{const e=+b.dataset.moi;mpPick(f=>mpImport16(f,{title:`匯入物件圖：${NE[e].n}`,id:'__mob_'+nk2(e),note:'第 1 格是釣魚台，接著是各地圖的雙人座位和室內家具。',done:()=>{MP.mob[e]=undefined}}))});
   q('[data-nzp]',b=>nxCopy(nzPrompt(+b.dataset.nzp)));q('[data-nzi]',b=>{const e=+b.dataset.nzi;mpPick(f=>nestImport16(e,f,'__nsit_'+nk2(e),'匯入座位動作','第 1、2 排是老公，第 3、4 排是老婆：坐椅子、靠肩、鞦韆、躺椅、睡覺、騎木馬、堆沙、揮手。',()=>{S.nsit[e]=undefined;nsitLoad(e)}))});
   q('[data-mhp]',b=>nxCopy(mphPrompt(+b.dataset.mhp)));q('[data-mhi]',b=>{const e=+b.dataset.mhi;mpPick(f=>mpImport1(f,{title:`匯入合照：${NE[e].n}`,id:'__mph_'+nk2(e),max:800,done:()=>{MP.mph[e]=undefined}}))})}
 function mpDraw(c,W,H,t,gy,night){const m=MP.cur,e=mpE(),nt=x=>night?mix(x,'#0d1a2a',0.42):x;MP.frames=[];MP.seatBox=null;MP.resBox=null;MP.surp=[];MP.bottle=null;MP.castle=null;MP.claw=null;MP.hut=null;MP.wd=null;MP.bed=null;if(m!=='park'){MP.fwG=null;MP.crG=null}LV.mbox=null;LV.frame=null;MP.house=null;
-  MP.gtop=null;MP.bA=null;if(m==='in')mpRoom(c,W,H,t,night,e);else{const bg=mpBgIm(e,m);if(bg){const s=W/bg.naturalWidth,h=bg.naturalHeight*s;MP.bgTop=H-h;MP.bgH=h;c.drawImage(night?darkImg(bg):bg,0,H-h,W,h);MP.gtop=mpGround(bg).map(v=>(H-h+v*h)/H);if(m==='beach'){const A=mpBeachA(bg);MP.bA={top:H-h,h,surf:A.surf,shore:A.shore}}}else{MP.bgTop=null;({tree:mpTreeG,farm:mpFarmG,beach:mpBeachG,hill:mpHillG,park:mpParkG}[m])?.(c,W,H,t,gy,night,nt)}}
+  MP.gtop=null;MP.bA=null;MP.bgX=0;MP.bgW=W;MP.full=false;if(m==='in')mpRoom(c,W,H,t,night,e);else{const bo=mpBgO(e,m),bg=bo?.im;if(bg){const full=(bo.v||1)>=3,s=full?Math.max(W/bg.naturalWidth,H/bg.naturalHeight):W/bg.naturalWidth,w=bg.naturalWidth*s,h=bg.naturalHeight*s,x=(W-w)/2;MP.full=full;MP.bgX=x;MP.bgW=w;MP.bgTop=H-h;MP.bgH=h;c.drawImage(night?darkImg(bg):bg,x,H-h,w,h);if(full)mpDusk(c,W,H);MP.gtop=full?null:mpGround(bg).map(v=>(H-h+v*h)/H);if(m==='beach'){const A=mpBeachA(bg);MP.bA={top:H-h,h,surf:A.surf,shore:A.shore}}}else{MP.bgTop=null;({tree:mpTreeG,farm:mpFarmG,beach:mpBeachG,hill:mpHillG,park:mpParkG}[m])?.(c,W,H,t,gy,night,nt)}}
   ({beach:mpBeachP,park:mpParkP,hill:mpHillP,farm:mpFarmP}[m])?.(c,W,H,t,gy,night,nt,e);
   mpSeatDraw(c,W,H,t,night,e);mpResDraw(c,W,H,t,night);mpSurpDraw(c,W,H,t)}
 function mpHomeX(c,W,H,t,night){MP.frames=[];MP.seatBox=null;MP.resBox=null;MP.surp=[];MP.bgTop=null;const e=mpE();mpSeatDraw(c,W,H,t,night,e);mpResDraw(c,W,H,t,night);mpSurpDraw(c,W,H,t)}
@@ -5391,8 +5397,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.16j';
+const APP_VER='2026.12.16k';
 const CHANGES=[
+  ['2026.12.16k',['🌤️ 地圖頁的天空改成一整片，跟著自己所在城市的天氣，不再出現首頁那種左右兩城分割的天空；城市標籤只在小窩顯示','🎨 地圖背景改成連天空一起畫、鋪滿整個畫面，App 自動加上黃昏、晚上、雨、雪；舊的背景會標「建議重畫」']],
   ['2026.12.16j',['💬 修正小窩對話框沒有跟著人物：角色走到右半邊時，對話框會卡在畫面中間']],
   ['2026.12.16i',['🌱 菜園可以配合背景圖調整方向：「🛠️ 擺放」選菜園後，拖四個角、⟲⟳ 旋轉、➖➕ 縮放，9 格菜園會跟著變形']],
   ['2026.12.16h',['📋 修正「全部功能」點了大部分沒反應：上一個視窗關閉的動畫會把剛打開的新視窗一起關掉']],
