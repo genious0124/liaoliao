@@ -3994,7 +3994,7 @@ const SLS={};
 function slFrame(CH,t,W,H,by,hx,bw,sleepT){const out=[];CH.forEach(({u,i,o})=>{const d=slData(u),st=slStage(+d.xp||0);let q=SLS[u];
   if(!q)q=SLS[u]={x:o.x+(i?-1:1)*30,y:o.y+8,mode:'follow',last:t,hopT:t,dir:1,hunt:t+20000+Math.random()*20000,disg:t+90000+Math.random()*90000};
   const dt=Math.min(120,Math.max(0,t-q.last));q.last=t;q.st=st;q.el=st>=2?(d.el||''):'';q.col=SLC[q.el]||(u===treePair()[0]?'#7fc8ff':'#ffa6c9');q.R=Math.max(10,bw*[0.045,0.06,0.075,0.088][st]);q.u=u;
-  if(o.mode==='in'||o.mode==='bed'||o.rid){q.mode='in';q.x=o.x;q.y=o.y;return}if(q.mode==='in'){q.mode='follow';q.x=o.x;q.y=o.y+6}
+  if(o.mode==='in'||o.mode==='bed'||o.rid||(o.pose&&o.mode==='sit'&&o.pose.k!=='sand')){q.mode='in';q.x=o.x;q.y=o.y;return}if(q.mode==='in'){q.mode='follow';q.x=o.x;q.y=o.y+6}
   const Z=$('#treeCv')?._zoo,now=performance.now(),mine=u===S.uid;
   if(q.mode==='follow'){const side=(i?-1:1)*(o.mode==='fish'?-1.6:1),pl=lvBoth()&&CH.length>1&&CH.every(x=>x.o.mode!=='in')?slPlay():null;q.pl=pl;const tx=pl?(CH[0].o.x+CH[1].o.x)/2+(pl==='merge'?0:(i?14:-14)+Math.sin(t/260+i*3)*6):o.x+side*Math.max(26,bw*0.12),ty=pl?Math.max(CH[0].o.y,CH[1].o.y)+16:o.y+6,dx=tx-q.x,dy=ty-q.y,dist=Math.hypot(dx,dy);
     if(dist>4){const sp=(dist>120?0.09:0.045)*dt;q.x+=dx/dist*Math.min(sp,dist);q.y+=dy/dist*Math.min(sp,dist);if(Math.abs(dx)>1)q.dir=dx<0?-1:1}
@@ -4114,13 +4114,14 @@ function nestDraw(c,W,H,t,gy,night,wl,wr,both){const n0=S.nxc;if(!n0)return;cons
     const stS=o.mode==='st'?stOf(u):null;let stImg=null;if(stS){stImg=stFrame(u,wearE(u,n.e),stS.i);if(stImg){img=stImg;fs=1.2;flip=false}hop=Math.abs(Math.sin(t/(stS.k==='sport'?160:900)))*(stS.k==='sport'?5:1.2)}
     let fImg=null;if(o.mode==='fish'){fImg=fishFrame(u,wearE(u,n.e));if(fImg){img=fImg;flip=false;fs=1.2}hop=0}
     if(!img)return;const k=0.9+0.25*Math.max(0,Math.min(1,(o.y-by)/Math.max(1,H-by))),s=s0*k*fs*(o.sc||1);o.hit={x:o.x,y:o.y,s};if(o.mode==='fish'&&!fImg)fishStool(c,o,s);
-    if(!['sit','bed'].includes(o.mode)||o.mode==='sit'&&!seatOf(u)){const sh=Math.max(0.45,1-hop/40);c.fillStyle='rgba(30,25,15,.22)';c.beginPath();c.ellipse(o.x+s*0.06,o.y-1,s*0.3*sh,s*0.07*sh,0,0,Math.PI*2);c.fill()}
-    if(o.mode==='bed'){const bs=s*0.8,br2=1+0.03*Math.sin(t/900+i*2);c.save();c.translate(o.x,o.y);c.rotate(-Math.PI/2);c.scale(1,br2);c.drawImage(img,-bs*0.5,-bs*0.5,bs,bs);c.restore();const bl=c.createLinearGradient(0,o.y-bs*0.3,0,o.y+bs*0.3);bl.addColorStop(0,night?'#8e7cc3':'#ffc1d6');bl.addColorStop(1,night?'#5e4f8f':'#f48fb1');c.fillStyle=bl;c.beginPath();c.roundRect(o.x-bs*0.12,o.y-bs*0.3*br2,bs*0.66,bs*0.6*br2,bs*0.14);c.fill();c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2;c.beginPath();c.moveTo(o.x-bs*0.08,o.y-bs*0.28*br2);c.lineTo(o.x-bs*0.08,o.y+bs*0.28*br2);c.stroke()}
+    if(!o.pose&&(!['sit','bed'].includes(o.mode)||o.mode==='sit'&&!seatOf(u))){const sh=Math.max(0.45,1-hop/40);c.fillStyle='rgba(30,25,15,.22)';c.beginPath();c.ellipse(o.x+s*0.06,o.y-1,s*0.3*sh,s*0.07*sh,0,0,Math.PI*2);c.fill()}
+    if(o.pose&&['sit','bed'].includes(o.mode)&&mpPoseDraw(c,u,o,s,t,night,img,i,n.e)){}
+    else if(o.mode==='bed'){const bs=s*0.8,br2=1+0.03*Math.sin(t/900+i*2);c.save();c.translate(o.x,o.y);c.rotate(-Math.PI/2);c.scale(1,br2);c.drawImage(img,-bs*0.5,-bs*0.5,bs,bs);c.restore();const bl=c.createLinearGradient(0,o.y-bs*0.3,0,o.y+bs*0.3);bl.addColorStop(0,night?'#8e7cc3':'#ffc1d6');bl.addColorStop(1,night?'#5e4f8f':'#f48fb1');c.fillStyle=bl;c.beginPath();c.roundRect(o.x-bs*0.12,o.y-bs*0.3*br2,bs*0.66,bs*0.6*br2,bs*0.14);c.fill();c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2;c.beginPath();c.moveTo(o.x-bs*0.08,o.y-bs*0.28*br2);c.lineTo(o.x-bs*0.08,o.y+bs*0.28*br2);c.stroke()}
     else if(o.mode==='sit'&&(o.rid||seatOf(u))){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,k2=0.64,br=1+0.015*Math.sin(t/650+i*2);c.save();c.translate(o.x,o.y);c.scale(1,br);c.drawImage(img,0,0,iw,ih*k2,-s/2,-s*k2,s,s*k2);c.restore()}
     else{const br=walk?1:1+0.018*Math.sin(t/650+i*2);c.save();c.translate(o.x,o.y);c.scale(flip?o.dir:1,br);c.drawImage(img,-s/2,-s-hop/br,s,s);c.restore()}
     fishRod(c,u,o,s,t,night,!!fImg);
     if(stS){c.save();c.font='bold 10.5px system-ui,sans-serif';c.textAlign='center';const [,se,sn]=STS[stS.i],lb=`${se} ${sn}`,tw=c.measureText(lb).width+12;c.fillStyle='rgba(255,255,255,.92)';c.beginPath();c.roundRect(o.x-tw/2,o.y+4,tw,16,8);c.fill();c.fillStyle='#5d4037';c.fillText(lb,o.x,o.y+16);if(!stImg){c.font='20px "Apple Color Emoji","Segoe UI Emoji",serif';c.fillText(se,o.x+s*0.42,o.y-s*0.55+Math.sin(t/400)*2)}c.restore()}
-    if(LV.on&&lvOn(u)){c.save();c.font='bold 10px system-ui,sans-serif';c.textAlign='center';const lb=u===S.uid?'我':'在線',tw=c.measureText(lb).width+16,ly=o.y-s-hop-10;c.fillStyle='rgba(255,255,255,.88)';c.beginPath();c.roundRect(o.x-tw/2,ly-8,tw,15,8);c.fill();c.fillStyle='#38c172';c.beginPath();c.arc(o.x-tw/2+7,ly-0.5,3,0,Math.PI*2);c.fill();c.fillStyle='#4a3b35';c.fillText(lb,o.x+3,ly+3);c.restore()}if(o.mode==='bed'){ef(14);c.fillText('💤',o.x-s*0.45,o.y-s*0.35-((t/60)%10))}else if(o.mode==='nap'){ef(13);c.fillText('💤',o.x+s*0.35,o.y-s+8-((t/60)%10))}
+    if(LV.on&&lvOn(u)){c.save();c.font='bold 10px system-ui,sans-serif';c.textAlign='center';const lb=u===S.uid?'我':'在線',tw=c.measureText(lb).width+16,ly=o.y-s-hop-10;c.fillStyle='rgba(255,255,255,.88)';c.beginPath();c.roundRect(o.x-tw/2,ly-8,tw,15,8);c.fill();c.fillStyle='#38c172';c.beginPath();c.arc(o.x-tw/2+7,ly-0.5,3,0,Math.PI*2);c.fill();c.fillStyle='#4a3b35';c.fillText(lb,o.x+3,ly+3);c.restore()}if(o.mode==='bed'&&!sitFrame(u,wearE(u,n.e),4)){ef(14);c.fillText('💤',o.x-s*0.45,o.y-s*0.35-((t/60)%10))}else if(o.mode==='nap'){ef(13);c.fillText('💤',o.x+s*0.35,o.y-s+8-((t/60)%10))}
     if(react){const kk=1-(o.react-t)/1400;ef(16);c.globalAlpha=1-kk;c.fillText(u===S.uid?'💗':'👉',o.x+Math.sin(kk*9)*6,o.y-s-8-kk*30);c.globalAlpha=1}
     if(!(sleepT&&o.wk))mdDraw(c,u,o,s,hop,t)});
   slbDraw(c,CH,t,W,H,by,hx,bw,night);if(lvBoth()&&slPlay())slbAff();
@@ -4169,7 +4170,7 @@ function mpSwitch(f,W,H){const from=MP.cur,to=f.to;MP.cur=to;MP.seat=0;MP.ride=n
 function mpWalkTo(o,p,t,mode){const dt=Math.min(120,Math.max(0,t-(o.last||t)));o.last=t;const dx=p.x-o.x,dy=p.y-o.y,dist=Math.hypot(dx,dy),sp=0.06*dt;if(dist>1.5){o.mode='walk';if(Math.abs(dx)>1)o.dir=dx<0?-1:1;const k=Math.min(sp,dist);o.x+=dx/dist*k;o.y+=dy/dist*k}else{o.mode=mode;o.x=p.x;o.y=p.y;if(mode!=='idle')o.dir=1}o.until=t+800;return o}
 const MSEAT={home:[0.13,0.93,5,'🪑'],tree:[0.8,0.92,3,'🪑'],farm:[0.13,0.95,15,'🌾'],beach:[0.17,0.93,1,'🏖️'],hill:[0.5,0.66,2,'🪑'],park:[0.52,0.96,6,'🪑'],in:[0.5,0.8,7,'🛋️']};
 const SEATF={in:0.6,home:0.56,tree:0.72,farm:0.4,beach:0.6,hill:0.58,park:0.56};
-function mpSeatXY(m,W,H,i){const b=MP.seatBox;if(b){const p=partnerId(),two=p&&[S.uid,p].every(u=>seatOf(u));return {x:b.x+b.w*(0.5+(two?(i?0.19:-0.19):0)),y:b.y+b.h*(SEATF[m]||0.55)}}const s=MSEAT[m];return {x:W*s[0]+(i?1:-1)*W*0.055,y:H*s[1]-H*0.012}}
+function mpSeatXY(m,W,H,i){const b=MP.seatBox;if(b){const p=partnerId(),two=p&&[S.uid,p].every(u=>seatOf(u));return {x:b.x+b.w*(0.5+(two||m==='beach'?(i?0.2:-0.2):0)),y:b.y+b.h*(SEATF[m]||0.55)}}const s=MSEAT[m];return {x:W*s[0]+(i?1:-1)*W*0.055,y:H*s[1]-H*0.012}}
 function seatOf(u){if(u===S.uid)return MP.seat===MP.cur;const v=LV.other?.[u];return !!(v&&lvOn(u)&&v.seat&&v.seat===mpOf(u))}
 const RIDE={fw:30000,cr:20000};
 function rideOf(u){const r=u===S.uid?MP.ride:(lvOn(u)?LV.other?.[u]?.ride:null);return r&&RIDE[r.k]&&Date.now()-r.at<RIDE[r.k]&&mpOf(u)==='park'?r:null}
@@ -4177,13 +4178,13 @@ function ridePos(r,i,W,H){const now=Date.now();if(r.k==='fw'){const g=MP.fwG||{c
     const a=(now/30000)*Math.PI*2+best*Math.PI/4;return {x:g.cx+g.R*Math.cos(a)+(i?6:-6),y:g.cy+g.R*Math.sin(a)+16,sc:0.42}}
   const g=MP.crG||{cx:W*0.26,cy:H*0.8,rx:W*0.17,ry:H*0.035},a=(now/6000)*Math.PI*2+i*Math.PI/3;return {x:g.cx+g.rx*Math.cos(a),y:g.cy+g.ry*Math.sin(a)-6+Math.sin(now/300+i*2)*3,sc:0.55}}
 function mpBed(W,H,i){const b=MP.bed;if(b)return {x:b.x+b.w*0.5,y:b.y+b.h*(0.42+i*0.2)};return {x:W*(0.13+i*0.1),y:H*0.78}}
-function mpStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy){let o=NWS[u];const m=MP.cur;if(o)o.sc=0;MP.lm=MP.lm||{};if(u!==S.uid){const pm=mpOf(u);if(MP.lm[u]!==undefined&&MP.lm[u]!==pm&&o&&pm===m){o.x=m==='in'?W*0.5:W*0.03;o.y=by+(H-by)*0.3;o.mode='walk';o.tx=W*0.3;o.ty=o.y}MP.lm[u]=pm}
-  if(m==='in'&&sleepT&&!(lvOn(u)&&mpAwake())){if(!o)o=nwStep(u,i,t,W,H,by,hx,bx,bw,false,false);const b=mpBed(W,H,i);o.x=b.x;o.y=b.y;o.mode='bed';o.dir=1;o.last=t;return o}
-  const r=rideOf(u);if(r){if(!o)o=nwStep(u,i,t,W,H,by,hx,bx,bw,false,false);const p=ridePos(r,i,W,H);o.x=p.x;o.y=p.y;o.sc=p.sc;o.mode='sit';o.dir=1;o.last=t;o.rid=1;return o}
+function mpStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy){let o=NWS[u];const m=MP.cur;if(o){o.sc=0;o.pose=null}MP.lm=MP.lm||{};if(u!==S.uid){const pm=mpOf(u);if(MP.lm[u]!==undefined&&MP.lm[u]!==pm&&o&&pm===m){o.x=m==='in'?W*0.5:W*0.03;o.y=by+(H-by)*0.3;o.mode='walk';o.tx=W*0.3;o.ty=o.y}MP.lm[u]=pm}
+  if(m==='in'&&sleepT&&!(lvOn(u)&&mpAwake())){if(!o)o=nwStep(u,i,t,W,H,by,hx,bx,bw,false,false);const b=mpBed(W,H,i);o.x=b.x;o.y=b.y;o.mode='bed';o.dir=1;o.last=t;o.pose={k:'bed'};return o}
+  const r=rideOf(u);if(r){if(!o)o=nwStep(u,i,t,W,H,by,hx,bx,bw,false,false);const p=ridePos(r,i,W,H);o.x=p.x;o.y=p.y;o.sc=p.sc;o.mode='sit';o.dir=1;o.last=t;o.rid=1;o.pose={k:r.k==='fw'?'cabin':'horse'};return o}
   if(o&&o.rid){o.rid=0;o.mode='idle';o.until=t+1500;o.x=W*(0.4+i*0.08);o.y=H*0.88}
-  if(seatOf(u)&&!fishOn(u)){if(!o)o=nwStep(u,i,t,W,H,by,hx,bx,bw,false,false);return mpWalkTo(o,mpSeatXY(m,W,H,i),t,'sit')}
+  if(seatOf(u)&&!fishOn(u)){if(!o)o=nwStep(u,i,t,W,H,by,hx,bx,bw,false,false);mpWalkTo(o,mpSeatXY(m,W,H,i),t,'sit');if(o.mode==='sit')o.pose={k:m==='beach'?'deck':m==='tree'?'swing':'seat'};return o}
   if(o&&o.mode==='sit')o.mode='idle';
-  if(u===S.uid&&m==='beach'&&MP.build>Date.now()&&o){const p=MP.castle||{x:W*0.85,y:H*0.9};return mpWalkTo(o,{x:p.x-34,y:p.y+2},t,'sit')}
+  if(u===S.uid&&m==='beach'&&MP.build>Date.now()&&o){const p=MP.castle||{x:W*0.85,y:H*0.9};mpWalkTo(o,{x:p.x-34,y:p.y+2},t,'sit');if(o.mode==='sit')o.pose={k:'sand'};return o}
   if(u===S.uid&&MP.walk&&o&&!lvBoth()&&!fishOn(u)&&!stOf(u)){mpWalkTo(o,MP.walk,t,'idle');if(o.mode==='idle'){MP.walk=null;o.until=t+6000}return o}
   return nwStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy)}
 /* ---- 各地圖背景（沒有 Gemini 圖時用程式畫） ---- */
@@ -4373,6 +4374,7 @@ function mpArtGlobal(){if(S.uid!==treePair()[0])return '';const w=mpDoc1(MP,'wor
 function mpArtEra(e){const st=m=>{const o=mpDoc1(MP.mbg,e+'_'+m,'__mbg_'+nk2(e)+'_'+m);return o?.s?'✅':'⬜'},ob=mpSet16(MP.mob,e,'__mob_'+nk2(e)),ph=mpPhoto(e);
   return `<div class="mpArt"><b>🗺️ 地圖背景（每個時代各一張）</b><small>${MART.map(m=>`${MAPS[m][0]}${MAPS[m][1]} ${st(m)}`).join('・')}</small>${MART.map(m=>`<div class="qbtns"><button type="button" data-mbp="${e}:${m}">📋 ${MAPS[m][0]} ${MAPS[m][1]}提示詞</button><button type="button" data-mbi="${e}:${m}">📥 匯入</button></div>`).join('')}
     <b>🪑 時代物件圖 ${ob?.s?'✅':'⬜'}</b><small>釣魚台、各地圖的雙人座位、室內家具，一張 4×4 就好。</small><div class="qbtns"><button type="button" data-mop="${e}">📋 物件圖提示詞</button><button type="button" data-moi="${e}">📥 匯入物件圖</button></div>
+    <b>🪑 座位動作圖 ${S.nsit[e]?.h?.length?'✅':(nsitLoad(e),'⬜')}</b><small>坐椅子、靠肩膀、盪鞦韆、躺躺椅、躺床睡覺、騎木馬、堆沙堡、摩天輪揮手。要上傳老公、老婆照片和這個時代的時代裝貼圖。</small><div class="qbtns"><button type="button" data-nzp="${e}">📋 座位動作提示詞</button><button type="button" data-nzi="${e}">📥 匯入座位動作</button></div>
     <b>📸 時代合照 ${ph?.s?'✅':'⬜'}</b><small>掛在室內的合照牆，要上傳老公、老婆照片和這個時代的時代裝貼圖。</small><div class="qbtns"><button type="button" data-mhp="${e}">📋 合照提示詞</button><button type="button" data-mhi="${e}">📥 匯入合照</button></div></div>`}
 function mpArtBind(el){const q=(s,fn)=>el.querySelectorAll(s).forEach(b=>b.onclick=()=>fn(b));
   $('#mwP')&&($('#mwP').onclick=()=>nxCopy(mwPrompt()));$('#mrP')&&($('#mrP').onclick=()=>nxCopy(mrPrompt()));
@@ -4381,6 +4383,7 @@ function mpArtBind(el){const q=(s,fn)=>el.querySelectorAll(s).forEach(b=>b.oncli
   q('[data-mbp]',b=>{const [e,m]=b.dataset.mbp.split(':');nxCopy(mbPrompt(+e,m))});
   q('[data-mbi]',b=>{const [e0,m]=b.dataset.mbi.split(':'),e=+e0;mpPick(f=>mpImport1(f,{title:`匯入${MAPS[m][1]}背景：${NE[e].n}`,id:'__mbg_'+nk2(e)+'_'+m,cut:m!=='in',max:1000,note:m==='in'?'室內圖會鋪滿整個畫面。':'上方白色的天空會自動變透明，換成 App 的天空和天氣。',done:()=>{MP.mbg[e+'_'+m]=undefined}}))});
   q('[data-mop]',b=>nxCopy(moPrompt(+b.dataset.mop)));q('[data-moi]',b=>{const e=+b.dataset.moi;mpPick(f=>mpImport16(f,{title:`匯入物件圖：${NE[e].n}`,id:'__mob_'+nk2(e),note:'第 1 格是釣魚台，接著是各地圖的雙人座位和室內家具。',done:()=>{MP.mob[e]=undefined}}))});
+  q('[data-nzp]',b=>nxCopy(nzPrompt(+b.dataset.nzp)));q('[data-nzi]',b=>{const e=+b.dataset.nzi;mpPick(f=>nestImport16(e,f,'__nsit_'+nk2(e),'匯入座位動作','第 1、2 排是老公，第 3、4 排是老婆：坐椅子、靠肩、鞦韆、躺椅、睡覺、騎木馬、堆沙、揮手。',()=>{S.nsit[e]=undefined;nsitLoad(e)}))});
   q('[data-mhp]',b=>nxCopy(mphPrompt(+b.dataset.mhp)));q('[data-mhi]',b=>{const e=+b.dataset.mhi;mpPick(f=>mpImport1(f,{title:`匯入合照：${NE[e].n}`,id:'__mph_'+nk2(e),max:800,done:()=>{MP.mph[e]=undefined}}))})}
 function mpDraw(c,W,H,t,gy,night){const m=MP.cur,e=mpE(),nt=x=>night?mix(x,'#0d1a2a',0.42):x;MP.frames=[];MP.seatBox=null;MP.resBox=null;MP.surp=[];MP.bottle=null;MP.castle=null;MP.claw=null;MP.hut=null;MP.wd=null;MP.bed=null;if(m!=='park'){MP.fwG=null;MP.crG=null}LV.mbox=null;LV.frame=null;MP.house=null;
   if(m==='in')mpRoom(c,W,H,t,night,e);else{const bg=mpBgIm(e,m);if(bg){const s=W/bg.naturalWidth,h=bg.naturalHeight*s;MP.bgTop=H-h;MP.bgH=h;c.drawImage(night?darkImg(bg):bg,0,H-h,W,h)}else{MP.bgTop=null;({tree:mpTreeG,farm:mpFarmG,beach:mpBeachG,hill:mpHillG,park:mpParkG}[m])?.(c,W,H,t,gy,night,nt)}}
@@ -4389,6 +4392,40 @@ function mpDraw(c,W,H,t,gy,night){const m=MP.cur,e=mpE(),nt=x=>night?mix(x,'#0d1
 function mpHomeX(c,W,H,t,night){MP.frames=[];MP.seatBox=null;MP.resBox=null;MP.surp=[];MP.bgTop=null;const e=mpE();mpSeatDraw(c,W,H,t,night,e);mpResDraw(c,W,H,t,night);mpSurpDraw(c,W,H,t)}
 function mpSea(W,H,gy){const sh=mpShore(H);return {cx:W*0.72,cy:(gy+sh)/2,w:W*0.46,h:(sh-gy)*0.7}}
 
+
+/* ---- 🪑 座位動作圖：坐椅子、靠肩、盪鞦韆、躺躺椅、躺床睡覺、騎木馬、堆沙堡、摩天輪揮手 ---- */
+S.nsit={};
+function nsitLoad(e){if(S.nsit[e]!==undefined)return;S.nsit[e]=null;Promise.all(['','_w'].map(x=>F.getDoc(F.doc(fs,'users','__nsit_'+nk2(e)+x)).then(d=>d.exists()?d.data():{}).catch(()=>({})))).then(([a,b])=>{S.nsit[e]={h:(a.h||[]).map(mkImg),w:(b.w||[]).map(mkImg)};if($('#nxS'))nestSheetRender()})}
+function sitFrame(u,e,i){const F2=S.nsit[e];if(F2===undefined){nsitLoad(e);return null}if(!F2)return null;const im=(u===treePair()[0]?F2.h:F2.w)?.[i];return imOk(im)?im:null}
+function sprBox(im){if(im._bx)return im._bx;try{const N=64,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,N,N);const p=x.getImageData(0,0,N,N).data;let t=N,b=-1,l=N,r=-1;for(let y=0;y<N;y++)for(let X=0;X<N;X++)if(p[(y*N+X)*4+3]>40){if(y<t)t=y;if(y>b)b=y;if(X<l)l=X;if(X>r)r=X}im._bx=b<0?{t:0,b:1,l:0,r:1}:{t:t/N,b:(b+1)/N,l:l/N,r:(r+1)/N}}catch{im._bx={t:0,b:1,l:0,r:1}}return im._bx}
+const POSE={seat:0,lean:1,swing:2,deck:3,bed:4,horse:5,sand:6,cabin:7};
+function mpPoseDraw(c,u,o,s,t,night,img0,i,e){const k=o.pose.k,two=(()=>{const p=partnerId();return p&&[S.uid,p].every(x=>seatOf(x))})(),idx=k==='seat'&&two?POSE.lean:POSE[k],im=sitFrame(u,wearE(u,e),idx),own=!!im,img=im||img0;if(!img)return false;if(k==='bed'&&!own)return false;
+  const bx=sprBox(img),fh=(bx.b-bx.t)*s,br=1+0.015*Math.sin(t/650+i*2),D=(top,flip,clipY)=>{c.save();if(clipY!=null){c.beginPath();c.rect(o.x-s,clipY-s*2,s*2,s*2);c.clip()}c.translate(o.x,top);if(flip)c.scale(-1,1);c.scale(1,br);c.drawImage(night&&own?darkImg(img):img,-s/2,0,s,s);c.restore()};
+  if(k==='bed'){const top=o.y-(bx.t+bx.b)/2*s;D(top,false);const bl=c.createLinearGradient(0,o.y-fh*0.4,0,o.y+fh*0.4);bl.addColorStop(0,night?'#8e7cc3':'#ffc1d6');bl.addColorStop(1,night?'#5e4f8f':'#f48fb1');const x0=o.x+(bx.l-0.5)*s+(bx.r-bx.l)*s*0.3,x1=o.x+(bx.r-0.5)*s+4;c.fillStyle=bl;c.beginPath();c.roundRect(x0,o.y-fh*0.45,x1-x0,fh*0.95,fh*0.3);c.fill();c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2;c.beginPath();c.moveTo(x0+3,o.y-fh*0.4);c.lineTo(x0+3,o.y+fh*0.45);c.stroke();c.font='14px serif';c.textAlign='center';c.fillText('💤',o.x+(bx.l-0.5)*s,o.y-fh*0.6-((t/60)%10));return true}
+  if(k==='cabin'){D(o.y+(own?fh*0.3:0)-bx.b*s,false,o.y+2);return true}
+  if(k==='horse'){D(o.y+(own?fh*0.12:0)-bx.b*s,Math.sin(Date.now()/6000*Math.PI*2+i*Math.PI/3)>0);return true}
+  if(k==='sand'){c.fillStyle='rgba(30,25,15,.2)';c.beginPath();c.ellipse(o.x,o.y,s*0.28,s*0.06,0,0,Math.PI*2);c.fill();D(o.y-bx.b*s,false);return true}
+  /* 坐著：自己的座位動作圖＝屁股對齊椅面、腳往下垂；沒有的話用「坐在地上」那格，整個人坐在椅面上 */
+  const dy=own?(k==='deck'?fh*0.12:fh*0.3):fh*0.04;D(o.y+dy-bx.b*s,own&&k==='seat'&&two&&i===1?false:false);return true}
+function nzPrompt(e){const E=NE[e];return `我上傳的三張圖：第一張是老公照片、第二張是老婆照片、第三張是我們這個時代的時代裝貼圖。請把他們畫成可愛的角色，臉、髮型、眼鏡、服裝和配件都要和第三張圖一樣（${E.c}），全部畫成 3D 立體公仔風格（像 3D 動畫電影或盲盒公仔）：大頭小身、圓潤立體、柔和的光影和材質感。
+畫成一張正方形的「4×4 座位動作表」，共 16 格：
+・每格一樣大、排列整齊，格子之間留白，不要格線、不要外框、不要任何文字或數字
+・每格只有一個人，全身入鏡、在格子正中間，四周至少留 10% 空白，不要碰到格子邊緣
+・只畫人，不要畫椅子、鞦韆、躺椅、床、被子、馬或任何家具（App 會自己畫），身體下方要是空的
+・16 格角色大小一致，純白色背景
+每個人 8 個動作（依序）：
+① 坐在看不見的椅子上，正面朝前：大腿水平、小腿自然垂下、雙手放在膝蓋上、開心微笑
+② 和①一樣坐著，但頭和身體微微靠向旁邊（老公往右靠、老婆往左靠，像靠在另一半肩膀上），表情很幸福
+③ 坐在看不見的鞦韆上，正面朝前：雙手往上抓著兩條看不見的繩子、雙腳往前踢、開心大笑
+④ 半躺在看不見的沙灘躺椅上，身體朝右：上半身往後靠約 45 度、頭在左上方、雙腳往右伸直、雙手枕在頭後面、悠閒的表情
+⑤ 平躺睡覺，整個人橫著躺：頭在左邊、腳在右邊、閉著眼睛、雙手放在肚子上，人物佔格子寬度約 80%
+⑥ 側面朝右騎在看不見的旋轉木馬上：雙腿跨開往下、雙手往前握著看不見的桿子、開心的表情
+⑦ 側面朝右蹲著，拿著小鏟子在堆沙（只畫小鏟子，不要畫沙堆）
+⑧ 坐著開心揮手（上半身挺直、單手舉高揮手）
+第 1 排（1–4 格）：老公 ①②③④
+第 2 排（5–8 格）：老公 ⑤⑥⑦⑧
+第 3 排（9–12 格）：老婆 ①②③④
+第 4 排（13–16 格）：老婆 ⑤⑥⑦⑧`}
 /* 樹頁的小窩卡片 */
 function nestCard(){const el=$('#tvNest');if(!el)return;const n0=S.nxc;if(!n0){el.innerHTML='';return}const V=nxV(n0),n={...n0,e:V.e,st:V.st},E=NE[n.e],g=NG[ngIdx(n.lv)],pct=n.need?Math.round(n.into/n.need*100):100;
   el.innerHTML=`<button type="button" class="nxCard" id="nxOpen"><b>🏠 小窩 Lv.${n.lv}・${esc(E.s[n.st])}</b><span>${esc(E.n)}・${esc(E.p)}｜「${esc(E.t)}」</span><i class="nxBar"><em style="width:${pct}%"></em></i><small>${n.need?`今天 ${Math.min(200,n.today.p)}/200 分・再 ${n.need-n.into} 分升級`:'已經滿級 🎉'}${n.weeds?'・門口長雜草了 🌿':''}</small></button><button type="button" class="nxGame" id="nxGame"><em>${g[1]}</em><span>${esc(g[0])}</span></button>`;
@@ -5292,8 +5329,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.16d';
+const APP_VER='2026.12.16e';
 const CHANGES=[
+  ['2026.12.16e',['🪑 新增「座位動作圖」：坐椅子、靠肩膀、盪鞦韆、躺躺椅、躺床睡覺、騎木馬、堆沙堡、摩天輪揮手，匯入後每個座位都是完整的坐姿或躺姿','還沒匯入前，先用「坐在地上」那格整個人坐在椅面上，不會只剩上半身']],
   ['2026.12.16d',['🪑 坐姿修正：角色坐在椅面上，下半身被椅子擋住；一個人坐時坐正中間','🌳 修正愛情樹庭院匯入背景後，愛情樹被蓋住看不到']],
   ['2026.12.16c',['🪑 坐下時會陷進椅子、沙發裡，椅子前緣擋住腳，看起來真的坐在上面','🛏️ 晚上兩個人躺在床上、蓋著被子睡覺','🗄️ 衣櫃、書櫃、檯燈往前移，不再貼在牆上']],
   ['2026.12.16b',['🛋️ 室內家具重新設計擺放：全部站在地板上、前大後小、地毯平鋪，圖片白邊自動去掉','🪑 坐下時會坐在椅子、沙發上，不再坐在地上；睡覺會躺在床上']],
