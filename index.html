@@ -4118,7 +4118,7 @@ function nestDraw(c,W,H,t,gy,night,wl,wr,both){const n0=S.nxc;if(!n0)return;cons
     if(!img)return;const k=0.9+0.25*Math.max(0,Math.min(1,(o.y-by)/Math.max(1,H-by))),s=s0*k*fs*(o.sc||1);o.hit={x:o.x,y:o.y,s};if(o.mode==='fish'&&!fImg)fishStool(c,o,s);
     if(!o.pose&&(!['sit','bed'].includes(o.mode)||o.mode==='sit'&&!seatOf(u))){const sh=Math.max(0.45,1-hop/40);c.fillStyle='rgba(30,25,15,.22)';c.beginPath();c.ellipse(o.x+s*0.06,o.y-1,s*0.3*sh,s*0.07*sh,0,0,Math.PI*2);c.fill()}
     if(o.pose&&['sit','bed'].includes(o.mode)&&mpPoseDraw(c,u,o,s,t,night,img,i,n.e)){}
-    else if(o.mode==='bed'){const bs=s*0.8,br2=1+0.03*Math.sin(t/900+i*2);c.save();c.translate(o.x,o.y);c.rotate(-Math.PI/2);c.scale(1,br2);c.drawImage(img,-bs*0.5,-bs*0.5,bs,bs);c.restore();mpBlanket(c,o.x-bs*0.12,o.y-bs*0.3*br2,bs*0.66,bs*0.6*br2,night)}
+    else if(o.mode==='bed'){const bs=Math.min(s*0.8,o.bedS||1e9),br2=1+0.03*Math.sin(t/900+i*2);c.save();c.translate(o.x,o.y);c.rotate(-Math.PI/2);c.scale(1,br2);c.drawImage(img,-bs*0.5,-bs*0.5,bs,bs);c.restore();if(!MP.bedFront)mpBlanket(c,o.x-bs*0.12,o.y-bs*0.3*br2,bs*0.66,bs*0.6*br2,night)}
     else if(o.mode==='sit'&&(o.rid||seatOf(u))){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,k2=0.64,br=1+0.015*Math.sin(t/650+i*2);c.save();c.translate(o.x,o.y);c.scale(1,br);c.drawImage(img,0,0,iw,ih*k2,-s/2,-s*k2,s,s*k2);c.restore()}
     else{const br=walk?1:1+0.018*Math.sin(t/650+i*2);c.save();c.translate(o.x,o.y);c.scale(flip?o.dir:1,br);c.drawImage(img,-s/2,-s-hop/br,s,s);c.restore()}
     fishRod(c,u,o,s,t,night,!!fImg);
@@ -4126,7 +4126,7 @@ function nestDraw(c,W,H,t,gy,night,wl,wr,both){const n0=S.nxc;if(!n0)return;cons
     if(LV.on&&lvOn(u)){c.save();c.font='bold 10px system-ui,sans-serif';c.textAlign='center';const lb=u===S.uid?'我':'在線',tw=c.measureText(lb).width+16,ly=o.y-s-hop-10;c.fillStyle='rgba(255,255,255,.88)';c.beginPath();c.roundRect(o.x-tw/2,ly-8,tw,15,8);c.fill();c.fillStyle='#38c172';c.beginPath();c.arc(o.x-tw/2+7,ly-0.5,3,0,Math.PI*2);c.fill();c.fillStyle='#4a3b35';c.fillText(lb,o.x+3,ly+3);c.restore()}if(o.mode==='bed'&&!sitFrame(u,wearE(u,n.e),4)){ef(14);c.fillText('💤',o.x-s*0.45,o.y-s*0.35-((t/60)%10))}else if(o.mode==='nap'){ef(13);c.fillText('💤',o.x+s*0.35,o.y-s+8-((t/60)%10))}
     if(react){const kk=1-(o.react-t)/1400;ef(16);c.globalAlpha=1-kk;c.fillText(u===S.uid?'💗':'👉',o.x+Math.sin(kk*9)*6,o.y-s-8-kk*30);c.globalAlpha=1}
     if(!(sleepT&&o.wk))mdDraw(c,u,o,s,hop,t)});
-  slbDraw(c,CH,t,W,H,by,hx,bw,night);if(lvBoth()&&slPlay())slbAff();
+  if(MP.cur==='in'&&MP.bedFront&&CH.some(x=>x.o.mode==='bed'))MP.bedFront();slbDraw(c,CH,t,W,H,by,hx,bw,night);if(lvBoth()&&slPlay())slbAff();
   nkDraw(c,CH,t,s0,night);
   if(HOME&&anyIn&&sleepT){const zx=hx+bw*0.08,zy=byy+bh*0.32;c.save();c.textAlign='center';c.lineJoin='round';
     for(let i=0;i<3;i++){const p=((t/1600)+i/3)%1,fsz2=Math.round(14+p*14);c.globalAlpha=Math.min(1,(1-p)*1.6)*(p<0.08?p/0.08:1);c.font=`900 ${fsz2}px system-ui,sans-serif`;
@@ -4235,9 +4235,9 @@ function rideOf(u){const r=u===S.uid?MP.ride:(lvOn(u)?LV.other?.[u]?.ride:null);
 function ridePos(r,i,W,H){const now=Date.now();if(r.k==='fw'){const g=MP.fwG||{cx:W*0.73,cy:H*0.4,R:Math.min(W*0.21,H*0.24)},b0=(r.at/30000)*Math.PI*2;let best=0,bd=9;for(let j=0;j<8;j++){let a=((b0+j*Math.PI/4-Math.PI/2)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;if(Math.abs(a)<bd){bd=Math.abs(a);best=j}}
     const a=(now/30000)*Math.PI*2+best*Math.PI/4;return {x:g.cx+g.R*Math.cos(a)+(i?6:-6),y:g.cy+g.R*Math.sin(a)+16,sc:0.42}}
   const g=MP.crG||{cx:W*0.26,cy:H*0.8,rx:W*0.17,ry:H*0.035},a=(now/6000)*Math.PI*2+i*Math.PI/3;return {x:g.cx+g.rx*Math.cos(a),y:g.cy+g.ry*Math.sin(a)-6+Math.sin(now/300+i*2)*3,sc:0.55}}
-function mpBed(W,H,i){const b=MP.bed;if(b)return {x:b.x+b.w*0.5,y:b.y+b.h*(0.42+i*0.2)};return {x:W*(0.13+i*0.1),y:H*0.78}}
+function mpBed(W,H,i){const b=MP.bed;if(b){const bs=b.w*0.48;return {x:b.x+b.w*0.2+bs/2+i*b.w*0.03,y:b.y+b.h*(0.52+i*0.1),bs}}return {x:W*(0.13+i*0.1),y:H*0.78}}
 function mpStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy){let o=NWS[u];const m=MP.cur;if(o){o.sc=0;o.pose=null}MP.lm=MP.lm||{};if(u!==S.uid){const pm=mpOf(u);if(MP.lm[u]!==undefined&&MP.lm[u]!==pm&&o&&pm===m){o.x=m==='in'?W*0.5:W*0.03;o.y=by+(H-by)*0.3;o.mode='walk';o.tx=W*0.3;o.ty=o.y}MP.lm[u]=pm}
-  if(m==='in'&&sleepT&&!(lvOn(u)&&mpAwake())){if(!o)o=nwStep(u,i,t,W,H,by,hx,bx,bw,false,false);const b=mpBed(W,H,i);o.x=b.x;o.y=b.y;o.mode='bed';o.dir=1;o.last=t;o.pose={k:'bed'};return o}
+  if(m==='in'&&sleepT&&!(lvOn(u)&&mpAwake())){if(!o)o=nwStep(u,i,t,W,H,by,hx,bx,bw,false,false);const b=mpBed(W,H,i);o.x=b.x;o.y=b.y;o.bedS=b.bs;o.mode='bed';o.dir=1;o.last=t;o.pose={k:'bed'};return o}
   const r=rideOf(u);if(r){if(!o)o=nwStep(u,i,t,W,H,by,hx,bx,bw,false,false);const p=ridePos(r,i,W,H);o.x=p.x;o.y=p.y;o.sc=p.sc;o.mode='sit';o.dir=1;o.last=t;o.rid=1;o.pose={k:r.k==='fw'?'cabin':'horse'};return o}
   if(o&&o.rid){o.rid=0;o.mode='idle';o.until=t+1500;o.x=W*(0.4+i*0.08);o.y=H*0.88}
   if(seatOf(u)&&!fishOn(u)){if(!o)o=nwStep(u,i,t,W,H,by,hx,bx,bw,false,false);mpWalkTo(o,mpSeatXY(m,W,H,i),t,'sit');if(o.mode==='sit')o.pose={k:m==='beach'?'deck':m==='tree'?'swing':'seat'};return o}
@@ -4286,7 +4286,7 @@ function mpRoom(c,W,H,t,night,e){let fy=H*0.62;const bg=mpBgIm(e,'in');
   {const p=P('rug',0.5,0.6),rug=mob(e,14),rw=W*0.56*Z(p.y)*p.s;if(rug){const rh=rw*0.34;c.save();c.globalAlpha=0.95;c.drawImage(night?darkImg(rug):rug,p.x-rw/2,p.y-rh/2,rw,rh);c.restore()}else{c.fillStyle=night?'#7a5568':'#f4b6c2';c.beginPath();c.ellipse(p.x,p.y,rw/2,rw*0.14,0,0,Math.PI*2);c.fill()}}
   const items=[['wd',0.84,0.3,9,0.24,0,'🗄️'],['shelf',0.68,0.26,11,0.18,0,'📚'],['lamp',0.31,0.3,12,0.14,0,'💡'],['sofa',0.5,0.46,7,0.36,1,'🛋️'],['bed',0.19,0.78,8,0.38,1,'🛏️'],['table',0.8,0.95,10,0.25,1,'🍽️'],['plant',0.95,1.0,13,0.12,0,'🪴']].map(([k,x,d,idx,sz,byWd,emo])=>({k,p:P(k,x,d),idx,sz,byWd,emo})).sort((a,b)=>a.p.y-b.p.y);
   for(const it of items){const {k,p,idx,sz,byWd,emo}=it,z=(k==='plant'?1:Z(p.y))*p.s;sh(p.x,p.y,W*(byWd?sz:sz*0.6)*z);const draw=()=>byWd?byW(mob(e,idx),p.x,p.y,W*sz*z,emo):byH(mob(e,idx),p.x,p.y,H*sz*z,emo),box=draw();
-    if(k==='wd')MP.wd=box;if(k==='bed'){MP.bed=box;MP.bedIm=mob(e,idx)}if(k==='sofa'){MP.seatBox=box;mpFront(c,draw,box,SEATF.in)}}}
+    if(k==='wd')MP.wd=box;if(k==='bed'){MP.bed=box;MP.bedIm=mob(e,idx);MP.bedFront=MP.bedIm?()=>{const x0=box.x+box.w*0.2+box.w*0.48*0.4;c.save();c.beginPath();c.rect(x0,box.y+box.h*0.28,box.x+box.w-x0+6,box.h);c.clip();draw();c.restore();c.save();const g=c.createLinearGradient(x0-6,0,x0+10,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(0.5,'rgba(0,0,0,.18)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x0-6,box.y+box.h*0.3,16,box.h*0.5);c.restore()}:null}if(k==='sofa'){MP.seatBox=box;mpFront(c,draw,box,SEATF.in)}}}
 
 /* ---- 各地圖會動、可以點的東西 ---- */
 function mpBeachP(c,W,H,t,gy,night,nt,e){const wl=mpShore(H);MP.shore=wl;
@@ -4459,7 +4459,7 @@ function mpArtBind(el){const q=(s,fn)=>el.querySelectorAll(s).forEach(b=>b.oncli
   q('[data-nzp]',b=>nxCopy(nzPrompt(+b.dataset.nzp)));q('[data-nzi]',b=>{const e=+b.dataset.nzi;mpPick(f=>nestImport16(e,f,'__nsit_'+nk2(e),'匯入座位動作','第 1、2 排是老公，第 3、4 排是老婆：坐椅子、靠肩、鞦韆、躺椅、睡覺、騎木馬、堆沙、揮手。',()=>{S.nsit[e]=undefined;nsitLoad(e)}))});
   q('[data-mhp]',b=>nxCopy(mphPrompt(+b.dataset.mhp)));q('[data-mhi]',b=>{const e=+b.dataset.mhi;mpPick(f=>mpImport1(f,{title:`匯入合照：${NE[e].n}`,id:'__mph_'+nk2(e),max:800,done:()=>{MP.mph[e]=undefined}}))})}
 function mpDraw(c,W,H,t,gy,night){const m=MP.cur,e=mpE(),nt=x=>night?mix(x,'#0d1a2a',0.42):x;MP.frames=[];MP.seatBox=null;MP.resBox=null;MP.surp=[];MP.bottle=null;MP.castle=null;MP.claw=null;MP.hut=null;MP.wd=null;MP.bed=null;if(m!=='park'){MP.fwG=null;MP.crG=null}LV.mbox=null;LV.frame=null;MP.house=null;
-  MP.gtop=null;MP.bA=null;MP.bgX=0;MP.bgW=W;MP.full=false;if(m==='in')mpRoom(c,W,H,t,night,e);else{const bo=mpBgO(e,m),bg=bo?.im;if(bg){const full=(bo.v||1)>=3,s=full?Math.max(W/bg.naturalWidth,H/bg.naturalHeight):W/bg.naturalWidth,w=bg.naturalWidth*s,h=bg.naturalHeight*s,x=(W-w)/2;MP.full=full;MP.bgX=x;MP.bgW=w;MP.bgTop=H-h;MP.bgH=h;c.drawImage(night?darkImg(bg):bg,x,H-h,w,h);if(full)mpDusk(c,W,H);MP.gtop=full?null:mpGround(bg).map(v=>(H-h+v*h)/H);if(m==='beach'){const A=mpBeachA(bg);MP.bA={top:H-h,h,surf:A.surf,shore:A.shore}}}else{MP.bgTop=null;({tree:mpTreeG,farm:mpFarmG,beach:mpBeachG,hill:mpHillG,park:mpParkG}[m])?.(c,W,H,t,gy,night,nt)}}
+  MP.bedFront=null;MP.gtop=null;MP.bA=null;MP.bgX=0;MP.bgW=W;MP.full=false;if(m==='in')mpRoom(c,W,H,t,night,e);else{const bo=mpBgO(e,m),bg=bo?.im;if(bg){const full=(bo.v||1)>=3,s=full?Math.max(W/bg.naturalWidth,H/bg.naturalHeight):W/bg.naturalWidth,w=bg.naturalWidth*s,h=bg.naturalHeight*s,x=(W-w)/2;MP.full=full;MP.bgX=x;MP.bgW=w;MP.bgTop=H-h;MP.bgH=h;c.drawImage(night?darkImg(bg):bg,x,H-h,w,h);if(full)mpDusk(c,W,H);MP.gtop=full?null:mpGround(bg).map(v=>(H-h+v*h)/H);if(m==='beach'){const A=mpBeachA(bg);MP.bA={top:H-h,h,surf:A.surf,shore:A.shore}}}else{MP.bgTop=null;({tree:mpTreeG,farm:mpFarmG,beach:mpBeachG,hill:mpHillG,park:mpParkG}[m])?.(c,W,H,t,gy,night,nt)}}
   ({beach:mpBeachP,park:mpParkP,hill:mpHillP,farm:mpFarmP}[m])?.(c,W,H,t,gy,night,nt,e);
   mpSeatDraw(c,W,H,t,night,e);mpResDraw(c,W,H,t,night);mpSurpDraw(c,W,H,t)}
 function mpHomeX(c,W,H,t,night){MP.frames=[];MP.seatBox=null;MP.resBox=null;MP.surp=[];MP.bgTop=null;const e=mpE();mpSeatDraw(c,W,H,t,night,e);mpResDraw(c,W,H,t,night);mpSurpDraw(c,W,H,t)}
@@ -4472,9 +4472,9 @@ function nsitLoad(e){if(S.nsit[e]!==undefined)return;S.nsit[e]=null;Promise.all(
 function sitFrame(u,e,i){const F2=S.nsit[e];if(F2===undefined){nsitLoad(e);return null}if(!F2)return null;const im=(u===treePair()[0]?F2.h:F2.w)?.[i];return imOk(im)?im:null}
 function sprBox(im){if(im._bx)return im._bx;try{const N=64,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,N,N);const p=x.getImageData(0,0,N,N).data;let t=N,b=-1,l=N,r=-1;for(let y=0;y<N;y++)for(let X=0;X<N;X++)if(p[(y*N+X)*4+3]>40){if(y<t)t=y;if(y>b)b=y;if(X<l)l=X;if(X>r)r=X}im._bx=b<0?{t:0,b:1,l:0,r:1}:{t:t/N,b:(b+1)/N,l:l/N,r:(r+1)/N}}catch{im._bx={t:0,b:1,l:0,r:1}}return im._bx}
 const POSE={seat:0,lean:1,swing:2,deck:3,bed:4,horse:5,sand:6,cabin:7};
-function mpPoseDraw(c,u,o,s,t,night,img0,i,e){const k=o.pose.k,two=(()=>{const p=partnerId();return p&&[S.uid,p].every(x=>seatOf(x))})(),idx=k==='seat'&&two?POSE.lean:POSE[k],im=sitFrame(u,wearE(u,e),idx),own=!!im,img=im||img0;if(!img)return false;if(k==='bed'&&!own)return false;
+function mpPoseDraw(c,u,o,s,t,night,img0,i,e){const k=o.pose.k,two=(()=>{const p=partnerId();return p&&[S.uid,p].every(x=>seatOf(x))})(),idx=k==='seat'&&two?POSE.lean:POSE[k],im=sitFrame(u,wearE(u,e),idx),own=!!im,img=im||img0;if(!img)return false;if(k==='bed'&&!own)return false;if(k==='bed'&&o.bedS)s=Math.min(s,o.bedS/0.8);
   const bx=sprBox(img),fh=(bx.b-bx.t)*s,br=1+0.015*Math.sin(t/650+i*2),D=(top,flip,clipY)=>{c.save();if(clipY!=null){c.beginPath();c.rect(o.x-s,clipY-s*2,s*2,s*2);c.clip()}c.translate(o.x,top);if(flip)c.scale(-1,1);c.scale(1,br);c.drawImage(night&&own?darkImg(img):img,-s/2,0,s,s);c.restore()};
-  if(k==='bed'){const top=o.y-(bx.t+bx.b)/2*s;D(top,false);const x0=o.x+(bx.l-0.5)*s+(bx.r-bx.l)*s*0.3,x1=o.x+(bx.r-0.5)*s+4;mpBlanket(c,x0,o.y-fh*0.45,x1-x0,fh*0.95,night);c.font='14px serif';c.textAlign='center';c.fillText('💤',o.x+(bx.l-0.5)*s,o.y-fh*0.6-((t/60)%10));return true}
+  if(k==='bed'){const top=o.y-(bx.t+bx.b)/2*s;D(top,false);if(!MP.bedFront){const x0=o.x+(bx.l-0.5)*s+(bx.r-bx.l)*s*0.3,x1=o.x+(bx.r-0.5)*s+4;mpBlanket(c,x0,o.y-fh*0.45,x1-x0,fh*0.95,night)}c.font='14px serif';c.textAlign='center';c.fillText('💤',o.x+(bx.l-0.5)*s,o.y-fh*0.6-((t/60)%10));return true}
   if(k==='cabin'){D(o.y+(own?fh*0.3:0)-bx.b*s,false,o.y+2);return true}
   if(k==='horse'){D(o.y+(own?fh*0.12:0)-bx.b*s,Math.sin(Date.now()/6000*Math.PI*2+i*Math.PI/3)>0);return true}
   if(k==='sand'){c.fillStyle='rgba(30,25,15,.2)';c.beginPath();c.ellipse(o.x,o.y,s*0.28,s*0.06,0,0,Math.PI*2);c.fill();D(o.y-bx.b*s,false);return true}
@@ -5402,8 +5402,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.16l';
+const APP_VER='2026.12.16m';
 const CHANGES=[
+  ['2026.12.16m',['🛏️ 睡覺修正：兩個人頭靠在枕頭那邊、大小配合床，身體蓋在床鋪圖原本的被子底下，不再出現方塊']],
   ['2026.12.16l',['🛏️ 被子改用時代床鋪圖上的被子花紋（每個時代自動不同），不再是紫色方塊','👫 對方不在線時，角色會陪在你所在的地圖，不會常常不見；在小窩走進屋子的次數變少、時間變短']],
   ['2026.12.16k',['🌤️ 地圖頁的天空改成一整片，跟著自己所在城市的天氣，不再出現首頁那種左右兩城分割的天空；城市標籤只在小窩顯示','🎨 地圖背景改成連天空一起畫、鋪滿整個畫面，App 自動加上黃昏、晚上、雨、雪；舊的背景會標「建議重畫」']],
   ['2026.12.16j',['💬 修正小窩對話框沒有跟著人物：角色走到右半邊時，對話框會卡在畫面中間']],
