@@ -911,7 +911,7 @@ function openSheet({title,left='取消',right='',body,onRight}){
   $('#sheet').innerHTML=`<div class="navrow"><button class="nb" data-x>${esc(left)}</button><h2>${esc(title)}</h2>${right?`<button class="nb" data-ok style="font-weight:600">${esc(right)}</button>`:'<span style="min-width:60px"></span>'}</div><div class="body">${body}</div>`;
   sheetSave=onRight;const o=$('#ov');o.classList.remove('hide');requestAnimationFrame(()=>o.classList.add('in'));
 }
-function closeSheet(){const o=$('#ov');o.classList.remove('in');setTimeout(()=>o.classList.add('hide'),300);sheetSave=null;if(S.cyKeep&&!$('#cyS'))setTimeout(()=>{if(S.cyKeep&&!$('#ov').classList.contains('in'))cyOpen()},420)}
+function closeSheet(){const o=$('#ov');o.classList.remove('in');setTimeout(()=>{if(!o.classList.contains('in'))o.classList.add('hide')},300);sheetSave=null;if(S.cyKeep&&!$('#cyS'))setTimeout(()=>{if(S.cyKeep&&!$('#ov').classList.contains('in'))cyOpen()},420)}
 $('#ov').addEventListener('click',async e=>{if(e.target.id==='ov'||e.target.closest('[data-x]')){if($('#cyS'))S.cyKeep=false;return closeSheet()}const ok=e.target.closest('[data-ok]');if(ok&&sheetSave){ok.disabled=true;try{if(await sheetSave()!==false)closeSheet()}finally{ok.disabled=false}}});
 
 /* ---------- rooms list ---------- */
@@ -5381,8 +5381,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.16g';
+const APP_VER='2026.12.16h';
 const CHANGES=[
+  ['2026.12.16h',['📋 修正「全部功能」點了大部分沒反應：上一個視窗關閉的動畫會把剛打開的新視窗一起關掉']],
   ['2026.12.16g',['🗺️ 所有地圖的物品位置會先看背景圖自動判斷：地面高度、海岸線、海平面，物品不會浮在天上或放到海裡','🎣 沙灘釣魚：從沙灘走上棧道、走到海上的釣魚平台再坐下，兩人並肩坐在平台邊緣面向大海，魚線落在平台外的海面','🛠️ 新增「擺放」：工具列按 🛠️ 擺放，可以拖曳每張地圖的座位、居民、釣魚台、沙堡、摩天輪、家具、走動範圍等，➖➕ 調大小，儲存後兩人都看到']],
   ['2026.12.16f',['🏖️ 沙灘重新設計：左邊是沙灘，右邊是海洋剖面，看得到海底的魚、海草、珊瑚和氣泡','🎣 釣魚台從沙灘伸進海裡，兩人坐在棧道上釣魚，水裡看得到魚線和魚鉤，魚上鉤前會游過來']],
   ['2026.12.16e',['🪑 新增「座位動作圖」：坐椅子、靠肩膀、盪鞦韆、躺躺椅、躺床睡覺、騎木馬、堆沙堡、摩天輪揮手，匯入後每個座位都是完整的坐姿或躺姿','還沒匯入前，先用「坐在地上」那格整個人坐在椅面上，不會只剩上半身']],
@@ -5954,7 +5955,7 @@ const HM_DEF=['chat','ci','tree','nest','cal','dy'],hmList=()=>{const v=S.me?.hm
 const FMAP=[['💬','聊天','和另一半傳訊息、照片、語音、貼圖','chat'],['✅','打卡','每天一起打卡，記錄連續天數','ci'],['🌳','愛情樹','每天幫愛情樹澆一次水，看它長大','tree'],['🏠','小窩','我們一起蓋的小窩，越常互動越豪華','nest'],['🧠','默契大考驗','每天 5 題，看看兩個人有多默契','mq'],['💰','記帳本','記錄花費和收入，月底自動整理','led'],
   ['💗','想你','一鍵告訴對方「我想你了」','miss'],['😊','心情','設定我現在的心情','mood'],['👉','敲一敲','輕輕敲對方一下','knock'],['🧸','夾娃娃機','夾出今天的獎品決定吃什麼','wheel'],['🔮','星座運勢','今天的運勢和兩人契合度','hs'],
   ['📆','年曆','待辦、行程、國定假日一次看','cal'],['📝','抒發心情','每天一篇小日記，兩個人都看得到','dy'],['⏳','時光膠囊','寫一封信，到未來某天才能打開','tc'],['📰','AI 週報','這一週小窩發生的趣事','wk'],['📖','我們的漫畫','每週一話的四格漫畫連載','mh'],['🔔','推播管理','每種通知分開開關、設定勿擾時段','ntc'],['💾','備份資料','把全部資料打包存到手機','bk'],['🕰️','時光軸','我們一起走過的日子','tl']];
-function tdDo(a){if(a==='mh'){mhSheet();return}if(a==='ntc'){show('sMe');setTimeout(()=>$('#ntCell').click(),200);return}if(a==='bk'){show('sMe');setTimeout(()=>$('#bkCell').click(),200);return}const b=document.createElement('button');b.type='button';b.dataset.td=a;b.hidden=true;$('#sToday').appendChild(b);b.click();b.remove()}
+function tdDo(a){S.cyKeep=false;if(a==='mh'){mhSheet();return}if(a==='ntc'){show('sMe');setTimeout(()=>$('#ntCell').click(),200);return}if(a==='bk'){show('sMe');setTimeout(()=>$('#bkCell').click(),200);return}const b=document.createElement('button');b.type='button';b.dataset.td=a;b.hidden=true;$('#sToday').appendChild(b);b.click();b.remove()}
 function fmapSheet(){openSheet({title:'📋 全部功能',left:'關閉',body:`<div class="fmap">${FMAP.map(([e,n,d,a])=>`<button type="button" data-fm="${a}"><span>${e}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div><p style="margin:0;color:var(--mute);font-size:13px">更多說明：我的 → 功能使用說明</p>`});
   $('#sheet .body').addEventListener('click',e=>{const b=e.target.closest('[data-fm]');if(!b)return;closeSheet();setTimeout(()=>tdDo(b.dataset.fm),250)})}
 function simpleApply(){const on=simpleOn();document.body.classList.toggle('simple',on);let picked=null;try{picked=localStorage.getItem('fz')}catch{}const f=on&&!picked?FZ.l:(FZ[fzGet()]||FZ.m);document.documentElement.style.setProperty('--fz',f[1]);document.documentElement.style.setProperty('--zm',f[2]);
