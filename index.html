@@ -3822,18 +3822,20 @@ function farmRender(){const el=$('#fmS');if(!el)return;if(!S.farm){setTimeout(fa
   el.querySelectorAll('[data-fhv]').forEach(b=>b.onclick=()=>farmHarvest(b.dataset.fhv));
   el.querySelectorAll('[data-ckr]').forEach(b=>b.onclick=()=>{if(!b.classList.contains('ok'))return toast('食材還不夠喔');closeSheet();setTimeout(()=>cookStart(b.dataset.ckr),330)})}
 /* 小窩畫面裡的菜園（左下角 4 格） */
-function farmDraw(c,W,H,t,night){if(!S.farm){loadFarm();return}const FP=LP('field',W,H,{x:0.53,y:0.845,s:1}),dk=ciKey(Date.now()),cx=FP.x,y0=FP.y-H*0.105*FP.s,y1=FP.y+H*0.105*FP.s,hwT=W*0.24*FP.s,hwB=W*0.31*FP.s;LV.plots=[];c.save();
-  const P=(u,v)=>{const hw=hwT+(hwB-hwT)*v;return [cx+(u-0.5)*2*hw,y0+v*(y1-y0)]},quad=(u0,v0,u1,v1)=>{c.beginPath();c.moveTo(...P(u0,v0));c.lineTo(...P(u1,v0));c.lineTo(...P(u1,v1));c.lineTo(...P(u0,v1));c.closePath()},nt=x=>night?mix(x,'#0d1a2a',0.4):x;
+function farmDraw(c,W,H,t,night){if(!S.farm){loadFarm();return}const FP=LP('field',W,H,{x:0.53,y:0.845,s:1}),FL=LY(MP.cur,'field',{}),dk=ciKey(Date.now());LV.plots=[];c.save();
+  /* 菜園是一個四邊形：可以在「🛠️ 擺放」拖四個角、旋轉、縮放，配合背景圖的方向 */let Q;if(Array.isArray(FL.q)&&FL.q.length===4)Q=FL.q.map(([a,b])=>[a*W,b*H]);else{const cx=FP.x,y0=FP.y-H*0.105*FP.s,y1=FP.y+H*0.105*FP.s,hwT=W*0.24*FP.s,hwB=W*0.31*FP.s;Q=[[cx-hwT,y0],[cx+hwT,y0],[cx+hwB,y1],[cx-hwB,y1]]}
+  MP.fieldQ=Q;const QC=[(Q[0][0]+Q[1][0]+Q[2][0]+Q[3][0])/4,(Q[0][1]+Q[1][1]+Q[2][1]+Q[3][1])/4];MP.anc.field={x:QC[0],y:QC[1],s:FP.s};Q.forEach((p,i)=>MP.anc['field'+i]={x:p[0],y:p[1]});const QY=Q.map(p=>p[1]),qmin=Math.min(...QY),qmax=Math.max(...QY),cx=QC[0];
+  const P=(u,v)=>{const a=Q[0],b=Q[1],d=Q[3],e2=Q[2],tx=a[0]+(b[0]-a[0])*u,ty=a[1]+(b[1]-a[1])*u,bx=d[0]+(e2[0]-d[0])*u,by=d[1]+(e2[1]-d[1])*u;return [tx+(bx-tx)*v,ty+(by-ty)*v]},quad=(u0,v0,u1,v1)=>{c.beginPath();c.moveTo(...P(u0,v0));c.lineTo(...P(u1,v0));c.lineTo(...P(u1,v1));c.lineTo(...P(u0,v1));c.closePath()},nt=x=>night?mix(x,'#0d1a2a',0.4):x;
   /* 落地陰影＋木框（有厚度，坐在地上） */const th=Math.max(4,H*0.012);
-  c.fillStyle='rgba(25,20,10,.28)';c.beginPath();c.ellipse(cx+3,y1+th*0.8,hwB*1.12,th*1.6,0,0,Math.PI*2);c.fill();
-  {const [ax,ay]=P(0,1),[bx,by]=P(1,1);c.fillStyle=nt('#6d4c35');c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.lineTo(bx,by+th);c.lineTo(ax,ay+th);c.fill()}
+  c.fillStyle='rgba(25,20,10,.28)';c.beginPath();Q.forEach((p,i)=>i?c.lineTo(p[0]+3,p[1]+th*1.6):c.moveTo(p[0]+3,p[1]+th*1.6));c.closePath();c.fill();
+  /* 朝向畫面前方的邊，畫出木框厚度 */c.fillStyle=nt('#6d4c35');for(let i=0;i<4;i++){const a=Q[i],b=Q[(i+1)%4];if((a[1]+b[1])/2<QC[1]-1||Math.abs(b[0]-a[0])<2)continue;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(b[0],b[1]+th);c.lineTo(a[0],a[1]+th);c.fill()}
   c.fillStyle=nt('#a1785a');quad(0,0,1,1);c.fill();c.strokeStyle=nt('#7b553b');c.lineWidth=1;c.stroke();
   const g=0.04,pd=0.05,c3=(1-2*pd-2*g)/3,cells=[];for(let r=0;r<3;r++)for(let q=0;q<3;q++)cells.push([pd+q*(c3+g),pd+r*(c3+g),pd+q*(c3+g)+c3,pd+r*(c3+g)+c3]);
   for(let k=0;k<9;k++){const [u0,v0,u1,v1]=cells[k],id='p'+k,p=S.farm.plots[id],st=plotStage(p);
     const sg=c.createLinearGradient(0,P(0,v0)[1],0,P(0,v1)[1]);sg.addColorStop(0,nt('#5a3e2b'));sg.addColorStop(1,nt('#6f4c33'));c.fillStyle=sg;quad(u0,v0,u1,v1);c.fill();
     c.strokeStyle=nt('rgba(35,22,12,.45)');c.lineWidth=1;for(let r=1;r<3;r++){const v=v0+(v1-v0)*r/3;c.beginPath();c.moveTo(...P(u0+0.02,v));c.lineTo(...P(u1-0.02,v));c.stroke()}
-    const [lx,ty]=P(u0,v0),[rx,by2]=P(u1,v1),[lx2]=P(u0,v1),[rx0]=P(u1,v0);LV.plots.push({id,x:Math.min(lx,lx2),y:ty,w:Math.max(rx,rx0)-Math.min(lx,lx2),h:by2-ty});
-    if(st<0)continue;const [px,py]=P((u0+u1)/2,v0+(v1-v0)*0.72),cw=(P(u1,v1)[0]-P(u0,v1)[0]),zs=k<3?0.85:k<6?0.93:1,sw=Math.sin(t/700+k)*0.08;c.save();c.translate(px,py);c.rotate(sw);c.scale(zs,zs);
+    {const cs4=[P(u0,v0),P(u1,v0),P(u1,v1),P(u0,v1)],xs=cs4.map(p=>p[0]),ys=cs4.map(p=>p[1]);LV.plots.push({id,x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)})}
+    if(st<0)continue;const [px,py]=P((u0+u1)/2,v0+(v1-v0)*0.72),cw=Math.max(14,Math.hypot(...[0,1].map(j=>P(u1,(v0+v1)/2)[j]-P(u0,(v0+v1)/2)[j]))),zs=0.85+0.15*(qmax>qmin?(py-qmin)/(qmax-qmin):1),sw=Math.sin(t/700+k)*0.08;c.save();c.translate(px,py);c.rotate(sw);c.scale(zs,zs);
     if(st===0){c.fillStyle='#3e2a1c';for(let i=0;i<3;i++){c.beginPath();c.ellipse((i-1)*cw*0.22,-1,2.2,1.4,0,0,Math.PI*2);c.fill()}}
     else if(st<3){const z=st===1?0.6:1;c.strokeStyle='#4caf50';c.lineWidth=2;c.beginPath();c.moveTo(0,0);c.lineTo(0,-12*z);c.stroke();c.fillStyle='#66bb6a';c.beginPath();c.ellipse(-6*z,-11*z,6*z,3*z,-0.6,0,Math.PI*2);c.ellipse(6*z,-13*z,6*z,3*z,0.6,0,Math.PI*2);c.fill()}
     else{const im=cropImg(p.c),sz=cw*1.05;if(im)c.drawImage(night?darkImg(im):im,-sz/2,-sz*0.92,sz,sz);else{c.font=`${Math.round(sz*0.7)}px "Apple Color Emoji","Segoe UI Emoji",serif`;c.textAlign='center';c.textBaseline='bottom';c.fillText(CROPS.find(q=>q[0]===p.c)?.[2]||'🌱',0,0)}c.globalAlpha=0.6+0.4*Math.sin(t/300);c.font='10px serif';c.fillText('✨',sz*0.35,-sz*0.8);c.globalAlpha=1}
@@ -4162,11 +4164,14 @@ function mpClean(im){if(!imOk(im))return null;if(im._cl)return im._cl;try{const 
 
 /* ======== 🛠️ 擺放：每張地圖的物品位置會先看背景圖自動判斷（地面、海岸線、海平面），也可以手動拖曳調整 ======== */
 MP.lays={};MP.anc={};MP.gtop=null;MP.bA=null;
-function mpLay(m){const e=mpE(),k=e+'_'+m;if(MP.lays[k]!==undefined)return MP.lays[k]||{};MP.lays[k]=null;F.getDoc(F.doc(fs,'users','__mlay_'+nk2(e)+'_'+m)).then(d=>{MP.lays[k]=(d.exists()&&d.data().k)||{}}).catch(()=>{MP.lays[k]={}});return {}}
-function L(m,key,def){const src=MP.edit&&MP.edit.m===m?MP.edit.lay:mpLay(m),o=src[key];return o?{...def,...o,user:1}:def}
+function mpLay(m){const e=mpE(),k=e+'_'+m;if(MP.lays[k]!==undefined)return MP.lays[k]||{};MP.lays[k]=null;F.getDoc(F.doc(fs,'users','__mlay_'+nk2(e)+'_'+m)).then(d=>{MP.lays[k]=mpLayIn((d.exists()&&d.data().k)||{})}).catch(()=>{MP.lays[k]={}});return {}}
+/* Firestore 不能存巢狀陣列：菜園四個角存成一排數字 */
+function mpLayIn(k){const o={...k};if(o.field&&Array.isArray(o.field.qf)&&o.field.qf.length===8){const f=o.field.qf;o.field={...o.field,q:[[f[0],f[1]],[f[2],f[3]],[f[4],f[5]],[f[6],f[7]]]};delete o.field.qf}return o}
+function mpLayOut(k){const o=JSON.parse(JSON.stringify(k));if(o.field&&Array.isArray(o.field.q)){o.field.qf=o.field.q.flat();delete o.field.q}return o}
+function LY(m,key,def){const src=MP.edit&&MP.edit.m===m?MP.edit.lay:mpLay(m),o=src[key];return o?{...def,...o,user:1}:def}
 function mpGT(xf){const g=MP.gtop;if(!g)return 0;return g[Math.max(0,Math.min(g.length-1,Math.round(xf*(g.length-1))))]}
 /* 預設位置不能浮在天上：至少在那一欄地面最高點往下一點 */
-function LP(key,W,H,def){const f=L(MP.cur,key,def);let y=f.y*H;const x=f.x*W;if(!f.user&&MP.gtop)y=Math.max(y,mpGT(f.x)*H+H*0.05);const p={x,y,s:f.s||1};MP.anc[key]=p;return p}
+function LP(key,W,H,def){const f=LY(MP.cur,key,def);let y=f.y*H;const x=f.x*W;if(!f.user&&MP.gtop)y=Math.max(y,mpGT(f.x)*H+H*0.05);const p={x,y,s:f.s||1};MP.anc[key]=p;return p}
 function mpGround(im){if(im._gt)return im._gt;const out=[];try{const w=32,h=Math.round(32*im.naturalHeight/im.naturalWidth),cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);const p=x.getImageData(0,0,w,h).data;for(let X=0;X<w;X++){let y=0;while(y<h&&p[(y*w+X)*4+3]<60)y++;out.push(y/h)}}catch{}im._gt=out;return out}
 function mpBeachA(im){if(im._ba)return im._ba;const r={shore:[],surf:0.6};try{const w=64,h=Math.round(64*im.naturalHeight/im.naturalWidth),cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);const p=x.getImageData(0,0,w,h).data,wat=(X,y)=>{const i=(y*w+X)*4;return p[i+3]>40&&p[i+2]>p[i]+20&&p[i+2]>=p[i+1]-35};
   for(let y=0;y<h;y++){let sx=-1;for(let X=0;X<w-3;X++)if(wat(X,y)&&wat(X+1,y)&&wat(X+2,y)){sx=X;break}r.shore.push(sx<0?1:sx/w)}
@@ -4176,26 +4181,31 @@ function mpShoreX(y,W,H){const A=MP.bA;if(!A)return W*BSH;const row=Math.round((
 function mpWalkSet(W,H,by){const m=MP.cur;let d={x0:0.08,y0:(by+6)/H,x1:0.94,y1:(by+(H-by)*0.6)/H};if(m==='home')d.y1=(by+(H-by)*0.62)/H;
   if(m==='beach'){const y0=Math.max(by,(MP.shore||H*0.62)+H*0.06),y1=H*0.94;let xm=W;for(let y=y0;y<=y1;y+=6)xm=Math.min(xm,mpShoreX(y,W,H));d={x0:0.05,y0:y0/H,x1:Math.max(0.2,(xm-W*0.05)/W),y1:y1/H}}
   if(m==='in'&&MP.inF)d={x0:0.08,y0:(MP.inF+(H-MP.inF)*0.42)/H,x1:0.92,y1:0.95};
-  const f=L(m,'walk',d),wr={x0:Math.min(f.x0,f.x1)*W,x1:Math.max(f.x0,f.x1)*W,y0:Math.min(f.y0,f.y1)*H,y1:Math.max(f.y0,f.y1)*H};if(wr.x1-wr.x0<30)wr.x1=wr.x0+30;if(wr.y1-wr.y0<12)wr.y1=wr.y0+12;MP.wr=wr;MP.anc.walk0={x:wr.x0,y:wr.y0};MP.anc.walk1={x:wr.x1,y:wr.y1}}
+  const f=LY(m,'walk',d),wr={x0:Math.min(f.x0,f.x1)*W,x1:Math.max(f.x0,f.x1)*W,y0:Math.min(f.y0,f.y1)*H,y1:Math.max(f.y0,f.y1)*H};if(wr.x1-wr.x0<30)wr.x1=wr.x0+30;if(wr.y1-wr.y0<12)wr.y1=wr.y0+12;MP.wr=wr;MP.anc.walk0={x:wr.x0,y:wr.y0};MP.anc.walk1={x:wr.x1,y:wr.y1}}
+const mpHK=k=>k==='walk'?['walk0','walk1']:k==='field'?['field','field0','field1','field2','field3']:[k];
+function mpFieldQ(E2,W,H){const q=E2.lay.field?.q;if(Array.isArray(q)&&q.length===4)return q.map(p=>[...p]);return (MP.fieldQ||[[0.3,0.74],[0.77,0.74],[0.84,0.95],[0.22,0.95]].map(([a,b])=>[a*W,b*H])).map(([a,b])=>[a/W,b/H])}
 const MLAY={home:['seat','res','walk'],tree:['tree','seat','res','walk'],farm:['field','hut','seat','res','walk'],beach:['pier','seat','castle','res','walk'],hill:['seat','scope','res','walk'],park:['fw','cr','claw','seat','res','walk'],in:['sofa','bed','wd','shelf','lamp','table','plant','rug','photos','walk']};
 const MLN={seat:'🪑 座位',res:'🐾 居民',walk:'🚶 走動範圍',tree:'🌳 愛情樹',field:'🟫 菜園',hut:'🛖 廚房小屋',pier:'🎣 釣魚台',castle:'🏰 沙堡',scope:'🔭 望遠鏡',fw:'🎡 摩天輪',cr:'🎠 旋轉木馬',claw:'🧸 夾娃娃機',sofa:'🛋️ 沙發',bed:'🛏️ 床',wd:'🗄️ 衣櫃',shelf:'📚 書櫃',lamp:'💡 檯燈',table:'🍽️ 餐桌',plant:'🪴 盆栽',rug:'⭕ 地毯',photos:'🖼️ 合照'};
 function mpEdit(){if(!S.nxc)return;const m=MP.cur;MP.edit={m,e:mpE(),lay:JSON.parse(JSON.stringify(mpLay(m))),sel:null,drag:null};MP.seat=0;MP.walk=null;const cv=$('#treeCv');cv.style.touchAction='none';
   if(!cv._ed){cv._ed=1;const pos=ev=>{const r=cv.getBoundingClientRect();return {x:ev.clientX-r.left,y:ev.clientY-r.top,W:r.width,H:r.height}};
-    cv.addEventListener('pointerdown',ev=>{const E2=MP.edit;if(!E2||E2.m!==MP.cur)return;const p=pos(ev);let best=null,bd=30*30;for(const k of MLAY[E2.m]){for(const kk of k==='walk'?['walk0','walk1']:[k]){const a=MP.anc[kk];if(!a)continue;const d=(a.x-p.x)**2+(a.y-p.y)**2;if(d<bd){bd=d;best=kk}}}E2.sel=best;E2.drag=!!best;if(best){ev.preventDefault();try{cv.setPointerCapture(ev.pointerId)}catch{}}mpEdBar()});
+    cv.addEventListener('pointerdown',ev=>{const E2=MP.edit;if(!E2||E2.m!==MP.cur)return;const p=pos(ev);let best=null,bd=30*30;for(const k of MLAY[E2.m]){for(const kk of mpHK(k)){const a=MP.anc[kk];if(!a)continue;const d=(a.x-p.x)**2+(a.y-p.y)**2;if(d<bd){bd=d;best=kk}}}E2.sel=best;E2.drag=!!best;if(best){ev.preventDefault();try{cv.setPointerCapture(ev.pointerId)}catch{}}mpEdBar()});
     cv.addEventListener('pointermove',ev=>{const E2=MP.edit;if(!E2||!E2.drag||!E2.sel)return;ev.preventDefault();const p=pos(ev),fx=Math.max(0.01,Math.min(0.99,p.x/p.W)),fy=Math.max(0.05,Math.min(0.999,p.y/p.H)),k=E2.sel;
-      if(k==='walk0'||k==='walk1'){const wr=MP.wr,w={x0:wr.x0/p.W,y0:wr.y0/p.H,x1:wr.x1/p.W,y1:wr.y1/p.H,...(E2.lay.walk||{})};if(k==='walk0'){w.x0=fx;w.y0=fy}else{w.x1=fx;w.y1=fy}E2.lay.walk=w}else{const a=MP.anc[k];E2.lay[k]={...(E2.lay[k]||{s:a?.s||1}),x:fx,y:fy}}});
+      if(/^field\d$/.test(k)||k==='field'&&E2.lay.field?.q){const F2=mpFieldQ(E2,p.W,p.H);if(k==='field'){const cxF=F2.reduce((a,q)=>a+q[0],0)/4,cyF=F2.reduce((a,q)=>a+q[1],0)/4;F2.forEach(q=>{q[0]+=fx-cxF;q[1]+=fy-cyF})}else F2[+k.slice(5)]=[fx,fy];E2.lay.field={...(E2.lay.field||{}),q:F2}}
+      else if(k==='walk0'||k==='walk1'){const wr=MP.wr,w={x0:wr.x0/p.W,y0:wr.y0/p.H,x1:wr.x1/p.W,y1:wr.y1/p.H,...(E2.lay.walk||{})};if(k==='walk0'){w.x0=fx;w.y0=fy}else{w.x1=fx;w.y1=fy}E2.lay.walk=w}else{const a=MP.anc[k];E2.lay[k]={...(E2.lay[k]||{s:a?.s||1}),x:fx,y:fy}}});
     const up=()=>{if(MP.edit)MP.edit.drag=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
   mpEdBar();toast('🛠️ 拖曳虛線圓點調整位置，選一個再按 ➖➕ 調大小')}
 function mpEdBar(){const tv=$('#treeV'),cv=$('#treeCv');if(!tv||!cv)return;let el=$('#mpEd');if(!el){el=document.createElement('div');el.id='mpEd';tv.appendChild(el)}const E2=MP.edit;if(!E2){el.classList.add('hide');cv.style.touchAction='';return}el.classList.remove('hide');el.style.top=(cv.offsetTop+cv.offsetHeight+6)+'px';
-  const k=E2.sel?.replace(/[01]$/,'');el.innerHTML=`<small>${k?MLN[k]:'點選或拖曳圓點'}</small><button type="button" data-ed="-">➖</button><button type="button" data-ed="+">➕</button><button type="button" data-ed="r">↩️</button><button type="button" data-ed="all">全部還原</button><button type="button" data-ed="ok" class="go">✅ 儲存</button><button type="button" data-ed="x">✕</button>`;
+  const k=E2.sel?.replace(/\d$/,'');el.innerHTML=`<small>${k?MLN[k]+(k==='field'?'・拖角':''):'點選或拖曳圓點'}</small>${k==='field'?'<button type="button" data-ed="rl">⟲</button><button type="button" data-ed="rr">⟳</button>':''}<button type="button" data-ed="-">➖</button><button type="button" data-ed="+">➕</button><button type="button" data-ed="r">↩️</button><button type="button" data-ed="all">全部還原</button><button type="button" data-ed="ok" class="go">✅ 儲存</button><button type="button" data-ed="x">✕</button>`;
   el.querySelectorAll('[data-ed]').forEach(b=>b.onclick=async()=>{const a=b.dataset.ed;
-    if(a==='+'||a==='-'){if(!k||k==='walk'||k==='photos'&&false)return toast(k==='walk'?'走動範圍用拖曳兩個角調整':'先點一個物品');const an=MP.anc[k],cvW=cv.clientWidth,cvH=cv.clientHeight,o=E2.lay[k]||(E2.lay[k]={x:an.x/cvW,y:an.y/cvH,s:an.s||1});o.s=Math.max(0.4,Math.min(2.5,(o.s||1)*(a==='+'?1.1:0.9)))}
+    if((a==='rl'||a==='rr'||a==='+'||a==='-')&&k==='field'){const W2=cv.clientWidth,H2=cv.clientHeight,q=mpFieldQ(E2,W2,H2).map(([x,y])=>[x*W2,y*H2]),cx2=q.reduce((s2,p)=>s2+p[0],0)/4,cy2=q.reduce((s2,p)=>s2+p[1],0)/4,ang=a==='rl'?-0.1:a==='rr'?0.1:0,sc=a==='+'?1.08:a==='-'?0.92:1;E2.lay.field={...(E2.lay.field||{}),q:q.map(([x,y])=>{const dx=(x-cx2)*sc,dy=(y-cy2)*sc;return [(cx2+dx*Math.cos(ang)-dy*Math.sin(ang))/W2,(cy2+dx*Math.sin(ang)+dy*Math.cos(ang))/H2]})}}
+    else if(a==='+'||a==='-'){if(!k||k==='walk')return toast(k==='walk'?'走動範圍用拖曳兩個角調整':'先點一個物品');const an=MP.anc[k],cvW=cv.clientWidth,cvH=cv.clientHeight,o=E2.lay[k]||(E2.lay[k]={x:an.x/cvW,y:an.y/cvH,s:an.s||1});o.s=Math.max(0.4,Math.min(2.5,(o.s||1)*(a==='+'?1.1:0.9)))}
     else if(a==='r'){if(k){delete E2.lay[k];E2.sel=null}}else if(a==='all'){E2.lay={};E2.sel=null}
     else if(a==='x'){MP.edit=null}
-    else if(a==='ok'){try{await F.setDoc(F.doc(fs,'users','__mlay_'+nk2(E2.e)+'_'+E2.m),{k:E2.lay,ts:Date.now(),by:S.uid});MP.lays[E2.e+'_'+E2.m]=E2.lay;MP.edit=null;toast('✅ 擺放位置已儲存，兩個人都會看到')}catch(er){fail(er)}}
+    else if(a==='ok'){try{await F.setDoc(F.doc(fs,'users','__mlay_'+nk2(E2.e)+'_'+E2.m),{k:mpLayOut(E2.lay),ts:Date.now(),by:S.uid});MP.lays[E2.e+'_'+E2.m]=E2.lay;MP.edit=null;toast('✅ 擺放位置已儲存，兩個人都會看到')}catch(er){fail(er)}}
     mpEdBar()})}
 function mpEdDraw(c,W,H,t){const E2=MP.edit;if(!E2||E2.m!==MP.cur)return;c.save();c.fillStyle='rgba(255,255,255,.12)';c.fillRect(0,0,W,H);const wr=MP.wr;if(wr){c.setLineDash([6,5]);c.strokeStyle='#4fc3f7';c.lineWidth=2;c.strokeRect(wr.x0,wr.y0,wr.x1-wr.x0,wr.y1-wr.y0);c.setLineDash([])}
-  for(const k of MLAY[E2.m])for(const kk of k==='walk'?['walk0','walk1']:[k]){const a=MP.anc[kk];if(!a)continue;const sel=E2.sel===kk;c.beginPath();c.arc(a.x,a.y,sel?17:14,0,Math.PI*2);c.fillStyle=sel?'rgba(255,111,145,.85)':'rgba(255,255,255,.8)';c.fill();c.setLineDash([4,3]);c.strokeStyle=sel?'#fff':'#ff6f91';c.lineWidth=2;c.stroke();c.setLineDash([]);c.font='14px "Apple Color Emoji","Segoe UI Emoji",serif';c.textAlign='center';c.textBaseline='middle';c.fillText(MLN[k].split(' ')[0],a.x,a.y+1)}c.restore()}
+  if(E2.m==='farm'&&MP.fieldQ){c.setLineDash([6,5]);c.strokeStyle='#ffb74d';c.lineWidth=2;c.beginPath();MP.fieldQ.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.stroke();c.setLineDash([])}
+  for(const k of MLAY[E2.m])for(const kk of mpHK(k)){const a=MP.anc[kk];if(!a)continue;const sel=E2.sel===kk,cr=/\d$/.test(kk)&&kk!==k;if(cr&&k==='field'){c.beginPath();c.arc(a.x,a.y,sel?12:10,0,Math.PI*2);c.fillStyle=sel?'#ff6f91':'#ffb74d';c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();continue}c.beginPath();c.arc(a.x,a.y,sel?17:14,0,Math.PI*2);c.fillStyle=sel?'rgba(255,111,145,.85)':'rgba(255,255,255,.8)';c.fill();c.setLineDash([4,3]);c.strokeStyle=sel?'#fff':'#ff6f91';c.lineWidth=2;c.stroke();c.setLineDash([]);c.font='14px "Apple Color Emoji","Segoe UI Emoji",serif';c.textAlign='center';c.textBaseline='middle';c.fillText(MLN[k].split(' ')[0],a.x,a.y+1)}c.restore()}
 /* ---- 換地圖 ---- */
 function mpGo(m,o={}){if(!MAPS[m]||!S.nxc)return;if(MP.fx)return;if(m===MP.cur){o.then?.();return}MP.fx={t0:performance.now(),to:m,from:MP.cur,sw:false,then:o.then,dir:o.dir||0}}
 function mpSwitch(f,W,H){const from=MP.cur,to=f.to;MP.cur=to;if(MP.edit){MP.edit=null;mpEdBar()}MP.anc={};MP.seat=0;MP.ride=null;MP.walk=null;MP.build=0;MP.say=null;
@@ -5381,8 +5391,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.16h';
+const APP_VER='2026.12.16i';
 const CHANGES=[
+  ['2026.12.16i',['🌱 菜園可以配合背景圖調整方向：「🛠️ 擺放」選菜園後，拖四個角、⟲⟳ 旋轉、➖➕ 縮放，9 格菜園會跟著變形']],
   ['2026.12.16h',['📋 修正「全部功能」點了大部分沒反應：上一個視窗關閉的動畫會把剛打開的新視窗一起關掉']],
   ['2026.12.16g',['🗺️ 所有地圖的物品位置會先看背景圖自動判斷：地面高度、海岸線、海平面，物品不會浮在天上或放到海裡','🎣 沙灘釣魚：從沙灘走上棧道、走到海上的釣魚平台再坐下，兩人並肩坐在平台邊緣面向大海，魚線落在平台外的海面','🛠️ 新增「擺放」：工具列按 🛠️ 擺放，可以拖曳每張地圖的座位、居民、釣魚台、沙堡、摩天輪、家具、走動範圍等，➖➕ 調大小，儲存後兩人都看到']],
   ['2026.12.16f',['🏖️ 沙灘重新設計：左邊是沙灘，右邊是海洋剖面，看得到海底的魚、海草、珊瑚和氣泡','🎣 釣魚台從沙灘伸進海裡，兩人坐在棧道上釣魚，水裡看得到魚線和魚鉤，魚上鉤前會游過來']],
