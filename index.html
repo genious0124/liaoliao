@@ -4086,9 +4086,9 @@ function nwStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy){let o=NWS[u];const door=()=
     const dx=tg.x-o.x,dy=tg.y-o.y,dist=Math.hypot(dx,dy),sp=(lvActOn()?0.09:0.035)*dt;if(dist>1.5){o.mode='walk';if(Math.abs(dx)>1)o.dir=dx<0?-1:1;const m=Math.min(sp,dist);o.x+=dx/dist*m;o.y+=dy/dist*m}else{o.mode='idle';o.dir=lvActOn()?(i?-1:1):o.dir}o.until=t+800;return o}
   if(sleepy){if(o.mode!=='nap'){o.mode='nap';o.x=bx+bw*(0.78+i*0.12);o.y=by+8+i*8}return o}else if(o.mode==='nap'){o.mode='idle';o.until=t+500}
   if(o.mode==='in'){if(t>o.until){const d=door();o.x=d.x;o.y=d.y+6;o.mode='idle';o.until=t+900}return o}
-  if(o.mode==='idle'&&t>o.until){if(rnd()<(sleepT||MP.cur!=='home'?0:0.14)){const d=door();o.mode='toHouse';o.tx=d.x;o.ty=d.y}else{o.mode='walk';o.tx=lo+rnd()*(hi-lo);o.ty=y0+rnd()*(y1-y0)}}
+  if(o.mode==='idle'&&t>o.until){if(rnd()<(sleepT||MP.cur!=='home'?0:0.05)){const d=door();o.mode='toHouse';o.tx=d.x;o.ty=d.y}else{o.mode='walk';o.tx=lo+rnd()*(hi-lo);o.ty=y0+rnd()*(y1-y0)}}
   if(o.mode==='walk'||o.mode==='toHouse'){const dx=o.tx-o.x,dy=o.ty-o.y,dist=Math.hypot(dx,dy),sp=0.03*dt*mdSpeed(u)*(o.wk?0.6:1);if(Math.abs(dx)>1)o.dir=dx<0?-1:1;
-    if(dist<=sp){o.x=o.tx;o.y=o.ty;if(o.mode==='toHouse'){o.mode='in';o.until=sleepT?0:t+18000+rnd()*25000}else{o.mode='idle';o.until=t+2000+rnd()*4500}}else{o.x+=dx/dist*sp;o.y+=dy/dist*sp}}
+    if(dist<=sp){o.x=o.tx;o.y=o.ty;if(o.mode==='toHouse'){o.mode='in';o.until=sleepT?0:t+7000+rnd()*8000}else{o.mode='idle';o.until=t+2000+rnd()*4500}}else{o.x+=dx/dist*sp;o.y+=dy/dist*sp}}
   return o}
 function nestDraw(c,W,H,t,gy,night,wl,wr,both){const n0=S.nxc;if(!n0)return;const V0=nxV(n0),n={...n0,e:V0.e,st:V0.st,si:V0.si};const E=NE[n.e],HW=Math.min(W*0.62,H*0.52),hx=MP.cur==='home'?W*0.54:W*0.5,by=MP.cur==='home'?gy+(H-gy)*0.5:mpBy(MP.cur,W,H);let bx,byy,bw,bh,ph=0;const HOME=MP.cur==='home';
   if(!HOME){bx=W*0.1;bw=MP.cur==='beach'?W*0.29:W*0.8;bh=20;byy=by-bh;if(MP.cur!=='tree')mpDraw(c,W,H,t,gy,night)}else{const bgI=S.nbg[n.e]?.im;if(imOk(bgI)){const bw2=W*1.04,bh2=bw2*bgI.naturalHeight/bgI.naturalWidth;c.save();c.globalAlpha=0.92;c.drawImage(night?darkImg(bgI):bgI,(W-bw2)/2,gy+6-bh2,bw2,bh2);c.restore()}
@@ -4118,7 +4118,7 @@ function nestDraw(c,W,H,t,gy,night,wl,wr,both){const n0=S.nxc;if(!n0)return;cons
     if(!img)return;const k=0.9+0.25*Math.max(0,Math.min(1,(o.y-by)/Math.max(1,H-by))),s=s0*k*fs*(o.sc||1);o.hit={x:o.x,y:o.y,s};if(o.mode==='fish'&&!fImg)fishStool(c,o,s);
     if(!o.pose&&(!['sit','bed'].includes(o.mode)||o.mode==='sit'&&!seatOf(u))){const sh=Math.max(0.45,1-hop/40);c.fillStyle='rgba(30,25,15,.22)';c.beginPath();c.ellipse(o.x+s*0.06,o.y-1,s*0.3*sh,s*0.07*sh,0,0,Math.PI*2);c.fill()}
     if(o.pose&&['sit','bed'].includes(o.mode)&&mpPoseDraw(c,u,o,s,t,night,img,i,n.e)){}
-    else if(o.mode==='bed'){const bs=s*0.8,br2=1+0.03*Math.sin(t/900+i*2);c.save();c.translate(o.x,o.y);c.rotate(-Math.PI/2);c.scale(1,br2);c.drawImage(img,-bs*0.5,-bs*0.5,bs,bs);c.restore();const bl=c.createLinearGradient(0,o.y-bs*0.3,0,o.y+bs*0.3);bl.addColorStop(0,night?'#8e7cc3':'#ffc1d6');bl.addColorStop(1,night?'#5e4f8f':'#f48fb1');c.fillStyle=bl;c.beginPath();c.roundRect(o.x-bs*0.12,o.y-bs*0.3*br2,bs*0.66,bs*0.6*br2,bs*0.14);c.fill();c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2;c.beginPath();c.moveTo(o.x-bs*0.08,o.y-bs*0.28*br2);c.lineTo(o.x-bs*0.08,o.y+bs*0.28*br2);c.stroke()}
+    else if(o.mode==='bed'){const bs=s*0.8,br2=1+0.03*Math.sin(t/900+i*2);c.save();c.translate(o.x,o.y);c.rotate(-Math.PI/2);c.scale(1,br2);c.drawImage(img,-bs*0.5,-bs*0.5,bs,bs);c.restore();mpBlanket(c,o.x-bs*0.12,o.y-bs*0.3*br2,bs*0.66,bs*0.6*br2,night)}
     else if(o.mode==='sit'&&(o.rid||seatOf(u))){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,k2=0.64,br=1+0.015*Math.sin(t/650+i*2);c.save();c.translate(o.x,o.y);c.scale(1,br);c.drawImage(img,0,0,iw,ih*k2,-s/2,-s*k2,s,s*k2);c.restore()}
     else{const br=walk?1:1+0.018*Math.sin(t/650+i*2);c.save();c.translate(o.x,o.y);c.scale(flip?o.dir:1,br);c.drawImage(img,-s/2,-s-hop/br,s,s);c.restore()}
     fishRod(c,u,o,s,t,night,!!fImg);
@@ -4142,7 +4142,7 @@ const mpSleep=()=>{const h=new Date().getHours();return h>=22||h<6};
 const mpAwake=()=>LV.on&&Date.now()-(LV.lastMsg||0)<180000;
 const mpE=()=>{const n=S.nxc;return n?nxV(n).e:0};
 function mpHash(s){let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,0x5bd1e995);h^=h>>>15;h=Math.imul(h,0x27d4eb2d);h^=h>>>16;return (h>>>0)/4294967296}
-function mpOf(u){if(!u)return 'home';if(u===S.uid)return MP.cur;const v=LV.other?.[u];if(!v||!lvOn(u))return 'home';return MAPS[v.mp]?v.mp:'home'}
+function mpOf(u){if(!u)return 'home';if(u===S.uid)return MP.cur;const v=LV.other?.[u];if(!v||!lvOn(u))return mpSleep()?(MP.cur==='in'?'in':'home'):MP.cur;return MAPS[v.mp]?v.mp:'home'}
 function mpShow(u){const m=mpOf(u);if(m===MP.cur)return true;return MP.cur==='in'&&m==='home'&&!lvOn(u)&&mpSleep()}
 function mpBy(m,W,H){if(m==='in'&&MP.inF)return MP.inF+(H-MP.inF)*0.42;return H*({tree:0.83,farm:0.7,beach:0.79,hill:0.69,park:0.79,in:0.77}[m]||0.7)}
 /* ---- 圖片（Gemini 匯入） ---- */
@@ -4170,6 +4170,11 @@ function mpLayIn(k){const o={...k};if(o.field&&Array.isArray(o.field.qf)&&o.fiel
 function mpLayOut(k){const o=JSON.parse(JSON.stringify(k));if(o.field&&Array.isArray(o.field.q)){o.field.qf=o.field.q.flat();delete o.field.q}return o}
 function LY(m,key,def){const src=MP.edit&&MP.edit.m===m?MP.edit.lay:mpLay(m),o=src[key];return o?{...def,...o,user:1}:def}
 function mpGT(xf){const g=MP.gtop;if(!g)return 0;const ix=(xf*(MP.cvW||1)-(MP.bgX||0))/(MP.bgW||MP.cvW||1);return g[Math.max(0,Math.min(g.length-1,Math.round(ix*(g.length-1))))]}
+/* 被子：直接取時代床鋪圖片上的被子花紋（每個時代自動不同），沒有床的圖才用粉紅被子 */
+function mpBlanket(c,x,y,w,h,night){const im=MP.bedIm;c.save();c.beginPath();c.roundRect(x,y,w,h,Math.min(h*0.35,14));c.clip();
+  if(im){const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;c.drawImage(night?darkImg(im):im,iw*0.42,ih*0.56,iw*0.36,ih*0.2,x-2,y-2,w+4,h+4);const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'rgba(255,255,255,.18)');g.addColorStop(0.25,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.18)');c.fillStyle=g;c.fillRect(x,y,w,h)}
+  else{const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,night?'#c7b2e6':'#ffd3e2');g.addColorStop(1,night?'#9a86c9':'#f8a5c2');c.fillStyle=g;c.fillRect(x,y,w,h);c.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<5;i++){c.beginPath();c.arc(x+w*(0.2+i*0.17),y+h*(0.45+(i%2)*0.2),2.2,0,Math.PI*2);c.fill()}}
+  c.restore();c.save();c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;c.beginPath();c.moveTo(x+4,y+2);c.quadraticCurveTo(x+2,y+h/2,x+4,y+h-2);c.stroke();c.restore()}
 /* 黃昏：整張圖染一點橘色（晚上已經另外調暗） */
 function mpDusk(c,W,H){const h=hourF();const k=h>=16.3&&h<18.6?1-Math.abs(h-17.6)/1.3:h>=5.2&&h<6.8?1-Math.abs(h-6)/0.8:0;if(k<=0)return;c.save();c.globalAlpha=Math.min(0.28,k*0.28);c.fillStyle='#ff9a5a';c.fillRect(0,0,W,H);c.restore()}
 /* 地圖頁的雨、雪：疊在整張圖上面 */
@@ -4281,7 +4286,7 @@ function mpRoom(c,W,H,t,night,e){let fy=H*0.62;const bg=mpBgIm(e,'in');
   {const p=P('rug',0.5,0.6),rug=mob(e,14),rw=W*0.56*Z(p.y)*p.s;if(rug){const rh=rw*0.34;c.save();c.globalAlpha=0.95;c.drawImage(night?darkImg(rug):rug,p.x-rw/2,p.y-rh/2,rw,rh);c.restore()}else{c.fillStyle=night?'#7a5568':'#f4b6c2';c.beginPath();c.ellipse(p.x,p.y,rw/2,rw*0.14,0,0,Math.PI*2);c.fill()}}
   const items=[['wd',0.84,0.3,9,0.24,0,'🗄️'],['shelf',0.68,0.26,11,0.18,0,'📚'],['lamp',0.31,0.3,12,0.14,0,'💡'],['sofa',0.5,0.46,7,0.36,1,'🛋️'],['bed',0.19,0.78,8,0.38,1,'🛏️'],['table',0.8,0.95,10,0.25,1,'🍽️'],['plant',0.95,1.0,13,0.12,0,'🪴']].map(([k,x,d,idx,sz,byWd,emo])=>({k,p:P(k,x,d),idx,sz,byWd,emo})).sort((a,b)=>a.p.y-b.p.y);
   for(const it of items){const {k,p,idx,sz,byWd,emo}=it,z=(k==='plant'?1:Z(p.y))*p.s;sh(p.x,p.y,W*(byWd?sz:sz*0.6)*z);const draw=()=>byWd?byW(mob(e,idx),p.x,p.y,W*sz*z,emo):byH(mob(e,idx),p.x,p.y,H*sz*z,emo),box=draw();
-    if(k==='wd')MP.wd=box;if(k==='bed')MP.bed=box;if(k==='sofa'){MP.seatBox=box;mpFront(c,draw,box,SEATF.in)}}}
+    if(k==='wd')MP.wd=box;if(k==='bed'){MP.bed=box;MP.bedIm=mob(e,idx)}if(k==='sofa'){MP.seatBox=box;mpFront(c,draw,box,SEATF.in)}}}
 
 /* ---- 各地圖會動、可以點的東西 ---- */
 function mpBeachP(c,W,H,t,gy,night,nt,e){const wl=mpShore(H);MP.shore=wl;
@@ -4469,7 +4474,7 @@ function sprBox(im){if(im._bx)return im._bx;try{const N=64,cv=document.createEle
 const POSE={seat:0,lean:1,swing:2,deck:3,bed:4,horse:5,sand:6,cabin:7};
 function mpPoseDraw(c,u,o,s,t,night,img0,i,e){const k=o.pose.k,two=(()=>{const p=partnerId();return p&&[S.uid,p].every(x=>seatOf(x))})(),idx=k==='seat'&&two?POSE.lean:POSE[k],im=sitFrame(u,wearE(u,e),idx),own=!!im,img=im||img0;if(!img)return false;if(k==='bed'&&!own)return false;
   const bx=sprBox(img),fh=(bx.b-bx.t)*s,br=1+0.015*Math.sin(t/650+i*2),D=(top,flip,clipY)=>{c.save();if(clipY!=null){c.beginPath();c.rect(o.x-s,clipY-s*2,s*2,s*2);c.clip()}c.translate(o.x,top);if(flip)c.scale(-1,1);c.scale(1,br);c.drawImage(night&&own?darkImg(img):img,-s/2,0,s,s);c.restore()};
-  if(k==='bed'){const top=o.y-(bx.t+bx.b)/2*s;D(top,false);const bl=c.createLinearGradient(0,o.y-fh*0.4,0,o.y+fh*0.4);bl.addColorStop(0,night?'#8e7cc3':'#ffc1d6');bl.addColorStop(1,night?'#5e4f8f':'#f48fb1');const x0=o.x+(bx.l-0.5)*s+(bx.r-bx.l)*s*0.3,x1=o.x+(bx.r-0.5)*s+4;c.fillStyle=bl;c.beginPath();c.roundRect(x0,o.y-fh*0.45,x1-x0,fh*0.95,fh*0.3);c.fill();c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2;c.beginPath();c.moveTo(x0+3,o.y-fh*0.4);c.lineTo(x0+3,o.y+fh*0.45);c.stroke();c.font='14px serif';c.textAlign='center';c.fillText('💤',o.x+(bx.l-0.5)*s,o.y-fh*0.6-((t/60)%10));return true}
+  if(k==='bed'){const top=o.y-(bx.t+bx.b)/2*s;D(top,false);const x0=o.x+(bx.l-0.5)*s+(bx.r-bx.l)*s*0.3,x1=o.x+(bx.r-0.5)*s+4;mpBlanket(c,x0,o.y-fh*0.45,x1-x0,fh*0.95,night);c.font='14px serif';c.textAlign='center';c.fillText('💤',o.x+(bx.l-0.5)*s,o.y-fh*0.6-((t/60)%10));return true}
   if(k==='cabin'){D(o.y+(own?fh*0.3:0)-bx.b*s,false,o.y+2);return true}
   if(k==='horse'){D(o.y+(own?fh*0.12:0)-bx.b*s,Math.sin(Date.now()/6000*Math.PI*2+i*Math.PI/3)>0);return true}
   if(k==='sand'){c.fillStyle='rgba(30,25,15,.2)';c.beginPath();c.ellipse(o.x,o.y,s*0.28,s*0.06,0,0,Math.PI*2);c.fill();D(o.y-bx.b*s,false);return true}
@@ -5397,8 +5402,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.16k';
+const APP_VER='2026.12.16l';
 const CHANGES=[
+  ['2026.12.16l',['🛏️ 被子改用時代床鋪圖上的被子花紋（每個時代自動不同），不再是紫色方塊','👫 對方不在線時，角色會陪在你所在的地圖，不會常常不見；在小窩走進屋子的次數變少、時間變短']],
   ['2026.12.16k',['🌤️ 地圖頁的天空改成一整片，跟著自己所在城市的天氣，不再出現首頁那種左右兩城分割的天空；城市標籤只在小窩顯示','🎨 地圖背景改成連天空一起畫、鋪滿整個畫面，App 自動加上黃昏、晚上、雨、雪；舊的背景會標「建議重畫」']],
   ['2026.12.16j',['💬 修正小窩對話框沒有跟著人物：角色走到右半邊時，對話框會卡在畫面中間']],
   ['2026.12.16i',['🌱 菜園可以配合背景圖調整方向：「🛠️ 擺放」選菜園後，拖四個角、⟲⟳ 旋轉、➖➕ 縮放，9 格菜園會跟著變形']],
