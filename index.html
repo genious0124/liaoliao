@@ -4612,7 +4612,7 @@ function vtUnlockOk(){VT.open=true;VT.at=Date.now();vtSheet()}
 /* 入口 */
 function vtOpen(){vtListen();if(VT.on===null||VT.idx===null){setTimeout(vtOpen,500);return}
   const [h,w]=treePair(),me=S.uid,p=partnerId();
-  if(!vtBoth()){const mine=!!VT.on[me],his=!!(p&&VT.on[p]);openSheet({title:'🔒 '+VT_NAME,left:'關閉',body:`<div class="vtIn"><p>這裡是只有你們兩個人看得到的私密相簿，照片會先在手機上加密才上傳，也不會出現在照片瀏覽、聊天室和備份裡。</p><p><b>要兩個人都同意才會開啟。</b></p>
+  if(false){const mine=!!VT.on[me],his=!!(p&&VT.on[p]);openSheet({title:'🔒 '+VT_NAME,left:'關閉',body:`<div class="vtIn"><p>這裡是只有你們兩個人看得到的私密相簿，照片會先在手機上加密才上傳，也不會出現在照片瀏覽、聊天室和備份裡。</p><p><b>要兩個人都同意才會開啟。</b></p>
       <div class="vtCs"><div>${mine?'✅':'⬜'} ${esc(uName(me)||'我')}</div><div>${his?'✅':'⬜'} ${esc(uName(p)||'對方')}</div></div>
       ${mine?`<p style="color:var(--mute)">已經同意了，等${esc(uName(p)||'對方')}在他的手機上點書櫃同意。</p><button type="button" class="btn ghost" id="vtNo">取消我的同意</button>`:`<button type="button" class="btn" id="vtYes">我同意開啟</button>`}</div>`});
     $('#vtYes')?.addEventListener('click',async()=>{try{await F.setDoc(F.doc(fs,'users','__vault'),{on:{[me]:Date.now()}},{merge:true});toast('已同意');const r=S.rooms[0]?.id;if(r&&!his)pushOthers(r,'🔒 有一則新的私密內容',false,'vault');setTimeout(vtOpen,500)}catch(e){fail(e)}});
@@ -4630,12 +4630,12 @@ function vtRender(){const el=$('#vtS');if(!el)return;if(!vtUnlocked()){vtLock();
   el.innerHTML=`<div class="vtTab"><button type="button" data-vt="h" class="${VT.tab==='h'?'on':''}">💪 老公肉體</button><button type="button" data-vt="w" class="${VT.tab==='w'?'on':''}">🌸 老婆裸體</button></div>
     <button type="button" class="btn" id="vtUp">📷 上傳到「${VT.tab==='h'?'老公肉體':'老婆裸體'}」</button>
     <div class="vtG">${items.map(i=>`<button type="button" data-vi="${i.id}">${VT.img[i.id]?`<img src="${VT.img[i.id]}" alt="">`:'<span>⏳</span>'}</button>`).join('')||'<p style="color:var(--mute);grid-column:1/-1;margin:8px 0">還沒有照片</p>'}</div>
-    <details class="vtSet"><summary>⚙️ 設定</summary><button type="button" class="btn ghost" id="vtPwC">🔑 修改我的密碼／Face ID</button><button type="button" class="btn ghost" id="vtRs">🔁 幫對方重設密碼（對方忘記時）</button><button type="button" class="btn ghost" id="vtOff">🚫 關閉這個功能（撤回我的同意）</button><button type="button" class="btn ghost" id="vtAll" style="color:#d32f2f">🗑️ 全部刪除（無法復原）</button><small style="color:var(--mute)">5 分鐘沒動作會自動上鎖。照片只存在你們兩個人的空間，不會出現在照片瀏覽、聊天室、備份匯出。</small></details>`;
+    <details class="vtSet"><summary>⚙️ 設定</summary><button type="button" class="btn ghost" id="vtPwC">🔑 修改我的密碼／Face ID</button><button type="button" class="btn ghost" id="vtRs">🔁 幫對方重設密碼（對方忘記時）</button><button type="button" class="btn ghost" id="vtAll" style="color:#d32f2f">🗑️ 全部刪除（無法復原）</button><small style="color:var(--mute)">5 分鐘沒動作會自動上鎖。照片只存在你們兩個人的空間，不會出現在照片瀏覽、聊天室、備份匯出。</small></details>`;
   el.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{VT.tab=b.dataset.vt;vtRender()});$('#vtUp').onclick=vtUpload;
   el.querySelectorAll('[data-vi]').forEach(b=>b.onclick=()=>vtView(b.dataset.vi,items.map(i=>i.id)));
   $('#vtPwC').onclick=()=>vtSetPw(true);
   $('#vtRs').onclick=async()=>{const p=partnerId();if(!p||!confirm(`讓${uName(p)}下次進來時重新設定密碼？`))return;try{await F.setDoc(F.doc(fs,'users','__vault'),{rs:{[p]:Date.now()}},{merge:true});toast('已重設，對方下次進來會重新設定密碼')}catch(e){fail(e)}};
-  $('#vtOff').onclick=async()=>{if(!confirm('關閉後兩個人都進不去，要再兩個人同意才會開啟（照片不會刪除）。確定？'))return;try{await F.setDoc(F.doc(fs,'users','__vault'),{on:{[S.uid]:0}},{merge:true});vtLock();closeSheet();toast('已關閉')}catch(e){fail(e)}};
+  if($('#vtOff'))$('#vtOff').onclick=async()=>{if(!confirm('關閉後兩個人都進不去，要再兩個人同意才會開啟（照片不會刪除）。確定？'))return;try{await F.setDoc(F.doc(fs,'users','__vault'),{on:{[S.uid]:0}},{merge:true});vtLock();closeSheet();toast('已關閉')}catch(e){fail(e)}};
   $('#vtAll').onclick=async()=>{if(!confirm('全部照片都會刪除，無法復原。確定？'))return;if(!confirm('再確認一次：真的要全部刪除嗎？'))return;try{for(const i of VT.idx||[])await F.deleteDoc(F.doc(fs,'users','dy_v_'+i.id)).catch(()=>{});await F.setDoc(F.doc(fs,'users','dy_vidx'),{x:{items:[]},ts:Date.now()});VT.img={};toast('已全部刪除')}catch(e){fail(e)}};
   for(const i of items)if(!VT.img[i.id])vtGet(i.id).then(()=>{const b=el.querySelector(`[data-vi="${i.id}"]`);if(b&&VT.img[i.id])b.innerHTML=`<img src="${VT.img[i.id]}" alt="">`})}
 async function vtGet(id){if(VT.img[id])return VT.img[id];try{const d=await F.getDoc(F.doc(fs,'users','dy_v_'+id));const x=d.exists()?d.data().x:null;if(x?.src&&vtUnlocked())VT.img[id]=x.src}catch{}return VT.img[id]}
@@ -5556,7 +5556,7 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.17b';
+const APP_VER='2026.12.17c';
 const CHANGES=[
   ['2026.12.17b',['🔒 小窩室內的書櫃藏了一個只有你們兩個人知道的地方']],
   ['2026.12.17a',['🩸 新增「生理期小幫手」：記錄、每日症狀、預測下次／排卵日／易孕期／經前期、試算表和 Excel 匯出、補登','💗 老公一鍵關心（熱可可、暖暖包、抱抱）、首頁提示、小窩角色小變化、推播提醒、年曆標示']],
