@@ -1422,16 +1422,18 @@ async function fidRegister(){
     pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});
   fidSet(b64u(cred.rawId));
 }
+/* 同一時間只能有一個 Face ID 請求：新的開始前先取消舊的（例如書櫃相簿那邊沒結束的），而且每個最多等 20 秒 */
+function waStart(ms){try{window.__wa?.abort()}catch{}const ac=new AbortController();window.__wa=ac;const tm=setTimeout(()=>{try{ac.abort()}catch{}},ms);return {signal:ac.signal,done:()=>{clearTimeout(tm);if(window.__wa===ac)window.__wa=null}}}
 async function fidVerify(){
-  const id=fidGet();if(!id)return false;
-  await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64u(id)}],userVerification:'required',timeout:60000}});
+  const id=fidGet();if(!id)return false;const w=waStart(20000);
+  try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64u(id)}],userVerification:'required',timeout:20000},signal:w.signal})}finally{w.done()}
   return true;
 }
 let faceFails=0;
 function faceMode(on){$('#lkFace').classList.toggle('hide',!on);$('#lkDots').classList.toggle('hide',on);$('#lkPad').classList.toggle('hide',on)}
 let faceBusy=false;
 async function tryFace(auto){
-  if(lockMode!=='unlock'||!fidGet()||faceBusy)return;const t0=performance.now();faceBusy=true;
+  if(lockMode!=='unlock'||!fidGet())return;if(faceBusy&&performance.now()-(window.__fb||0)<1500)return;window.__fb=performance.now();const t0=performance.now();faceBusy=true;
   try{if(await fidVerify()){faceFails=0;lockDone(true)}}
   catch(e){
     if(auto&&performance.now()-t0<600){$('#lkSub').textContent='點下面的圖示，用 Face ID 解鎖';return}
@@ -3493,7 +3495,7 @@ function treeGrowFx(n){const t0=performance.now();const b=$('#treeGrow');if(b){b
 function treeMsCheck(){const n=treeN(),ms=Math.floor(n/7)*7;let seen=0;try{seen=+localStorage.getItem('tree-ms')||0}catch{}if(!seen){try{localStorage.setItem('tree-ms',String(ms))}catch{}return}
   if(ms>seen&&(LT.open||LT.pop)){try{localStorage.setItem('tree-ms',String(ms))}catch{}treeGrowFx(ms)}}
 /* ---- 畫面迴圈 ---- */
-function treeLoop(){cancelAnimationFrame(LT.raf);const step=()=>{if(!LT.open&&!LT.pop){LT.raf=0;return}const now=performance.now();if(now-LT.last>(LT.ecoF?66:32)){ecoAuto(now);LT.last=now;LT.ecoF=ecoOn();
+function treeLoop(){cancelAnimationFrame(LT.raf);const step=()=>{if(!LT.open&&!LT.pop){LT.raf=0;return}const now=performance.now();if(document.hidden||!$('#sLock').classList.contains('hide')){LT.raf=requestAnimationFrame(step);return}if(now-LT.last>(LT.ecoF?66:32)){ecoAuto(now);LT.last=now;LT.ecoF=ecoOn();
     if(LT.open){const cv=$('#treeCv');if(cv)sceneDraw(cv,{nest:true,grow:LT.growT0?0.9+0.1*Math.min(1,(now-LT.growT0)/1500):1,both:Object.keys(treeToday()).length>=2&&now<(LT.rain||0)+60000})}
     if(LT.pop){const cv=$('#tpCv');if(cv)sceneDraw(cv,{grow:LT.growT0?0.9+0.1*Math.min(1,(now-LT.growT0)/1500):1})}}LT.raf=requestAnimationFrame(step)};LT.raf=requestAnimationFrame(step)}
 async function wxBoth(){const [h,w]=treePair(),cs=[cityOf(h),w?cityOf(w):null].filter(Boolean);await Promise.all(cs.map(wxGet));if(LT.open)treeInfo();if(LT.pop)tpInfo()}
@@ -4532,7 +4534,7 @@ function pdCalc(){const x=PD.x||{list:[],days:{}},L=[...x.list].sort((a,b)=>a.s.
 /* 某一天是什麼狀態：經期、預測經期、易孕期、排卵日、經前期 */
 function pdKind(k,C=pdCalc()){for(const p of C.L){const e=p.e||(p===C.last&&C.active?C.today:pdAdd(p.s,C.avgL-1));if(k>=p.s&&k<=e)return 'p'}if(!C.next)return '';
   for(let n=C.late?1:0;n<6;n++){const s=pdAdd(C.next,n*C.avgC),e=pdAdd(s,C.avgL-1);if(k>=s&&k<=e&&k>C.today)return 'pp';const o=pdAdd(s,-14);if(k===o&&k>=C.today)return 'ov';if(k>=pdAdd(o,-5)&&k<=pdAdd(o,1)&&k>=C.today)return 'fe';if(k>=pdAdd(s,-7)&&k<s&&k>=C.today&&n===0)return 'pms'}return ''}
-const pdOn=u=>{if(u!==pdWife()||!PD.x)return false;return !!pdCalc().active};
+const pdOn=u=>{if(u!==pdWife()||!PD.x)return false;const now=Date.now();if(!PD.oc||now-PD.oc.t>1500||PD.oc.x!==PD.x)PD.oc={t:now,x:PD.x,v:!!pdCalc().active};return PD.oc.v};
 function pdStatus(C,forHus){const W=esc(uName(pdWife())||'老婆');if(!C.last)return forHus?`${W}還沒有生理期紀錄`:'還沒有紀錄，在月曆上勾選有來的日子';
   if(C.active)return forHus?`${W}經期第 ${C.day} 天，記得多關心她 🫶`:`經期第 ${C.day} 天，多休息、喝溫水 🫶`;
   if(C.late)return forHus?`${W}的生理期比預測晚了 ${C.late} 天，多陪陪她`:`比預測晚了 ${C.late} 天${C.late>=7?'，可以留意一下身體':''}`;
@@ -4611,7 +4613,7 @@ function vtListen(){if(VT.un||!S.uid)return;VT.un=[F.onSnapshot(F.doc(fs,'users'
 const vtBoth=()=>{const [h,w]=treePair();return !!(VT.on&&h&&w&&VT.on[h]&&VT.on[w])};
 const vtUnlocked=()=>VT.open&&Date.now()-VT.at<VT_LOCK;
 const vtTouch=()=>{if(VT.open)VT.at=Date.now()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)VT.hid=Date.now();else if(VT.hid&&Date.now()-VT.hid>VT_LOCK)vtLock()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){try{window.__wa?.abort()}catch{}}if(document.hidden)VT.hid=Date.now();else if(VT.hid&&Date.now()-VT.hid>VT_LOCK)vtLock()});
 setInterval(()=>{if(VT.open&&Date.now()-VT.at>=VT_LOCK)vtLock()},15000);
 ['pointerdown','keydown','scroll'].forEach(e=>document.addEventListener(e,vtTouch,{passive:true,capture:true}));
 function vtLock(){if(!VT.open)return;VT.open=false;VT.img={};VT.th={};VT.full?.clear();VT.q=[];$('#vtV')?.remove();const el=$('#vtS');if(el){el.innerHTML='';el.removeAttribute('id');closeSheet()}}
@@ -4622,7 +4624,7 @@ const vtKey=()=>{const k=S.me?.vlk;if(!k)return null;if((VT.rs?.[S.uid]||0)>(k.t
 const vtBioId=()=>{try{return localStorage.getItem('vtBio_'+S.uid)}catch{return null}};
 async function vtBioSet(){try{const id=crypto.getRandomValues(new Uint8Array(16)),cr=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'愛情小窩'},user:{id,name:'vault-'+S.uid.slice(0,6),displayName:uName(S.uid)||'我'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
   localStorage.setItem('vtBio_'+S.uid,btoa(String.fromCharCode(...new Uint8Array(cr.rawId))));toast('✅ 已開啟 Face ID 解鎖');return true}catch(e){toast('這支手機沒辦法開啟 Face ID，先用密碼');return false}}
-async function vtBio(){const id=vtBioId();if(!id)return false;try{const raw=Uint8Array.from(atob(id),c=>c.charCodeAt(0));await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:raw}],userVerification:'required',timeout:60000}});return true}catch{return false}}
+async function vtBio(){const id=vtBioId();if(!id)return false;const w=waStart(20000);try{const raw=Uint8Array.from(atob(id),c=>c.charCodeAt(0));await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:raw}],userVerification:'required',timeout:20000},signal:w.signal});return true}catch{return false}finally{w.done()}}
 function vtUnlockOk(){VT.open=true;VT.at=Date.now();vtSheet()}
 /* 入口 */
 function vtOpen(){vtListen();
@@ -4636,7 +4638,7 @@ function vtOpen(){vtListen();
   if(!vtKey()){vtSetPw();return}
   openSheet({title:'🔒 '+VT_NAME,left:'取消',body:`<div class="vtIn"><p>輸入你的解鎖密碼</p><input id="vtPw" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="密碼"><button type="button" class="btn" id="vtGo">解鎖</button>${vtBioId()?'<button type="button" class="btn ghost" id="vtFace">🙂 用 Face ID 解鎖</button>':''}<small style="color:var(--mute)">忘記密碼：請${esc(uName(p)||'對方')}解鎖後，在「⚙️ 設定」按「幫對方重設密碼」，你就可以重新設定。</small></div>`});
   const go=async()=>{const k=vtKey(),v=$('#vtPw').value;if(!v)return;if(await vtHash(v,k.s)===k.h){vtUnlockOk()}else{toast('密碼不對');$('#vtPw').value=''}};$('#vtGo').onclick=go;$('#vtPw').onkeydown=e=>{if(e.key==='Enter')go()};
-  $('#vtFace')?.addEventListener('click',async()=>{if(await vtBio())vtUnlockOk();else toast('Face ID 沒有通過')});if(vtBioId())setTimeout(async()=>{if($('#vtFace')&&await vtBio())vtUnlockOk()},300)}
+  $('#vtFace')?.addEventListener('click',async()=>{if(await vtBio())vtUnlockOk();else toast('Face ID 沒有通過')});}
 function vtSetPw(again){openSheet({title:'🔒 設定我的解鎖密碼',left:'取消',right:'儲存',body:`<div class="vtIn"><p>每個人各自設定，對方不知道你的密碼。4～12 位。</p><input id="vtP1" type="password" inputmode="numeric" maxlength="12" placeholder="新密碼"><input id="vtP2" type="password" inputmode="numeric" maxlength="12" placeholder="再輸入一次"><label class="vtBioL"><input type="checkbox" id="vtB" ${vtBioId()?'checked':''}> 這支手機也用 Face ID 解鎖</label></div>`,
   onRight:async()=>{const a=$('#vtP1').value,b=$('#vtP2').value;if(a.length<4)return toast('至少 4 位'),false;if(a!==b)return toast('兩次輸入不一樣'),false;const s=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(12))));const h=await vtHash(a,s),t=Date.now();try{await F.setDoc(F.doc(fs,'users',S.uid),{vlk:{s,h,t}},{merge:true});S.me={...(S.me||{}),vlk:{s,h,t}};const wantBio=$('#vtB').checked;if(wantBio&&!vtBioId())await vtBioSet();if(!wantBio)try{localStorage.removeItem('vtBio_'+S.uid)}catch{}toast('✅ 密碼設定好了');setTimeout(()=>{VT.open=true;VT.at=Date.now();vtSheet()},350)}catch(e){fail(e);return false}}})}
 /* 主畫面：老公肉體／老婆裸體 */
@@ -5580,8 +5582,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.17h';
+const APP_VER='2026.12.17i';
 const CHANGES=[
+  ['2026.12.17i',['🔐 修正 Face ID 解鎖點了沒反應或很久才出現：同一時間只會有一個 Face ID 請求、上鎖畫面時暫停小窩動畫']],
   ['2026.12.17h',['👫 修正小窩裡老婆的角色有時完全不見：沒有角色圖時改用大頭貼做成 Q 版人偶顯示']],
   ['2026.12.17g',['🩸 生理期改成勾選日期：在月曆點日期打勾就代表那天有來，再點一次取消','☀️ 早安圖每天換一個有活力、正向的主題；早安圖喜好可以選「活力正向／撩人曖昧／輪流」']],
   ['2026.12.17f',['🔒 書櫃相簿：打開更快、瀏覽不再閃退（格子改用小縮圖、原圖點開才讀，最多只留 3 張在記憶體）']],
