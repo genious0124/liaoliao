@@ -4613,7 +4613,7 @@ function vtListen(){if(VT.un||!S.uid)return;VT.un=[F.onSnapshot(F.doc(fs,'users'
 const vtBoth=()=>{const [h,w]=treePair();return !!(VT.on&&h&&w&&VT.on[h]&&VT.on[w])};
 const vtUnlocked=()=>VT.open&&Date.now()-VT.at<VT_LOCK;
 const vtTouch=()=>{if(VT.open)VT.at=Date.now()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){try{window.__wa?.abort()}catch{}}if(document.hidden)VT.hid=Date.now();else if(VT.hid&&Date.now()-VT.hid>VT_LOCK)vtLock()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)VT.hid=Date.now();else if(VT.hid&&Date.now()-VT.hid>VT_LOCK)vtLock()});
 setInterval(()=>{if(VT.open&&Date.now()-VT.at>=VT_LOCK)vtLock()},15000);
 ['pointerdown','keydown','scroll'].forEach(e=>document.addEventListener(e,vtTouch,{passive:true,capture:true}));
 function vtLock(){if(!VT.open)return;VT.open=false;VT.img={};VT.th={};VT.full?.clear();VT.q=[];$('#vtV')?.remove();const el=$('#vtS');if(el){el.innerHTML='';el.removeAttribute('id');closeSheet()}}
@@ -5582,8 +5582,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.17i';
+const APP_VER='2026.12.17j';
 const CHANGES=[
+  ['2026.12.17j',['🔐 修正上一版 Face ID 點了沒反應：Face ID 視窗跳出時不再被誤判成離開 App 而取消']],
   ['2026.12.17i',['🔐 修正 Face ID 解鎖點了沒反應或很久才出現：同一時間只會有一個 Face ID 請求、上鎖畫面時暫停小窩動畫']],
   ['2026.12.17h',['👫 修正小窩裡老婆的角色有時完全不見：沒有角色圖時改用大頭貼做成 Q 版人偶顯示']],
   ['2026.12.17g',['🩸 生理期改成勾選日期：在月曆點日期打勾就代表那天有來，再點一次取消','☀️ 早安圖每天換一個有活力、正向的主題；早安圖喜好可以選「活力正向／撩人曖昧／輪流」']],
