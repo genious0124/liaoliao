@@ -4375,7 +4375,7 @@ function mpTap(x,y){if(MP.fx)return true;for(const h of MP.hit)if(inBox(h,x,y,0)
   if(m==='beach'){if(MP.bottle&&Math.hypot(x-MP.bottle.x,y-(MP.bottle.y-10))<26){bottleRead();return true}const cs=MP.castle;if(cs&&Math.abs(x-cs.x)<40&&y>cs.y-60&&y<cs.y+14){castleTap();return true}}
   if(m==='park'){const g=MP.fwG;if(g&&Math.hypot(x-g.cx,y-g.cy)<g.R+16){rideStart('fw');return true}const k=MP.crG;if(k&&Math.abs(x-k.cx)<k.rx+14&&y>k.top-30&&y<k.cy+20){rideStart('cr');return true}if(inBox(MP.claw,x,y,6)){whStart();return true}}
   if(m==='farm'&&inBox(MP.hut,x,y,4)){farmSheet('cook');return true}
-  if(m==='in'){for(const f of MP.frames||[])if(inBox(f,x,y,2)){if(f.src)mhFull(f.src);else toast(`📸 「${NE[f.e].n}」的合照還沒畫，老公可以在小窩設定匯入`);return true}if(inBox(MP.wd,x,y,2)){wardSheet();return true}if(inBox(MP.shelf,x,y,2)){const b=MP.shelf;MP.seat=0;MP.walk=null;MP.go={x:b.x-6,y:b.y+b.h+3,fn:vtOpen,t0:Date.now()};return true}if(inBox(MP.bed,x,y,2)){toast(mpSleep()?'💤 晚安，一起睡覺囉':'🛏️ 晚上 10 點以後，兩個人會在這裡睡覺');return true}}
+  if(m==='in'){for(const f of MP.frames||[])if(inBox(f,x,y,2)){if(f.src)mhFull(f.src);else toast(`📸 「${NE[f.e].n}」的合照還沒畫，老公可以在小窩設定匯入`);return true}if(inBox(MP.wd,x,y,2)){wardSheet();return true}if(inBox(MP.shelf,x,y,2)){vtListen();const b=MP.shelf;MP.seat=0;MP.walk=null;MP.go={x:b.x-6,y:b.y+b.h+3,fn:vtOpen,t0:Date.now()};return true}if(inBox(MP.bed,x,y,2)){toast(mpSleep()?'💤 晚安，一起睡覺囉':'🛏️ 晚上 10 點以後，兩個人會在這裡睡覺');return true}}
   if(inBox(MP.seatBox,x,y,4)){seatToggle();return true}
   return false}
 function mpWalkTap(x,y){const cv=$('#treeCv');if(!cv||!S.nxc||MP.edit)return;const W=cv.clientWidth,H=cv.clientHeight,wr=MP.wr||{x0:W*0.06,x1:W*0.94,y0:H*0.8,y1:H-8};if(MP.seat){seatToggle();return}MP.walk={x:Math.max(wr.x0,Math.min(wr.x1,x)),y:Math.max(wr.y0,Math.min(wr.y1,y))}}
@@ -4592,7 +4592,7 @@ async function pdSched(){try{const C=pdCalc(),w=pdWife(),[h]=treePair();if(!C.ne
    入口：小窩室內的「書櫃」。兩人都同意才開啟；照片在手機上加密後才上傳（dy_ 開頭的文件 x 欄位加密）。
    各自設定解鎖密碼／Face ID；5 分鐘沒動作或離開 App 超過 5 分鐘自動上鎖。不出現在照片瀏覽、聊天室、備份。 */
 const VT={on:null,idx:null,un:null,open:false,at:0,tab:'h',img:{},hid:0};
-const VT_NAME='淫水成河',VT_LOCK=5*60e3;
+const VT_NAME='淫水成河',VT_LOCK=5*60e3,VT_IT=120000;
 function vtListen(){if(VT.un||!S.uid)return;VT.un=[F.onSnapshot(F.doc(fs,'users','__vault'),d=>{VT.on=(d.exists()&&d.data().on)||{};VT.rs=(d.exists()&&d.data().rs)||{};if($('#vtS'))vtRender()},()=>{}),F.onSnapshot(F.doc(fs,'users','dy_vidx'),d=>{const x=d.exists()?d.data().x:null;VT.idx=Array.isArray(x?.items)?x.items:[];if($('#vtS'))vtRender()},()=>{})]}
 const vtBoth=()=>{const [h,w]=treePair();return !!(VT.on&&h&&w&&VT.on[h]&&VT.on[w])};
 const vtUnlocked=()=>VT.open&&Date.now()-VT.at<VT_LOCK;
@@ -4600,9 +4600,9 @@ const vtTouch=()=>{if(VT.open)VT.at=Date.now()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)VT.hid=Date.now();else if(VT.hid&&Date.now()-VT.hid>VT_LOCK)vtLock()});
 setInterval(()=>{if(VT.open&&Date.now()-VT.at>=VT_LOCK)vtLock()},15000);
 ['pointerdown','keydown','scroll'].forEach(e=>document.addEventListener(e,vtTouch,{passive:true,capture:true}));
-function vtLock(){if(!VT.open)return;VT.open=false;VT.img={};$('#vtV')?.remove();const el=$('#vtS');if(el){el.innerHTML='';el.removeAttribute('id');closeSheet()}}
+function vtLock(){if(!VT.open)return;VT.open=false;VT.img={};VT.th={};VT.full?.clear();VT.q=[];$('#vtV')?.remove();const el=$('#vtS');if(el){el.innerHTML='';el.removeAttribute('id');closeSheet()}}
 /* 密碼：PBKDF2 雜湊存在自己的使用者文件，各自設定 */
-async function vtHash(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:120000,hash:'SHA-256'},k,256);return btoa(String.fromCharCode(...new Uint8Array(b)))}
+async function vtHash(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:VT_IT,hash:'SHA-256'},k,256);return btoa(String.fromCharCode(...new Uint8Array(b)))}
 const vtKey=()=>{const k=S.me?.vlk;if(!k)return null;if((VT.rs?.[S.uid]||0)>(k.t||0))return null;return k};
 /* Face ID（這支手機的生物辨識） */
 const vtBioId=()=>{try{return localStorage.getItem('vtBio_'+S.uid)}catch{return null}};
@@ -4611,7 +4611,7 @@ async function vtBioSet(){try{const id=crypto.getRandomValues(new Uint8Array(16)
 async function vtBio(){const id=vtBioId();if(!id)return false;try{const raw=Uint8Array.from(atob(id),c=>c.charCodeAt(0));await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:raw}],userVerification:'required',timeout:60000}});return true}catch{return false}}
 function vtUnlockOk(){VT.open=true;VT.at=Date.now();vtSheet()}
 /* 入口 */
-function vtOpen(){vtListen();if(VT.on===null||VT.idx===null){setTimeout(vtOpen,500);return}
+function vtOpen(){vtListen();
   const [h,w]=treePair(),me=S.uid,p=partnerId();
   if(false){const mine=!!VT.on[me],his=!!(p&&VT.on[p]);openSheet({title:'🔒 '+VT_NAME,left:'關閉',body:`<div class="vtIn"><p>這裡是只有你們兩個人看得到的私密相簿，照片會先在手機上加密才上傳，也不會出現在照片瀏覽、聊天室和備份裡。</p><p><b>要兩個人都同意才會開啟。</b></p>
       <div class="vtCs"><div>${mine?'✅':'⬜'} ${esc(uName(me)||'我')}</div><div>${his?'✅':'⬜'} ${esc(uName(p)||'對方')}</div></div>
@@ -4626,33 +4626,42 @@ function vtOpen(){vtListen();if(VT.on===null||VT.idx===null){setTimeout(vtOpen,5
 function vtSetPw(again){openSheet({title:'🔒 設定我的解鎖密碼',left:'取消',right:'儲存',body:`<div class="vtIn"><p>每個人各自設定，對方不知道你的密碼。4～12 位。</p><input id="vtP1" type="password" inputmode="numeric" maxlength="12" placeholder="新密碼"><input id="vtP2" type="password" inputmode="numeric" maxlength="12" placeholder="再輸入一次"><label class="vtBioL"><input type="checkbox" id="vtB" ${vtBioId()?'checked':''}> 這支手機也用 Face ID 解鎖</label></div>`,
   onRight:async()=>{const a=$('#vtP1').value,b=$('#vtP2').value;if(a.length<4)return toast('至少 4 位'),false;if(a!==b)return toast('兩次輸入不一樣'),false;const s=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(12))));const h=await vtHash(a,s),t=Date.now();try{await F.setDoc(F.doc(fs,'users',S.uid),{vlk:{s,h,t}},{merge:true});S.me={...(S.me||{}),vlk:{s,h,t}};const wantBio=$('#vtB').checked;if(wantBio&&!vtBioId())await vtBioSet();if(!wantBio)try{localStorage.removeItem('vtBio_'+S.uid)}catch{}toast('✅ 密碼設定好了');setTimeout(()=>{VT.open=true;VT.at=Date.now();vtSheet()},350)}catch(e){fail(e);return false}}})}
 /* 主畫面：老公肉體／老婆裸體 */
-function vtSheet(){if(!vtUnlocked())return vtOpen();openSheet({title:'🔒 '+VT_NAME,left:'鎖上',body:'<div id="vtS"></div>'});const x=$('#sheet [data-x]');if(x)x.addEventListener('click',()=>{VT.open=false;VT.img={}},{once:true});vtRender()}
-function vtRender(){const el=$('#vtS');if(!el)return;if(!vtUnlocked()){vtLock();return}const items=(VT.idx||[]).filter(i=>i.f===VT.tab).sort((a,b)=>b.ts-a.ts);
+function vtSheet(){if(!vtUnlocked())return vtOpen();openSheet({title:'🔒 '+VT_NAME,left:'鎖上',body:'<div id="vtS"></div>'});const x=$('#sheet [data-x]');if(x)x.addEventListener('click',()=>{VT.open=false;VT.img={};VT.th={};VT.full.clear();VT.q=[]},{once:true});vtRender()}
+/* 縮圖和原圖分開存：格子只讀小縮圖（約 15KB），點開才讀原圖，而且最多只留 3 張原圖在記憶體，避免手機記憶體爆掉閃退 */
+VT.th={};VT.full=new Map();VT.q=[];VT.busy=0;
+function vtThumbOf(src){return new Promise(res=>{const im=new Image();im.onload=()=>{try{const k=Math.min(1,320/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',0.72))}catch{res('')}};im.onerror=()=>res('');im.src=src})}
+async function vtFull(id){if(VT.full.has(id)){const v=VT.full.get(id);VT.full.delete(id);VT.full.set(id,v);return v}let src='';try{const d=await F.getDoc(F.doc(fs,'users','dy_v_'+id));src=(d.exists()&&d.data().x?.src)||''}catch{}if(!src||!vtUnlocked())return '';VT.full.set(id,src);while(VT.full.size>3)VT.full.delete(VT.full.keys().next().value);return src}
+async function vtThumb(id){if(VT.th[id])return VT.th[id];try{const d=await F.getDoc(F.doc(fs,'users','dy_vt_'+id));const t=d.exists()&&d.data().x?.src;if(t){VT.th[id]=t;return t}}catch{}
+  /* 舊照片還沒有縮圖：讀一次原圖做縮圖存起來，以後就快了 */const full=await vtFull(id);if(!full)return '';const t=await vtThumbOf(full);if(t){VT.th[id]=t;F.setDoc(F.doc(fs,'users','dy_vt_'+id),{x:{src:t},ts:Date.now()}).catch(()=>{})}return t}
+function vtPump(){while(VT.busy<3&&VT.q.length){const id=VT.q.shift();VT.busy++;vtThumb(id).then(t=>{const b=document.querySelector(`#vtS [data-vi="${id}"]`);if(b&&t)b.innerHTML=`<img src="${t}" alt="" decoding="async">`}).finally(()=>{VT.busy--;vtPump()})}}
+function vtRender(){const el=$('#vtS');if(!el)return;if(!vtUnlocked()){vtLock();return}const items=(VT.idx||[]).filter(i=>i.f===VT.tab).sort((a,b)=>b.ts-a.ts),sig=VT.tab+'|'+items.map(i=>i.id).join(',');
+  if(el.dataset.sig===sig&&el.firstChild)return;el.dataset.sig=sig;
   el.innerHTML=`<div class="vtTab"><button type="button" data-vt="h" class="${VT.tab==='h'?'on':''}">💪 老公肉體</button><button type="button" data-vt="w" class="${VT.tab==='w'?'on':''}">🌸 老婆裸體</button></div>
     <button type="button" class="btn" id="vtUp">📷 上傳到「${VT.tab==='h'?'老公肉體':'老婆裸體'}」</button>
-    <div class="vtG">${items.map(i=>`<button type="button" data-vi="${i.id}">${VT.img[i.id]?`<img src="${VT.img[i.id]}" alt="">`:'<span>⏳</span>'}</button>`).join('')||'<p style="color:var(--mute);grid-column:1/-1;margin:8px 0">還沒有照片</p>'}</div>
+    <div class="vtG">${VT.idx===null?'<p style="color:var(--mute);grid-column:1/-1;margin:8px 0">讀取中…</p>':items.map(i=>`<button type="button" data-vi="${i.id}">${VT.th[i.id]?`<img src="${VT.th[i.id]}" alt="" decoding="async">`:'<span>⏳</span>'}</button>`).join('')||'<p style="color:var(--mute);grid-column:1/-1;margin:8px 0">還沒有照片</p>'}</div>
     <details class="vtSet"><summary>⚙️ 設定</summary><button type="button" class="btn ghost" id="vtPwC">🔑 修改我的密碼／Face ID</button><button type="button" class="btn ghost" id="vtRs">🔁 幫對方重設密碼（對方忘記時）</button><button type="button" class="btn ghost" id="vtAll" style="color:#d32f2f">🗑️ 全部刪除（無法復原）</button><small style="color:var(--mute)">5 分鐘沒動作會自動上鎖。照片只存在你們兩個人的空間，不會出現在照片瀏覽、聊天室、備份匯出。</small></details>`;
   el.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{VT.tab=b.dataset.vt;vtRender()});$('#vtUp').onclick=vtUpload;
   el.querySelectorAll('[data-vi]').forEach(b=>b.onclick=()=>vtView(b.dataset.vi,items.map(i=>i.id)));
   $('#vtPwC').onclick=()=>vtSetPw(true);
   $('#vtRs').onclick=async()=>{const p=partnerId();if(!p||!confirm(`讓${uName(p)}下次進來時重新設定密碼？`))return;try{await F.setDoc(F.doc(fs,'users','__vault'),{rs:{[p]:Date.now()}},{merge:true});toast('已重設，對方下次進來會重新設定密碼')}catch(e){fail(e)}};
-  if($('#vtOff'))$('#vtOff').onclick=async()=>{if(!confirm('關閉後兩個人都進不去，要再兩個人同意才會開啟（照片不會刪除）。確定？'))return;try{await F.setDoc(F.doc(fs,'users','__vault'),{on:{[S.uid]:0}},{merge:true});vtLock();closeSheet();toast('已關閉')}catch(e){fail(e)}};
-  $('#vtAll').onclick=async()=>{if(!confirm('全部照片都會刪除，無法復原。確定？'))return;if(!confirm('再確認一次：真的要全部刪除嗎？'))return;try{for(const i of VT.idx||[])await F.deleteDoc(F.doc(fs,'users','dy_v_'+i.id)).catch(()=>{});await F.setDoc(F.doc(fs,'users','dy_vidx'),{x:{items:[]},ts:Date.now()});VT.img={};toast('已全部刪除')}catch(e){fail(e)}};
-  for(const i of items)if(!VT.img[i.id])vtGet(i.id).then(()=>{const b=el.querySelector(`[data-vi="${i.id}"]`);if(b&&VT.img[i.id])b.innerHTML=`<img src="${VT.img[i.id]}" alt="">`})}
-async function vtGet(id){if(VT.img[id])return VT.img[id];try{const d=await F.getDoc(F.doc(fs,'users','dy_v_'+id));const x=d.exists()?d.data().x:null;if(x?.src&&vtUnlocked())VT.img[id]=x.src}catch{}return VT.img[id]}
+  $('#vtAll').onclick=async()=>{if(!confirm('全部照片都會刪除，無法復原。確定？'))return;if(!confirm('再確認一次：真的要全部刪除嗎？'))return;try{for(const i of VT.idx||[]){await F.deleteDoc(F.doc(fs,'users','dy_v_'+i.id)).catch(()=>{});await F.deleteDoc(F.doc(fs,'users','dy_vt_'+i.id)).catch(()=>{})}await F.setDoc(F.doc(fs,'users','dy_vidx'),{x:{items:[]},ts:Date.now()});VT.th={};VT.full.clear();toast('已全部刪除')}catch(e){fail(e)}};
+  VT.q=items.filter(i=>!VT.th[i.id]).map(i=>i.id);vtPump()}
 function vtUpload(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.multiple=true;inp.style.cssText='position:fixed;left:-999px;opacity:0';document.body.appendChild(inp);
   inp.onchange=async()=>{const fl=[...inp.files];inp.remove();if(!fl.length)return;const tab=VT.tab;let ok=0;toast(`上傳中… 0/${fl.length}`);
     for(const f of fl){try{const u=URL.createObjectURL(f),img=await loadImg(u);URL.revokeObjectURL(u);let k=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight)),out='';
-        for(let tries=0;tries<6;tries++){const cv=document.createElement('canvas');cv.width=Math.round(img.naturalWidth*k);cv.height=Math.round(img.naturalHeight*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);out=cv.toDataURL('image/jpeg',0.78-tries*0.06);if(out.length<480000)break;k*=0.82}
-        const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);await F.setDoc(F.doc(fs,'users','dy_v_'+id),{x:{src:out},ts:Date.now()});const items=[...(VT.idx||[]),{id,f:tab,by:S.uid,ts:Date.now()}];await F.setDoc(F.doc(fs,'users','dy_vidx'),{x:{items},ts:Date.now()});VT.idx=items;VT.img[id]=out;ok++;toast(`上傳中… ${ok}/${fl.length}`)}catch(e){console.warn(e)}}
+        for(let tries=0;tries<6;tries++){const cv=document.createElement('canvas');cv.width=Math.round(img.naturalWidth*k);cv.height=Math.round(img.naturalHeight*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);out=cv.toDataURL('image/jpeg',0.8-tries*0.06);cv.width=cv.height=0;if(out.length<380000)break;k*=0.85}
+        const th=await vtThumbOf(out),id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+        await F.setDoc(F.doc(fs,'users','dy_v_'+id),{x:{src:out},ts:Date.now()});if(th)await F.setDoc(F.doc(fs,'users','dy_vt_'+id),{x:{src:th},ts:Date.now()});
+        const items=[...(VT.idx||[]),{id,f:tab,by:S.uid,ts:Date.now()}];await F.setDoc(F.doc(fs,'users','dy_vidx'),{x:{items},ts:Date.now()});VT.idx=items;if(th)VT.th[id]=th;ok++;toast(`上傳中… ${ok}/${fl.length}`)}catch(e){console.warn(e)}}
     toast(ok?`✅ 上傳了 ${ok} 張`:'上傳失敗，請再試一次');if(ok){const r=S.rooms[0]?.id;if(r)pushOthers(r,'🔒 有一則新的私密內容',false,'vault')}vtRender()};inp.click()}
-/* 全螢幕瀏覽：左右滑、刪除 */
-async function vtView(id,list){let i=list.indexOf(id);const v=document.createElement('div');v.id='vtV';document.body.appendChild(v);
-  const draw=async()=>{const cur=list[i];v.innerHTML=`<button type="button" class="vtX" aria-label="關閉">✕</button><div class="vtImg">${VT.img[cur]?`<img src="${VT.img[cur]}" alt="">`:'⏳'}</div><div class="vtBar"><button type="button" data-d="-1" ${i<=0?'disabled':''}>‹</button><span>${i+1} / ${list.length}</span><button type="button" data-d="1" ${i>=list.length-1?'disabled':''}>›</button><button type="button" class="vtDel">🗑️ 刪除</button></div>`;
-    if(!VT.img[cur]){await vtGet(cur);if(v.isConnected)draw();return}
-    v.querySelector('.vtX').onclick=()=>v.remove();v.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{i=Math.max(0,Math.min(list.length-1,i+ +b.dataset.d));draw()});
-    v.querySelector('.vtDel').onclick=async()=>{if(!confirm('刪除這張照片？'))return;try{await F.deleteDoc(F.doc(fs,'users','dy_v_'+cur)).catch(()=>{});const items=(VT.idx||[]).filter(x=>x.id!==cur);await F.setDoc(F.doc(fs,'users','dy_vidx'),{x:{items},ts:Date.now()});VT.idx=items;delete VT.img[cur];list.splice(i,1);toast('已刪除');if(!list.length){v.remove();vtRender();return}i=Math.min(i,list.length-1);draw();vtRender()}catch(e){fail(e)}}};
-  let sx=null;v.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});v.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50){i=Math.max(0,Math.min(list.length-1,i+(dx<0?1:-1)));draw()}},{passive:true});draw()}
+/* 全螢幕瀏覽：只換圖片、不重畫整個畫面；先顯示縮圖，原圖讀好再換上；預先讀前後各一張 */
+async function vtView(id,list){let i=list.indexOf(id);$('#vtV')?.remove();const v=document.createElement('div');v.id='vtV';v.innerHTML=`<button type="button" class="vtX" aria-label="關閉">✕</button><div class="vtImg"><img alt="" decoding="async"><span class="vtLd">⏳</span></div><div class="vtBar"><button type="button" data-d="-1">‹</button><span class="vtN"></span><button type="button" data-d="1">›</button><button type="button" class="vtDel">🗑️ 刪除</button></div>`;document.body.appendChild(v);
+  const im=v.querySelector('img'),ld=v.querySelector('.vtLd'),nEl=v.querySelector('.vtN'),bp=v.querySelector('[data-d="-1"]'),bn=v.querySelector('[data-d="1"]');let seq=0;
+  const show=async()=>{const cur=list[i],my=++seq;nEl.textContent=`${i+1} / ${list.length}`;bp.disabled=i<=0;bn.disabled=i>=list.length-1;im.src=VT.th[cur]||'';ld.style.display='';const src=await vtFull(cur);if(my!==seq||!v.isConnected)return;if(src)im.src=src;ld.style.display='none';
+    for(const j of [i+1,i-1])if(list[j]&&!VT.full.has(list[j]))setTimeout(()=>{if(v.isConnected&&my===seq)vtFull(list[j])},400)};
+  v.querySelector('.vtX').onclick=()=>{v.remove();im.src=''};bp.onclick=()=>{if(i>0){i--;show()}};bn.onclick=()=>{if(i<list.length-1){i++;show()}};
+  v.querySelector('.vtDel').onclick=async()=>{const cur=list[i];if(!confirm('刪除這張照片？'))return;try{await F.deleteDoc(F.doc(fs,'users','dy_v_'+cur)).catch(()=>{});await F.deleteDoc(F.doc(fs,'users','dy_vt_'+cur)).catch(()=>{});const items=(VT.idx||[]).filter(x=>x.id!==cur);await F.setDoc(F.doc(fs,'users','dy_vidx'),{x:{items},ts:Date.now()});VT.idx=items;delete VT.th[cur];VT.full.delete(cur);list.splice(i,1);toast('已刪除');if(!list.length){v.remove();vtRender();return}i=Math.min(i,list.length-1);show();vtRender()}catch(e){fail(e)}};
+  let sx=null;v.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});v.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50){if(dx<0&&i<list.length-1)i++;else if(dx>0&&i>0)i--;else return;show()}},{passive:true});show()}
 
 /* 樹頁的小窩卡片 */
 function nestCard(){const el=$('#tvNest');if(!el)return;const n0=S.nxc;if(!n0){el.innerHTML='';return}const V=nxV(n0),n={...n0,e:V.e,st:V.st},E=NE[n.e],g=NG[ngIdx(n.lv)],pct=n.need?Math.round(n.into/n.need*100):100;
@@ -5557,8 +5566,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.17e';
+const APP_VER='2026.12.17f';
 const CHANGES=[
+  ['2026.12.17f',['🔒 書櫃相簿：打開更快、瀏覽不再閃退（格子改用小縮圖、原圖點開才讀，最多只留 3 張在記憶體）']],
   ['2026.12.17e',['🏠 修正小窩等級忽高忽低：舊的週任務加分不再計入，等級只看每天的打卡、澆水、聊天等得分']],
   ['2026.12.17b',['🔒 小窩室內的書櫃藏了一個只有你們兩個人知道的地方']],
   ['2026.12.17a',['🩸 新增「生理期小幫手」：記錄、每日症狀、預測下次／排卵日／易孕期／經前期、試算表和 Excel 匯出、補登','💗 老公一鍵關心（熱可可、暖暖包、抱抱）、首頁提示、小窩角色小變化、推播提醒、年曆標示']],
@@ -5758,7 +5768,7 @@ $('#secCell').onclick=()=>secSheet();
 $('#fzCell').onclick=()=>fzSheet();
 $('#ftCell').onclick=()=>ftSheet();
 function enterApp(){
-  if(started)return;started=true;show('sToday');loadCi();loadTc();loadTree();loadNest();setTimeout(pdListen,1500);setTimeout(()=>cityAuto(false),4000);setTimeout(hsLoad,3500);setTimeout(wxBoth,5000);setTimeout(wkAuto,6000);setTimeout(dyRemind,7000);setTimeout(onbMaybe,2500);setTimeout(mhNudge,9000);setTimeout(bkState,3000);setTimeout(photoPurge,12000);if(/[?&]dy=1/.test(location.search))setTimeout(()=>dySheet(),1500);if(/[?&]tc=1/.test(location.search))setTimeout(tcSheet,1800);whatsNew();setTimeout(checkVersion,8000);beat(true);
+  if(started)return;started=true;show('sToday');loadCi();loadTc();loadTree();loadNest();setTimeout(pdListen,1500);setTimeout(()=>{try{vtListen()}catch{}},4000);setTimeout(()=>cityAuto(false),4000);setTimeout(hsLoad,3500);setTimeout(wxBoth,5000);setTimeout(wkAuto,6000);setTimeout(dyRemind,7000);setTimeout(onbMaybe,2500);setTimeout(mhNudge,9000);setTimeout(bkState,3000);setTimeout(photoPurge,12000);if(/[?&]dy=1/.test(location.search))setTimeout(()=>dySheet(),1500);if(/[?&]tc=1/.test(location.search))setTimeout(tcSheet,1800);whatsNew();setTimeout(checkVersion,8000);beat(true);
   loadDq();loadTl();loadCstk();qLoad();foodLoad();loadEv();loadStats();loadWheel();loadLedger();if(/[?&]led=1/.test(location.search))setTimeout(()=>{LD.dueOpen=true;ledOpen();history.replaceState(null,'',location.pathname)},1500);
   {const L=S.me?.live;if(L&&L.until>Date.now()&&navigator.geolocation)liveWatchOn(L.until)}setTimeout(loadMemory,2500);
   loadCfg().then(()=>{if(pushOK()&&Notification.permission==='granted')pushSubscribe().catch(()=>{});iceReady()});
