@@ -2967,7 +2967,7 @@ const ciBoth=k=>ciWho(k).length>=2;
 function ciStreak(){let t=dayStart(Date.now()),n=0;if(!ciBoth(ciKey(t)))t-=864e5;while(ciBoth(ciKey(t))){n++;t-=864e5}return n}
 function ciFirst(){const ks=Object.keys(S.ci).filter(k=>/^d\d{8}$/.test(k)).sort();if(!ks.length)return null;const k=ks[0];return new Date(+k.slice(1,5),+k.slice(5,7)-1,+k.slice(7,9)).getTime()}
 function ciMissed(){const f=ciFirst();if(!f)return [];const out=[],today=dayStart(Date.now());for(let t=today-864e5;t>=Math.max(f,today-365*864e5);t-=864e5){if(!(S.ci[ciKey(t)]||{})[S.uid])out.push(t)}return out}
-function loadCi(){if(ciUnsub)return;ciUnsub=F.onSnapshot(F.doc(fs,'users',CI_ID),d=>{const v=d.exists()?d.data():{};S.ci=v.d||{};renderToday();nestTick()},()=>{})}
+function loadCi(){if(ciUnsub)return;ciUnsub=F.onSnapshot(F.doc(fs,'users',CI_ID),d=>{const v=d.exists()?d.data():{};S.ci=v.d||{};S.nxL.ci=1;renderToday();nestTick()},()=>{})}
 async function ciMark(t,late){const k=ciKey(t),v={[S.uid]:Date.now()};S.ci={...S.ci,[k]:{...(S.ci[k]||{}),...v}};renderToday();
   try{await F.updateDoc(F.doc(fs,'users',CI_ID),{[`d.${k}.${S.uid}`]:Date.now()})}catch{await F.setDoc(F.doc(fs,'users',CI_ID),{d:{[k]:v}},{merge:true})}
   if(!late){const r=S.rooms[0]?.id,both=ciBoth(k);if(r)pushOthers(r,both?`打卡了！你們已經連續 ${ciStreak()} 天一起打卡 🔥`:'今天打卡了，換你囉 ✅',false,'ci')}}
@@ -3124,7 +3124,7 @@ const ZOO=[
   ['招潮蟹','🦀','walk','d','sea',3,'揮著一隻大螯在打招呼'],['海馬','🐠','swim','a','sea',1.5,'由爸爸生寶寶的浪漫海馬']];
 const DRA={獅鷲:['#ffcc80','🪶'],天馬:['#ffffff','✨'],雷鳥:['#fff59d','⚡'],天狗:['#ef9a9a','🍃'],水龍:['#4fc3f7','💧'],火龍:['#ff7043','🔥'],風龍:['#b2ebf2','🌪️'],木龍:['#81c784','🍃'],金龍:['#ffd54f','✨'],光明龍:['#fffde7','🌟'],黑暗龍:['#7e57c2','🌑'],鳳凰:['#ff8a65','🔥']};
 const LT={open:false,pop:false,raf:0,anim:[],wx:{},cache:new Map(),fx:null,last:0,spawnAt:0,target:2};
-function loadTree(){if(treeUnsub)return;treeUnsub=F.onSnapshot(F.doc(fs,'users',TREE_ID),d=>{const v=d.exists()?d.data():{};S.tree={w:v.w||{},dex:v.dex||{},name:v.name||'',born:v.born||0};LT.cache.clear();renderToday();treeMini();treeMsCheck();if(LT.open)treeInfo();nestTick()},()=>{})}
+function loadTree(){if(treeUnsub)return;treeUnsub=F.onSnapshot(F.doc(fs,'users',TREE_ID),d=>{const v=d.exists()?d.data():{};S.tree={w:v.w||{},dex:v.dex||{},name:v.name||'',born:v.born||0};S.nxL.tree=1;LT.cache.clear();renderToday();treeMini();treeMsCheck();if(LT.open)treeInfo();nestTick()},()=>{})}
 const treeN=()=>Object.values(S.tree.w||{}).reduce((s,o)=>s+Object.keys(o||{}).length,0);
 const treeBy=uid=>Object.values(S.tree.w||{}).reduce((s,o)=>s+(o&&o[uid]?1:0),0);
 const treeToday=()=>S.tree.w[ciKey(Date.now())]||{};
@@ -3574,17 +3574,17 @@ const NP=[['wave','揮手'],['love','比愛心'],['jump','開心跳'],['shy','�
 const NWT=['一起拍今天的晚餐傳到聊天室','互相說一句「謝謝你」','視訊或通話聊 10 分鐘','分享一首最近在聽的歌','各傳一張今天的天空','說一個對方的優點','一起決定下次見面要吃什麼','互傳一張小時候的照片','一起看同一部影片或影集','寫一句情話給對方','互相推薦一支 YouTube 影片','睡前聊今天最開心的一件事','同一天吃同一種食物，拍照比一比','各傳一張做鬼臉的自拍','一起規劃一個小約會','問對方一個從來沒問過的問題','聊一個最近的小煩惱','三天都一起打卡','幫對方挑一件衣服（網購頁面也算）','一起聽同一首歌，說說感想','用貼圖聊 5 分鐘不打字','傳一段語音說「我愛你」','回憶第一次約會的一個細節','兩個人都幫愛情樹澆水'];
 const NXP={ci:20,tree:10,msg:10,mood:10,led:10,dy:10,game:10,trip:5},NXP_LAB={ci:'打卡',tree:'澆水',msg:'傳訊息',mood:'心情',led:'記帳',dy:'抒發心情',game:'本期遊戲',trip:'一起出遊'};
 const NEST_ID='__nest',nk2=e=>String(e+1).padStart(2,'0');
-S.nx={};S.nest={born:0};S.nimg={};S.nxc=null;const nxUnsub={};let nestUnsub=null;
+S.nx={};S.nest={born:0,xl:{}};S.nxL={};S.nxQ=[];S.nimg={};S.nxc=null;const nxUnsub={};let nestUnsub=null;
 const NX_NEED=n=>30+Math.round(90*(n-1)/999);
 function nxLevel(xp){let lv=1,rest=xp;while(lv<1000&&rest>=NX_NEED(lv)){rest-=NX_NEED(lv);lv++}return {lv,into:rest,need:lv<1000?NX_NEED(lv):0}}
 const ngIdx=lv=>{let i=0;NG.forEach((g,k)=>{if(lv>=g[2])i=k});return i};
 const nxMe=()=>S.nx[S.uid]||(S.nx[S.uid]={});
-function loadNest(){if(!nestUnsub)nestUnsub=F.onSnapshot(F.doc(fs,'users',NEST_ID),d=>{const v=d.exists()?d.data():{};S.nest={born:v.born||0};
+function loadNest(){if(!nestUnsub)nestUnsub=F.onSnapshot(F.doc(fs,'users',NEST_ID),d=>{const v=d.exists()?d.data():{};S.nest={born:v.born||0,xl:v.xl&&typeof v.xl==='object'?v.xl:{}};S.nxL.nest=1;
     if(!v.born&&S.uid&&!d.metadata?.fromCache)F.setDoc(F.doc(fs,'users',NEST_ID),{born:dayStart(Date.now())},{merge:true}).catch(()=>{});nestTick()},()=>{});nxWatch()}
-function nxWatch(){for(const id of treePair().filter(Boolean)){if(nxUnsub[id])continue;nxUnsub[id]=F.onSnapshot(F.doc(fs,'users','nx_'+id),d=>{const v=d.exists()?d.data():{};const x=v.x&&typeof v.x==='object'?v.x:{};
-    if(id===S.uid&&S.nxDirty)return;S.nx[id]=x;nestTick()},()=>{})}}
-async function nxSave(){S.nxDirty=true;try{await F.setDoc(F.doc(fs,'users','nx_'+S.uid),{x:nxMe(),ts:Date.now()},{merge:true})}catch(e){console.warn('nx',e)}finally{S.nxDirty=false}}
-function nxMark(kind){try{if(!S.uid)return;const k=ciKey(Date.now()),x=nxMe();x.d=x.d||{};const o=x.d[k]||(x.d[k]={});if(o[kind])return;o[kind]=1;nxSave();nestTick()}catch{}}
+function nxWatch(){for(const id of treePair().filter(Boolean)){if(nxUnsub[id])continue;nxUnsub[id]=F.onSnapshot(F.doc(fs,'users','nx_'+id),d=>{const v=d.exists()?d.data():{};if(d.exists()&&'x' in v&&(!v.x||typeof v.x!=='object')){S.nxBad=S.nxBad||{};S.nxBad[id]=1;console.warn('nx 解不開，先不覆寫',id);return}const x=v.x&&typeof v.x==='object'?v.x:{};
+    if(id===S.uid&&S.nxDirty)return;S.nx[id]=x;S.nxL['nx_'+id]=1;if(id===S.uid&&S.nxQ.length){const q=S.nxQ.splice(0);q.forEach(k=>nxMark(k))}nestTick()},()=>{})}}
+async function nxSave(){if(!S.nxL['nx_'+S.uid]||S.nxBad?.[S.uid]){console.warn('nx 還沒讀到，先不存');return}S.nxDirty=true;try{await F.setDoc(F.doc(fs,'users','nx_'+S.uid),{x:nxMe(),ts:Date.now()},{merge:true})}catch(e){console.warn('nx',e)}finally{S.nxDirty=false}}
+function nxMark(kind){try{if(!S.uid)return;if(!S.nxL['nx_'+S.uid]){if(!S.nxQ.includes(kind))S.nxQ.push(kind);return}const k=ciKey(Date.now()),x=nxMe();x.d=x.d||{};const o=x.d[k]||(x.d[k]={});if(o[kind])return;o[kind]=1;nxSave();nestTick()}catch{}}
 function nxSpecial(k){const m=+k.slice(5,7),d=+k.slice(7,9),hit=t=>{if(!isFinite(t))return false;const x=new Date(t);return x.getMonth()+1===m&&x.getDate()===d};
   try{if(hit(parseDate(S.couple?.start)))return true;for(const e of S.couple?.events||[])if(/生日|紀念/.test(e.name||'')&&hit(parseDate(e.date)))return true}catch{}return false}
 function nxHas(u,k){const o=(S.nx[u]?.d||{})[k]||{};return {ci:!!(S.ci[k]||{})[u],tree:!!(S.tree.w[k]||{})[u],msg:!!o.msg,mood:!!o.mood,led:!!o.led,dy:!!o.dy||!!(S.dy?.[u+'|'+k.slice(1,7)]||{})[k],game:!!o.game,trip:!!o.trip}}
@@ -3595,13 +3595,22 @@ function nxWkDone(w,ids){const s=new Set();for(const u of ids)for(const i in ((S
 function nxWkTasks(w){const r=rngOf(+w),idx=[...NWT.keys()];for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx.slice(0,3).map(i=>NWT[i])}
 function nxCalc(){const ids=treePair().filter(Boolean),born=S.nest.born||dayStart(Date.now()),bk=ciKey(born),tk=ciKey(Date.now()),keys=new Set();
   const add=o=>{for(const k in o||{})if(/^d\d{8}$/.test(k)&&k>=bk&&k<=tk)keys.add(k)};add(S.ci);add(S.tree.w);for(const u of ids)add(S.nx[u]?.d);
-  let xp=0,last='',today={p:0,bonus:0,any:false};for(const k of keys){const r=nxDay(k,ids);xp+=r.p+r.bonus;if(r.any&&k>last)last=k;if(k===tk)today=r}
+  const xl=S.nest.xl||{};for(const k in xl)if(/^d\d{8}$/.test(k)&&k<=tk)keys.add(k);
+  let xp=0,last='',today={p:0,bonus:0,any:false};const day={};for(const k of keys){const r=nxDay(k,ids),v=r.p+r.bonus;day[k]=v;xp+=Math.max(v,+xl[k]||0);if((r.any||xl[k]>0)&&k>last)last=k;if(k===tk)today=r}
+  let floor=0;try{floor=+localStorage.getItem('nx-xp')||0}catch{}const ready=nxReady(ids);if(!ready&&floor>xp)xp=floor;
   const bw=ymd(wkMon(born)),wks=new Set();for(const u of ids)for(const w in (S.nx[u]?.wk||{}))if(w>=bw)wks.add(w);
   /* 舊的週任務加分（+300）不再計入：它要等兩人的舊資料都讀到才會算，造成等級忽高忽低 */
   const L=nxLevel(xp),e=Math.min(49,Math.floor((L.lv-1)/20)),st=Math.floor(((L.lv-1)%20)/5),sub=(L.lv-1)%5;
   const lastT=last?new Date(+last.slice(1,5),+last.slice(5,7)-1,+last.slice(7,9)).getTime():born,weeds=dayStart(Date.now())-lastT>=3*864e5;
-  return {xp,...L,e,st,sub,si:Math.floor((L.lv-1)/5),today,weeds,ids,tk}}
-function nestTick(){try{if(!S.uid)return;nxWatch();const prev=S.nxc,n=nxCalc();S.nxc=n;nestImgLoad(n.e);nestAuxLoad(n.e);{const V=nxV(n);if(V.e!==n.e){nestImgLoad(V.e);nestAuxLoad(V.e)}}if(n.lv%20>=15||n.lv%20===0){nestImgLoad(Math.min(49,n.e+1));nestAuxLoad(Math.min(49,n.e+1))}
+  return {xp,...L,e,st,sub,si:Math.floor((L.lv-1)/5),today,weeds,ids,tk,day,ready}}
+/* 全部資料都讀到了嗎？（打卡、澆水、小窩、紀念日、兩個人的 nx、所有月份的抒發心情） */
+function nxReady(ids){if(!(S.nxL.ci&&S.nxL.tree&&S.nxL.nest&&S.nxL.couple)||ids.length<2)return false;for(const u of ids)if(!S.nxL['nx_'+u])return false;if(!S.nxL.dy){nxDyAll(ids);return false}return true}
+function nxDyAll(ids){if(S.nxDyGo)return;S.nxDyGo=1;const born=S.nest.born||Date.now(),ms=[];const d=new Date(born);d.setDate(1);while(d.getTime()<=Date.now()){ms.push(dyYM(d.getTime()));d.setMonth(d.getMonth()+1)}
+  Promise.all(ids.flatMap(u=>ms.map(m=>dyLoad(u,m)))).then(()=>{S.nxL.dy=1;nestTick()}).catch(()=>{S.nxDyGo=0})}
+/* 把每天分數寫進帳本：只有全部讀到時才寫，而且只寫比帳本大的 */
+let nxLedT=0;function nxLedger(n){if(!n.ready)return;try{localStorage.setItem('nx-xp',String(n.xp))}catch{}const xl=S.nest.xl||{},up={};for(const k in n.day)if(n.day[k]>(+xl[k]||0))up[k]=n.day[k];
+  if(!Object.keys(up).length||Date.now()-nxLedT<4000)return;nxLedT=Date.now();S.nest.xl={...xl,...up};F.setDoc(F.doc(fs,'users',NEST_ID),{xl:up},{merge:true}).catch(e=>console.warn('xl',e))}
+function nestTick(){try{if(!S.uid)return;nxWatch();const prev=S.nxc,n=nxCalc();if(prev&&!n.ready&&n.xp<prev.xp)return;S.nxc=n;nxLedger(n);nestImgLoad(n.e);nestAuxLoad(n.e);{const V=nxV(n);if(V.e!==n.e){nestImgLoad(V.e);nestAuxLoad(V.e)}}if(n.lv%20>=15||n.lv%20===0){nestImgLoad(Math.min(49,n.e+1));nestAuxLoad(Math.min(49,n.e+1))}
     if(!prev||prev.xp!==n.xp||prev.weeds!==n.weeds){if(!$('#sToday').classList.contains('hide'))renderToday();if(LT.open)nestCard();if($('#nxS'))nestSheetRender()}if($('#mqS'))mqRender();
     nestLvCheck();
     const ne=n.e+1,o=S.nimg[ne];if(ne<50&&S.uid===treePair()[0]&&(n.lv%20>=15||n.lv%20===0)&&o&&!o.s?.filter(Boolean).length&&!document.hidden){let k='';try{k=localStorage.getItem('nx-ask')||''}catch{}
@@ -5583,8 +5592,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.17l';
+const APP_VER='2026.12.17m';
 const CHANGES=[
+  ['2026.12.17m',['🏠 修正小窩等級忽高忽低：資料全部讀到才計分、每天的分數存進共用帳本只增不減，兩支手機顯示一致','🛡️ 修正資料還沒讀到時記一筆，可能把自己的小窩紀錄蓋掉的問題']],
   ['2026.12.17l',['🔐 移除 Face ID：打開 App 和私密相簿都改成只用密碼解鎖']],
   ['2026.12.17k',['🔐 上鎖畫面一定在最上層、不會被其他畫面擋住點擊；Face ID 下面多了「🔢 改用密碼」']],
   ['2026.12.17j',['🔐 修正上一版 Face ID 點了沒反應：Face ID 視窗跳出時不再被誤判成離開 App 而取消']],
@@ -5797,7 +5807,7 @@ function enterApp(){
   {const q=new URLSearchParams(location.search).get('room');if(q){let n=0;const iv=setInterval(()=>{if(S.rooms.some(r=>r.id===q)||++n>20){clearInterval(iv);openFromUrl('./?room='+q)}},300)}}
   F.onSnapshot(F.query(F.collection(fs,'rooms'),F.orderBy('lastTs','desc'),F.limit(200)),s=>{S.rooms=s.docs.map(d=>({id:d.id,...d.data()}));S.roomsReady=true;if(S.chatWait){S.chatWait=false;chatGo()}renderRooms();syncWatch();updateBadges();if(S.room){const nb=nearBottom();renderChat();if(nb)toBottom();applyBg();whSync()}},fail);
   F.onSnapshot(F.doc(fs,'users',LOCK_ID),d=>{const v=d.exists()?d.data():null;lockHash=v?.hash||null;lockLen=v?.len===6?6:4;if(!$('#sMe').classList.contains('hide'))renderMe()},()=>{});
-  F.onSnapshot(F.doc(fs,'users',COUPLE_ID),d=>{const was=aiOn();S.couple=d.exists()?(d.data()||{}):{};renderCouple();renderToday();if(aiOn()!==was)loadCfg();if(aiOn()!==was||S.morning.day!==mdayNo())loadMorning();else renderMorning()},()=>{});
+  F.onSnapshot(F.doc(fs,'users',COUPLE_ID),d=>{const was=aiOn();S.couple=d.exists()?(d.data()||{}):{};S.nxL.couple=1;setTimeout(nestTick,0);renderCouple();renderToday();if(aiOn()!==was)loadCfg();if(aiOn()!==was||S.morning.day!==mdayNo())loadMorning();else renderMorning()},()=>{});
   F.onSnapshot(F.query(F.collection(fs,'users'),F.where('name','!=',''),F.limit(500)),s=>{S.users={};s.docs.forEach(d=>{if(!d.id.startsWith('__'))S.users[d.id]=d.data()});renderTyping();knockCheck();renderToday();if(S.room&&S.msgs.some(m=>m.type==='live'))renderChat();if(!$('#sMe').classList.contains('hide'))renderMe();if(S.users[S.uid])S.me=S.users[S.uid];renderCouple();if(S.room){renderChat();renderNotes()}},fail);
   saveMe({seen:Date.now()}).catch(()=>{});
 }
