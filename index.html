@@ -4220,7 +4220,7 @@ function mpEdDraw(c,W,H,t){const E2=MP.edit;if(!E2||E2.m!==MP.cur)return;c.save(
   for(const k of MLAY[E2.m])for(const kk of mpHK(k)){const a=MP.anc[kk];if(!a)continue;const sel=E2.sel===kk,cr=/\d$/.test(kk)&&kk!==k;if(cr&&k==='field'){c.beginPath();c.arc(a.x,a.y,sel?12:10,0,Math.PI*2);c.fillStyle=sel?'#ff6f91':'#ffb74d';c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();continue}c.beginPath();c.arc(a.x,a.y,sel?17:14,0,Math.PI*2);c.fillStyle=sel?'rgba(255,111,145,.85)':'rgba(255,255,255,.8)';c.fill();c.setLineDash([4,3]);c.strokeStyle=sel?'#fff':'#ff6f91';c.lineWidth=2;c.stroke();c.setLineDash([]);c.font='14px "Apple Color Emoji","Segoe UI Emoji",serif';c.textAlign='center';c.textBaseline='middle';c.fillText(MLN[k].split(' ')[0],a.x,a.y+1)}c.restore()}
 /* ---- 換地圖 ---- */
 function mpGo(m,o={}){if(!MAPS[m]||!S.nxc)return;if(MP.fx)return;if(m===MP.cur){o.then?.();return}MP.fx={t0:performance.now(),to:m,from:MP.cur,sw:false,then:o.then,dir:o.dir||0}}
-function mpSwitch(f,W,H){const from=MP.cur,to=f.to;MP.cur=to;if(MP.edit){MP.edit=null;mpEdBar()}MP.anc={};MP.seat=0;MP.ride=null;MP.walk=null;MP.build=0;MP.say=null;
+function mpSwitch(f,W,H){const from=MP.cur,to=f.to;MP.cur=to;MP.go=null;if(MP.edit){MP.edit=null;mpEdBar()}MP.anc={};MP.seat=0;MP.ride=null;MP.walk=null;MP.build=0;MP.say=null;
   if(LV.fish&&to!=='beach'){LV.fish=null;lvSet({fs:0})}
   const o=NWS[S.uid];if(o){const d=f.dir||(MROW.indexOf(to)>=MROW.indexOf(from)?1:-1),y=mpBy(to,W,H)+(H-mpBy(to,W,H))*0.3,mid=to==='in'||from==='in';o.x=mid?W*0.5:(d>0?W*0.03:W*0.97);o.y=mid?H*0.93:y;o.mode='walk';o.tx=mid?W*0.5:W*(d>0?0.3:0.7);o.ty=mid?H*0.86:y;o.until=0;o.dir=d||1}
   const Z=$('#treeCv')?._zoo;if(Z){Z.anim=[];Z.spawnAt=0}
@@ -4237,7 +4237,8 @@ function ridePos(r,i,W,H){const now=Date.now();if(r.k==='fw'){const g=MP.fwG||{c
     const a=(now/30000)*Math.PI*2+best*Math.PI/4;return {x:g.cx+g.R*Math.cos(a)+(i?6:-6),y:g.cy+g.R*Math.sin(a)+16,sc:0.42}}
   const g=MP.crG||{cx:W*0.26,cy:H*0.8,rx:W*0.17,ry:H*0.035},a=(now/6000)*Math.PI*2+i*Math.PI/3;return {x:g.cx+g.rx*Math.cos(a),y:g.cy+g.ry*Math.sin(a)-6+Math.sin(now/300+i*2)*3,sc:0.55}}
 function mpBed(W,H,i){const b=MP.bed;if(b){const bs=b.w*0.48;return {x:b.x+b.w*0.2+bs/2+i*b.w*0.03,y:b.y+b.h*(0.52+i*0.1),bs}}return {x:W*(0.13+i*0.1),y:H*0.78}}
-function mpStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy){let o=NWS[u];const m=MP.cur;if(o){o.sc=0;o.pose=null}MP.lm=MP.lm||{};if(u!==S.uid){const pm=mpOf(u);if(MP.lm[u]!==undefined&&MP.lm[u]!==pm&&o&&pm===m){o.x=m==='in'?W*0.5:W*0.03;o.y=by+(H-by)*0.3;o.mode='walk';o.tx=W*0.3;o.ty=o.y}MP.lm[u]=pm}
+function mpStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy){let o=NWS[u];const m=MP.cur;
+  /* 點了要走過去的東西（例如書櫃）：先走到旁邊，到了才打開 */if(u===S.uid&&o&&MP.go){const G=MP.go;if(Date.now()-G.t0>12000){MP.go=null}else{o.sc=0;o.pose=null;mpWalkTo(o,{x:G.x,y:G.y},t,'idle');if(o.mode==='idle'){MP.go=null;o.until=t+20000;o.dir=1;setTimeout(G.fn,150)}return o}}if(o){o.sc=0;o.pose=null}MP.lm=MP.lm||{};if(u!==S.uid){const pm=mpOf(u);if(MP.lm[u]!==undefined&&MP.lm[u]!==pm&&o&&pm===m){o.x=m==='in'?W*0.5:W*0.03;o.y=by+(H-by)*0.3;o.mode='walk';o.tx=W*0.3;o.ty=o.y}MP.lm[u]=pm}
   if(m==='in'&&sleepT&&!(lvOn(u)&&mpAwake())){if(!o)o=nwStep(u,i,t,W,H,by,hx,bx,bw,false,false);const b=mpBed(W,H,i);o.x=b.x;o.y=b.y;o.bedS=b.bs;o.mode='bed';o.dir=1;o.last=t;o.pose={k:'bed'};return o}
   const r=rideOf(u);if(r){if(!o)o=nwStep(u,i,t,W,H,by,hx,bx,bw,false,false);const p=ridePos(r,i,W,H);o.x=p.x;o.y=p.y;o.sc=p.sc;o.mode='sit';o.dir=1;o.last=t;o.rid=1;o.pose={k:r.k==='fw'?'cabin':'horse'};return o}
   if(o&&o.rid){o.rid=0;o.mode='idle';o.until=t+1500;o.x=W*(0.4+i*0.08);o.y=H*0.88}
@@ -4374,7 +4375,7 @@ function mpTap(x,y){if(MP.fx)return true;for(const h of MP.hit)if(inBox(h,x,y,0)
   if(m==='beach'){if(MP.bottle&&Math.hypot(x-MP.bottle.x,y-(MP.bottle.y-10))<26){bottleRead();return true}const cs=MP.castle;if(cs&&Math.abs(x-cs.x)<40&&y>cs.y-60&&y<cs.y+14){castleTap();return true}}
   if(m==='park'){const g=MP.fwG;if(g&&Math.hypot(x-g.cx,y-g.cy)<g.R+16){rideStart('fw');return true}const k=MP.crG;if(k&&Math.abs(x-k.cx)<k.rx+14&&y>k.top-30&&y<k.cy+20){rideStart('cr');return true}if(inBox(MP.claw,x,y,6)){whStart();return true}}
   if(m==='farm'&&inBox(MP.hut,x,y,4)){farmSheet('cook');return true}
-  if(m==='in'){for(const f of MP.frames||[])if(inBox(f,x,y,2)){if(f.src)mhFull(f.src);else toast(`📸 「${NE[f.e].n}」的合照還沒畫，老公可以在小窩設定匯入`);return true}if(inBox(MP.wd,x,y,2)){wardSheet();return true}if(inBox(MP.shelf,x,y,2)){vtOpen();return true}if(inBox(MP.bed,x,y,2)){toast(mpSleep()?'💤 晚安，一起睡覺囉':'🛏️ 晚上 10 點以後，兩個人會在這裡睡覺');return true}}
+  if(m==='in'){for(const f of MP.frames||[])if(inBox(f,x,y,2)){if(f.src)mhFull(f.src);else toast(`📸 「${NE[f.e].n}」的合照還沒畫，老公可以在小窩設定匯入`);return true}if(inBox(MP.wd,x,y,2)){wardSheet();return true}if(inBox(MP.shelf,x,y,2)){const b=MP.shelf;MP.seat=0;MP.walk=null;MP.go={x:b.x-6,y:b.y+b.h+3,fn:vtOpen,t0:Date.now()};return true}if(inBox(MP.bed,x,y,2)){toast(mpSleep()?'💤 晚安，一起睡覺囉':'🛏️ 晚上 10 點以後，兩個人會在這裡睡覺');return true}}
   if(inBox(MP.seatBox,x,y,4)){seatToggle();return true}
   return false}
 function mpWalkTap(x,y){const cv=$('#treeCv');if(!cv||!S.nxc||MP.edit)return;const W=cv.clientWidth,H=cv.clientHeight,wr=MP.wr||{x0:W*0.06,x1:W*0.94,y0:H*0.8,y1:H-8};if(MP.seat){seatToggle();return}MP.walk={x:Math.max(wr.x0,Math.min(wr.x1,x)),y:Math.max(wr.y0,Math.min(wr.y1,y))}}
@@ -5556,7 +5557,7 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.17c';
+const APP_VER='2026.12.17d';
 const CHANGES=[
   ['2026.12.17b',['🔒 小窩室內的書櫃藏了一個只有你們兩個人知道的地方']],
   ['2026.12.17a',['🩸 新增「生理期小幫手」：記錄、每日症狀、預測下次／排卵日／易孕期／經前期、試算表和 Excel 匯出、補登','💗 老公一鍵關心（熱可可、暖暖包、抱抱）、首頁提示、小窩角色小變化、推播提醒、年曆標示']],
