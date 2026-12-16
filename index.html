@@ -592,7 +592,7 @@ body.ledOn .ov{z-index:31}.viewer:not(.hide)~.ov,.ov.in{z-index:31}
 .toast{position:fixed;left:50%;top:calc(var(--sat) + 10px);transform:translateX(-50%);z-index:40;background:var(--card);color:var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.2);padding:10px 18px;border-radius:99px;font-size:15px;max-width:90vw;text-align:center}
 </style>
 <style>
-#sLock{z-index:30;background:var(--bg)}
+#sLock{z-index:10050;background:var(--bg)}.lkpw{border:0;background:none;color:var(--mute);font-size:14px;padding:8px 14px;margin-top:-6px}
 .lk{position:absolute;inset:0;overflow:hidden}
 #lkIn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.3vh,14px);padding:0 24px}
 .lk>img{width:clamp(48px,8dvh,72px)!important;height:clamp(48px,8dvh,72px)!important}
@@ -619,6 +619,7 @@ body.ledOn .ov{z-index:31}.viewer:not(.hide)~.ov,.ov.in{z-index:31}
   <img src="icon-180.png" alt="" style="width:72px;height:72px;border-radius:17px">
   <h1 id="lkTitle">輸入密碼</h1><p id="lkSub"></p>
   <button class="lkface hide" id="lkFace" type="button" aria-label="使用 Face ID 解鎖"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V12a6 6 0 0 1 6-6h8M44 6h8a6 6 0 0 1 6 6v8M58 44v8a6 6 0 0 1-6 6h-8M20 58h-8a6 6 0 0 1-6-6v-8"/><path d="M22 24v5M42 24v5M32 24v12l-3 2M24 44c5 4 11 4 16 0"/></svg><span>點一下畫面解鎖</span></button>
+  <button type="button" class="lkpw hide" id="lkPw">🔢 改用密碼</button>
   <div class="dots" id="lkDots"></div>
   <div class="pad" id="lkPad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="nk" id="lkCancel">取消</button><button data-k="0">0</button><button class="nk" data-k="del">刪除</button></div>
 </div></div></section>
@@ -1425,12 +1426,12 @@ async function fidRegister(){
 /* 同一時間只能有一個 Face ID 請求：新的開始前先取消舊的（例如書櫃相簿那邊沒結束的），而且每個最多等 20 秒 */
 function waStart(ms){try{window.__wa?.abort()}catch{}const ac=new AbortController();window.__wa=ac;const tm=setTimeout(()=>{try{ac.abort()}catch{}},ms);return {signal:ac.signal,done:()=>{clearTimeout(tm);if(window.__wa===ac)window.__wa=null}}}
 async function fidVerify(){
-  const id=fidGet();if(!id)return false;const w=waStart(20000);
-  try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64u(id)}],userVerification:'required',timeout:20000},signal:w.signal})}finally{w.done()}
+  const id=fidGet();if(!id)return false;try{window.__wa?.abort()}catch{}
+  await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64u(id)}],userVerification:'required',timeout:30000}})
   return true;
 }
 let faceFails=0;
-function faceMode(on){$('#lkFace').classList.toggle('hide',!on);$('#lkDots').classList.toggle('hide',on);$('#lkPad').classList.toggle('hide',on)}
+function faceMode(on){$('#lkPw')?.classList.toggle('hide',!on);$('#lkFace').classList.toggle('hide',!on);$('#lkDots').classList.toggle('hide',on);$('#lkPad').classList.toggle('hide',on)}
 let faceBusy=false;
 async function tryFace(auto){
   if(lockMode!=='unlock'||!fidGet())return;if(faceBusy&&performance.now()-(window.__fb||0)<1500)return;window.__fb=performance.now();const t0=performance.now();faceBusy=true;
@@ -1443,6 +1444,7 @@ async function tryFace(auto){
   }finally{faceBusy=false}
 }
 function askCode(mode,len){
+  if(mode==='unlock'){try{const o=$('#ov');o.classList.remove('in');o.classList.add('hide');$('#vtV')?.remove();$('#mpW')?.classList.add('hide');if(typeof vtLock==='function')vtLock()}catch{}}
   lockMode=mode;lockFirst='';if(len)newLen=len;
   const face=mode==='unlock'&&!!fidGet();faceFails=0;
   const cb=$('#lkCancel');cb.style.visibility=mode==='unlock'?'hidden':'visible';cb.innerHTML='取消';cb.dataset.face='';
@@ -1469,7 +1471,8 @@ async function lockKey(k){
 $('#lkPad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)lockKey(b.dataset.k)});
 $('#lkCancel').onclick=()=>{if($('#lkCancel').dataset.face)tryFace(false);else lockDone(false)};
 /* 點畫面任何地方 → 直接 Face ID（有點擊，iPhone 就不會先跳「使用通行密鑰」視窗） */
-$('#sLock').addEventListener('click',e=>{if($('#lkFace').classList.contains('hide')||e.target.closest('#lkPad,#lkCancel'))return;tryFace(false)});
+$('#sLock').addEventListener('click',e=>{if($('#lkFace').classList.contains('hide')||e.target.closest('#lkPad,#lkCancel,#lkPw'))return;tryFace(false)});
+$('#lkPw').onclick=e=>{e.stopPropagation();faceMode(false);$('#lkTitle').textContent='輸入密碼';$('#lkSub').textContent='';const cb=$('#lkCancel');cb.innerHTML='<span style="font-size:26px">🙂</span><small style="display:block;font-size:11px">Face ID</small>';cb.dataset.face='1';cb.style.visibility='visible'};
 /* 離開 3 分鐘內回來免解鎖 */
 const GRACE=3*60*1000;
 function stamp(){try{localStorage.setItem('lk-last',String(Date.now()))}catch{}}
@@ -5582,8 +5585,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.17j';
+const APP_VER='2026.12.17k';
 const CHANGES=[
+  ['2026.12.17k',['🔐 上鎖畫面一定在最上層、不會被其他畫面擋住點擊；Face ID 下面多了「🔢 改用密碼」']],
   ['2026.12.17j',['🔐 修正上一版 Face ID 點了沒反應：Face ID 視窗跳出時不再被誤判成離開 App 而取消']],
   ['2026.12.17i',['🔐 修正 Face ID 解鎖點了沒反應或很久才出現：同一時間只會有一個 Face ID 請求、上鎖畫面時暫停小窩動畫']],
   ['2026.12.17h',['👫 修正小窩裡老婆的角色有時完全不見：沒有角色圖時改用大頭貼做成 Q 版人偶顯示']],
