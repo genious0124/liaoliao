@@ -161,10 +161,10 @@ button{border:0;background:none;padding:0;cursor:pointer}
     </div>
     <div class="ghead">安全</div>
     <div class="group">
-      <button class="cell" id="lockHelp"><span class="t">🔑 三個鎖有什麼不同？</span><span class="chev">›</span></button>
+      <button class="cell" id="lockHelp"><span class="t">🔑 兩個鎖有什麼不同？</span><span class="chev">›</span></button>
       <button class="cell" id="secCell"><span class="t">🏠 小窩鑰匙（資料加密）</span><span class="v" id="secState"></span><span class="chev">›</span></button>
       <button class="cell" id="bkCell"><span class="t">💾 一鍵備份全部資料</span><span class="v" id="bkState"></span><span class="chev">›</span></button>
-      <button class="cell" id="pwCell"><span class="t">🔒 打開 App 的密碼／Face ID</span><span class="v" id="pwState">未設定</span><span class="chev">›</span></button>
+      <button class="cell" id="pwCell"><span class="t">🔒 打開 App 的密碼</span><span class="v" id="pwState">未設定</span><span class="chev">›</span></button>
     </div>
     <div class="ghead">通知</div>
     <div class="group">
@@ -1413,9 +1413,9 @@ function lockUI(title,sub){$('#lkTitle').textContent=title;$('#lkSub').textConte
 /* Face ID：用 iPhone 內建的通行密鑰（WebAuthn）驗證，每支手機各自設定 */
 const b64u=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
-const fidGet=()=>{try{return localStorage.getItem('liaoliao-fid')}catch{return null}};
+const fidGet=()=>null;try{localStorage.removeItem('liaoliao-fid');Object.keys(localStorage).filter(k=>k.startsWith('vtBio_')).forEach(k=>localStorage.removeItem(k))}catch{}
 const fidSet=v=>{try{v?localStorage.setItem('liaoliao-fid',v):localStorage.removeItem('liaoliao-fid')}catch{}};
-async function fidAvailable(){return !!(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create)}
+async function fidAvailable(){return false}
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 async function fidRegister(){
   const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'愛情小窩'},
@@ -1491,9 +1491,7 @@ async function pwSheet(){
   const fa=await fidAvailable(),on=!!fidGet();
   openSheet({title:'App 密碼',left:'關閉',body:`<p>${lockHash?`目前是 <b>${lockLen} 位數</b>密碼。`:''}開啟後，每次打開 App（或離開超過 1 分鐘再回來）都要解鎖。密碼是你們兩個人共用的。</p>
     ${lockHash?`<button class="del" style="color:var(--brand)" id="pwChange" type="button">更改密碼（可改成 4 或 6 位數）</button>
-    ${fa?`<button class="del" style="color:var(--ink)" id="pwFace" type="button">${on?'✅ 已開啟 Face ID（點這裡關閉）':'🙂 開啟 Face ID 解鎖'}</button>`:'<p style="color:var(--mute);font-size:14px">這個瀏覽器不支援 Face ID 驗證，請更新 iPhone 的 iOS 版本後再試。</p>'}
-    <button class="del" id="pwOff" type="button">關閉密碼</button>`:`<button class="del" style="color:var(--brand)" id="pwNew" type="button">設定密碼</button>`}
-    <p style="color:var(--mute);font-size:13px">Face ID 是每支手機各自開啟的；用 Face ID 失敗時，一樣可以輸入密碼。</p>`});
+    <button class="del" id="pwOff" type="button">關閉密碼</button>`:`<button class="del" style="color:var(--brand)" id="pwNew" type="button">設定密碼</button>`}`});
   $('#pwNew')?.addEventListener('click',async()=>{closeSheet();await wait(320);const L=await pickLen();if(L){await askCode('new',L)}renderMe()});
   $('#pwChange')?.addEventListener('click',async()=>{closeSheet();await wait(320);if(await askCode('verify')){const L=await pickLen();if(L)await askCode('new',L)}renderMe()});
   $('#pwOff')?.addEventListener('click',async()=>{closeSheet();await wait(320);if(await askCode('verify')){try{await F.deleteDoc(F.doc(fs,'users',LOCK_ID));lockHash=null;fidSet(null);toast('已關閉 App 密碼')}catch(e){fail(e)}}renderMe()});
@@ -4609,7 +4607,7 @@ async function pdSched(){try{const C=pdCalc(),w=pdWife(),[h]=treePair();if(!C.ne
 
 /* ======================= 🔒 淫水成河（兩人私密相簿） =======================
    入口：小窩室內的「書櫃」。兩人都同意才開啟；照片在手機上加密後才上傳（dy_ 開頭的文件 x 欄位加密）。
-   各自設定解鎖密碼／Face ID；5 分鐘沒動作或離開 App 超過 5 分鐘自動上鎖。不出現在照片瀏覽、聊天室、備份。 */
+   各自設定解鎖密碼；5 分鐘沒動作或離開 App 超過 5 分鐘自動上鎖。不出現在照片瀏覽、聊天室、備份。 */
 const VT={on:null,idx:null,un:null,open:false,at:0,tab:'h',img:{},hid:0};
 const VT_NAME='淫水成河',VT_LOCK=5*60e3,VT_IT=120000;
 function vtListen(){if(VT.un||!S.uid)return;VT.un=[F.onSnapshot(F.doc(fs,'users','__vault'),d=>{VT.on=(d.exists()&&d.data().on)||{};VT.rs=(d.exists()&&d.data().rs)||{};if($('#vtS'))vtRender()},()=>{}),F.onSnapshot(F.doc(fs,'users','dy_vidx'),d=>{const x=d.exists()?d.data().x:null;VT.idx=Array.isArray(x?.items)?x.items:[];if($('#vtS'))vtRender()},()=>{})]}
@@ -4624,7 +4622,7 @@ function vtLock(){if(!VT.open)return;VT.open=false;VT.img={};VT.th={};VT.full?.c
 async function vtHash(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:VT_IT,hash:'SHA-256'},k,256);return btoa(String.fromCharCode(...new Uint8Array(b)))}
 const vtKey=()=>{const k=S.me?.vlk;if(!k)return null;if((VT.rs?.[S.uid]||0)>(k.t||0))return null;return k};
 /* Face ID（這支手機的生物辨識） */
-const vtBioId=()=>{try{return localStorage.getItem('vtBio_'+S.uid)}catch{return null}};
+const vtBioId=()=>null;
 async function vtBioSet(){try{const id=crypto.getRandomValues(new Uint8Array(16)),cr=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'愛情小窩'},user:{id,name:'vault-'+S.uid.slice(0,6),displayName:uName(S.uid)||'我'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
   localStorage.setItem('vtBio_'+S.uid,btoa(String.fromCharCode(...new Uint8Array(cr.rawId))));toast('✅ 已開啟 Face ID 解鎖');return true}catch(e){toast('這支手機沒辦法開啟 Face ID，先用密碼');return false}}
 async function vtBio(){const id=vtBioId();if(!id)return false;const w=waStart(20000);try{const raw=Uint8Array.from(atob(id),c=>c.charCodeAt(0));await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:raw}],userVerification:'required',timeout:20000},signal:w.signal});return true}catch{return false}finally{w.done()}}
@@ -4642,8 +4640,8 @@ function vtOpen(){vtListen();
   openSheet({title:'🔒 '+VT_NAME,left:'取消',body:`<div class="vtIn"><p>輸入你的解鎖密碼</p><input id="vtPw" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="密碼"><button type="button" class="btn" id="vtGo">解鎖</button>${vtBioId()?'<button type="button" class="btn ghost" id="vtFace">🙂 用 Face ID 解鎖</button>':''}<small style="color:var(--mute)">忘記密碼：請${esc(uName(p)||'對方')}解鎖後，在「⚙️ 設定」按「幫對方重設密碼」，你就可以重新設定。</small></div>`});
   const go=async()=>{const k=vtKey(),v=$('#vtPw').value;if(!v)return;if(await vtHash(v,k.s)===k.h){vtUnlockOk()}else{toast('密碼不對');$('#vtPw').value=''}};$('#vtGo').onclick=go;$('#vtPw').onkeydown=e=>{if(e.key==='Enter')go()};
   $('#vtFace')?.addEventListener('click',async()=>{if(await vtBio())vtUnlockOk();else toast('Face ID 沒有通過')});}
-function vtSetPw(again){openSheet({title:'🔒 設定我的解鎖密碼',left:'取消',right:'儲存',body:`<div class="vtIn"><p>每個人各自設定，對方不知道你的密碼。4～12 位。</p><input id="vtP1" type="password" inputmode="numeric" maxlength="12" placeholder="新密碼"><input id="vtP2" type="password" inputmode="numeric" maxlength="12" placeholder="再輸入一次"><label class="vtBioL"><input type="checkbox" id="vtB" ${vtBioId()?'checked':''}> 這支手機也用 Face ID 解鎖</label></div>`,
-  onRight:async()=>{const a=$('#vtP1').value,b=$('#vtP2').value;if(a.length<4)return toast('至少 4 位'),false;if(a!==b)return toast('兩次輸入不一樣'),false;const s=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(12))));const h=await vtHash(a,s),t=Date.now();try{await F.setDoc(F.doc(fs,'users',S.uid),{vlk:{s,h,t}},{merge:true});S.me={...(S.me||{}),vlk:{s,h,t}};const wantBio=$('#vtB').checked;if(wantBio&&!vtBioId())await vtBioSet();if(!wantBio)try{localStorage.removeItem('vtBio_'+S.uid)}catch{}toast('✅ 密碼設定好了');setTimeout(()=>{VT.open=true;VT.at=Date.now();vtSheet()},350)}catch(e){fail(e);return false}}})}
+function vtSetPw(again){openSheet({title:'🔒 設定我的解鎖密碼',left:'取消',right:'儲存',body:`<div class="vtIn"><p>每個人各自設定，對方不知道你的密碼。4～12 位。</p><input id="vtP1" type="password" inputmode="numeric" maxlength="12" placeholder="新密碼"><input id="vtP2" type="password" inputmode="numeric" maxlength="12" placeholder="再輸入一次"></div>`,
+  onRight:async()=>{const a=$('#vtP1').value,b=$('#vtP2').value;if(a.length<4)return toast('至少 4 位'),false;if(a!==b)return toast('兩次輸入不一樣'),false;const s=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(12))));const h=await vtHash(a,s),t=Date.now();try{await F.setDoc(F.doc(fs,'users',S.uid),{vlk:{s,h,t}},{merge:true});S.me={...(S.me||{}),vlk:{s,h,t}};toast('✅ 密碼設定好了');setTimeout(()=>{VT.open=true;VT.at=Date.now();vtSheet()},350)}catch(e){fail(e);return false}}})}
 /* 主畫面：老公肉體／老婆裸體 */
 function vtSheet(){if(!vtUnlocked())return vtOpen();openSheet({title:'🔒 '+VT_NAME,left:'鎖上',body:'<div id="vtS"></div>'});const x=$('#sheet [data-x]');if(x)x.addEventListener('click',()=>{VT.open=false;VT.img={};VT.th={};VT.full.clear();VT.q=[]},{once:true});vtRender()}
 /* 縮圖和原圖分開存：格子只讀小縮圖（約 15KB），點開才讀原圖，而且最多只留 3 張原圖在記憶體，避免手機記憶體爆掉閃退 */
@@ -4658,7 +4656,7 @@ function vtRender(){const el=$('#vtS');if(!el)return;if(!vtUnlocked()){vtLock();
   el.innerHTML=`<div class="vtTab"><button type="button" data-vt="h" class="${VT.tab==='h'?'on':''}">💪 老公肉體</button><button type="button" data-vt="w" class="${VT.tab==='w'?'on':''}">🌸 老婆裸體</button></div>
     <button type="button" class="btn" id="vtUp">📷 上傳到「${VT.tab==='h'?'老公肉體':'老婆裸體'}」</button>
     <div class="vtG">${VT.idx===null?'<p style="color:var(--mute);grid-column:1/-1;margin:8px 0">讀取中…</p>':items.map(i=>`<button type="button" data-vi="${i.id}">${VT.th[i.id]?`<img src="${VT.th[i.id]}" alt="" decoding="async">`:'<span>⏳</span>'}</button>`).join('')||'<p style="color:var(--mute);grid-column:1/-1;margin:8px 0">還沒有照片</p>'}</div>
-    <details class="vtSet"><summary>⚙️ 設定</summary><button type="button" class="btn ghost" id="vtPwC">🔑 修改我的密碼／Face ID</button><button type="button" class="btn ghost" id="vtRs">🔁 幫對方重設密碼（對方忘記時）</button><button type="button" class="btn ghost" id="vtAll" style="color:#d32f2f">🗑️ 全部刪除（無法復原）</button><small style="color:var(--mute)">5 分鐘沒動作會自動上鎖。照片只存在你們兩個人的空間，不會出現在照片瀏覽、聊天室、備份匯出。</small></details>`;
+    <details class="vtSet"><summary>⚙️ 設定</summary><button type="button" class="btn ghost" id="vtPwC">🔑 修改我的密碼</button><button type="button" class="btn ghost" id="vtRs">🔁 幫對方重設密碼（對方忘記時）</button><button type="button" class="btn ghost" id="vtAll" style="color:#d32f2f">🗑️ 全部刪除（無法復原）</button><small style="color:var(--mute)">5 分鐘沒動作會自動上鎖。照片只存在你們兩個人的空間，不會出現在照片瀏覽、聊天室、備份匯出。</small></details>`;
   el.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{VT.tab=b.dataset.vt;vtRender()});$('#vtUp').onclick=vtUpload;
   el.querySelectorAll('[data-vi]').forEach(b=>b.onclick=()=>vtView(b.dataset.vi,items.map(i=>i.id)));
   $('#vtPwC').onclick=()=>vtSetPw(true);
@@ -5585,8 +5583,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.17k';
+const APP_VER='2026.12.17l';
 const CHANGES=[
+  ['2026.12.17l',['🔐 移除 Face ID：打開 App 和私密相簿都改成只用密碼解鎖']],
   ['2026.12.17k',['🔐 上鎖畫面一定在最上層、不會被其他畫面擋住點擊；Face ID 下面多了「🔢 改用密碼」']],
   ['2026.12.17j',['🔐 修正上一版 Face ID 點了沒反應：Face ID 視窗跳出時不再被誤判成離開 App 而取消']],
   ['2026.12.17i',['🔐 修正 Face ID 解鎖點了沒反應或很久才出現：同一時間只會有一個 Face ID 請求、上鎖畫面時暫停小窩動畫']],
@@ -5723,8 +5722,8 @@ const FX_HELP=[
 ];
 const HELP=[
   ['🚀','開始使用',`<ul><li><b>安裝：</b>用 Safari 打開網址 → 分享鍵 →「加入主畫面」。（我的 → 加入主畫面的方法）</li><li><b>登入：</b>輸入暱稱就能進入。換手機或重裝時，輸入<b>一樣的暱稱</b>就會回到原本的帳號。</li><li><b>頭像、暱稱：</b>我的 → 更換頭像／修改暱稱。</li><li><b>邀請另一半：</b>我的 → 邀請另一半，把連結傳到 LINE。</li><li><b>更新：</b>有新功能時，把 App 完全關掉（從底部往上滑掉）再打開就會更新，並跳出「🆕 新功能」。</li></ul>`],
-  ['🔒','密碼與 Face ID',`<ul><li><b>設定：</b>我的 → App 密碼，可選 4 位數或 6 位數，並開啟 Face ID。</li><li><b>解鎖：</b>打開 App 後<b>點一下畫面</b>，就會直接用 Face ID 辨識。</li><li>Face ID <b>連續兩次</b>沒通過，會換成密碼鍵盤；按左下 🙂 可以再試 Face ID。</li><li>離開 App <b>3 分鐘內</b>回來，不用再解鎖。</li><li>密碼兩支手機共用；Face ID 每支手機各自開啟。</li></ul>`],
-  ['🔐','資料加密（小窩鑰匙）',`<ul><li><b>三個鎖：</b>小窩鑰匙＝家門鑰匙（每支手機輸入一次，要記住）；App 密碼＝房門鎖（每次打開用）；Face ID＝刷臉開房門。詳細請看「我的 → 安全 → 三個鎖有什麼不同？」</li><li><b>為什麼要開：</b>開啟後，訊息、記事、照片、語音會在手機上加密才上傳，雲端只存亂碼；而且只有輸入過「小窩鑰匙」的手機能讀寫資料，別人就算拿到網址或冒用暱稱也進不來。</li><li><b>事前準備（只做一次）：</b><ol><li>Firebase 主控台 → Authentication（驗證）→ 開始使用 → 登入方式 → <b>匿名</b> → 啟用 → 儲存。</li><li>Firebase → Firestore Database → 規則，貼上新的安全規則 → 發布。</li></ol></li><li><b>開啟：</b>我的 → 🔐 資料加密 → 設定小窩鑰匙（至少 8 個字，可以按「幫我產生一組」）→ 開啟加密。舊資料會自動加密。</li><li><b>另一半的手機：</b>下次打開 App 會要求輸入小窩鑰匙，輸入一次就好。</li><li>⚠️ <b>小窩鑰匙一定要記下來</b>（例如兩個人的備忘錄）。忘記的話，換手機後就讀不到加密內容，沒有人救得回來。</li></ul>`],
+  ['🔒','App 密碼',`<ul><li><b>設定：</b>我的 → 打開 App 的密碼，可選 4 位數或 6 位數。</li><li><b>解鎖：</b>打開 App 後輸入密碼。</li><li>離開 App <b>3 分鐘內</b>回來，不用再解鎖。</li><li>密碼兩支手機共用。</li></ul>`],
+  ['🔐','資料加密（小窩鑰匙）',`<ul><li><b>兩個鎖：</b>小窩鑰匙＝家門鑰匙（每支手機輸入一次，要記住）；App 密碼＝房門鎖（每次打開用）。詳細請看「我的 → 安全 → 兩個鎖有什麼不同？」</li><li><b>為什麼要開：</b>開啟後，訊息、記事、照片、語音會在手機上加密才上傳，雲端只存亂碼；而且只有輸入過「小窩鑰匙」的手機能讀寫資料，別人就算拿到網址或冒用暱稱也進不來。</li><li><b>事前準備（只做一次）：</b><ol><li>Firebase 主控台 → Authentication（驗證）→ 開始使用 → 登入方式 → <b>匿名</b> → 啟用 → 儲存。</li><li>Firebase → Firestore Database → 規則，貼上新的安全規則 → 發布。</li></ol></li><li><b>開啟：</b>我的 → 🔐 資料加密 → 設定小窩鑰匙（至少 8 個字，可以按「幫我產生一組」）→ 開啟加密。舊資料會自動加密。</li><li><b>另一半的手機：</b>下次打開 App 會要求輸入小窩鑰匙，輸入一次就好。</li><li>⚠️ <b>小窩鑰匙一定要記下來</b>（例如兩個人的備忘錄）。忘記的話，換手機後就讀不到加密內容，沒有人救得回來。</li></ul>`],
   ['🔔','推播通知',`<ul><li><b>通知中心：</b>我的 → 通知與勿擾時段，下面可以替每一類通知選「即時」「晚上」「關閉」。聊天訊息、想你、通話一律即時；選「晚上」的會合併成一則「🌙 今晚的小窩彙整」，預設晚上 9 點送出，時間可以改（需要 Cloudflare 的預約推播 KV）。</li><li><b>開啟：</b>我的 → 訊息通知 →「開啟推播通知」→ 允許。<b>兩支手機都要各自開啟。</b></li><li>開啟後，就算 App 完全關掉，另一半傳訊息、回答每日一問時都會跳通知。</li><li>正在看 App 的時候不會重複推播，改成畫面上方的提示。</li><li><b>隱藏內容：</b>訊息通知裡取消「通知顯示訊息內容」，鎖定畫面只會顯示「傳了一則新訊息」。</li><li><b>🌙 勿擾時段：</b>訊息通知裡設定時間，這段時間不推播（「想你」除外）。</li><li>可以按「傳一則測試通知給自己」確認有沒有成功。</li><li>需要 iOS 16.4 以上，而且要從主畫面的圖示打開 App。</li></ul>`],
   ['💬','聊天',`<ul><li>輸入框左邊是 <b>＋（更多功能）</b>、<b>照片</b> 和 <b>笑臉（貼圖）</b>。</li><li><b>首頁小卡片：</b>聊天室上方的早安圖、行事曆、每日一問、回憶可以<b>左右滑</b>，點一下打開。</li><li><b>語音：</b>沒打字時右邊是麥克風，<b>按住</b>說話、放開傳送、往上滑取消。</li><li><b>已讀：</b>對方看到訊息時，會即時顯示「愛你唷」。</li><li><b>未讀：</b>聊天列表和主畫面圖示上的愛心數字，是還沒看的訊息數。</li><li><b>更早的訊息：</b>聊天室滑到最上面，按「⬆ 載入更早的訊息」。</li><li><b>正在輸入：</b>對方打字時，輸入框上方會出現「正在輸入…」。</li><li><b>傳送狀態：</b>自己的訊息旁邊顯示「傳送中…」或「⏳ 等待網路」，連上網路會自動補傳。</li><li><b>網址：</b>訊息裡的網址可以直接點，並自動產生標題和圖片的預覽卡。</li><li><b>語音：</b>播放時旁邊的「1x」可以切換 1.5、2 倍速；連續幾則語音會自動接著播。</li><li><b>字體大小：</b>我的 → 外觀 → 字體大小，整個 App 一起放大。</li></ul>`],
   ['➕','更多功能（輸入框左邊的 ＋）',`<ul><li><b>📷 照片／影片：</b>一次最多 10 個（影片 15MB 以上會先壓縮再傳）。</li><li><b>📸 拍照：</b>直接開相機拍了就傳。</li><li><b>💗 傳送想你、📍 我的位置</b></li><li><b>⏰ 預約訊息：</b>寫好訊息、選時間，時間到才會出現在對方的聊天室；長按可以取消預約。</li><li><b>🤖 問小窩 AI、🔎 搜尋對話、💬 每日一問、📆 行事曆</b></li><li><b>🧭 即時位置：</b>選 15 分鐘～1 小時，對方會在卡通地圖上看到一個跑步的小人代表你，會面向移動的方向（App 開著時才會更新位置）。點地圖會打開全螢幕卡通地圖，可以拖曳、放大縮小，要導航再按「用 Google 地圖導航過去」。</li><li><b>🖌️ 塗鴉照片：</b>選一張照片，畫畫、加字再傳。相簿裡的照片也可以按「✏️ 塗鴉」。</li><li><b>⏰ 預約訊息</b>到時間會推播給對方（需要開啟預約推播，見「行事曆」說明）。</li></ul>`],
@@ -5782,9 +5781,8 @@ function whatsNew(){let seen='';try{seen=localStorage.getItem('seen-ver')||''}ca
 $('#helpCell').onclick=()=>helpSheet();
 $('#phCell').onclick=()=>photoSheet();
 $('#bdCell').onclick=()=>badgeSheet();
-$('#lockHelp').onclick=()=>openSheet({title:'🔑 三個鎖有什麼不同？',left:'知道了',body:`<div class="lockcard"><b>🏠 小窩鑰匙＝家門鑰匙</b><p>一句只有你們兩個知道的話。<b>每支手機只要輸入一次</b>，之後不用再輸入。它把對話鎖起來，別的手機沒有鑰匙就進不了家門。</p><p class="warn">⚠️ 要記下來（例如備忘錄）。忘了就打不開，沒有人救得回來。</p><small>現在：${SEC.setup&&SEC.ek?'已開啟 ✅':'未開啟'}</small></div>
+$('#lockHelp').onclick=()=>openSheet({title:'🔑 兩個鎖有什麼不同？',left:'知道了',body:`<div class="lockcard"><b>🏠 小窩鑰匙＝家門鑰匙</b><p>一句只有你們兩個知道的話。<b>每支手機只要輸入一次</b>，之後不用再輸入。它把對話鎖起來，別的手機沒有鑰匙就進不了家門。</p><p class="warn">⚠️ 要記下來（例如備忘錄）。忘了就打不開，沒有人救得回來。</p><small>現在：${SEC.setup&&SEC.ek?'已開啟 ✅':'未開啟'}</small></div>
   <div class="lockcard"><b>🔒 App 密碼＝房門鎖</b><p>4 或 6 位數字。<b>每次打開 App</b> 要輸入，防止別人拿你的手機偷看。兩支手機共用同一組。</p><small>現在：${lockHash?'已設定 ✅':'未設定'}</small></div>
-  <div class="lockcard"><b>🙂 Face ID＝刷臉開房門</b><p>代替輸入 App 密碼，點一下畫面就解鎖。連續兩次沒通過，才需要輸入 App 密碼。每支手機自己開啟。</p><small>在「打開 App 的密碼／Face ID」裡設定</small></div>
   <p style="color:var(--mute);font-size:13px;text-align:center;margin:0">簡單記：<b>家門鑰匙</b>記在心裡，<b>房門</b>每天刷臉就好。</p>`});
 $('#callQ').onclick=()=>openSheet({title:'📶 通話品質（4G 加強）',left:'關閉',body:S.cfg.turn?'<p style="color:#34c759;font-weight:600;margin:0">✅ 已加強</p><p>兩支手機都用 4G、或網路比較複雜時，通話會經過轉接伺服器，比較容易接通。</p>':'<p style="margin:0">目前是一般模式：用 Wi-Fi 通話大多沒問題，兩支手機都用 4G 時可能接不通。</p><p style="color:var(--mute);font-size:14px">開啟方法請看「功能使用說明 → 語音／視訊通話」。</p>'});
 $('#fxCell').onclick=()=>fxSheet();
