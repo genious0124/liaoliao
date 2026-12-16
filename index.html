@@ -4150,7 +4150,7 @@ function nestDraw(c,W,H,t,gy,night,wl,wr,both){const n0=S.nxc;if(!n0)return;cons
     if(!o.pose&&(!['sit','bed'].includes(o.mode)||o.mode==='sit'&&!seatOf(u))){const sh=Math.max(0.45,1-hop/40);c.fillStyle='rgba(30,25,15,.22)';c.beginPath();c.ellipse(o.x+s*0.06,o.y-1,s*0.3*sh,s*0.07*sh,0,0,Math.PI*2);c.fill()}
     if(o.pose&&['sit','bed'].includes(o.mode)&&mpPoseDraw(c,u,o,s,t,night,img,i,n.e)){}
     else if(o.mode==='bed'&&MP.slpG&&MP.cur==='in'){mpSlpOne(c,img,false,o.x,o.y,o.bedS||s,o.ang||0,t,i,night)}
-    else if(o.mode==='bed'){const bs=Math.min(s*0.8,o.bedS||1e9),br2=1+0.03*Math.sin(t/900+i*2);c.save();c.translate(o.x,o.y);c.rotate(-Math.PI/2);c.scale(1,br2);c.drawImage(img,-bs*0.5,-bs*0.5,bs,bs);c.restore();if(!MP.bedFront)mpBlanket(c,o.x-bs*0.12,o.y-bs*0.3*br2,bs*0.66,bs*0.6*br2,night)}
+    else if(o.mode==='bed'){const bs=Math.min(s*0.8,o.bedS||1e9),br2=1+0.03*Math.sin(t/900+i*2);c.save();c.translate(o.x,o.y);c.rotate(-Math.PI/2);c.scale(1,br2);c.drawImage(img,-bs*0.5,-bs*0.5,bs,bs);c.restore();}
     else if(o.mode==='sit'&&(o.rid||seatOf(u))){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,k2=0.64,br=1+0.015*Math.sin(t/650+i*2);c.save();c.translate(o.x,o.y);c.scale(1,br);c.drawImage(img,0,0,iw,ih*k2,-s/2,-s*k2,s,s*k2);c.restore()}
     else{const br=walk?1:1+0.018*Math.sin(t/650+i*2);c.save();c.translate(o.x,o.y);c.scale(flip?o.dir:1,br);c.drawImage(img,-s/2,-s-hop/br,s,s);c.restore()}
     fishRod(c,u,o,s,t,night,!!fImg);
@@ -4247,7 +4247,7 @@ function mpEdBar(){const tv=$('#treeV'),cv=$('#treeCv');if(!tv||!cv)return;let e
     else if(a==='x'){MP.edit=null}
     else if(a==='ok'){try{await F.setDoc(F.doc(fs,'users','__mlay_'+nk2(E2.e)+'_'+E2.m),{k:mpLayOut(E2.lay),ts:Date.now(),by:S.uid});MP.lays[E2.e+'_'+E2.m]=E2.lay;MP.edit=null;toast('✅ 擺放位置已儲存，兩個人都會看到')}catch(er){fail(er)}}
     mpEdBar()})}
-function mpEdDraw(c,W,H,t){const E2=MP.edit;if(!E2||E2.m!==MP.cur)return;if(E2.m==='in'&&MP.slpG&&!(LV.CH||[]).some(x=>x.o.mode==='bed')){try{c.save();c.globalAlpha=0.75;MP.slpNow=[];treePair().filter(Boolean).forEach((u,i)=>{const b=mpBed(W,H,i),e0=S.nxc.e,sd=u===treePair()[0]?'h':'w',own=sitFrame(u,wearE(u,e0),POSE.bed)||sitFrame(u,e0,POSE.bed),f0=S.nwk[wearE(u,e0)]?.[sd]?.[0],f1=S.nwk[e0]?.[sd]?.[0],im=own||(imOk(f0)?f0:imOk(f1)?f1:nestFallback(u));if(imOk(im))mpSlpOne(c,im,!!own,b.x,b.y,b.bs,b.a,t,i,false)});mpQuilt(c,false);c.restore()}catch(er){c.restore()}}c.save();c.fillStyle='rgba(255,255,255,.12)';c.fillRect(0,0,W,H);const wr=MP.wr;if(wr){c.setLineDash([6,5]);c.strokeStyle='#4fc3f7';c.lineWidth=2;c.strokeRect(wr.x0,wr.y0,wr.x1-wr.x0,wr.y1-wr.y0);c.setLineDash([])}
+function mpEdDraw(c,W,H,t){const E2=MP.edit;if(!E2||E2.m!==MP.cur)return;if(E2.m==='in'&&MP.slpG&&!(LV.CH||[]).some(x=>x.o.mode==='bed')){try{c.save();c.globalAlpha=0.75;MP.slpNow=[];treePair().filter(Boolean).forEach((u,i)=>{const b=mpBed(W,H,i),e0=S.nxc.e,sd=u===treePair()[0]?'h':'w',own=sitFrame(u,wearE(u,e0),POSE.bed)||sitFrame(u,e0,POSE.bed),f0=S.nwk[wearE(u,e0)]?.[sd]?.[0],f1=S.nwk[e0]?.[sd]?.[0],im=own||(imOk(f0)?f0:imOk(f1)?f1:nestFallback(u));if(imOk(im))mpSlpOne(c,im,!!own,b.x,b.y,b.bs,b.a,t,i,false)});c.restore()}catch(er){c.restore()}}c.save();c.fillStyle='rgba(255,255,255,.12)';c.fillRect(0,0,W,H);const wr=MP.wr;if(wr){c.setLineDash([6,5]);c.strokeStyle='#4fc3f7';c.lineWidth=2;c.strokeRect(wr.x0,wr.y0,wr.x1-wr.x0,wr.y1-wr.y0);c.setLineDash([])}
   if(E2.m==='farm'&&MP.fieldQ){c.setLineDash([6,5]);c.strokeStyle='#ffb74d';c.lineWidth=2;c.beginPath();MP.fieldQ.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.stroke();c.setLineDash([])}
   for(const k of MLAY[E2.m])for(const kk of mpHK(k)){const a=MP.anc[kk];if(!a)continue;const sel=E2.sel===kk,cr=/\d$/.test(kk)&&kk!==k;if(cr&&k==='field'){c.beginPath();c.arc(a.x,a.y,sel?12:10,0,Math.PI*2);c.fillStyle=sel?'#ff6f91':'#ffb74d';c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();continue}c.beginPath();c.arc(a.x,a.y,sel?17:14,0,Math.PI*2);c.fillStyle=sel?'rgba(255,111,145,.85)':'rgba(255,255,255,.8)';c.fill();c.setLineDash([4,3]);c.strokeStyle=sel?'#fff':'#ff6f91';c.lineWidth=2;c.stroke();c.setLineDash([]);c.font='14px "Apple Color Emoji","Segoe UI Emoji",serif';c.textAlign='center';c.textBaseline='middle';c.fillText(MLN[k].split(' ')[0],a.x,a.y+1)}c.restore()}
 /* ---- 換地圖 ---- */
@@ -4350,7 +4350,7 @@ function mpRoom(c,W,H,t,night,e){let fy=H*0.62;const bg=mpBgIm(e,'in');
   {const p=P('rug',0.5,0.6),rug=mob(e,14),rw=W*0.56*Z(p.y)*p.s;if(rug){const rh=rw*0.34;c.save();c.globalAlpha=0.95;c.drawImage(night?darkImg(rug):rug,p.x-rw/2,p.y-rh/2,rw,rh);c.restore()}else{c.fillStyle=night?'#7a5568':'#f4b6c2';c.beginPath();c.ellipse(p.x,p.y,rw/2,rw*0.14,0,0,Math.PI*2);c.fill()}}
   const items=[['wd',0.84,0.3,9,0.24,0,'🗄️'],['shelf',0.68,0.26,11,0.18,0,'📚'],['lamp',0.31,0.3,12,0.14,0,'💡'],['sofa',0.5,0.46,7,0.36,1,'🛋️'],['bed',0.19,0.78,8,0.38,1,'🛏️'],['table',0.8,0.95,10,0.25,1,'🍽️'],['plant',0.95,1.0,13,0.12,0,'🪴']].map(([k,x,d,idx,sz,byWd,emo])=>({k,p:P(k,x,d),idx,sz,byWd,emo})).sort((a,b)=>a.p.y-b.p.y);
   for(const it of items){const {k,p,idx,sz,byWd,emo}=it,z=(k==='plant'?1:Z(p.y))*p.s;sh(p.x,p.y,W*(byWd?sz:sz*0.6)*z);const draw=()=>byWd?byW(mob(e,idx),p.x,p.y,W*sz*z,emo):byH(mob(e,idx),p.x,p.y,H*sz*z,emo),box=draw();
-    if(k==='wd')MP.wd=box;if(k==='shelf')MP.shelf=box;if(k==='bed'){MP.bed=box;MP.bedIm=mob(e,idx);MP.bedFront=MP.bedIm?()=>mpQuilt(c,night):null}if(k==='sofa'){MP.seatBox=box;mpFront(c,draw,box,SEATF.in)}}mpSlpCalc(W,H)}
+    if(k==='wd')MP.wd=box;if(k==='shelf')MP.shelf=box;if(k==='bed'){MP.bed=box;MP.bedIm=mob(e,idx);MP.bedFront=null}if(k==='sofa'){MP.seatBox=box;mpFront(c,draw,box,SEATF.in)}}mpSlpCalc(W,H)}
 
 /* ---- 各地圖會動、可以點的東西 ---- */
 function mpBeachP(c,W,H,t,gy,night,nt,e){const wl=mpShore(H);MP.shore=wl;
@@ -4539,7 +4539,7 @@ const POSE={seat:0,lean:1,swing:2,deck:3,bed:4,horse:5,sand:6,cabin:7};
 function mpPoseDraw(c,u,o,s,t,night,img0,i,e){const k=o.pose.k,two=(()=>{const p=partnerId();return p&&[S.uid,p].every(x=>seatOf(x))})(),idx=k==='seat'&&two?POSE.lean:POSE[k],im=sitFrame(u,wearE(u,e),idx),own=!!im,img=im||img0;if(!img)return false;if(k==='bed'&&!own)return false;if(k==='bed'&&o.bedS)s=Math.min(s,o.bedS/0.8);
   const bx=sprBox(img),fh=(bx.b-bx.t)*s,br=1+0.015*Math.sin(t/650+i*2),D=(top,flip,clipY)=>{c.save();if(clipY!=null){c.beginPath();c.rect(o.x-s,clipY-s*2,s*2,s*2);c.clip()}c.translate(o.x,top);if(flip)c.scale(-1,1);c.scale(1,br);c.drawImage(night&&own?darkImg(img):img,-s/2,0,s,s);c.restore()};
   if(k==='bed'){if(MP.slpG){const L=o.bedS||s,th=mpSlpOne(c,night&&own?darkImg(img):img,true,o.x,o.y,L,o.ang||0,t,i,night);c.font='14px serif';c.textAlign='center';c.fillText('💤',o.x,o.y-th*0.7-((t/60)%10));return true}
-    const top=o.y-(bx.t+bx.b)/2*s;D(top,false);if(!MP.bedFront){const x0=o.x+(bx.l-0.5)*s+(bx.r-bx.l)*s*0.3,x1=o.x+(bx.r-0.5)*s+4;mpBlanket(c,x0,o.y-fh*0.45,x1-x0,fh*0.95,night)}c.font='14px serif';c.textAlign='center';c.fillText('💤',o.x+(bx.l-0.5)*s,o.y-fh*0.6-((t/60)%10));return true}
+    const top=o.y-(bx.t+bx.b)/2*s;D(top,false);c.font='14px serif';c.textAlign='center';c.fillText('💤',o.x+(bx.l-0.5)*s,o.y-fh*0.6-((t/60)%10));return true}
   if(k==='cabin'){D(o.y+(own?fh*0.3:0)-bx.b*s,false,o.y+2);return true}
   if(k==='horse'){D(o.y+(own?fh*0.12:0)-bx.b*s,Math.sin(Date.now()/6000*Math.PI*2+i*Math.PI/3)>0);return true}
   if(k==='sand'){c.fillStyle='rgba(30,25,15,.2)';c.beginPath();c.ellipse(o.x,o.y,s*0.28,s*0.06,0,0,Math.PI*2);c.fill();D(o.y-bx.b*s,false);return true}
@@ -5634,8 +5634,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.17o';
+const APP_VER='2026.12.17p';
 const CHANGES=[
+  ['2026.12.17p',['🛏️ 睡覺不蓋棉被了，兩個人直接躺在床上']],
   ['2026.12.17o',['🏠 小窩等級校正回 Lv.13（每天的紀錄都保留，之後照常累積）','🔧 小窩 → 校正等級：等級不對時可以自己輸入正確等級（只有老公看得到）']],
   ['2026.12.17n',['🛏️ 睡覺重新對準床鋪：兩個人躺在枕頭上、身體順著床的方向，棉被用這張床自己的花色從肩膀蓋到腳','🛠️ 擺放模式新增「💤 睡覺位置」：可以拖曳、轉角度、調大小、調兩人間距','🔄 新版本會自動更新，不用再按更新按鈕']],
   ['2026.12.17m',['🏠 修正小窩等級忽高忽低：資料全部讀到才計分、每天的分數存進共用帳本只增不減，兩支手機顯示一致','🛡️ 修正資料還沒讀到時記一筆，可能把自己的小窩紀錄蓋掉的問題']],
