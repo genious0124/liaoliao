@@ -2016,10 +2016,11 @@ async function saveMorning(src,line,prompt){
   const day=mdayNo();await F.setDoc(F.doc(fs,'users',mId(day,0)),{day,k:0,src,line:line||'',prompt:String(prompt||'').slice(0,1200),by:S.uid,ts:Date.now()});
   if(S.morning.day===day){S.morning.img=src;S.morning.prompt=String(prompt||'')}
 }
+async function mTheme(){const day=mdayNo(),mode=S.couple.mmode||'up';const UP=['日出時在海邊開心奔跑的情侶剪影，金色陽光、浪花飛濺','一望無際的向日葵花田迎著朝陽，藍天白雲','繽紛的熱氣球飄在清晨的藍天上','清晨在河堤一起晨跑的情侶，充滿活力','陽光灑進窗台的豐盛早餐：鬆餅、草莓、柳橙汁','騎著單車在海岸公路兜風，風很舒服','山頂上張開雙手迎接日出歡呼','雨後的彩虹和閃亮的城市早晨','活潑的柴犬叼著飛盤在草地上跳躍','色彩鮮豔的花市和氣球，熱鬧的早晨','在海邊衝浪，陽光和水花閃閃發光','櫻花大道上手牽手，粉色花瓣飛舞'],FL=['晨光中情侶在白色床單裡相擁的溫柔剪影，只看得到肩膀和背影','剛睡醒的情侶額頭相貼、互相微笑，柔和的逆光','落地窗前穿著浴袍的情侶背影，手拿咖啡相依偎','滿床玫瑰花瓣和晨光，兩隻手十指緊扣的特寫','情侶在晨光中輕吻的側臉剪影，氣氛浪漫曖昧','鏡子上用口紅畫的愛心和吻痕，晨光灑進浴室','穿著男友襯衫的女生在窗邊伸懶腰的背影，暖色晨光','泡泡浴旁的香檳和兩個杯子，浪漫的早晨'];const L=mode==='fl'?FL:mode==='mix'?(day%2?FL:UP):UP,t=L[day%L.length];return `今天的主題：${t}。整體要明亮、有朝氣、正向、充滿活力，色彩飽和、溫暖的晨光${mode==='up'?'':'；可以性感、浪漫、曖昧，但要有質感、不露點、不色情'}。早安語要正向有活力、甜甜的，給另一半滿滿元氣${mode==='up'?'':'，可以帶一點撩人的調皮'}。`}
 async function genMorning(custom){
   S.morning.state='busy';S.morning.err='';renderMorning();
   try{
-    const body={task:'image',text:new Date().toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'long'}),history:custom||S.couple.mpref||''};
+    const body={task:'image',text:new Date().toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'long'}),history:custom||[S.couple.mpref||'',mTheme()].filter(Boolean).join('。')};
     const r=await fetch(aiUrl(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.image)throw new Error(j.error||('畫圖失敗（'+r.status+'）'));
     await saveMorning(await composeMorning(j.image,j.line||''),j.line||'',j.prompt);
@@ -2037,7 +2038,7 @@ function renderMorning(){
   <div class="mbtns"><button type="button" data-mgpt>🎨 用 ChatGPT 畫</button><button type="button" data-mup>📷 上傳早安圖</button></div>
   ${S.morning.err?`<p class="merr">${esc(S.morning.err)}</p>`:''}`;
 }
-function gptPrompt(desc){return `請幫我畫一張正方形的早安圖。畫面內容：${desc}。風格溫暖、療癒，畫面上方留一些乾淨的空間，圖片裡不要出現任何文字或字母。`}
+function gptPrompt(desc){return `請幫我畫一張正方形的早安圖。畫面內容：${desc}。${mTheme()}風格明亮、有朝氣、充滿活力，畫面上方留一些乾淨的空間，圖片裡不要出現任何文字或字母。`}
 function gptSheet(){
   openSheet({title:'用 ChatGPT 畫早安圖',body:`<p>寫下今天想要的畫面，按下面的按鈕會<b>自動複製</b>畫圖指令並打開 ChatGPT。</p>
   <textarea id="gpT" maxlength="300" style="min-height:18dvh" placeholder="例如：兩隻小貓在窗邊曬太陽，旁邊有咖啡和花">${esc(S.couple.mpref||'')}</textarea>
@@ -2067,8 +2068,8 @@ mornIn.addEventListener('change',async()=>{
   catch(e){S.morning.err='圖片讀取失敗，請換一張試試';console.warn(e)}
   S.morning.state='idle';renderMorning();
 });
-function mprefSheet(){openSheet({title:'早安圖喜好',right:'儲存',body:`<p>描述你們喜歡的畫面、風格或主題，例如：「水彩風、海邊、貓咪、溫暖的晨光」。用 ChatGPT 畫的時候會自動帶入，免費 AI 每天自動畫的那張也會照這個方向。</p><textarea id="mpT" maxlength="200" style="min-height:22dvh" placeholder="水彩風、海邊、貓咪…">${esc(S.couple.mpref||'')}</textarea>`,
-  onRight:async()=>{try{await saveCouple({mpref:$('#mpT').value.trim()});toast('已儲存喜好')}catch(e){fail(e);return false}}})}
+function mprefSheet(){setTimeout(()=>document.querySelectorAll('#mmode [data-mm]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#mmode [data-mm]').forEach(x=>x.classList.toggle('on',x===b))}),0);openSheet({title:'早安圖喜好',right:'儲存',body:`<p>描述你們喜歡的畫面、風格或主題，例如：「水彩風、海邊、貓咪、溫暖的晨光」。用 ChatGPT 畫的時候會自動帶入，免費 AI 每天自動畫的那張也會照這個方向。</p><textarea id="mpT" maxlength="200" style="min-height:22dvh" placeholder="水彩風、海邊、貓咪…">${esc(S.couple.mpref||'')}</textarea><p style="margin:10px 0 4px"><b>每天的風格</b></p><div class="pdCh2" id="mmode">${[['up','☀️ 活力正向'],['fl','💋 撩人曖昧'],['mix','🔀 輪流']].map(([k,n])=>`<button type="button" data-mm="${k}" class="${(S.couple.mmode||'up')===k?'on':''}">${n}</button>`).join('')}</div><small style="color:var(--mute)">每天會自動換一個主題。撩人曖昧是性感、浪漫但有質感的畫面，畫圖 AI 不會畫露點或色情的圖。</small>`,
+  onRight:async()=>{try{await saveCouple({mpref:$('#mpT').value.trim(),mmode:document.querySelector('#mmode .on')?.dataset.mm||'up'});toast('已儲存喜好')}catch(e){fail(e);return false}}})}
 $('#morning').addEventListener('click',e=>{
   if(e.target.closest('[data-mpref]'))return mprefSheet();
   if(e.target.closest('[data-mgpt]'))return gptSheet();
@@ -4503,7 +4504,11 @@ function nzPrompt(e){const E=NE[e];return `我上傳的三張圖：第一張是�
 第 4 排（13–16 格）：老婆 ⑤⑥⑦⑧`}
 
 /* ======================= 🩸 生理期小幫手 ======================= */
-const PD={x:null,un:null,ym:null,tab:'cal'};
+const PD={x:null,un:null,ym:null,tab:'cal',mode:'chk'};
+/* 勾選模式：把所有紀錄攤成「有來的日期」，勾／取消後再把連續的日期合成一段一段 */
+function pdDays(){const C=pdCalc(),set=new Set();for(const p of PD.x.list){const e=p.e||(pdDiff(p.s,C.today)<=10?C.today:pdAdd(p.s,C.avgL-1));for(let k=p.s;k<=e;k=pdAdd(k,1))set.add(k)}return set}
+async function pdToggle(k){const C=pdCalc();if(k>C.today)return toast('還沒到的日子不能勾喔');const set=pdDays(),on=!set.has(k);on?set.add(k):set.delete(k);const ds=[...set].sort(),list=[];for(const d of ds){const l=list[list.length-1];if(l&&pdDiff(l.e,d)===1)l.e=d;else list.push({s:d,e:d})}PD.x.list=list;
+  try{await pdSave();if(on&&k===C.today&&!set.has(pdAdd(k,-1))){const r=S.rooms[0]?.id;if(r){const hus=S.uid!==pdWife();pushOthers(r,hus?'🩸 幫你勾了今天生理期來了，辛苦了 🫶':`🩸 ${uName(S.uid)}的生理期來了，多關心她一下 🫶`,false,'pd')}}}catch(e){fail(e)}}
 const pdD=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`},pdT=s=>new Date(s+'T00:00').getTime(),pdAdd=(s,n)=>pdD(pdT(s)+n*864e5+3600e3),pdDiff=(a,b)=>Math.round((pdT(b)-pdT(a))/864e5),pdMD=s=>{const d=new Date(s+'T00:00');return `${d.getMonth()+1}/${d.getDate()}`};
 const PD_SYM=['腰痠','肚子痛','頭痛','脹氣','長痘','想吃甜','情緒低落','易怒','疲倦','胸部脹痛','失眠','腹瀉'],PD_MD=['😊','😐','😢','😠','😴','🥺','🤒'],PD_FL=['少','中','多'];
 const pdWife=()=>treePair()[1]||treePair()[0];
@@ -4511,7 +4516,7 @@ function pdListen(){if(PD.un||!S.uid||!fs)return;PD.un=F.onSnapshot(F.doc(fs,'us
 async function pdSave(){const x=PD.x;x.list.sort((a,b)=>a.s.localeCompare(b.s));await F.setDoc(F.doc(fs,'users','dy_period'),{x:{list:x.list,days:x.days,by:S.uid},ts:Date.now()})}
 function pdCalc(){const x=PD.x||{list:[],days:{}},L=[...x.list].sort((a,b)=>a.s.localeCompare(b.s)),today=pdD(Date.now());const cyc=[];for(let i=1;i<L.length;i++){const d=pdDiff(L[i-1].s,L[i].s);if(d>=15&&d<=60)cyc.push(d)}
   const lens=L.filter(p=>p.e).map(p=>pdDiff(p.s,p.e)+1).filter(n=>n>=1&&n<=15),c6=cyc.slice(-6),l6=lens.slice(-6),avg=a=>a.length?Math.round(a.reduce((s,v)=>s+v,0)/a.length):0;
-  const avgC=avg(c6)||28,avgL=avg(l6)||5,last=L[L.length-1]||null;let active=null;if(last){const end=last.e||pdAdd(last.s,Math.max(avgL,7)-1);if(today>=last.s&&today<=end&&(last.e||pdDiff(last.s,today)<15))active=last}
+  const avgC=avg(c6)||28,avgL=avg(l6)||5,last=L[L.length-1]||null;let active=null;if(last){const end=last.e||today;if(today>=last.s&&pdDiff(end,today)<=1&&pdDiff(last.s,today)<15)active=last}
   const next=last?pdAdd(last.s,avgC):null,ov=next?pdAdd(next,-14):null,late=next&&!active&&today>next?pdDiff(next,today):0;
   const reg=c6.length>=3?(Math.max(...c6)-Math.min(...c6)<=7?'規律':'不太規律'):'資料還不夠';
   return {L,cyc,lens,avgC,avgL,last,active,day:active?pdDiff(active.s,today)+1:0,next,ov,fs:ov?pdAdd(ov,-5):null,fe:ov?pdAdd(ov,1):null,pms:next?pdAdd(next,-7):null,late,reg,minC:c6.length?Math.min(...c6):0,maxC:c6.length?Math.max(...c6):0,today}}
@@ -4519,7 +4524,7 @@ function pdCalc(){const x=PD.x||{list:[],days:{}},L=[...x.list].sort((a,b)=>a.s.
 function pdKind(k,C=pdCalc()){for(const p of C.L){const e=p.e||(p===C.last&&C.active?C.today:pdAdd(p.s,C.avgL-1));if(k>=p.s&&k<=e)return 'p'}if(!C.next)return '';
   for(let n=C.late?1:0;n<6;n++){const s=pdAdd(C.next,n*C.avgC),e=pdAdd(s,C.avgL-1);if(k>=s&&k<=e&&k>C.today)return 'pp';const o=pdAdd(s,-14);if(k===o&&k>=C.today)return 'ov';if(k>=pdAdd(o,-5)&&k<=pdAdd(o,1)&&k>=C.today)return 'fe';if(k>=pdAdd(s,-7)&&k<s&&k>=C.today&&n===0)return 'pms'}return ''}
 const pdOn=u=>{if(u!==pdWife()||!PD.x)return false;return !!pdCalc().active};
-function pdStatus(C,forHus){const W=esc(uName(pdWife())||'老婆');if(!C.last)return forHus?`${W}還沒有生理期紀錄`:'還沒有紀錄，按「🩸 來了」或「➕ 補登」開始';
+function pdStatus(C,forHus){const W=esc(uName(pdWife())||'老婆');if(!C.last)return forHus?`${W}還沒有生理期紀錄`:'還沒有紀錄，在月曆上勾選有來的日子';
   if(C.active)return forHus?`${W}經期第 ${C.day} 天，記得多關心她 🫶`:`經期第 ${C.day} 天，多休息、喝溫水 🫶`;
   if(C.late)return forHus?`${W}的生理期比預測晚了 ${C.late} 天，多陪陪她`:`比預測晚了 ${C.late} 天${C.late>=7?'，可以留意一下身體':''}`;
   const n=pdDiff(C.today,C.next);if(C.today>=C.pms)return forHus?`${W}經前期，可能比較容易累或心情起伏，多抱抱她 🤗`:`經前期・預計 ${pdMD(C.next)} 來（${n} 天後）`;
@@ -4532,26 +4537,26 @@ function pdCard(){let el=$('#tdPd');if(!el){const a=$('#tdDy')||$('#tdTc');if(!a
 function pdSheet(){if(!PD.x){pdListen();toast('讀取中…');setTimeout(()=>PD.x&&pdSheet(),800);return}PD.ym=PD.ym||pdD(Date.now()).slice(0,7);openSheet({title:'🩸 生理期小幫手',left:'關閉',body:'<div id="pdS"></div>'});pdRender()}
 function pdRender(){const el=$('#pdS');if(!el)return;const C=pdCalc(),hus=S.uid!==pdWife(),W=esc(uName(pdWife())||'老婆');
   let h=`<div class="pdTop${C.active?' on':''}"><b>${pdStatus(C,hus)}</b><small>平均週期 ${C.avgC} 天・經期 ${C.avgL} 天・${C.reg}</small>
-    <div class="pdBtns">${C.active?'<button type="button" class="go" data-pd="end">✅ 結束了</button>':`<button type="button" class="go" data-pd="start">🩸 ${hus?W+'的生理期':''}來了</button>`}<button type="button" data-pd="day">📝 今天紀錄</button><button type="button" data-pd="add">➕ 補登</button></div>
+    <div class="pdBtns">${pdDays().has(C.today)?'<button type="button" class="go" data-pd="tg">✅ 今天有來（點一下取消）</button>':`<button type="button" class="go" data-pd="tg">☑️ 今天${hus?W+'的生理期':''}有來</button>`}<button type="button" data-pd="day">📝 今天紀錄</button></div>
     ${hus?`<div class="pdCare"><span>一鍵關心</span><button type="button" data-care="cocoa">☕ 熱可可</button><button type="button" data-care="warm">🔥 暖暖包</button><button type="button" data-care="hug">🤗 抱抱</button></div>`:''}</div>
     <div class="pdTab"><button type="button" data-pt="cal" class="${PD.tab==='cal'?'on':''}">📅 月曆</button><button type="button" data-pt="tbl" class="${PD.tab==='tbl'?'on':''}">📊 試算表</button></div>`;
-  if(PD.tab==='cal'){const [Y,M]=PD.ym.split('-').map(Number),f=new Date(Y,M-1,1).getDay(),n=new Date(Y,M,0).getDate();let g='';for(let i=0;i<f;i++)g+='<i></i>';
-    for(let d=1;d<=n;d++){const k=`${Y}-${pad(M)}-${pad(d)}`,kd=pdKind(k,C),rec=PD.x.days[k];g+=`<button type="button" data-pdd="${k}" class="${kd?'k'+kd:''}${k===C.today?' td':''}"><b>${d}</b>${kd==='ov'?'<em>🥚</em>':rec?'<em>•</em>':''}</button>`}
+  if(PD.tab==='cal'){h+=`<div class="pdMode"><button type="button" data-pmo="chk" class="${PD.mode==='chk'?'on':''}">☑️ 勾選有來的日子</button><button type="button" data-pmo="rec" class="${PD.mode==='rec'?'on':''}">📝 記錄症狀</button></div>`;const [Y,M]=PD.ym.split('-').map(Number),f=new Date(Y,M-1,1).getDay(),n=new Date(Y,M,0).getDate();let g='';for(let i=0;i<f;i++)g+='<i></i>';
+    for(let d=1;d<=n;d++){const k=`${Y}-${pad(M)}-${pad(d)}`,kd=pdKind(k,C),rec=PD.x.days[k];g+=`<button type="button" data-pdd="${k}" class="${kd?'k'+kd:''}${k===C.today?' td':''}${PD.mode==='chk'&&k>C.today?' fut':''}"><b>${d}</b>${kd==='p'?'<em>✓</em>':kd==='ov'?'<em>🥚</em>':rec?'<em>•</em>':''}</button>`}
     h+=`<div class="pdMBar"><button type="button" data-pm="-1">‹</button><b>${Y} 年 ${M} 月</b><button type="button" data-pm="1">›</button></div><div class="pdWk">${'日一二三四五六'.split('').map(x=>`<span>${x}</span>`).join('')}</div><div class="pdM">${g}</div>
       <div class="pdLg"><span class="kp">經期</span><span class="kpp">預測經期</span><span class="kfe">易孕期</span><span class="kov">🥚 排卵日</span><span class="kpms">經前期</span></div>
       ${C.next?`<div class="pdPred"><div>🩸 下次生理期<b>${C.late?'晚了 '+C.late+' 天':pdMD(C.next)}</b></div><div>🥚 排卵日<b>${pdMD(C.ov)}</b></div><div>🌱 易孕期<b>${pdMD(C.fs)}～${pdMD(C.fe)}</b></div></div>`:''}
-      <p class="pdNote">點日期可以記錄那天的流量、經痛、症狀。預測是依照過去的紀錄推算，僅供參考，不能當作避孕方式。</p>`}
+      <p class="pdNote">${PD.mode==='chk'?'點日期打勾＝那天有來，再點一次取消；可以切到以前的月份補勾。':'點日期可以記錄那天的流量、經痛、症狀。'}預測是依照過去的紀錄推算，僅供參考，不能當作避孕方式。</p>`}
   else{const rows=C.L.map((p,i)=>{const len=p.e?pdDiff(p.s,p.e)+1:null,cyc=i>0?pdDiff(C.L[i-1].s,p.s):null,ds=[];for(let k=p.s;k<=(p.e||C.today)&&ds.length<20;k=pdAdd(k,1))if(PD.x.days[k])ds.push(PD.x.days[k]);const pa=ds.filter(d=>d.pa!=null);const ap=pa.length?(pa.reduce((s,d)=>s+d.pa,0)/pa.length).toFixed(1):'';const sc={};ds.forEach(d=>(d.sy||[]).forEach(x=>sc[x]=(sc[x]||0)+1));const top=Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]).join('、');return {p,i,len,cyc,ap,top}}).reverse();
     h+=`<div class="pdStat"><div><small>平均週期</small><b>${C.avgC}</b>天</div><div><small>平均經期</small><b>${C.avgL}</b>天</div><div><small>最短／最長週期</small><b>${C.minC||'-'}／${C.maxC||'-'}</b>天</div><div><small>規律度</small><b>${C.reg}</b></div></div>
       ${C.cyc.length>=2?pdChart(C):''}
-      <div class="pdTbl"><table><thead><tr><th>開始</th><th>結束</th><th>經期</th><th>週期</th><th>經痛</th><th>主要症狀</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.p.s.slice(5).replace('-','/')}</td><td>${r.p.e?r.p.e.slice(5).replace('-','/'):'進行中'}</td><td>${r.len?r.len+' 天':'-'}</td><td>${r.cyc&&r.cyc>=15&&r.cyc<=60?r.cyc+' 天':'-'}</td><td>${r.ap||'-'}</td><td>${esc(r.top||'-')}</td><td><button type="button" data-pdx="${r.i}" aria-label="刪除">🗑️</button></td></tr>`).join('')||'<tr><td colspan="7" style="color:var(--mute)">還沒有紀錄，按「➕ 補登」輸入以前的日期</td></tr>'}</tbody></table></div>
+      <div class="pdTbl"><table><thead><tr><th>開始</th><th>結束</th><th>經期</th><th>週期</th><th>經痛</th><th>主要症狀</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.p.s.slice(5).replace('-','/')}</td><td>${r.p.e?r.p.e.slice(5).replace('-','/'):'進行中'}</td><td>${r.len?r.len+' 天':'-'}</td><td>${r.cyc&&r.cyc>=15&&r.cyc<=60?r.cyc+' 天':'-'}</td><td>${r.ap||'-'}</td><td>${esc(r.top||'-')}</td><td><button type="button" data-pdx="${r.i}" aria-label="刪除">🗑️</button></td></tr>`).join('')||'<tr><td colspan="7" style="color:var(--mute)">還沒有紀錄，到月曆勾選有來的日子</td></tr>'}</tbody></table></div>
       <button type="button" class="btn" id="pdXl">📤 匯出 Excel（可以給醫生看）</button>`}
   el.innerHTML=h;
   el.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{PD.tab=b.dataset.pt;pdRender()});el.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{const [Y,M]=PD.ym.split('-').map(Number),d=new Date(Y,M-1+ +b.dataset.pm,1);PD.ym=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;pdRender()});
-  el.querySelectorAll('[data-pdd]').forEach(b=>b.onclick=()=>pdDay(b.dataset.pdd));el.querySelectorAll('[data-care]').forEach(b=>b.onclick=()=>pdCare(b.dataset.care));
+  el.querySelectorAll('[data-pdd]').forEach(b=>b.onclick=()=>PD.mode==='chk'?pdToggle(b.dataset.pdd):pdDay(b.dataset.pdd));el.querySelectorAll('[data-pmo]').forEach(b=>b.onclick=()=>{PD.mode=b.dataset.pmo;pdRender()});el.querySelectorAll('[data-care]').forEach(b=>b.onclick=()=>pdCare(b.dataset.care));
   el.querySelectorAll('[data-pdx]').forEach(b=>b.onclick=async()=>{const p=C.L[+b.dataset.pdx];if(!confirm(`刪除 ${p.s} 開始的這筆紀錄？`))return;PD.x.list=PD.x.list.filter(q=>q!==p&&!(q.s===p.s&&q.e===p.e));try{await pdSave();toast('已刪除')}catch(e){fail(e)}});
   $('#pdXl')?.addEventListener('click',()=>pdExport(C));
-  el.querySelector('[data-pd="start"]')?.addEventListener('click',()=>pdStart());el.querySelector('[data-pd="end"]')?.addEventListener('click',()=>pdEnd());el.querySelector('[data-pd="day"]')?.addEventListener('click',()=>pdDay(C.today));el.querySelector('[data-pd="add"]')?.addEventListener('click',pdBack)}
+  el.querySelector('[data-pd="tg"]')?.addEventListener('click',()=>pdToggle(C.today));el.querySelector('[data-pd="day"]')?.addEventListener('click',()=>pdDay(C.today))}
 function pdChart(C){const L=C.L,pts=[];for(let i=1;i<L.length;i++){const d=pdDiff(L[i-1].s,L[i].s);if(d>=15&&d<=60)pts.push([L[i].s,d])}const P=pts.slice(-10),W=300,H=110,mn=Math.min(...P.map(p=>p[1]))-2,mx=Math.max(...P.map(p=>p[1]))+2,x=i=>20+i*(W-40)/Math.max(1,P.length-1),y=v=>H-20-(v-mn)/(mx-mn||1)*(H-40);
   return `<div class="pdCh"><small>週期長度變化（天）</small><svg viewBox="0 0 ${W} ${H}" width="100%"><polyline fill="none" stroke="#ef6f8a" stroke-width="2.5" points="${P.map((p,i)=>`${x(i)},${y(p[1])}`).join(' ')}"/>${P.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p[1])}" r="4" fill="#ef6f8a"/><text x="${x(i)}" y="${y(p[1])-8}" font-size="10" text-anchor="middle" fill="#6d4c41">${p[1]}</text><text x="${x(i)}" y="${H-4}" font-size="9" text-anchor="middle" fill="#9e8a80">${pdMD(p[0])}</text>`).join('')}</svg></div>`}
 async function pdStart(){const C=pdCalc(),t=C.today;if(C.last&&!C.last.e&&pdDiff(C.last.s,t)<15)return toast('這次還沒結束喔');PD.x.list.push({s:t,e:null});try{await pdSave();toast('🩸 已記錄，多休息、喝溫水 🫶');const r=S.rooms[0]?.id;if(r){const hus=S.uid!==pdWife();pushOthers(r,hus?`🩸 幫你記錄了今天生理期來了，辛苦了 🫶`:`🩸 ${uName(S.uid)}的生理期來了，多關心她一下 🫶`,false,'pd')}}catch(e){fail(e)}}
@@ -5566,8 +5571,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.17f';
+const APP_VER='2026.12.17g';
 const CHANGES=[
+  ['2026.12.17g',['🩸 生理期改成勾選日期：在月曆點日期打勾就代表那天有來，再點一次取消','☀️ 早安圖每天換一個有活力、正向的主題；早安圖喜好可以選「活力正向／撩人曖昧／輪流」']],
   ['2026.12.17f',['🔒 書櫃相簿：打開更快、瀏覽不再閃退（格子改用小縮圖、原圖點開才讀，最多只留 3 張在記憶體）']],
   ['2026.12.17e',['🏠 修正小窩等級忽高忽低：舊的週任務加分不再計入，等級只看每天的打卡、澆水、聊天等得分']],
   ['2026.12.17b',['🔒 小窩室內的書櫃藏了一個只有你們兩個人知道的地方']],
@@ -5718,7 +5724,7 @@ const HELP=[
   ['☀️','今天（第一頁）',`<ul><li>打開 App 第一頁就是「今天」：在一起天數、今日打卡、另一半的心情、每日一問、回憶、行程、記帳摘要和常用捷徑。</li><li>✅ 打卡：每天按一下「打卡」，兩個人都打卡才算一天，🔥 連續天數會一起累積。漏掉的日子按「補打卡」隨時都能補，補完連續天數會接起來。</li><li>👉 敲一敲：點另一半的頭像，她的手機會震動、收到通知，畫面上會有手指咚咚敲的動畫。</li><li>😊 心情：右邊「我的心情」可以選 8 種心情，也可以按「＋自訂」新增（AI 會幫忙配圖案），自訂的兩個人都能用。</li><li>📅 回憶只會顯示照片：一年前、兩年前、半年前、一個月前或一週前的今天拍的照片。</li></ul>`],
   ['💰','記帳本',`<ul><li>輸入框左邊的「＋」→「💰 記帳本」。上方切換「記帳（支出）」和「入帳（收入）」，兩邊分開記錄。</li><li>日期預設今天，可以自己改；點一個分類（也可以按「＋自訂」新增，AI 會幫忙配圖案），再輸入細項和金額，按「記一筆」。</li><li>兩個人記的會加在一起，不分誰記的；點一筆（有 ✏️ 的地方）可以修改日期、分類、細項、金額，記錯成記帳或入帳也能在裡面切換，也可以刪除。</li><li>還不知道金額可以先空白，之後點那筆補上；有待補的會在上方出現「還有 N 筆金額待補」。</li><li>上方 ◀ ▶ 可以看以前的月份，每個月自動從新月份開始。</li><li>📌 固定支出：每月 1～5 號，App 裡會跳出提醒，手機也會在早上 9 點推播（要先設定 Cloudflare KV）。繳完按「已繳」就會記一筆；金額空白的會先問你金額。右上 ⚙️ 可以新增、修改、刪除提醒項目和自訂分類。</li><li>📒 每筆都會自動整理到記事本的「○月記帳紀錄」和「○月入帳紀錄」。</li><li>📤 匯出 Excel：一個月一個檔，「記帳」「入帳」各一頁，欄位是 A 日期、B 分類、C 細項、D 金額。</li><li>🧧 AI 月總結：每月第一次打開 App 會自動幫上個月做總結並存到記事本，也可以隨時按「🤖 AI 月總結」。</li><li>記帳內容會跟聊天一樣用小窩鑰匙加密。</li></ul>`],
   ['💬','小窩聊天與小窩玩法',`<ul><li><b>小窩聊天：</b>打開小窩，下方輸入框直接打字，字會從你的角色頭上冒泡泡；對方說話也會從他的角色冒出來。所有話都會存進聊天室（標「🏠 小窩裡說的」），按 📜 可以看完整紀錄。</li><li><b>晚上叫醒：</b>22:00～06:00 角色在屋裡睡覺，只要有人在小窩說話，兩個人都會穿著這個時代的睡衣、睡帽，揉著眼睛慢慢走出來（老公在「我們的小窩」各時代匯入「睡衣動作」圖）；3 分鐘沒人說話就回去睡。</li><li><b>信箱：</b>對方不在小窩時你說的話，會放進門口的信箱（插紅旗）。對方下次進小窩，角色會一句一句唸出來，也可以點信箱再聽一次。</li><li><b>🎣 釣魚：</b>按「釣魚」拋竿，浮標出現紅色「！」往下沉時，馬上按「拉！」。太早拉或太慢都會讓魚跑掉；有時候會釣到舊靴子 😂。釣到的魚會收進圖鑑。</li><li><b>🌠 許願：</b>晚上兩個人都在小窩時，偶爾會有流星劃過，點流星就能許願；願望清單在小窩工具列或「我們的小窩」裡，實現了可以打勾。</li><li><b>心情：</b>你設定的心情會出現在角色身上（想你有小雲朵、難過下小雨、生氣冒 💢、開心蹦蹦跳）。</li><li><b>相框：</b>房子旁邊會輪播你們在照片瀏覽按 ❤️ 收藏的照片。</li><li><b>節日佈置：</b>聖誕節（12/15～12/26）、跨年、春節、情人節、七夕、中秋、紀念日和生日，小窩會自動佈置。</li><li><b>🔊 聲音：</b>工具列最右邊可以切換「安靜／音效／音效＋音樂」。</li></ul>`],
-  ['🩸','生理期小幫手',`<ul><li>在「全部功能」或首頁小卡打開。老婆按「🩸 來了」「✅ 結束了」記錄，老公也可以幫忙按或補登。</li><li>點月曆上的日期可以記錄那天的流量、經痛、症狀、心情、基礎體溫、吃藥和備註。</li><li>自動算出平均週期、平均經期、規律度，預測下次生理期、排卵日、易孕期和經前期；預測僅供參考，不能當作避孕方式。</li><li>「📊 試算表」有歷次紀錄表、統計、週期變化圖，可以匯出 Excel 給醫生看；「➕ 補登」可以一次輸入以前的日期。</li><li>老公首頁會看到「老婆經期第 X 天」等提示，也能一鍵送熱可可、暖暖包、抱抱；經期中小窩裡老婆身邊會有熱可可和暖暖包。</li><li>推播：預測日前 2 天提醒兩個人、老婆按「來了」通知老公、經期中每晚 9 點提醒記錄；可在推播管理關閉。年曆上也會標出經期、預測和排卵日。資料加密保存。</li></ul>`],
+  ['🩸','生理期小幫手',`<ul><li>在「全部功能」或首頁小卡打開。在月曆「☑️ 勾選有來的日子」模式，點日期打勾就代表那天有來，再點一次取消；老公也可以幫忙勾。</li><li>點月曆上的日期可以記錄那天的流量、經痛、症狀、心情、基礎體溫、吃藥和備註。</li><li>自動算出平均週期、平均經期、規律度，預測下次生理期、排卵日、易孕期和經前期；預測僅供參考，不能當作避孕方式。</li><li>「📊 試算表」有歷次紀錄表、統計、週期變化圖，可以匯出 Excel 給醫生看；「➕ 補登」可以一次輸入以前的日期。</li><li>老公首頁會看到「老婆經期第 X 天」等提示，也能一鍵送熱可可、暖暖包、抱抱；經期中小窩裡老婆身邊會有熱可可和暖暖包。</li><li>推播：預測日前 2 天提醒兩個人、老婆按「來了」通知老公、經期中每晚 9 點提醒記錄；可在推播管理關閉。年曆上也會標出經期、預測和排卵日。資料加密保存。</li></ul>`],
   ['🗺️','地圖與天空之城',`<ul><li>小窩變成 7 張地圖：🏠 小窩、🛋️ 室內、🌳 愛情樹庭院、🌱 菜園、🏖️ 沙灘、⛰️ 星空山丘、🎡 遊樂園。</li><li>畫面左右的箭頭可以走到隔壁地圖；按左下角的「📍 地點」或工具列的「🗺️ 天空之城」打開世界地圖，點小島就會走過去。點地面，角色會走到那裡。</li><li>用功能會自動走過去：釣魚去沙灘、種菜做飯去菜園、夜空寫字和許願去山丘、狀態回小窩、澆水去庭院。</li><li>打開小窩會直接出現在對方所在的地圖；對方在別張地圖時，右下角和上方會顯示他在哪，可以「🏃 去找他」或「📣 叫他過來」（會推播）。</li><li>兩個人在小窩以外的同一張地圖一起待 5 分鐘，「一起出遊」+10 分（每天一次）。晚上 10 點以後會自動回家睡覺，室內可以看到兩個人睡在床上。</li><li>每張地圖都有雙人座位（點它坐下，兩個人都坐會聊天）、一位小居民（點它說話，頭上有❗是有小委託，給它食材會送你小禮物）。</li><li>每天有一個 🎁 驚喜禮物盒藏在某張地圖，錯過也不會消失；找到的東西放進包包，可以按「🎁 送禮」送給對方，禮物會放進對方的小窩信箱。</li><li>沙灘：海裡看得到魚游來游去，有些魚只有晚上、雨天或特定季節才釣得到；點沙堡一起堆（隔天漲潮會沖走）；🍾 瓶中信寫給對方，對方下次來沙灘會撿到。</li><li>遊樂園：點摩天輪、旋轉木馬就能坐，兩個人一起點會坐同一台；夾娃娃機也搬到這裡。</li><li>菜園擴大成 9 格，蔬果分季節，非當季的不能種。</li><li>室內：牆上掛著每個時代的兩人合照，點衣櫃可以換時代裝。</li><li>老公可以在「🏠 我們的小窩」各時代區匯入 Gemini 畫的地圖背景、時代物件圖、時代合照，以及共用的天空之城和居民圖；還沒匯入的先用程式畫的版本。所有提示詞都改成 3D 立體公仔風格。</li></ul>`],
   ['🌱','菜園、做飯、狀態、衣櫃',`<ul><li><b>📍 狀態：</b>小窩工具列按「📍 狀態」，選上班、通勤、洗澡、吃飯、運動、追劇、逛街、讀書。你的角色會走到房子前面做那件事，頭下方有標籤，3 小時後自動取消；「我有空了」可以馬上取消。</li><li><b>👗 衣櫃：</b>「我們的小窩」→「衣櫃」，點一個已開啟的時代就換穿那個時代的衣服，對方也看得到。</li><li><b>🌱 菜園：</b>小窩左下角有 4 格菜園（點一下或按「🌱 菜園」）。選種子種下，兩個人每天都可以澆水，澆滿 3 天、而且兩個人都澆過才會成熟，一次收成 2 個。</li><li><b>🍳 做飯：</b>菜園裡的「食譜」有 8 道料理，食材夠的會亮起來。兩人都在小窩時，按的人負責切菜（連按 12 下）、另一半負責顧鍋（指針到綠色區按 3 次）；只有一個人就兩件事都自己做。做好的料理會擺在小窩前面一整天。</li><li><b>✍️ 夜空寫字：</b>天黑後按「✍️ 夜空寫字」，用手指在天空畫，按「送出」會變成星星再炸成煙火，對方那邊同步看到。</li><li><b>🥚 寶寶：</b>兩個人都在小窩、史萊姆一起玩時，感情值會慢慢增加（「我們的史萊姆」看得到進度），滿了門口會出現一顆蛋，兩個人都點過就孵化。</li><li><b>🏆 紀念牆：</b>工具列「🏆 紀念牆」，把你們的成就、剪綵、願望、料理、漫畫掛成一面牆。</li></ul>`],
   ['💞','小窩即時同在',`<ul><li>兩個人同時打開小窩（愛情樹畫面）時，角色頭上會出現「在線」，兩個人會一起散步。</li><li>小窩下方會出現 🤝 牽手、🤗 擁抱、🎆 放煙火、💋 親親，按一下兩邊手機同時播動畫。</li><li>對方不在小窩時，按「📣 叫他來小窩」會推播邀請（5 分鐘只能叫一次）。</li><li>晚上 22:00～06:00 兩個人還是在屋裡睡覺，煙火一樣看得到。</li></ul>`],
@@ -6513,7 +6519,8 @@ button:not(:disabled):not(.cmGo):not([data-cyd]):not(.rc):not(.cell):active{tran
 .onbC h2{margin:4px 0 0;font-size:22px;color:var(--brand)}.onbC p{margin:0;font-size:16px;line-height:1.7}.onbC .btn{margin:6px auto 0}
 .onbD{display:flex;justify-content:center;gap:6px}.onbD i{width:8px;height:8px;border-radius:50%;background:var(--fill)}.onbD i.on{background:var(--brand);width:22px;border-radius:999px}.onbS{color:var(--mute);font-size:14px;padding:6px}
 </style>
-<style id="mapcss">.vtIn{display:grid;gap:10px}.vtIn p{margin:0}.vtIn input[type=password]{font-size:20px;text-align:center;letter-spacing:6px;padding:12px;border-radius:14px;border:1px solid #e8d6da}.vtCs{display:flex;gap:10px}.vtCs div{flex:1;background:#fff1f4;border-radius:12px;padding:10px;text-align:center}.vtBioL{display:flex;gap:8px;align-items:center;font-size:14px}
+<style id="mapcss">.pdMode{display:flex;gap:6px;margin-bottom:8px}.pdMode button{flex:1;border:0;border-radius:12px;padding:8px;background:#fff6f8;font-size:13.5px;color:#8d4a5a}.pdMode button.on{background:#ffd6e0;font-weight:700;color:#c2185b}.pdM button.fut{opacity:.45}.pdM button.kp em{color:#fff;font-weight:700}
+.vtIn{display:grid;gap:10px}.vtIn p{margin:0}.vtIn input[type=password]{font-size:20px;text-align:center;letter-spacing:6px;padding:12px;border-radius:14px;border:1px solid #e8d6da}.vtCs{display:flex;gap:10px}.vtCs div{flex:1;background:#fff1f4;border-radius:12px;padding:10px;text-align:center}.vtBioL{display:flex;gap:8px;align-items:center;font-size:14px}
 .vtTab{display:flex;gap:6px;margin-bottom:8px}.vtTab button{flex:1;border:0;border-radius:14px;padding:10px;background:#f5eef0;font-size:15px}.vtTab button.on{background:#d81b60;color:#fff;font-weight:700}.vtG{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 0}.vtG button{border:0;padding:0;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#f3e9ec}.vtG img{width:100%;height:100%;object-fit:cover;display:block}.vtSet{margin-top:8px}.vtSet summary{cursor:pointer;color:var(--mute);padding:6px 0}.vtSet .btn{margin:4px 0}
 #vtV{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column}#vtV .vtImg{flex:1;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;overflow:hidden}#vtV .vtImg img{max-width:100%;max-height:100%;object-fit:contain}#vtV .vtX{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:18px;z-index:2}#vtV .vtBar{display:flex;align-items:center;justify-content:center;gap:14px;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);color:#fff}#vtV .vtBar button{border:0;border-radius:14px;padding:8px 14px;background:rgba(255,255,255,.18);color:#fff;font-size:16px}#vtV .vtBar button:disabled{opacity:.3}#vtV .vtBar .vtDel{background:#c62828}
 .pdc.on{background:linear-gradient(135deg,#ffe3ea,#fff5f7)}.pdTop{background:#fff1f4;border-radius:16px;padding:12px;display:grid;gap:6px}.pdTop.on{background:linear-gradient(135deg,#ffd6e0,#fff1f4)}.pdTop>b{font-size:16px;color:#c2185b}.pdTop>small{color:var(--mute)}.pdBtns{display:flex;gap:6px;flex-wrap:wrap}.pdBtns button,.pdCare button{border:0;border-radius:14px;padding:8px 12px;background:#fff;font-size:14px}.pdBtns button.go{background:#ef6f8a;color:#fff;font-weight:700}.pdCare{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pdCare span{font-size:12.5px;color:var(--mute)}
