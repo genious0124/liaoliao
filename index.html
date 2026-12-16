@@ -3593,7 +3593,7 @@ function nxCalc(){const ids=treePair().filter(Boolean),born=S.nest.born||dayStar
   const add=o=>{for(const k in o||{})if(/^d\d{8}$/.test(k)&&k>=bk&&k<=tk)keys.add(k)};add(S.ci);add(S.tree.w);for(const u of ids)add(S.nx[u]?.d);
   let xp=0,last='',today={p:0,bonus:0,any:false};for(const k of keys){const r=nxDay(k,ids);xp+=r.p+r.bonus;if(r.any&&k>last)last=k;if(k===tk)today=r}
   const bw=ymd(wkMon(born)),wks=new Set();for(const u of ids)for(const w in (S.nx[u]?.wk||{}))if(w>=bw)wks.add(w);
-  /* 本週任務已經拿掉，但以前完成過的週任務分數保留（不會再新增） */for(const w of wks)if(nxWkDone(w,ids).size>=3)xp+=300;
+  /* 舊的週任務加分（+300）不再計入：它要等兩人的舊資料都讀到才會算，造成等級忽高忽低 */
   const L=nxLevel(xp),e=Math.min(49,Math.floor((L.lv-1)/20)),st=Math.floor(((L.lv-1)%20)/5),sub=(L.lv-1)%5;
   const lastT=last?new Date(+last.slice(1,5),+last.slice(5,7)-1,+last.slice(7,9)).getTime():born,weeds=dayStart(Date.now())-lastT>=3*864e5;
   return {xp,...L,e,st,sub,si:Math.floor((L.lv-1)/5),today,weeds,ids,tk}}
@@ -5557,8 +5557,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.17d';
+const APP_VER='2026.12.17e';
 const CHANGES=[
+  ['2026.12.17e',['🏠 修正小窩等級忽高忽低：舊的週任務加分不再計入，等級只看每天的打卡、澆水、聊天等得分']],
   ['2026.12.17b',['🔒 小窩室內的書櫃藏了一個只有你們兩個人知道的地方']],
   ['2026.12.17a',['🩸 新增「生理期小幫手」：記錄、每日症狀、預測下次／排卵日／易孕期／經前期、試算表和 Excel 匯出、補登','💗 老公一鍵關心（熱可可、暖暖包、抱抱）、首頁提示、小窩角色小變化、推播提醒、年曆標示']],
   ['2026.12.16m',['🛏️ 睡覺修正：兩個人頭靠在枕頭那邊、大小配合床，身體蓋在床鋪圖原本的被子底下，不再出現方塊']],
