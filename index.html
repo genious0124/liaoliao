@@ -760,7 +760,7 @@ body.ledOn .ov{z-index:31}.viewer:not(.hide)~.ov,.ov.in{z-index:31}
 body.fxshake{animation:fsh .7s}@keyframes fsh{10%,50%,90%{transform:translateX(-8px)}30%,70%{transform:translateX(8px)}}
 body.fxwobble{animation:fwb 1.2s}@keyframes fwb{25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
 .mhead{display:flex;align-items:baseline;gap:8px;font-weight:600;font-size:15px;margin:0 2px 6px}.mhead small{color:var(--mute);font-weight:400;font-size:12px}
-.mone{display:block;width:100%;aspect-ratio:16/10;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.1)}.mone img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.mone{display:block;width:100%;aspect-ratio:16/10;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.1)}.mone img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}.mone.mimg,.hstrip .morning .mone.mimg{aspect-ratio:auto;height:auto;background:var(--card)}.mone.mimg img{height:auto;max-height:70dvh;object-fit:contain}
 .hp{background:var(--card);border-radius:14px;padding:0 14px}.hp summary{list-style:none;display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;padding:13px 0;cursor:pointer}.hp summary::-webkit-details-marker{display:none}.hp summary::after{content:'›';margin-left:auto;color:var(--mute);font-size:20px;transition:transform .2s}.hp[open] summary::after{transform:rotate(90deg)}.hp summary span{font-size:20px}.hp div{padding:0 0 12px;font-size:15px;line-height:1.65}.hp ul{margin:0;padding-left:20px}.hp li{margin:4px 0}.hp p{margin:4px 0 8px}
 .hpv{color:var(--mute);font-size:13px;margin:0;text-align:center}.hplink{color:var(--brand);font-size:13px;text-decoration:underline}.hpk{font-weight:600;margin:10px 0 6px!important}.hpchips{display:flex;flex-wrap:wrap;gap:6px}.hpchips button{background:var(--fill);color:var(--brand);border-radius:999px;padding:6px 12px;font-size:14px}.hpchips button:active{opacity:.6}
 .hplog{background:var(--card);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.6}.hplog ul{margin:6px 0 0;padding-left:20px}
@@ -1977,7 +1977,7 @@ $('#roomMore').onclick=()=>{const r=curRoom();if(!r)return;
 /* ---------- 每日早安圖（由 AI 依照你們的喜好畫，每天兩張） ---------- */
 function mdayNo(t=Date.now()){const d=new Date(t);return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
 const mId=(day,k)=>`__m${day}_${k}`;
-/* 早安圖：每天一張。可以用 ChatGPT 畫好再上傳，或讓免費 AI 自動畫一張當底 */
+/* 早安圖：每天一張。用 ChatGPT 畫好再上傳，或上傳自己排版好的圖（原圖照用，不自動加字、不裁切） */
 S.morning={day:null,img:null,prompt:'',by:'',state:'idle',err:''};let mUnsub=null;
 function loadMorning(){
   const day=mdayNo();if(S.morning.day===day&&mUnsub){renderMorning();maybeGenMorning();return}
@@ -1985,12 +1985,13 @@ function loadMorning(){
   let first=true;
   mUnsub=F.onSnapshot(F.doc(fs,'users',mId(day,0)),d=>{
     const v=d.exists()?d.data():null,src=v?safeSrc(v.src):'';
-    if(S.morning.day!==day)return;S.morning.img=src||null;S.morning.prompt=String(v?.prompt||'');
+    if(S.morning.day!==day)return;if(v&&(v.prompt||v.line)){F.deleteDoc(F.doc(fs,'users',mId(day,0))).catch(()=>{});S.morning.img=null;renderMorning();return}S.morning.img=src||null;S.morning.prompt=String(v?.prompt||'');
     renderMorning();if(first){first=false;maybeGenMorning()}
   },()=>{renderMorning()});
   renderMorning();
 }
 async function maybeGenMorning(){
+  const day0=mdayNo();for(let d=day0-7;d>day0-21;d--)for(const k of [0,1])F.deleteDoc(F.doc(fs,'users',mId(d,k))).catch(()=>{});return;
   if(!aiOn()||S.morning.state==='busy'||S.morning.img||new Date().getHours()<5)return;
   const day=mdayNo();
   /* 避免兩支手機同時畫：先登記「我在畫」，2 分鐘內別人就不會重複畫 */
@@ -2015,6 +2016,9 @@ async function composeMorning(src,line,text=true){
   }
   let q=.86,out=cv.toDataURL('image/jpeg',q);while(out.length>760000&&q>.5){q-=.08;out=cv.toDataURL('image/jpeg',q)}return out;
 }
+/* 上傳的圖：保留原本的比例和排版，只把太大的圖縮小、壓縮到存得下 */
+async function mFit(url){const img=await loadImg(url),mx=1600,sc=Math.min(1,mx/Math.max(img.naturalWidth,img.naturalHeight));const cv=document.createElement('canvas');cv.width=Math.round(img.naturalWidth*sc);cv.height=Math.round(img.naturalHeight*sc);const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(img,0,0,cv.width,cv.height);
+  let q=.9,out=cv.toDataURL('image/jpeg',q);while(out.length>760000&&q>.45){q-=.07;out=cv.toDataURL('image/jpeg',q)}if(out.length>760000){const k=Math.sqrt(700000/out.length);const c2=document.createElement('canvas');c2.width=Math.round(cv.width*k);c2.height=Math.round(cv.height*k);c2.getContext('2d').drawImage(cv,0,0,c2.width,c2.height);out=c2.toDataURL('image/jpeg',.8)}return out}
 async function saveMorning(src,line,prompt){
   const day=mdayNo();await F.setDoc(F.doc(fs,'users',mId(day,0)),{day,k:0,src,line:line||'',prompt:String(prompt||'').slice(0,1200),by:S.uid,ts:Date.now()});
   if(S.morning.day===day){S.morning.img=src;S.morning.prompt=String(prompt||'')}
@@ -2036,8 +2040,8 @@ function pickArr(t){const m=String(t||'').match(/\[[\s\S]*\]/);try{return m?JSON
 function renderMorning(){
   const el=$('#morning');if(!el)return;
   const busy=S.morning.state==='busy',other=S.morning.state==='other',img=S.morning.img;
-  el.innerHTML=`<div class="mhead">☀️ 今日早安圖<small>${busy?'AI 正在畫…':other?'另一半正在畫…':''}</small><button type="button" data-mpref class="mpref">🎨 喜好</button></div>
-  ${img?`<button type="button" class="mone" data-mi><img src="${img}" alt="今日早安圖"></button>`:`<div class="mph mone">${busy||other?'<span class="spin"></span>畫圖中':'<span>今天還沒有早安圖</span>'}</div>`}
+  el.innerHTML=`<div class="mhead">☀️ 今日早安圖<small>${busy?'上傳中…':''}</small><button type="button" data-mpref class="mpref">🎨 喜好</button></div>
+  ${img?`<button type="button" class="mone mimg" data-mi><img src="${img}" alt="今日早安圖"></button>`:`<div class="mph mone">${busy?'<span class="spin"></span>上傳中':'<span>今天還沒有早安圖</span>'}</div>`}
   <div class="mbtns"><button type="button" data-mgpt>🎨 用 ChatGPT 畫</button><button type="button" data-mup>📷 上傳早安圖</button></div>
   ${S.morning.err?`<p class="merr">${esc(S.morning.err)}</p>`:''}`;
 }
@@ -2058,20 +2062,19 @@ $('#mornIn')?.remove();
 const mornIn=document.createElement('input');mornIn.type='file';mornIn.accept='image/*';mornIn.id='mornIn';mornIn.className='hide';document.body.appendChild(mornIn);
 let mUpText=true;
 function upSheet(){
-  openSheet({title:'上傳早安圖',body:`<p>選一張相簿裡的圖（例如 ChatGPT 畫好的），會變成兩個人今天的早安圖。</p>
-  <label style="display:flex;align-items:center;gap:10px;font-size:15px"><input type="checkbox" id="upTx" ${mUpText?'checked':''} style="width:22px;height:22px"> 自動加上「早安＋日期＋問候語」</label>
+  openSheet({title:'上傳早安圖',body:`<p>選一張相簿裡的圖，會變成兩個人今天的早安圖。</p><p style="color:var(--mute);font-size:13px">圖片會照原樣顯示：不會自動加字、不會裁切，文字和排版請先在圖上自己完成。</p>
   <button class="btn" id="upGo" type="button">從相簿選圖</button>`});
-  $('#upGo').onclick=()=>{mUpText=$('#upTx').checked;closeSheet();mornIn.value='';mornIn.click()};
+  $('#upGo').onclick=()=>{closeSheet();mornIn.value='';mornIn.click()};
 }
 mornIn.addEventListener('change',async()=>{
   const f=mornIn.files?.[0];if(!f)return;S.morning.state='busy';S.morning.err='';renderMorning();
   try{const url=URL.createObjectURL(f);let src;
-    try{const line=mUpText?await morningLine():'';src=await composeMorning(url,line,mUpText);await saveMorning(src,line,'')}finally{URL.revokeObjectURL(url)}
+    try{src=await mFit(url);await saveMorning(src,'','')}finally{URL.revokeObjectURL(url)}
     toast('已換成今天的早安圖 ☀️')}
   catch(e){S.morning.err='圖片讀取失敗，請換一張試試';console.warn(e)}
   S.morning.state='idle';renderMorning();
 });
-function mprefSheet(){setTimeout(()=>document.querySelectorAll('#mmode [data-mm]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#mmode [data-mm]').forEach(x=>x.classList.toggle('on',x===b))}),0);openSheet({title:'早安圖喜好',right:'儲存',body:`<p>描述你們喜歡的畫面、風格或主題，例如：「水彩風、海邊、貓咪、溫暖的晨光」。用 ChatGPT 畫的時候會自動帶入，免費 AI 每天自動畫的那張也會照這個方向。</p><textarea id="mpT" maxlength="200" style="min-height:22dvh" placeholder="水彩風、海邊、貓咪…">${esc(S.couple.mpref||'')}</textarea><p style="margin:10px 0 4px"><b>每天的風格</b></p><div class="pdCh2" id="mmode">${[['up','☀️ 活力正向'],['fl','💋 撩人曖昧'],['mix','🔀 輪流']].map(([k,n])=>`<button type="button" data-mm="${k}" class="${(S.couple.mmode||'up')===k?'on':''}">${n}</button>`).join('')}</div><small style="color:var(--mute)">每天會自動換一個主題。撩人曖昧是性感、浪漫但有質感的畫面，畫圖 AI 不會畫露點或色情的圖。</small>`,
+function mprefSheet(){setTimeout(()=>document.querySelectorAll('#mmode [data-mm]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#mmode [data-mm]').forEach(x=>x.classList.toggle('on',x===b))}),0);openSheet({title:'早安圖喜好',right:'儲存',body:`<p>描述你們喜歡的畫面、風格或主題，例如：「水彩風、海邊、貓咪、溫暖的晨光」。用 ChatGPT 畫的時候會自動帶入。</p><textarea id="mpT" maxlength="200" style="min-height:22dvh" placeholder="水彩風、海邊、貓咪…">${esc(S.couple.mpref||'')}</textarea><p style="margin:10px 0 4px"><b>每天的風格</b></p><div class="pdCh2" id="mmode">${[['up','☀️ 活力正向'],['fl','💋 撩人曖昧'],['mix','🔀 輪流']].map(([k,n])=>`<button type="button" data-mm="${k}" class="${(S.couple.mmode||'up')===k?'on':''}">${n}</button>`).join('')}</div><small style="color:var(--mute)">每天會自動換一個主題。撩人曖昧是性感、浪漫但有質感的畫面，畫圖 AI 不會畫露點或色情的圖。</small>`,
   onRight:async()=>{try{await saveCouple({mpref:$('#mpT').value.trim(),mmode:document.querySelector('#mmode .on')?.dataset.mm||'up'});toast('已儲存喜好')}catch(e){fail(e);return false}}})}
 $('#morning').addEventListener('click',e=>{
   if(e.target.closest('[data-mpref]'))return mprefSheet();
@@ -2079,7 +2082,7 @@ $('#morning').addEventListener('click',e=>{
   if(e.target.closest('[data-mup]'))return upSheet();
   const b=e.target.closest('[data-mi]');if(!b)return;const src=S.morning.img;if(!src)return;
   openSheet({title:'早安圖',left:'關閉',body:`<img src="${src}" alt="" style="width:100%;border-radius:14px"><button class="del" style="color:var(--brand)" id="mSend" type="button">💌 傳給對方</button><button class="del" style="color:var(--ink)" id="mSave" type="button">📥 存到手機</button>
-    <button class="del" style="color:var(--ink)" id="mGpt" type="button">🎨 用 ChatGPT 畫一張新的</button><button class="del" style="color:var(--ink)" id="mUp" type="button">📷 換成相簿裡的圖</button>${aiOn()?'<button class="del" style="color:var(--ink)" id="mRe" type="button">🔄 免費 AI 重畫一張</button>':''}<p style="color:var(--mute);font-size:13px;text-align:center">也可以長按圖片直接儲存</p>`});
+    <button class="del" style="color:var(--ink)" id="mGpt" type="button">🎨 用 ChatGPT 畫一張新的</button><button class="del" style="color:var(--ink)" id="mUp" type="button">📷 換成相簿裡的圖</button><p style="color:var(--mute);font-size:13px;text-align:center">也可以長按圖片直接儲存</p>`});
   $('#mSend').onclick=async()=>{const id=S.room||S.rooms[0]?.id;if(!id)return toast('先建立一個聊天室吧');closeSheet();const prev=S.room;S.room=id;
     try{const ref=await F.addDoc(F.collection(fs,'rooms',id,'photos'),{uid:S.uid,ts:Date.now(),src});await send({type:'image',pid:ref.id},'☀️ 早安')}catch(er){fail(er)}finally{S.room=prev}toast('已傳送早安圖 ☀️')};
   $('#mSave').onclick=async()=>{try{const blob=await (await fetch(src)).blob(),file=new File([blob],'早安.jpg',{type:'image/jpeg'});if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return}}catch(er){if(er?.name==='AbortError')return}toast('請長按圖片，選「加入照片」')};
@@ -5634,8 +5637,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.17p';
+const APP_VER='2026.12.17q';
 const CHANGES=[
+  ['2026.12.17q',['☀️ 早安圖不再由 AI 自動畫、不再自動加字；上傳的圖照原樣顯示（不裁切），文字和排版自己做','🎨「用 ChatGPT 畫」保留']],
   ['2026.12.17p',['🛏️ 睡覺不蓋棉被了，兩個人直接躺在床上']],
   ['2026.12.17o',['🏠 小窩等級校正回 Lv.13（每天的紀錄都保留，之後照常累積）','🔧 小窩 → 校正等級：等級不對時可以自己輸入正確等級（只有老公看得到）']],
   ['2026.12.17n',['🛏️ 睡覺重新對準床鋪：兩個人躺在枕頭上、身體順著床的方向，棉被用這張床自己的花色從肩膀蓋到腳','🛠️ 擺放模式新增「💤 睡覺位置」：可以拖曳、轉角度、調大小、調兩人間距','🔄 新版本會自動更新，不用再按更新按鈕']],
@@ -5809,7 +5813,7 @@ const HELP=[
   ['👵','簡易模式',`<ul><li><b>開啟／關閉：</b>我的 → 👵 簡易模式。老婆的手機預設開啟。</li><li>開啟後「今天」頁只有聊天、打卡、愛情樹、記帳四個大按鈕；還沒自己選過字體大小時，字會放大一級（自己選過就照你選的）。</li><li>其他功能都在「📋 全部功能」，每個功能都有一句說明，點了直接打開；「我的 → 📋 全部功能」也看得到。</li></ul>`],
   ['🍜','附近美食',`<ul><li><b>打開：</b>「今天」頁的「🍜 附近美食」。第一次會問能不能使用位置，請按允許。</li><li><b>篩選：</b>上方切換中心（我這邊／另一半那邊）、範圍（1／3／5／10 公里）和類別（正餐、小吃、咖啡甜點、飲料店、便利商店、自行加入）。</li><li><b>另一半那邊：</b>用對方最後一次打開 App 時的位置（約 100 公尺內）。</li><li><b>店家：</b>點一下看小地圖、營業時間，可以「看 Google 評論」「Google 導航」「分享到聊天室」「加入想吃清單」。</li><li><b>轉轉樂：</b>勾選左邊的方框選幾家，按「🎯 一起抽」，兩個人一起看結果。</li><li><b>想吃清單：</b>打開 App 時如果在想吃的店 800 公尺內，會跳出提醒。</li><li><b>自行加入：</b>清單上方「＋ 自行加入一家店」，或在地圖把位置移到正中間再加；只存在小窩裡。</li><li><b>AI 推薦：</b>每次打開都會從真實的店家裡挑 3 家並寫一句理由（同一個地點 30 分鐘內不重挑）。</li><li>店家資料來自 OpenStreetMap，免費但沒有評分，小店和南竿的店可能比較少，可以自己加。</li></ul>`],
   ['⭐','貼圖',`<ul><li><b>打開：</b>輸入框左邊的笑臉。上面一排是「動作」和「✏️ 加字」，下面是分類：🕘 最近、💑 我們的、😊 開心、💗 想你、😠 生氣、🙏 道歉、🌞 早安晚安、☕ 日常、👫 情侶、🎉 節日、🔓 解鎖、● 圓圓、♥ 小丸、★ 我的。</li><li><b>我們的 Q 版貼圖：</b>💑 我們的 →「做我們的 Q 版貼圖」。每一張表：按「📋 複製提示詞」→「✨ 打開 Gemini」上傳照片、貼上提示詞 → 把畫好的圖存到相簿 → 回小窩按「📥 匯入這張貼圖表」，會自動切成 16 張、去背、加中文字。老公 3 張、老婆 3 張、情侶 1 張（情侶那張要上傳兩人的照片）。切壞的那格可以點掉不存。</li><li><b>打字推薦：</b>打「早安、晚安、想你、愛你、好累、好餓、謝謝、對不起…」時，輸入框上方出現推薦貼圖，點一下就送；按 ✕ 先收起。貼圖 → ⚙️ 可以關掉。</li><li><b>會動的貼圖：</b>先在上方選「跳、搖、愛心、縮放」再點貼圖；收到的人點貼圖可以再播一次。選「無」就恢復一般貼圖。</li><li><b>加字：</b>按「✏️ 加字」再點任何一張貼圖，打一句話、選顏色、字型、位置，可以直接傳送或存到 ★ 我的。</li><li><b>照片做貼圖：</b>聊天裡的照片長按 → 更多 →「✂️ 做成貼圖」，或 ★ →「＋ 新增」→「🪄 自動去背」。會自動去背（人物）、加白邊，可以加字。</li><li><b>貼圖回應：</b>長按訊息，按表情列最右邊的 🧸，選一張貼圖貼在那則訊息下面。</li><li><b>節日限定：</b>聖誕、元旦、情人節、白色情人節、520、過年、七夕、中秋、紀念日、生日當天會出現「🎉 節日」貼圖，有 Q 版角色的話還會自動畫節日版；過了也會留著。</li><li><b>解鎖：</b>愛情樹 Lv.2／5／10／20、連續打卡 3／7／14／30／100 天、圖鑑 5／15／30／全收集都會解鎖新貼圖；圖鑑收到的每種動物也會變成貼圖。</li><li><b>大字大圖：</b>貼圖 → ⚙️ → 大字大圖模式，一排 3 張並顯示文字。</li></ul>`],
-  ['☀️','早安圖',`<ul><li>聊天列表上方每天有一張早安圖，點開可以<b>傳給對方</b>或<b>存到手機</b>。</li><li><b>🎨 用 ChatGPT 畫：</b>寫下想要的畫面 → 按「複製並打開 ChatGPT」→ 在 ChatGPT 送出（輸入框是空的就長按「貼上」）。</li><li>畫好後長按圖片「儲存到照片」，回到愛情小窩按<b>「📷 上傳早安圖」</b>選這張，會自動加上「早安＋日期＋問候語」。</li><li><b>🎨 喜好：</b>寫下你們喜歡的風格，用 ChatGPT 畫時會自動帶入。還沒上傳時，免費 AI 會先自動畫一張。</li></ul>`],
+  ['☀️','早安圖',`<ul><li>首頁每天有一張早安圖，點開可以<b>傳給對方</b>或<b>存到手機</b>。</li><li><b>🎨 用 ChatGPT 畫：</b>寫下想要的畫面 → 按「複製並打開 ChatGPT」→ 畫好後存到相簿 → 回來按「📷 上傳早安圖」。</li><li><b>📷 上傳早安圖：</b>圖片照原樣顯示，<b>不會自動加字、不會裁切</b>；文字和排版請先自己在圖上做好。</li><li>App 不會再自動用 AI 畫早安圖。</li><li><b>🎨 喜好：</b>寫下喜歡的風格，用 ChatGPT 畫時會自動帶入。</li></ul>`],
   ['🤖','AI 功能',`<ul><li><b>設定：</b>我的 → AI 設定（可以選中英對照方式、開關語氣提醒）。</li><li><b>中英對照：</b>可選「每則自動翻譯」或「只翻譯我點的」（長按訊息 → 翻譯）。點英文可以聽發音 🔊。</li><li><b>@AI 小助手：</b>訊息開頭打「@AI」再打問題，或「＋ → 問小窩 AI」。</li><li><b>AI 建議回覆：</b>長按對方的訊息 →「🤖 AI 建議回覆」。</li><li><b>語音轉文字：</b>語音訊息旁按「轉文字」。</li><li><b>未讀摘要：</b>有 5 則以上未讀時，聊天室下方會出現「🤖 幫我整理」。</li><li><b>語氣提醒：</b>訊息可能太衝時，送出前 AI 會建議比較溫和的說法，可以選用或照原本送出。</li><li><b>問 AI 找紀錄、自動記事、AI 畫貼圖：</b>請看上面「搜尋」「記事本」「貼圖」。</li></ul>`],
   ['💻','用電腦開',`<ul><li>用電腦的 Edge 或 Chrome 打開網址，網址列右邊可以「安裝」成電腦 App。</li><li>畫面夠寬時會變成<b>左邊聊天列表、右邊對話</b>。</li><li>鍵盤：<b>Enter</b> 送出、<b>Shift＋Enter</b> 換行、<b>Ctrl＋F</b> 搜尋、<b>Esc</b> 關閉視窗。</li></ul>`],
   ['🧾','版本檢查',`<ul><li>「我的」最下面會顯示 App 版本和 AI 中繼站版本。</li><li>如果出現紅字「AI 中繼站還是舊版」，代表 Cloudflare 的 worker.js 還沒換新，請貼上最新的 worker.js。</li></ul>`],
