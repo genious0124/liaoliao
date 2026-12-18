@@ -4709,7 +4709,7 @@ function nzPrompt0(e){const E=NE[e];return `我上傳的三張圖：第一張是
 const PD={x:null,un:null,ym:null,tab:'cal',mode:'chk'};
 /* 勾選模式：把所有紀錄攤成「有來的日期」，勾／取消後再把連續的日期合成一段一段 */
 function pdDays(){const C=pdCalc(),set=new Set();for(const p of PD.x.list){const e=p.e||(pdDiff(p.s,C.today)<=10?C.today:pdAdd(p.s,C.avgL-1));for(let k=p.s;k<=e;k=pdAdd(k,1))set.add(k)}return set}
-async function pdToggle(k){const C=pdCalc();if(k>C.today)return toast('還沒到的日子不能勾喔');const set=pdDays(),on=!set.has(k);on?set.add(k):set.delete(k);const ds=[...set].sort(),list=[];for(const d of ds){const l=list[list.length-1];if(l&&pdDiff(l.e,d)===1)l.e=d;else list.push({s:d,e:d})}PD.x.list=list;
+async function pdToggle(k){const C=pdCalc();const set=pdDays(),on=!set.has(k);on?set.add(k):set.delete(k);const ds=[...set].sort(),list=[];for(const d of ds){const l=list[list.length-1];if(l&&pdDiff(l.e,d)===1)l.e=d;else list.push({s:d,e:d})}PD.x.list=list;
   try{await pdSave();if(on&&k===C.today&&!set.has(pdAdd(k,-1))){const r=S.rooms[0]?.id;if(r){const hus=S.uid!==pdWife();pushOthers(r,hus?'🩸 幫你勾了今天生理期來了，辛苦了 🫶':`🩸 ${uName(S.uid)}的生理期來了，多關心她一下 🫶`,false,'pd')}}}catch(e){fail(e)}}
 const pdD=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`},pdT=s=>new Date(s+'T00:00').getTime(),pdAdd=(s,n)=>pdD(pdT(s)+n*864e5+3600e3),pdDiff=(a,b)=>Math.round((pdT(b)-pdT(a))/864e5),pdMD=s=>{const d=new Date(s+'T00:00');return `${d.getMonth()+1}/${d.getDate()}`};
 const PD_SYM=['腰痠','肚子痛','頭痛','脹氣','長痘','想吃甜','情緒低落','易怒','疲倦','胸部脹痛','失眠','腹瀉'],PD_MD=['😊','😐','😢','😠','😴','🥺','🤒'],PD_FL=['少','中','多'];
@@ -4743,7 +4743,7 @@ function pdRender(){const el=$('#pdS');if(!el)return;const C=pdCalc(),hus=S.uid!
     ${hus?`<div class="pdCare"><span>一鍵關心</span><button type="button" data-care="cocoa">☕ 熱可可</button><button type="button" data-care="warm">🔥 暖暖包</button><button type="button" data-care="hug">🤗 抱抱</button></div>`:''}</div>
     <div class="pdTab"><button type="button" data-pt="cal" class="${PD.tab==='cal'?'on':''}">📅 月曆</button><button type="button" data-pt="tbl" class="${PD.tab==='tbl'?'on':''}">📊 試算表</button></div>`;
   if(PD.tab==='cal'){h+=`<div class="pdMode"><button type="button" data-pmo="chk" class="${PD.mode==='chk'?'on':''}">☑️ 勾選有來的日子</button><button type="button" data-pmo="rec" class="${PD.mode==='rec'?'on':''}">📝 記錄症狀</button></div>`;const [Y,M]=PD.ym.split('-').map(Number),f=new Date(Y,M-1,1).getDay(),n=new Date(Y,M,0).getDate();let g='';for(let i=0;i<f;i++)g+='<i></i>';
-    for(let d=1;d<=n;d++){const k=`${Y}-${pad(M)}-${pad(d)}`,kd=pdKind(k,C),rec=PD.x.days[k];g+=`<button type="button" data-pdd="${k}" class="${kd?'k'+kd:''}${k===C.today?' td':''}${PD.mode==='chk'&&k>C.today?' fut':''}"><b>${d}</b>${kd==='p'?'<em>✓</em>':kd==='ov'?'<em>🥚</em>':rec?'<em>•</em>':''}</button>`}
+    for(let d=1;d<=n;d++){const k=`${Y}-${pad(M)}-${pad(d)}`,kd=pdKind(k,C),rec=PD.x.days[k];g+=`<button type="button" data-pdd="${k}" class="${kd?'k'+kd:''}${k===C.today?' td':''}"><b>${d}</b>${kd==='p'?'<em>✓</em>':kd==='ov'?'<em>🥚</em>':rec?'<em>•</em>':''}</button>`}
     h+=`<div class="pdMBar"><button type="button" data-pm="-1">‹</button><b>${Y} 年 ${M} 月</b><button type="button" data-pm="1">›</button></div><div class="pdWk">${'日一二三四五六'.split('').map(x=>`<span>${x}</span>`).join('')}</div><div class="pdM">${g}</div>
       <div class="pdLg"><span class="kp">經期</span><span class="kpp">預測經期</span><span class="kfe">易孕期</span><span class="kov">🥚 排卵日</span><span class="kpms">經前期</span></div>
       ${C.next?`<div class="pdPred"><div>🩸 下次生理期<b>${C.late?'晚了 '+C.late+' 天':pdMD(C.next)}</b></div><div>🥚 排卵日<b>${pdMD(C.ov)}</b></div><div>🌱 易孕期<b>${pdMD(C.fs)}～${pdMD(C.fe)}</b></div></div>`:''}
@@ -5790,8 +5790,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.18f';
+const APP_VER='2026.12.18g';
 const CHANGES=[
+  ['2026.12.18g',['🩸 生理期勾選模式：還沒到的日子也可以勾（預先標記）']],
   ['2026.12.18f',['💡 小窩光影：早晨金光、室內白天有窗光和飄動的灰塵、夜晚燈光暈開、畫面邊緣柔和暗角','🌸 四季飄落物：春天櫻花瓣、秋天落葉','🎉 升級時跳出慶祝卡（大數字發光＋彩帶）','✨ 介面統一：卡片圓角陰影一致、換頁滑順過場、按鈕按下有回饋']],
   ['2026.12.18e',['🎨 美術規格書：地圖背景、物件圖、座位動作的提示詞統一視角、光源和比例（舊圖在上傳中心會顯示 🔄 建議重畫）','🧑‍🤝‍🧑 上傳中心新增：人物設定圖、3D 黏土介面圖示（2 張）、兩人專屬心情貼圖','🥰 心情貼圖匯入後，首頁、聊天頭像、心情選單都會換成你們自己的表情']],
   ['2026.12.18d',['✏️ 早安圖新增「自己排版」：放 1～6 張照片，拖曳、雙指縮放旋轉；加文字（黑體、明體、粉圓、文楷，顏色、描邊、陰影、底色）；貼紙、背景、版型、比例；可以復原，草稿自動保存。兩個人都能用','💝 上傳中心新增「早安圖貼紙」（Gemini 4×4）']],
