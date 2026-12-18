@@ -1,6 +1,24 @@
-// 愛情小窩：負責推播通知，不會快取任何檔案（所以更新 App 會立刻生效）
+// 愛情小窩：負責推播通知；打開 App 時一律向伺服器拿最新版（沒網路才用上次的備份）
+const SHELL = 'shell-v1';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.method !== 'GET' || r.mode !== 'navigate') return;
+  const u = new URL(r.url);
+  if (u.origin !== location.origin) return;
+  e.respondWith((async () => {
+    try {
+      const res = await fetch(u.origin + u.pathname + (u.search ? u.search + '&' : '?') + 'nc=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' });
+      if (res.redirected) return fetch(r);
+      if (res.ok) { const c = await caches.open(SHELL); c.put(u.origin + u.pathname, res.clone()).catch(() => {}); }
+      return res;
+    } catch {
+      const c = await caches.open(SHELL); const hit = await c.match(u.origin + u.pathname);
+      return hit || fetch(r);
+    }
+  })());
+});
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : '' }; }

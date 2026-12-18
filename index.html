@@ -149,6 +149,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
     <div class="group"><div class="rc" style="padding:14px 16px"><span id="meAv"></span><div class="b" style="border:0;margin:0;padding:0"><b id="meName" style="font-size:20px;font-weight:600"></b><span class="l2">頭像和暱稱會顯示在對話中</span></div></div></div>
     <div class="ghead">說明</div>
     <div class="group">
+      <button class="cell hide" id="pfCell"><span class="t">📊 效能與快取</span><span class="v">只有你看得到</span><span class="chev">›</span></button>
       <button class="cell" id="helpCell"><span class="t">📖 功能使用說明</span><span class="v">更新紀錄</span><span class="chev">›</span></button>
     </div>
     <div class="ghead">我的資料</div>
@@ -2192,11 +2193,19 @@ function fzSheet(){const cur=fzGet();openSheet({title:'字體大小',left:'關�
 /* 語音：倍速、自動播放下一則 */
 S.vrate=1;
 function nextVoice(vid){const list=visibleMsgs();const i=list.findIndex(m=>m.type==='voice'&&m.vid===vid);const n=list[i+1];return n&&n.type==='voice'?n.vid:null}
+/* 📊 效能紀錄：開啟時間、圖片快取、App 被系統重開（當機）的紀錄 */
+const PF={t0:performance.now(),marks:{},hit:0,miss:0,logs:[],
+  mark(k){if(!(k in this.marks))this.marks[k]=Math.round(performance.now()-this.t0)},
+  log(m){try{const a=JSON.parse(localStorage.getItem('pf-log')||'[]');a.unshift([Date.now(),String(m).slice(0,160)]);localStorage.setItem('pf-log',JSON.stringify(a.slice(0,30)))}catch{}},
+  where(){try{if(typeof LT!=='undefined'&&LT.open)return '小窩・'+(typeof MP!=='undefined'?MP.cur:'');const v=['sToday','sRooms','sMe','sChat'].find(id=>{const e=document.getElementById(id);return e&&!e.classList.contains('hide')});return v||'?'}catch{return '?'}}};
+(()=>{try{const a=JSON.parse(localStorage.getItem('pf-alive')||'null');if(a&&!a.clean&&Date.now()-a.t<90000)PF.log('⚠️ App 被系統重開（上次停在：'+a.w+'）')}catch{}
+  const beat=clean=>{try{localStorage.setItem('pf-alive',JSON.stringify({t:Date.now(),w:PF.where(),clean}))}catch{}};beat(false);setInterval(()=>{if(!document.hidden)beat(false)},10000);
+  addEventListener('pagehide',()=>beat(true));document.addEventListener('visibilitychange',()=>beat(document.hidden))})();
 /* 新版本：偵測到就自動更新（不用按按鈕）；正在打字、通話、錄音時先等一下，進背景或空檔時再換 */
 let verChecked=0,verNew=null;
 function updSafe(){try{if(!$('#sCall').classList.contains('hide'))return false;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.value)return false;if(typeof rec!=='undefined'&&rec&&rec.state==='recording')return false;if(document.querySelector('#vtV'))return false}catch{}return true}
-function updGo(v){let tried='';try{tried=sessionStorage.getItem('upd-try')||''}catch{}
-  if(tried===v){$('#updBar').classList.remove('hide');return}try{sessionStorage.setItem('upd-try',v)}catch{}
+function updGo(v){let tried='',last=0;try{tried=sessionStorage.getItem('upd-try')||'';last=+localStorage.getItem('upd-at')||0}catch{}
+  if(tried===v||Date.now()-last<10*60000){$('#updBar').classList.remove('hide');return}try{sessionStorage.setItem('upd-try',v);localStorage.setItem('upd-at',String(Date.now()))}catch{}PF.log('auto-update '+APP_VER+' → '+v);
   try{toast('🔄 更新到新版本…')}catch{}setTimeout(()=>location.replace(location.pathname+'?u='+encodeURIComponent(v)+location.hash),400)}
 function updTry(){if(!verNew)return;if(document.hidden||updSafe())updGo(verNew);else setTimeout(updTry,20000)}
 async function checkVersion(force){if(!force&&Date.now()-verChecked<60000)return;verChecked=Date.now();
@@ -3517,7 +3526,7 @@ function treeOpen(){LT.open=true;let el=$('#treeV');if(!el){el=document.createEl
     $('#treeCv').addEventListener('click',e=>{const r=e.target.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(MP.edit)return;if(nestTap(x,y))return;let best=null,bd=900;for(const a of ($('#treeCv')._anims||[])){if(a.px==null)continue;const d=(a.px-x)**2+(a.py-12-y)**2;if(d<bd){bd=d;best=a}}if(best)zooTap(best);else if(S.nxc)mpWalkTap(x,y)})}
   el.classList.remove('hide');document.body.classList.add('ledOn');treeInfo();wxBoth();treeMsCheck();if($('#treeCv')._zoo)$('#treeCv')._zoo.spawnAt=0;treeLoop();lvStart();
   let asked='';try{asked=localStorage.getItem('city-asked')||''}catch{}if(!asked)setTimeout(()=>cityAuto(true),800)}
-function treeClose(){LT.open=false;lvStop();$('#treeV')?.classList.add('hide');document.body.classList.remove('ledOn')}
+function treeClose(){LT.open=false;try{MP.mbg={};MP.mob={};MP.mph={};MP.world=undefined;MP.res=undefined}catch{}lvStop();$('#treeV')?.classList.add('hide');document.body.classList.remove('ledOn')}
 function treeInfo(){if(!$('#treeV'))return;const n=treeN(),[st,se]=treeStage(n),td=treeToday(),[hus,wife]=treePair(),cl=cityOf(hus),cr=wife?cityOf(wife):cl;
   $('#tvName').textContent=`${se} ${treeName()}`;
   const lab=(id,c)=>{const w=LT.wx[c[0]];const L=w?wxLabel(w):{e:'…',l:''};return `${id?av(id):''}<span><b>${c[0]} ${w&&w.t!=null?w.t+'°C':''}</b><small>${L.e} ${L.l}</small></span>`};
@@ -4255,7 +4264,7 @@ function mpEdDraw(c,W,H,t){const E2=MP.edit;if(!E2||E2.m!==MP.cur)return;if(E2.m
   for(const k of MLAY[E2.m])for(const kk of mpHK(k)){const a=MP.anc[kk];if(!a)continue;const sel=E2.sel===kk,cr=/\d$/.test(kk)&&kk!==k;if(cr&&k==='field'){c.beginPath();c.arc(a.x,a.y,sel?12:10,0,Math.PI*2);c.fillStyle=sel?'#ff6f91':'#ffb74d';c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();continue}c.beginPath();c.arc(a.x,a.y,sel?17:14,0,Math.PI*2);c.fillStyle=sel?'rgba(255,111,145,.85)':'rgba(255,255,255,.8)';c.fill();c.setLineDash([4,3]);c.strokeStyle=sel?'#fff':'#ff6f91';c.lineWidth=2;c.stroke();c.setLineDash([]);c.font='14px "Apple Color Emoji","Segoe UI Emoji",serif';c.textAlign='center';c.textBaseline='middle';c.fillText(MLN[k].split(' ')[0],a.x,a.y+1)}c.restore()}
 /* ---- 換地圖 ---- */
 function mpGo(m,o={}){if(!MAPS[m]||!S.nxc)return;if(MP.fx)return;if(m===MP.cur){o.then?.();return}MP.fx={t0:performance.now(),to:m,from:MP.cur,sw:false,then:o.then,dir:o.dir||0}}
-function mpSwitch(f,W,H){const from=MP.cur,to=f.to;MP.cur=to;MP.go=null;if(MP.edit){MP.edit=null;mpEdBar()}MP.anc={};MP.seat=0;MP.ride=null;MP.walk=null;MP.build=0;MP.say=null;
+function mpSwitch(f,W,H){const from=MP.cur,to=f.to;MP.cur=to;try{for(const k in MP.mbg)if(!k.endsWith('_'+to)&&!k.endsWith('_in'))delete MP.mbg[k]}catch{}MP.go=null;if(MP.edit){MP.edit=null;mpEdBar()}MP.anc={};MP.seat=0;MP.ride=null;MP.walk=null;MP.build=0;MP.say=null;
   if(LV.fish&&to!=='beach'){LV.fish=null;lvSet({fs:0})}
   const o=NWS[S.uid];if(o){const d=f.dir||(MROW.indexOf(to)>=MROW.indexOf(from)?1:-1),y=mpBy(to,W,H)+(H-mpBy(to,W,H))*0.3,mid=to==='in'||from==='in';o.x=mid?W*0.5:(d>0?W*0.03:W*0.97);o.y=mid?H*0.93:y;o.mode='walk';o.tx=mid?W*0.5:W*(d>0?0.3:0.7);o.ty=mid?H*0.86:y;o.until=0;o.dir=d||1}
   const Z=$('#treeCv')?._zoo;if(Z){Z.anim=[];Z.spawnAt=0}
@@ -5344,6 +5353,16 @@ async function decData(path,data){const sp=encSpec(path);if(!sp||!data)return da
   for(const k of sp.o||[])if(data[k]&&typeof data[k].prev==='string'&&data[k].prev.startsWith('e1:'))set(k,{...data[k],prev:await decStr(data[k].prev)});
   for(const k of sp.j||[])if(typeof data[k]==='string'&&data[k].startsWith('e1:')){try{set(k,JSON.parse(await decStr(data[k])))}catch{set(k,null)}}
   return o||data}
+/* 🖼️ 圖片本機快取：Gemini 圖這類大文件下載一次就存在手機（IndexedDB），users/__art 記每張圖的版本，有更新才重新下載 */
+const ART={man:null,wait:null,db:null};
+function artDb(){if(ART.db)return ART.db;ART.db=new Promise(ok=>{try{const q=indexedDB.open('ll-art',1);q.onupgradeneeded=()=>q.result.createObjectStore('d');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch{ok(null)}});return ART.db}
+async function artGet(id){const db=await artDb();if(!db)return null;return new Promise(ok=>{try{const q=db.transaction('d').objectStore('d').get(id);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)}catch{ok(null)}})}
+async function artPut(id,v){const db=await artDb();if(!db)return;try{db.transaction('d','readwrite').objectStore('d').put(v,id)}catch{}}
+async function artStat(){const db=await artDb();if(!db)return {n:0,mb:0};return new Promise(ok=>{let n=0,b=0;try{const q=db.transaction('d').objectStore('d').openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return ok({n,mb:Math.round(b/1048576*10)/10});n++;try{b+=JSON.stringify(c.value.data).length}catch{}c.continue()};q.onerror=()=>ok({n,mb:0})}catch{ok({n:0,mb:0})}})}
+async function artClear(){const db=await artDb();if(!db)return;try{db.transaction('d','readwrite').objectStore('d').clear()}catch{}}
+function artMan(store,fsx){if(ART.man)return Promise.resolve(ART.man);if(!ART.wait)ART.wait=new Promise(ok=>{const t=setTimeout(()=>ok(ART.man||{}),4000);try{store.onSnapshot(store.doc(fsx,'users','__art'),d=>{ART.man=(d.exists()&&d.data().m)||{};clearTimeout(t);ok(ART.man)},()=>{clearTimeout(t);ok({})})}catch{ok({})}});return ART.wait}
+const artId=p=>/^users\/__[a-z]/.test(p)&&p.split('/').length===2&&!encSpec(p)&&!/^users\/__(art|vault|lock|ci|nest|couple|tree|ledger|food)$/.test(p)?p.slice(6):'';
+const artBig=d=>{try{return JSON.stringify(d).length>30000}catch{return false}};
 /* 把 Firestore 的讀寫包一層：寫入前自動加密、讀出後自動解密 */
 const QP=new WeakMap();
 function wrapStore(store){
@@ -5358,11 +5377,17 @@ function wrapStore(store){
   W.onSnapshot=(ref,...a)=>{const opts=typeof a[0]==='object'&&a[0]&&typeof a[0]!=='function'?a.shift():null;const [cb,err]=a;let chain=Promise.resolve();
     const h=s=>{chain=chain.then(()=>decSnap(s,ref)).then(x=>cb(x)).catch(e=>console.warn(e))};
     return opts?store.onSnapshot(ref,opts,h,err):store.onSnapshot(ref,h,err)};
-  W.getDoc=async r=>decSnap(await store.getDoc(r),r);
+  W.getDoc=async r=>{const p=pathOf(r),id=artId(p);if(!id)return decSnap(await store.getDoc(r),r);
+    try{const man=await artMan(store,r.firestore),ts=man[id];if(ts){const c=await artGet(id);if(c&&c.ts===ts&&c.data){PF.hit++;return {id:r.id,ref:r,metadata:{fromCache:true,hasPendingWrites:false},exists:()=>true,data:()=>c.data}}}
+      const sn=await decSnap(await store.getDoc(r),r),d=sn.exists()?sn.data():null;
+      if(d&&(ts||artBig(d))){const t=ts||(String(d.ts||'')||'r'+Date.now());if(!ts){ART.man[id]=t;store.setDoc(store.doc(r.firestore,'users','__art'),{m:{[id]:t}},{merge:true}).catch(()=>{})}artPut(id,{ts:t,data:d});PF.miss++}
+      return sn}catch(e){return decSnap(await store.getDoc(r),r)}};
+  const artBump=(r,d)=>{try{const id=artId(pathOf(r));if(!id||!(ART.man?.[id]||d===null||artBig(d)))return;const t='w'+Date.now()+Math.random().toString(36).slice(2,5);if(ART.man)ART.man[id]=t;store.setDoc(store.doc(r.firestore,'users','__art'),{m:{[id]:t}},{merge:true}).catch(()=>{})}catch{}};
+  W.deleteDoc=async r=>{const x=await store.deleteDoc(r);artBump(r,null);return x};
   W.getDocs=async q=>decSnap(await store.getDocs(q),q);
   W.addDoc=async(c,d)=>store.addDoc(c,await encData(c.path+'/x',d));
-  W.setDoc=async(r,d,o)=>o?store.setDoc(r,await encData(r.path,d),o):store.setDoc(r,await encData(r.path,d));
-  W.updateDoc=async(r,d)=>store.updateDoc(r,await encData(r.path,d));
+  W.setDoc=async(r,d,o)=>{const x=o?await store.setDoc(r,await encData(r.path,d),o):await store.setDoc(r,await encData(r.path,d));artBump(r,d);return x};
+  W.updateDoc=async(r,d)=>{const x=await store.updateDoc(r,await encData(r.path,d));artBump(r,d);return x};
   W._raw=store;
   return W}
 /* 登入：Firebase 匿名登入（每支手機一個看不見的身分） */
@@ -5637,8 +5662,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.17q';
+const APP_VER='2026.12.18a';
 const CHANGES=[
+  ['2026.12.18a',['🔄 修正打開時一直重新整理、一直跳出舊的更新通知：打開 App 一律拿最新版，更新通知只在升級時出現一次','🖼️ Gemini 圖存在手機（本機快取），第二次打開不用重新下載','🧠 小窩換地圖、離開時放掉用不到的大圖，減少被系統重開','📊 我的 → 效能與快取（只有老公看得到）：開啟秒數、快取、當機紀錄']],
   ['2026.12.17q',['☀️ 早安圖不再由 AI 自動畫、不再自動加字；上傳的圖照原樣顯示（不裁切），文字和排版自己做','🎨「用 ChatGPT 畫」保留']],
   ['2026.12.17p',['🛏️ 睡覺不蓋棉被了，兩個人直接躺在床上']],
   ['2026.12.17o',['🏠 小窩等級校正回 Lv.13（每天的紀錄都保留，之後照常累積）','🔧 小窩 → 校正等級：等級不對時可以自己輸入正確等級（只有老公看得到）']],
@@ -5835,9 +5861,18 @@ function logSheet(onlyNew){
   $('#hpOpen').onclick=()=>{closeSheet();setTimeout(helpSheet,330)};
 }
 function whatsNew(){let seen='';try{seen=localStorage.getItem('seen-ver')||''}catch{}
-  try{localStorage.setItem('seen-ver',APP_VER)}catch{}
-  if(seen!==APP_VER)setTimeout(()=>logSheet(true),1200)}
+  if(seen&&seen>=APP_VER)return;try{localStorage.setItem('seen-ver',APP_VER)}catch{}
+  if(seen)setTimeout(()=>logSheet(true),1200)}
 $('#helpCell').onclick=()=>helpSheet();
+async function pfSheet(){const st=await artStat();let logs=[];try{logs=JSON.parse(localStorage.getItem('pf-log')||'[]')}catch{}
+  const mk=Object.entries(PF.marks).map(([k,v])=>`<li>${esc(k)}：<b>${(v/1000).toFixed(1)} 秒</b></li>`).join('')||'<li>—</li>';
+  const lg=logs.map(([t,m])=>`<li><small>${new Date(t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small> ${esc(m)}</li>`).join('')||'<li>沒有紀錄 👍</li>';
+  openSheet({title:'📊 效能與快取',left:'關閉',body:`<p style="margin:0">版本 <b>${APP_VER}</b></p>
+  <div class="nxBox"><b>⏱️ 這次打開花的時間</b><ul style="margin:6px 0 0;padding-left:20px">${mk}</ul></div>
+  <div class="nxBox"><b>🖼️ 圖片本機快取</b><p style="margin:6px 0 0">存在手機：<b>${st.n}</b> 份、約 <b>${st.mb} MB</b><br>這次打開：用手機裡的 <b>${PF.hit}</b> 次、重新下載 <b>${PF.miss}</b> 次</p><button class="del" id="pfClr" type="button" style="color:var(--ink)">🧹 清除圖片快取（下次會重新下載）</button></div>
+  <div class="nxBox"><b>📝 紀錄（自動更新、App 被系統重開）</b><ul style="margin:6px 0 0;padding-left:20px;font-size:13px">${lg}</ul><button class="del" id="pfLc" type="button" style="color:var(--mute)">清除紀錄</button></div>`});
+  $('#pfClr').onclick=async()=>{await artClear();toast('已清除圖片快取');closeSheet()};$('#pfLc').onclick=()=>{try{localStorage.removeItem('pf-log')}catch{}toast('已清除');closeSheet()}}
+$('#pfCell').onclick=()=>pfSheet();
 $('#phCell').onclick=()=>photoSheet();
 $('#bdCell').onclick=()=>badgeSheet();
 $('#lockHelp').onclick=()=>openSheet({title:'🔑 兩個鎖有什麼不同？',left:'知道了',body:`<div class="lockcard"><b>🏠 小窩鑰匙＝家門鑰匙</b><p>一句只有你們兩個知道的話。<b>每支手機只要輸入一次</b>，之後不用再輸入。它把對話鎖起來，別的手機沒有鑰匙就進不了家門。</p><p class="warn">⚠️ 要記下來（例如備忘錄）。忘了就打不開，沒有人救得回來。</p><small>現在：${SEC.setup&&SEC.ek?'已開啟 ✅':'未開啟'}</small></div>
@@ -5849,7 +5884,7 @@ $('#secCell').onclick=()=>secSheet();
 $('#fzCell').onclick=()=>fzSheet();
 $('#ftCell').onclick=()=>ftSheet();
 function enterApp(){
-  if(started)return;started=true;show('sToday');loadCi();loadTc();loadTree();loadNest();setTimeout(pdListen,1500);setTimeout(()=>{try{vtListen()}catch{}},4000);setTimeout(()=>cityAuto(false),4000);setTimeout(hsLoad,3500);setTimeout(wxBoth,5000);setTimeout(wkAuto,6000);setTimeout(dyRemind,7000);setTimeout(onbMaybe,2500);setTimeout(mhNudge,9000);setTimeout(bkState,3000);setTimeout(photoPurge,12000);if(/[?&]dy=1/.test(location.search))setTimeout(()=>dySheet(),1500);if(/[?&]tc=1/.test(location.search))setTimeout(tcSheet,1800);whatsNew();setTimeout(checkVersion,8000);beat(true);
+  if(started)return;started=true;show('sToday');PF.mark('首頁出現');try{$('#pfCell').classList.toggle('hide',S.uid!==treePair()[0])}catch{}loadCi();loadTc();loadTree();loadNest();setTimeout(pdListen,1500);setTimeout(()=>{try{vtListen()}catch{}},4000);setTimeout(()=>cityAuto(false),4000);setTimeout(hsLoad,3500);setTimeout(wxBoth,5000);setTimeout(wkAuto,6000);setTimeout(dyRemind,7000);setTimeout(onbMaybe,2500);setTimeout(mhNudge,9000);setTimeout(bkState,3000);setTimeout(photoPurge,12000);if(/[?&]dy=1/.test(location.search))setTimeout(()=>dySheet(),1500);if(/[?&]tc=1/.test(location.search))setTimeout(tcSheet,1800);whatsNew();setTimeout(checkVersion,8000);beat(true);
   loadDq();loadTl();loadCstk();qLoad();foodLoad();loadEv();loadStats();loadWheel();loadLedger();if(/[?&]led=1/.test(location.search))setTimeout(()=>{LD.dueOpen=true;ledOpen();history.replaceState(null,'',location.pathname)},1500);
   {const L=S.me?.live;if(L&&L.until>Date.now()&&navigator.geolocation)liveWatchOn(L.until)}setTimeout(loadMemory,2500);
   loadCfg().then(()=>{if(pushOK()&&Notification.permission==='granted')pushSubscribe().catch(()=>{});iceReady()});
@@ -5869,7 +5904,7 @@ function enterApp(){
     const [app,store]=await Promise.all([import(CDN+'firebase-app.js'),import(CDN+'firebase-firestore.js')]);
     F=wrapStore(store);
     const a=app.initializeApp(firebaseConfig);
-    try{fs=store.initializeFirestore(a,{localCache:store.persistentLocalCache()})}catch{fs=store.getFirestore(a)}
+    try{fs=store.initializeFirestore(a,{localCache:store.persistentLocalCache()})}catch{fs=store.getFirestore(a)}PF.mark('資料庫連線');
     /* 每支手機一個固定的身分代碼，存在這台裝置上 */
     S.uid=loadUid();
     await secAuth(a);
