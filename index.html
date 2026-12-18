@@ -770,7 +770,7 @@ body.fxwobble{animation:fwb 1.2s}@keyframes fwb{25%{transform:rotate(-1.5deg)}75
 .hpv{color:var(--mute);font-size:13px;margin:0;text-align:center}.hplink{color:var(--brand);font-size:13px;text-decoration:underline}.hpk{font-weight:600;margin:10px 0 6px!important}.hpchips{display:flex;flex-wrap:wrap;gap:6px}.hpchips button{background:var(--fill);color:var(--brand);border-radius:999px;padding:6px 12px;font-size:14px}.hpchips button:active{opacity:.6}
 .hplog{background:var(--card);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.6}.hplog ul{margin:6px 0 0;padding-left:20px}
 .mph.mone{display:flex;aspect-ratio:16/10}
-.mbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.mbtns button{background:var(--card);border-radius:12px;padding:11px 6px;font-size:14px;font-weight:600;color:var(--brand)}.mbtns button:active{opacity:.6}
+.mbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.mbtns.m3{grid-template-columns:1fr 1fr 1fr;gap:6px}.mbtns.m3 button{padding:10px 2px;font-size:13px}.mbtns button{background:var(--card);border-radius:12px;padding:11px 6px;font-size:14px;font-weight:600;color:var(--brand)}.mbtns button:active{opacity:.6}
 .mrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mrow button{border-radius:14px;overflow:hidden;aspect-ratio:1;box-shadow:0 4px 14px rgba(0,0,0,.1)}
 .mrow img{width:100%;height:100%;object-fit:cover;display:block}
@@ -2047,7 +2047,7 @@ function renderMorning(){
   const busy=S.morning.state==='busy',other=S.morning.state==='other',img=S.morning.img;
   el.innerHTML=`<div class="mhead">☀️ 今日早安圖<small>${busy?'上傳中…':''}</small><button type="button" data-mpref class="mpref">🎨 喜好</button></div>
   ${img?`<button type="button" class="mone mimg" data-mi><img src="${img}" alt="今日早安圖"></button>`:`<div class="mph mone">${busy?'<span class="spin"></span>上傳中':'<span>今天還沒有早安圖</span>'}</div>`}
-  <div class="mbtns"><button type="button" data-mgpt>🎨 用 ChatGPT 畫</button><button type="button" data-mup>📷 上傳早安圖</button></div>
+  <div class="mbtns m3"><button type="button" data-mgpt>🎨 ChatGPT</button><button type="button" data-med>✏️ 自己排版</button><button type="button" data-mup>📷 上傳成品</button></div>
   ${S.morning.err?`<p class="merr">${esc(S.morning.err)}</p>`:''}`;
 }
 function gptPrompt(desc){return `請幫我畫一張正方形的早安圖。畫面內容：${desc}。${mTheme()}風格明亮、有朝氣、充滿活力，畫面上方留一些乾淨的空間，圖片裡不要出現任何文字或字母。`}
@@ -2079,20 +2079,24 @@ mornIn.addEventListener('change',async()=>{
   catch(e){S.morning.err='圖片讀取失敗，請換一張試試';console.warn(e)}
   S.morning.state='idle';renderMorning();
 });
+/* ✏️ 早安圖排版編輯器（medit.js，打開時才下載） */
+function mAsk(q,yes,no){return new Promise(ok=>{let done=false;openSheet({title:'早安圖草稿',left:no,right:yes,body:`<p>${esc(q)}</p>`,onRight:()=>{done=true;ok(true)}});const x=document.querySelector('#sheet [data-x]');x&&x.addEventListener('click',()=>{if(!done){done=true;ok(false)}},{once:true});const t=setInterval(()=>{if(!$('#ov').classList.contains('in')){clearInterval(t);if(!done){done=true;ok(false)}}},400)})}
+async function mEdit(){try{toast('打開編輯器…');mpSet16(MP,'stk','__stk');const m=await import('./medit.js?v='+APP_VER);closeSheet();await m.openEditor({uid:S.uid,toast,ask:async(q,y,n)=>{const r=await mAsk(q,y,n);closeSheet();await wait(320);return r},stickers:()=>mpSet16(MP,'stk','__stk')?.s||[],save:async src=>{await saveMorning(src,'','');renderMorning()}})}catch(e){console.warn(e);toast('編輯器載入失敗，請確認網路後再試')}}
 function mprefSheet(){setTimeout(()=>document.querySelectorAll('#mmode [data-mm]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#mmode [data-mm]').forEach(x=>x.classList.toggle('on',x===b))}),0);openSheet({title:'早安圖喜好',right:'儲存',body:`<p>描述你們喜歡的畫面、風格或主題，例如：「水彩風、海邊、貓咪、溫暖的晨光」。用 ChatGPT 畫的時候會自動帶入。</p><textarea id="mpT" maxlength="200" style="min-height:22dvh" placeholder="水彩風、海邊、貓咪…">${esc(S.couple.mpref||'')}</textarea><p style="margin:10px 0 4px"><b>每天的風格</b></p><div class="pdCh2" id="mmode">${[['up','☀️ 活力正向'],['fl','💋 撩人曖昧'],['mix','🔀 輪流']].map(([k,n])=>`<button type="button" data-mm="${k}" class="${(S.couple.mmode||'up')===k?'on':''}">${n}</button>`).join('')}</div><small style="color:var(--mute)">每天會自動換一個主題。撩人曖昧是性感、浪漫但有質感的畫面，畫圖 AI 不會畫露點或色情的圖。</small>`,
   onRight:async()=>{try{await saveCouple({mpref:$('#mpT').value.trim(),mmode:document.querySelector('#mmode .on')?.dataset.mm||'up'});toast('已儲存喜好')}catch(e){fail(e);return false}}})}
 $('#morning').addEventListener('click',e=>{
   if(e.target.closest('[data-mpref]'))return mprefSheet();
   if(e.target.closest('[data-mgpt]'))return gptSheet();
   if(e.target.closest('[data-mup]'))return upSheet();
+  if(e.target.closest('[data-med]'))return mEdit();
   const b=e.target.closest('[data-mi]');if(!b)return;const src=S.morning.img;if(!src)return;
   openSheet({title:'早安圖',left:'關閉',body:`<img src="${src}" alt="" style="width:100%;border-radius:14px"><button class="del" style="color:var(--brand)" id="mSend" type="button">💌 傳給對方</button><button class="del" style="color:var(--ink)" id="mSave" type="button">📥 存到手機</button>
-    <button class="del" style="color:var(--ink)" id="mGpt" type="button">🎨 用 ChatGPT 畫一張新的</button><button class="del" style="color:var(--ink)" id="mUp" type="button">📷 換成相簿裡的圖</button><p style="color:var(--mute);font-size:13px;text-align:center">也可以長按圖片直接儲存</p>`});
+    <button class="del" style="color:var(--ink)" id="mGpt" type="button">🎨 用 ChatGPT 畫一張新的</button><button class="del" style="color:var(--ink)" id="mEd2" type="button">✏️ 自己排版一張新的</button><button class="del" style="color:var(--ink)" id="mUp" type="button">📷 換成相簿裡的圖</button><p style="color:var(--mute);font-size:13px;text-align:center">也可以長按圖片直接儲存</p>`});
   $('#mSend').onclick=async()=>{const id=S.room||S.rooms[0]?.id;if(!id)return toast('先建立一個聊天室吧');closeSheet();const prev=S.room;S.room=id;
     try{const ref=await F.addDoc(F.collection(fs,'rooms',id,'photos'),{uid:S.uid,ts:Date.now(),src});await send({type:'image',pid:ref.id},'☀️ 早安')}catch(er){fail(er)}finally{S.room=prev}toast('已傳送早安圖 ☀️')};
   $('#mSave').onclick=async()=>{try{const blob=await (await fetch(src)).blob(),file=new File([blob],'早安.jpg',{type:'image/jpeg'});if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return}}catch(er){if(er?.name==='AbortError')return}toast('請長按圖片，選「加入照片」')};
   $('#mGpt').onclick=()=>{closeSheet();setTimeout(gptSheet,330)};
-  $('#mUp').onclick=()=>{closeSheet();setTimeout(upSheet,330)};
+  $('#mUp').onclick=()=>{closeSheet();setTimeout(upSheet,330)};$('#mEd2').onclick=()=>{closeSheet();setTimeout(mEdit,330)};
   if($('#mRe'))$('#mRe').onclick=()=>{closeSheet();genMorning()};
 });
 
@@ -4548,6 +4552,7 @@ function artGlobalItems(){const H=id=>artHas(id);return [
     {ic:'🐦',n:'居民圖',d:'鴿子、松鼠、貓頭鷹…',st:H('__mres')||MP.res?.s?'ok':'no',pid:'mrP',iid:'mrI'},
     {ic:'🥕',n:'菜園與料理',d:'菜園作物和料理',st:H('__nfood')||S.nfood?.s?.length?'ok':'no',pid:'fdP',iid:'fdI'},
     {ic:'🌳',n:'愛情樹成長圖',d:'4×4：16 個成長階段',st:H('__treeimg')||S.tg?.s?'ok':'no',pid:'tgP',iid:'tgI'},
+    {ic:'💝',n:'早安圖貼紙',d:'4×4：16 張排版用貼紙',st:H('__stk')||MP.stk?.s?'ok':'no',pid:'skP',iid:'skI'},
 ]}
 function artZooItems(){const H=id=>artHas(id);return [...ZSH.map((g,si)=>({ic:'🐾',n:`動物動作 第 ${si+1} 張`,d:g.map(i=>ZOO[i][0]).join('、'),st:H('__zsp_'+String(si+1).padStart(2,'0'))||g.every(i=>S.zsp[i])?'ok':'no',p:`data-zp="${si}"`,i:`data-zi="${si}"`}))]}
 const AH_B={ok:'✅ 已上傳',no:'⬜ 還沒上傳',part:'⚠️ 不完整',upd:'🔄 需更新'};
@@ -4571,15 +4576,17 @@ function artHubRender(){const el=$('#ahS');if(!el)return;const bd=el.closest('.b
     ${past.length?`<details class="ahE2 ahPast" data-ae="p" ${AH.open.p?'open':''}><summary><span class="ahT"><b>🕰️ 以前的時代（${past.length} 個）</b><small>要重新匯入時再打開</small></span>${ahChip(pastC)}</summary>${AH.open.p?past.map(eraBox).join(''):''}</details>`:''}`;
   el.querySelectorAll('details[data-ae]').forEach(d=>d.addEventListener('toggle',ev=>{ev.stopPropagation();const k=d.dataset.ae;const was=!!AH.open[k];AH.open[k]=d.open?1:0;if(was!==!!d.open)artHubRender()}));
   el.querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>{AH.f=b.dataset.af;if(AH.f!=='all'){AH.open[cur]=1}artHubRender()});
+  $('#skP')&&($('#skP').onclick=()=>nxCopy(stkPrompt()));$('#skI')&&($('#skI').onclick=()=>ahPick(f=>mpImport16(f,{title:'匯入早安圖貼紙',id:'__stk',note:'16 張貼紙會出現在早安圖編輯器的「⭐ 貼紙」裡。',done:()=>{MP.stk=undefined}})));
   $('#ahRe').onclick=()=>{try{localStorage.removeItem('art-scan')}catch{}artScan(true)};
   nestArtBind(el);mpArtBind(el);$('#fdP')?.addEventListener('click',()=>nxCopy(foodPrompt()));$('#fdI')?.addEventListener('click',()=>ahPick(foodImport));try{tgBind()}catch{}
   el.querySelectorAll('[data-zp]').forEach(b=>b.onclick=()=>nxCopy(zPrompt(+b.dataset.zp)));el.querySelectorAll('[data-zi]').forEach(b=>b.onclick=()=>ahPick(f=>zImport(+b.dataset.zi,f)));
   el.querySelectorAll('.ahB button').forEach(b=>b.addEventListener('click',()=>{AH.ret=Date.now()},true));
   if(bd)bd.scrollTop=sTop}
+function stkPrompt(){return `請畫一張正方形圖片，平均分成 4×4 共 16 格，每格正中間一個可愛的貼紙圖案，整張是純白色背景（#FFFFFF），格子之間不要畫線、不要有任何文字或字母。\n風格：3D 黏土質感、圓潤飽滿、柔和的左上方打光、淡淡的陰影，顏色明亮溫暖，每個圖案周圍留一圈白色空間、不要互相碰到。\n16 個圖案依序：1 紅色愛心、2 兩顆粉紅小愛心、3 笑臉太陽、4 彩虹、5 蓬鬆白雲、6 冒著愛心蒸氣的咖啡杯、7 可頌麵包、8 草莓、9 鬱金香花束、10 向日葵、11 黃色星星、12 彎彎的月亮、13 粉紅蝴蝶結、14 封著愛心的情書信封、15 橘色小貓、16 白色小狗。`}
 const ahPick=cb=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.style.cssText='position:fixed;left:-999px;top:0;opacity:0';document.body.appendChild(i);i.onchange=()=>{const f=i.files[0];i.remove();if(f)cb(f)};i.click()};
 /* 第一次打開時把每張圖檢查一遍（之後靠 __art 清單，不用再下載） */
 async function artScan(force){if(AH.scanT&&!force)return;AH.scanT=1;const n=S.nxc||nxCalc(),mx=Math.min(NE.length-1,Math.max(n.e+1,nxCutEra?.()||0));let miss={};try{miss=force?{}:JSON.parse(localStorage.getItem('art-scan')||'{}')}catch{}
-  await artMan(F._raw,fs);const ids=['__mworld','__mres','__nfood','__treeimg',...ZSH.map((g,si)=>'__zsp_'+String(si+1).padStart(2,'0'))];
+  await artMan(F._raw,fs);const ids=['__mworld','__mres','__nfood','__treeimg','__stk',...ZSH.map((g,si)=>'__zsp_'+String(si+1).padStart(2,'0'))];
   for(let e=0;e<=mx;e++){const nk=nk2(e);ids.push('__nimg_'+nk+'_0','__nimg_'+nk+'_1','__nimg_'+nk+'_2','__nimg_'+nk+'_3','__nimg_'+nk,'__nbg_'+nk,'__nwk_'+nk,'__nfs_'+nk,'__nsl_'+nk,'__nst_'+nk,'__nsit_'+nk,'__mob_'+nk,'__mph_'+nk,...MART.map(m=>'__mbg_'+nk+'_'+m))}
   const todo=ids.filter(id=>!ART.man?.[id]&&!miss[id]);let k=0;
   for(const id of todo){AH.scan=`${++k}/${todo.length}`;if(k%3===1)artHubRender();try{const d=await F.getDoc(F.doc(fs,'users',id));if(!d.exists())miss[id]=1}catch{}}
@@ -5725,8 +5732,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.18c';
+const APP_VER='2026.12.18d';
 const CHANGES=[
+  ['2026.12.18d',['✏️ 早安圖新增「自己排版」：放 1～6 張照片，拖曳、雙指縮放旋轉；加文字（黑體、明體、粉圓、文楷，顏色、描邊、陰影、底色）；貼紙、背景、版型、比例；可以復原，草稿自動保存。兩個人都能用','💝 上傳中心新增「早安圖貼紙」（Gemini 4×4）']],
   ['2026.12.18c',['⚡ 開啟加速：Firebase 程式庫提前下載；網路慢時先用手機裡上次的資料進入，背景再更新','📦 功能說明和舊的更新紀錄拆成另一個檔案，打開說明時才下載','🔋 小窩一段時間沒碰會自動放慢畫面更新；離開小窩時關掉小窩專用的同步']],
   ['2026.12.18b',['🎨 新增「Gemini 圖上傳中心」：每個時代哪些已上傳 ✅、還沒上傳 ⬜、不完整 ⚠️、需更新 🔄 一目了然；時代可以展開收起，以前的時代收在一起','📋 只看缺的／只看要更新，匯入完自動回到上傳中心']],
   ['2026.12.18a',['🔄 修正打開時一直重新整理、一直跳出舊的更新通知：打開 App 一律拿最新版，更新通知只在升級時出現一次','🖼️ Gemini 圖存在手機（本機快取），第二次打開不用重新下載','🧠 小窩換地圖、離開時放掉用不到的大圖，減少被系統重開','📊 我的 → 效能與快取（只有老公看得到）：開啟秒數、快取、當機紀錄']],
