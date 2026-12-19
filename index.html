@@ -81,7 +81,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 <section class="screen hide" id="sSetup"><div class="center"><img class="appicon" src="icon-180.png" alt=""><h1>還差一步</h1><p>這個 App 還沒有連上 Firebase。請把 Firebase 的設定碼貼進 index.html 最下方的 firebaseConfig，再重新發佈。</p></div></section>
 <section class="screen hide" id="sLoad"><div class="center"><img class="appicon" src="icon-180.png" alt=""><p id="loadMsg">連線中…</p></div></section>
 <div class="deskph"><b>💞</b>選一個聊天室開始聊天<small>Enter 送出・Shift＋Enter 換行・Ctrl＋F 搜尋・Esc 關閉</small></div>
-<button type="button" class="updbar hide" id="updBar" onclick="location.reload()">🆕 有新版本了，點這裡更新（自動更新沒成功時才會出現）</button>
+<button type="button" class="updbar hide" id="updBar" onclick="location.replace(location.pathname+'?u='+Date.now())">🆕 有新版本，點這裡更新（下次打開 App 也會自動換新版）</button>
 <section class="screen hide" id="sKey"><div class="center">
   <img class="appicon" src="icon-180.png" alt=""><h1>🔐 輸入小窩鑰匙</h1><p>愛情小窩已經加密了。請輸入你們設定的「小窩鑰匙」，這支手機才能讀取對話。每支手機只需要輸入一次。</p>
   <input class="field" id="kyIn" type="password" placeholder="小窩鑰匙" autocomplete="current-password">
@@ -531,7 +531,7 @@ body.ledOn .ov{z-index:31}.viewer:not(.hide)~.ov,.ov.in{z-index:31}
 .hsFitBig{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:12px}.hsFitBig i{width:74px;height:74px;font-size:19px}.hsFitBig div{display:flex;flex-direction:column;gap:2px}.hsFitBig span{font-size:14px;color:var(--mute)}
 .hsBox{background:var(--card);border-radius:16px;padding:12px;display:grid;gap:6px}.hsH{display:flex;align-items:center;gap:8px}.hsH .av{width:32px;height:32px}.hsL{display:grid;grid-template-columns:3em 6.2em 1fr;align-items:center;gap:6px;font-size:14px}.hsL b{color:#f5a623;letter-spacing:1px;font-weight:600}.hsL small{color:var(--mute);font-size:13px}
 .hsLucky{display:flex;justify-content:space-between;font-size:13.5px;padding-top:4px;border-top:1px dashed var(--line)}.hsLucky i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}.hsLink{font-size:13px;color:var(--brand);text-decoration:none;font-weight:600}.hsAst{margin:0;font-size:12px;color:var(--mute);line-height:1.6}
-.older{display:block;margin:6px auto 10px;background:var(--card);color:var(--brand);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600}
+.histTop{text-align:center;color:var(--mute);font-size:12px;margin:8px 0}.older{display:block;margin:6px auto 10px;background:var(--card);color:var(--brand);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600}
 .ctxm{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;background:var(--card);max-width:85%}.ctxm.me{align-self:flex-end;background:var(--fill)}.ctxm.on{outline:2px solid var(--brand)}.ctxm small{color:var(--mute);font-size:12px}
 .bub.pic video{display:block;max-width:240px;max-height:320px;border-radius:16px;background:#000}
 </style>
@@ -572,7 +572,7 @@ body.ledOn .ov{z-index:31}.viewer:not(.hide)~.ov,.ov.in{z-index:31}
     <div class="stkw hide" id="stks"><div class="stool" id="stool"></div><div class="stabs" id="stabs"><button data-set="r" aria-label="最近使用">🕘</button><button data-set="y" class="on" aria-label="圓圓小人">●</button><button data-set="m" aria-label="小丸">♥</button><button data-set="c" aria-label="我的貼圖">★</button></div><div class="stks" id="stkGrid"></div></div>
   </div>
   <div class="pane hide" id="pNotes"><div class="bar2"><p>聚會時間、地址、待辦都記在這</p><button class="pillb" id="newNote">＋ 新增</button></div><div class="notes" id="notes"></div></div>
-  <div class="pane hide" id="pAlbum"><div class="bar2"><p id="phTip">照片會永久保留，按 ❤️ 收藏方便找</p><button class="pillb" id="addPhoto">＋ 上傳</button><input type="file" id="albumIn" accept="image/*" multiple class="hide"></div><div class="album" id="album"></div></div>
+  <div class="pane hide" id="pAlbum"><div class="bar2"><p id="phTip">照片和影片保留 5 天，按 ❤️ 收藏的不會刪</p><button class="pillb" id="addPhoto">＋ 上傳</button><input type="file" id="albumIn" accept="image/*" multiple class="hide"></div><div class="album" id="album"></div></div>
 </section>
 
 <!-- ============ sheets / viewer / toast ============ -->
@@ -971,7 +971,7 @@ function openRoom(id){
   const r=$('#sRoom');r.classList.remove('hide');requestAnimationFrame(()=>requestAnimationFrame(()=>r.classList.add('in')));
   setTimeout(()=>{try{treePlace();treeMini()}catch{}},380);
   S.unreadOpen=unreadOf(id);setTimeout(sumChip,50);
-  const base=['rooms',id];S.lim=100;S.plim=200;S.phx=new Map();S.phq=new Set();subHistory(id);setTimeout(showTips,900);
+  const base=['rooms',id];S.lim=100;S.plim=60;S.histEnd=false;S.phx=new Map();S.phq=new Set();subHistory(id);setTimeout(showTips,900);
   setTimeout(()=>{if(S.room!==id)return;S.subs.push(F.onSnapshot(F.query(F.collection(fs,...base,'voices'),F.orderBy('ts','desc'),F.limit(150)),s=>{S.voices=new Map(s.docs.map(d=>[d.id,d.data()]))},()=>{}));
   S.subs.push(F.onSnapshot(F.query(F.collection(fs,...base,'notes'),F.orderBy('ts','desc'),F.limit(200)),s=>{S.notes=s.docs.map(d=>({id:d.id,...d.data()}));renderNotes()},fail))},500);
 }
@@ -984,11 +984,17 @@ $('#selX').onclick=selEnd;$('#selFwd').onclick=fwdSheet;$('#selNote').onclick=se
 $('#sumChip').onclick=()=>{const n=S.unreadOpen;S.unreadOpen=0;sumChip();summarize(n,`剛剛的 ${n} 則未讀訊息`)};
 function subHistory(id){
   (S.subH||[]).forEach(u=>u());const base=['rooms',id];
-  S.subH=[F.onSnapshot(F.query(F.collection(fs,...base,'msgs'),F.orderBy('ts','desc'),F.limit(S.lim)),{includeMetadataChanges:true},s=>{const nb=!S.keepH&&(nearBottom()||!S.msgs.length);S.msgs=s.docs.map(d=>({id:d.id,...d.data(),_p:!!d.metadata?.hasPendingWrites})).reverse();if(!S.fxPrimed){S.msgs.forEach(m=>S.fxSeen.add(m.id));S.fxPrimed=true}else fxCheck(S.msgs);renderChat();if(S.keepH){msgsEl.scrollTop=msgsEl.scrollHeight-S.keepH;S.keepH=0}else if(nb)toBottom();markRead()},fail),
-    F.onSnapshot(F.query(F.collection(fs,...base,'photos'),F.where('ts','>',0),F.orderBy('ts','desc'),F.limit(S.plim||200)),s=>{S.phMore=s.docs.length>=(S.plim||200);S.photos=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>!p.bg);renderAlbum();const nb=nearBottom();const h=msgsEl.scrollHeight-msgsEl.scrollTop;renderChat();if(nb)toBottom();else msgsEl.scrollTop=msgsEl.scrollHeight-h},fail)];
+  S.subH=[F.onSnapshot(F.query(F.collection(fs,...base,'msgs'),F.orderBy('ts','desc'),F.limit(S.lim)),{includeMetadataChanges:true},s=>{if(!s.metadata?.fromCache){S.histEnd=s.docs.length<S.lim;S.lastSrv=Date.now()}const nb=!S.keepH&&(nearBottom()||!S.msgs.length);S.msgs=s.docs.map(d=>({id:d.id,...d.data(),_p:!!d.metadata?.hasPendingWrites})).reverse();if(!S.fxPrimed){S.msgs.forEach(m=>S.fxSeen.add(m.id));S.fxPrimed=true}else fxCheck(S.msgs);renderChat();if(S.keepH){msgsEl.scrollTop=msgsEl.scrollHeight-S.keepH;S.keepH=0}else if(nb)toBottom();markRead()},fail),
+    F.onSnapshot(F.query(F.collection(fs,...base,'photos'),F.where('ts','>',0),F.orderBy('ts','desc'),F.limit(S.plim||60)),s=>{S.phMore=s.docs.length>=(S.plim||60);S.photos=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>!p.bg);renderAlbum();const nb=nearBottom();const h=msgsEl.scrollHeight-msgsEl.scrollTop;renderChat();if(nb)toBottom();else msgsEl.scrollTop=msgsEl.scrollHeight-h},fail)];
 }
-function olderHistory(){if(!S.room||S.olderBusy)return;S.olderBusy=1;setTimeout(()=>S.olderBusy=0,1200);S.keepH=msgsEl.scrollHeight-msgsEl.scrollTop;S.lim+=150;subHistory(S.room)}
-msgsEl.addEventListener('scroll',()=>{if(msgsEl.scrollTop<60&&S.room&&S.msgs.length>=S.lim&&!S.keepH)olderHistory()},{passive:true});
+function olderHistory(){if(!S.room||S.olderBusy||S.histEnd)return;S.olderBusy=1;setTimeout(()=>S.olderBusy=0,1500);S.keepH=msgsEl.scrollHeight-msgsEl.scrollTop;S.lim=Math.max(S.lim,S.msgs.length)+150;subHistory(S.room)}
+msgsEl.addEventListener('scroll',()=>{if(msgsEl.scrollTop<60&&S.room&&!S.histEnd&&S.msgs.length&&!S.keepH)olderHistory()},{passive:true});
+/* 切回 App：強制重新連線資料庫並重新訂閱聊天，避免停在舊內容、新訊息出不來 */
+let rsHid=0,rsBusy=0;
+async function resync(why){if(rsBusy||!fs)return;rsBusy=1;try{await F.disableNetwork(fs).catch(()=>{});await wait(150);await F.enableNetwork(fs).catch(()=>{});if(S.room)subHistory(S.room);PF.log('重新連線（'+why+'）')}catch{}finally{setTimeout(()=>rsBusy=0,3000)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){rsHid=Date.now();return}if(rsHid&&Date.now()-rsHid>15000&&started)resync('切回 App')});
+addEventListener('online',()=>{if(started)resync('網路恢復')});
+setInterval(()=>{if(document.hidden||!S.room||!started)return;if(S.lastSrv&&Date.now()-S.lastSrv>90000&&!$('#sRoom').classList.contains('hide')){S.lastSrv=Date.now();resync('聊天室太久沒收到伺服器更新')}},30000);
 function closeRoom(){if(S.sel)selEnd();const r=$('#sRoom');r.classList.remove('in');$('#stks').classList.add('hide');setTimeout(()=>{r.classList.add('hide');S.subs.forEach(u=>u());S.subs=[];(S.subH||[]).forEach(u=>u());S.subH=[];S.room=null},350)}
 $('#back').onclick=()=>{closeRoom();show('sToday');S.listMode=false};
 let sx=null;$('#sRoom').addEventListener('touchstart',e=>{const x=e.touches[0].clientX;sx=x<24?x:null},{passive:true});
@@ -1030,7 +1036,7 @@ function mapHtml(lat,lng,toon,uid){
 function bodyOf(m,pm){
   if(m.type==='food')return foodBub(m);
   if(m.type==='sticker'){const an=/^[jshz]$/.test(m.anim||'')?' an-'+m.anim:'',hx=m.anim==='h'?'<i class="sh">💗</i><i class="sh">💕</i><i class="sh">💖</i>':'';return safeSrc(m.src)?`<div class="bub stk${an}"><img src="${m.src}" alt="貼圖">${hx}</div>`:`<div class="bub stk${an}">${stk(m.stk)}${hx}</div>`}
-  if(m.type==='image'){const p=pm.get(m.pid),src=p&&photoSrc(p);return src?(isVid(p)?(p.vk?`<div class="bub pic vpost"><img src="${src}" alt="影片" data-pid="${esc(m.pid)}" loading="lazy"><span class="vplay">▶</span>${p.dur?`<em>${fmtDur(p.dur)}</em>`:''}</div>`:`<div class="bub pic"><video src="${src}#t=0.1" controls playsinline preload="metadata"></video></div>`):`<div class="bub pic"><img src="${src}" alt="照片" data-pid="${esc(m.pid)}" loading="lazy"></div>`):`<div class="bub">${p===undefined?(phxGet(m.pid),'（照片載入中…）'):'（這張照片已經被刪除）'}</div>`}
+  if(m.type==='image'){const p=pm.get(m.pid),src=p&&photoSrc(p);return src?(isVid(p)?(p.vk?`<div class="bub pic vpost"><img src="${src}" alt="影片" data-pid="${esc(m.pid)}" loading="lazy"><span class="vplay">▶</span>${p.dur?`<em>${fmtDur(p.dur)}</em>`:''}</div>`:`<div class="bub pic"><video src="${src}#t=0.1" controls playsinline preload="metadata"></video></div>`):`<div class="bub pic"><img src="${src}" alt="照片" data-pid="${esc(m.pid)}" loading="lazy"></div>`):`<div class="bub">${p===undefined?(phxGet(m.pid),'（照片載入中…）'):Date.now()-(m.ts||0)>PH_DAYS*864e5?'（照片已超過 5 天自動刪除）':'（這張照片已經被刪除）'}</div>`}
   if(m.type==='voice'){const vs=S.tr['v'+m.id];return `<div class="bub voice"><div class="vrow"><button class="play" type="button" data-play="${esc(m.vid)}" aria-label="播放">${S.playing===m.vid?'❚❚':'▶'}</button><span class="wave"></span><span>${fmtDur(m.dur)}</span>${S.playing===m.vid?`<button type="button" class="sttb" data-rate>${S.vrate}x</button>`:''}${!m.stt&&aiOn()&&!vs?`<button type="button" class="sttb" data-stt="${esc(m.id)}">轉文字</button>`:''}</div>${m.stt?`<div class="en stt">📝 ${esc(m.stt)}</div>`:vs?.st==='busy'?'<div class="en tre">轉文字中…</div>':vs?.st==='err'?`<div class="en tre" data-stt="${esc(m.id)}">⚠️ ${esc(vs.msg)}・點這裡重試</div>`:''}</div>`}
   if(m.type==='live')return liveBubble(m);
   if(m.type==='loc'){const lat=+m.lat,lng=+m.lng;if(!isFinite(lat)||!isFinite(lng)||Math.abs(lat)>85)return `<div class="bub">［位置］</div>`;
@@ -1071,7 +1077,7 @@ function renderChat(){
     parts.push(['m:'+m.id,`<div class="m${mine?' me':''}${cont?' cont':''}${pend?' pend':''}${S.sel?.has(m.id)?' picked':''}" data-mid="${esc(m.id)}">${mine?'':cont?'<span class="avsp"></span>':`<span class="cpav sm">${av(m.uid,'s')}${moodOf(m.uid)?`<em>${mdPic(m.uid,moodOf(m.uid))}</em>`:''}</span>`}<div class="col">${!mine&&!cont?`<span class="who">${esc(uName(m.uid))}</span>`:''}${q}${bodyOf(m,pm)}${rx}${srxHtml(m)}</div><span class="tm">${meta}</span></div>`]);
   }
   if(S.aiThinking)parts.push(['ai',`<div class="m"><span class="av s" style="background:linear-gradient(135deg,#a78bfa,#e8706a)">🤖</span><div class="col"><span class="who">小窩 AI</span><div class="bub">思考中<span class="dots3">…</span></div></div></div>`]);
-  if(S.msgs.length>=S.lim)parts.unshift(['older',`<button type="button" class="older" data-older>⬆ 載入更早的訊息</button>`]);
+  if(!S.histEnd&&S.msgs.length)parts.unshift(['older',`<button type="button" class="older" data-older>${S.olderBusy?'載入中…':'⬆ 載入更早的訊息'}</button>`]);else if(S.histEnd&&S.msgs.length)parts.unshift(['older',`<p class="histTop">— 這是最早的訊息 —</p>`]);
   patchList(parts);S.readInit=true;
 }
 /* 只更新有變動的訊息，不整頁重畫（比較順、省電） */
@@ -1327,7 +1333,7 @@ function renderAlbum(){
   const soon=[];
   el.innerHTML=S.photos.map((p,i)=>{const s=photoSrc(p),fv=p.fav?'<i class="phFav">❤️</i>':'',ex='';return s?(isVid(p)?`<button data-i="${i}" aria-label="影片" class="vt">${fv}${ex}${p.vk?`<img src="${s}" alt="">`:`<video src="${s}#t=0.1" muted playsinline preload="metadata"></video>`}<span>▶</span></button>`:`<button data-i="${i}" aria-label="照片">${fv}${ex}<img src="${s}" alt="" loading="lazy"></button>`):''}).join('');
   if(S.phMore)el.insertAdjacentHTML('beforeend',`<button type="button" class="older" id="phMoreB" style="grid-column:1/-1">⬇ 載入更早的照片</button>`);
-  $('#phMoreB')?.addEventListener('click',()=>{S.plim=(S.plim||200)+300;subHistory(S.room);toast('載入中…')})}
+  $('#phMoreB')?.addEventListener('click',()=>{S.plim=(S.plim||60)+60;subHistory(S.room);toast('載入中…')})}
 $('#album').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)openViewer(+b.dataset.i)});
 function openViewer(i){const p=S.photos[i];if(!p)return;S.vi=i;const vv=$('#vVid'),vd=isVid(p);vv.pause?.();$('#vImg').classList.toggle('hide',vd);vv.classList.toggle('hide',!vd);if(vd){if(p.vk){vv.removeAttribute('src');vv.poster=p.src||'';toast('影片載入中…');vidUrl(p).then(u=>{if(S.vi===i&&u){vv.src=u;vv.play().catch(()=>{})}}).catch(e=>toast(e?.message||'影片載入失敗'))}else{vv.removeAttribute('poster');vv.src=photoSrc(p)}$('#vImg').removeAttribute('src')}else{vv.removeAttribute('src');$('#vImg').src=photoSrc(p);if(p.big)photoFull(p).then(s=>{if(S.vi===i&&s)$('#vImg').src=s})}$('#vInfo').textContent=`${uName(p.uid)}・${dl(p.ts||0)}`;$('#vFav').textContent=p.fav?'❤️ 已收藏':'🤍 收藏';$('#vCount').textContent=`${S.photos.length-i} / ${S.photos.length}`;$('#vDel').style.visibility=p.uid===S.uid?'visible':'hidden';$('#viewer').classList.remove('hide')}
 $('#vFav').onclick=async()=>{const p=S.photos[S.vi];if(!p)return;const v=!p.fav;p.fav=v;$('#vFav').textContent=v?'❤️ 已收藏':'🤍 收藏';renderAlbum();toast(v?'❤️ 已收藏，這張不會被自動刪除':'已取消收藏，30 天後會自動刪除');try{await F.updateDoc(F.doc(fs,'rooms',S.room,'photos',p.id),{fav:v})}catch(e){fail(e)}};
@@ -1340,8 +1346,17 @@ $('#vImg').addEventListener('touchend',e=>{if(vx===null)return;const d=e.changed
 $('#vDel').onclick=()=>{const p=S.photos[S.vi];if(!p)return;openSheet({title:'刪除照片',body:'<p>確定要刪除這張照片嗎？聊天中的這張照片也會一起消失。</p><button class="del" data-ok>刪除照片</button>',onRight:()=>{const room=S.room;$('#vClose').click();S.photos=S.photos.filter(x=>x.id!==p.id);try{renderChat();renderAlbum()}catch{}toast('已刪除');F.deleteDoc(F.doc(fs,'rooms',room,'photos',p.id)).then(()=>{if(p.big)F.deleteDoc(F.doc(fs,'rooms',room,'photos',p.id+'_f')).catch(()=>{});if(p.vk&&(p.vroom||room)===room)vidDelParts(p)}).catch(fail)}})};
 
 
-/* ---------- 📷 照片瀏覽：照片永久保留（2026.12.19 起取消 30 天自動刪除） ---------- */
-async function photoPurge(force){try{laterCancel('ph-warn')}catch{}return;try{const dk=ciKey(Date.now());if(!force&&localStorage.getItem('phPurge')===dk)return;if(!S.rooms?.length)return;localStorage.setItem('phPurge',dk);
+/* ---------- 📷 照片瀏覽：照片和影片保留 5 天，❤️ 收藏、記事本用到的、聊天背景不刪 ---------- */
+const PH_DAYS=5;
+async function photoPurge(force){try{const dk=ciKey(Date.now());if(!force&&localStorage.getItem('phPurge5')===dk)return;if(!S.rooms?.length)return;laterCancel('ph-warn');let st=+S.couple?.ph5Start||0;if(!st){st=Date.now();try{await saveCouple({ph5Start:st})}catch{}}
+  if(Date.now()<st+864e5){laterPush('ph-warn',st+864e5-3*3600e3,{title:'📷 照片與影片',body:'超過 5 天的照片和影片明天開始自動刪除，想留下來的記得按 ❤️ 收藏或下載',tag:'ph-warn',url:'./'},subsCat('ph'));return}
+  localStorage.setItem('phPurge5',dk);
+  const cut=Date.now()-PH_DAYS*864e5;let n=0;
+  for(const r of S.rooms){const keep=new Set();try{(await F.getDocs(F.query(F.collection(fs,'rooms',r.id,'notes'),F.limit(400)))).docs.forEach(d=>{const p=d.data().pid;if(p)keep.add(p)})}catch{}
+    let q;try{q=await F.getDocs(F.query(F.collection(fs,'rooms',r.id,'photos'),F.where('ts','>',0),F.where('ts','<',cut),F.orderBy('ts','asc'),F.limit(200)))}catch(e){console.warn('purge q',e);continue}
+    for(const d of q.docs){const p={id:d.id,...d.data()};if(p.fav||p.bg||keep.has(p.id)||(p.ts||0)>=cut)continue;try{await F.deleteDoc(d.ref);n++;if(p.big)F.deleteDoc(F.doc(fs,'rooms',r.id,'photos',p.id+'_f')).catch(()=>{});if(p.vk)vidDelParts({...p,vroom:p.vroom||r.id})}catch{}}}
+  if(n)PF.log(`自動刪除 ${n} 張超過 ${PH_DAYS} 天的照片／影片`)}catch(e){console.warn('purge',e)}}
+async function photoPurgeOld(force){try{laterCancel('ph-warn')}catch{}return;try{const dk=ciKey(Date.now());if(!force&&localStorage.getItem('phPurge')===dk)return;if(!S.rooms?.length)return;localStorage.setItem('phPurge',dk);
   let st=+S.couple?.phStart||0;if(!st){st=Date.now();try{await saveCouple({phStart:st})}catch{}}const grace=Date.now()<st+3*864e5||Date.now()<(+S.couple?.phHold||0);
   const cut=Date.now()-30*864e5;let n=0,oldest=Infinity;const ex=[];
   for(const r of S.rooms){const keep=new Set();try{(await F.getDocs(F.query(F.collection(fs,'rooms',r.id,'notes'),F.limit(400)))).docs.forEach(d=>{const p=d.data().pid;if(p)keep.add(p)})}catch{}
@@ -2249,11 +2264,11 @@ function updSafe(){try{if(!$('#sCall').classList.contains('hide'))return false;c
 function updGo(v){let tried='',last=0;try{tried=sessionStorage.getItem('upd-try')||'';last=+localStorage.getItem('upd-at')||0}catch{}
   if(tried===v||Date.now()-last<10*60000){$('#updBar').classList.remove('hide');return}try{sessionStorage.setItem('upd-try',v);localStorage.setItem('upd-at',String(Date.now()))}catch{}PF.log('auto-update '+APP_VER+' → '+v);
   try{toast('🔄 更新到新版本…')}catch{}setTimeout(()=>location.replace(location.pathname+'?u='+encodeURIComponent(v)+location.hash),400)}
-function updTry(){if(!verNew)return;if(document.hidden||updSafe())updGo(verNew);else setTimeout(updTry,20000)}
+function updTry(){if(!verNew)return;$('#updBar').classList.remove('hide')}
 async function checkVersion(force){if(!force&&Date.now()-verChecked<60000)return;verChecked=Date.now();
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const h=await r.text();const v=(h.match(new RegExp("const APP"+"_VER='(\\d[^']+)'"))||[])[1];
     if(v&&v!==APP_VER&&v>APP_VER){verNew=v;updTry()}}catch{}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion(true);else if(verNew)updGo(verNew)});setInterval(checkVersion,5*60000);setTimeout(()=>checkVersion(true),3000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion(true)});setInterval(checkVersion,5*60000);setTimeout(()=>checkVersion(true),3000);
 
 /* ---------- 第 3 項：共同行事曆、多選轉傳／刪除 ---------- */
 
@@ -5802,8 +5817,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.19b';
+const APP_VER='2026.12.19c';
 const CHANGES=[
+  ['2026.12.19c',['🛠️ 修正「一直閃退、要重新輸入密碼」：切回 App 時不會再自動整頁更新（新版本改成下次打開時自動換）','💬 切回 App 會自動重新連線，新訊息不會卡在舊畫面；聊天最上面一定有「⬆ 載入更早的訊息」，到底會顯示「這是最早的訊息」','📷 照片和影片保留 5 天後自動刪除（❤️ 收藏、記事本用到的、聊天背景不刪）']],
   ['2026.12.19b',['📷 取消「照片 30 天自動刪除」，照片會永久保留','💬 聊天裡比較舊的照片會自動補抓，不會再顯示「已過期」；一開始先載入最近 100 則訊息，往上滑可以一直載入更早的','🖼️ 照片瀏覽一次顯示 200 張，最下面可以「載入更早的照片」']],
   ['2026.12.19a',['☀️ 早安圖還沒上傳時，自動從書櫃的照片隨機抽一張（不加字、兩支手機同一張）；之後自己上傳或排版會直接換掉']],
   ['2026.12.18g',['🩸 生理期勾選模式：還沒到的日子也可以勾（預先標記）']],
