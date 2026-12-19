@@ -5824,7 +5824,7 @@ function cstkSheet(){
 const VAPID_PUB='BNTc2qvn-EzwVGU2tqwZ_ndxApQALccjsw0EuiK6ipj-LD8-v9hwVquJJ2liXybvi3GQzeeYBIe0cx-bRihIcU4';
 S.cfg={};
 async function wk(task,extra={},ms=0){const u=aiUrl();if(!u)throw new Error('尚未連接 AI 中繼站');const ac=ms?new AbortController():null,tm=ms?setTimeout(()=>ac.abort(),ms):0;let r;try{r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,...extra}),signal:ac?.signal})}catch(e){if(e?.name==='AbortError')throw new Error('AI 回應太久（超過 '+Math.round(ms/1000)+' 秒）');throw e}finally{clearTimeout(tm)}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('連線失敗（'+r.status+'）'));return j}
-async function loadCfg(){if(!aiUrl())return;try{S.cfg=await wk('cfg')||{}}catch{S.cfg={}}if(!$('#sMe').classList.contains('hide'))renderMe()}
+async function loadCfg(){if(!aiUrl())return;try{S.cfg=await wk('cfg')||{}}catch{S.cfg={}}if(!S.cfg.media){try{const r=await fetch(aiUrl().replace(/\/?$/,'/media-ok'));const j=await r.json().catch(()=>({}));if(r.ok&&j.media)S.cfg.media=true}catch{}}if(!$('#sMe').classList.contains('hide'))renderMe()}
 const r2On=()=>!!(S.cfg.r2&&aiUrl());
 async function putFile(blob,type){const r=await fetch(aiUrl().replace(/\/?$/,'/upload'),{method:'POST',headers:{'Content-Type':type},body:blob});const j=await r.json().catch(()=>({}));if(!r.ok||!j.url)throw new Error(j.error||'上傳失敗，請稍後再試');return j.url}
 async function shrinkBlob(file,max=2560,q=.9){const url=URL.createObjectURL(file);try{const img=await loadImg(url);const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('檔案無法讀取')),'image/jpeg',q))}finally{URL.revokeObjectURL(url)}}
@@ -5853,8 +5853,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.20a';
+const APP_VER='2026.12.20b';
 const CHANGES=[
+  ['2026.12.20b',['☁️ 媒體空間也支援「只貼一小段程式」的 Worker 設定方式（手機也能完成）']],
   ['2026.12.20a',['☁️ 媒體分流：Cloudflare 設定好「MEDIA」後，新的照片、影片、語音會在手機加密後存到 Cloudflare，聊天室只讀文字和小縮圖，記憶體大幅減少；照片畫質更好、影片不用再切段','🔒 Cloudflare 上存的是加密亂碼；6 天後自動刪除，❤️ 收藏的永久保留','🛟 媒體空間連不上時自動退回原本的方式，訊息照樣傳得出去']],
   ['2026.12.19d',['🧠 修正聊天室閃退：照片改用輕量網址顯示，不再每次重畫都塞進整張照片；語音按播放才下載，不再一打開聊天室就下載 150 則語音']],
   ['2026.12.19c',['🛠️ 修正「一直閃退、要重新輸入密碼」：切回 App 時不會再自動整頁更新（新版本改成下次打開時自動換）','💬 切回 App 會自動重新連線，新訊息不會卡在舊畫面；聊天最上面一定有「⬆ 載入更早的訊息」，到底會顯示「這是最早的訊息」','📷 照片和影片保留 5 天後自動刪除（❤️ 收藏、記事本用到的、聊天背景不刪）']],
