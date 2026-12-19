@@ -918,9 +918,35 @@ const dk=t=>{const d=new Date(t);return d.getFullYear()+'/'+d.getMonth()+'/'+d.g
 const dl=t=>{const n=Date.now();if(dk(t)===dk(n))return '今天';if(dk(t)===dk(n-864e5))return '昨天';const d=new Date(t);return `${d.getMonth()+1}月${d.getDate()}日 星期${'日一二三四五六'[d.getDay()]}`};
 const st=t=>!t?'':dk(t)===dk(Date.now())?hm(t):dk(t)===dk(Date.now()-864e5)?'昨天':`${new Date(t).getMonth()+1}/${new Date(t).getDate()}`;
 const safeUrl=s=>typeof s==='string'&&/^https:\/\/[a-z0-9.-]+\.workers\.dev\/f\/[A-Za-z0-9_-]{20,60}\.(jpg|png|gif|webp|mp4|mov|m4a|webm)$/i.test(s)?s:'';
+
+/* ☁️ 媒體空間（Cloudflare KV）：照片、影片、語音在手機加密後上傳，Firestore 只存網址和金鑰；
+   一般 6 天後伺服器自動刪除，❤️ 收藏的改成不到期；下載後解密存在手機（IndexedDB） */
+const mediaOn=()=>!!(S.cfg?.media&&aiUrl());
+const MURL=new Map(),MLOAD=new Map();
+const PH_IMG='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#efe6e3"/><text x="200" y="165" font-size="40" text-anchor="middle">📷</text></svg>');
+let mdbP=null;function mdb(){if(!mdbP)mdbP=new Promise(ok=>{try{const q=indexedDB.open('ll-media',1);q.onupgradeneeded=()=>q.result.createObjectStore('b');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch{ok(null)}});return mdbP}
+async function mdbGet(k){const d=await mdb();if(!d)return null;return new Promise(ok=>{try{const q=d.transaction('b').objectStore('b').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)}catch{ok(null)}})}
+async function mdbPut(k,v){const d=await mdb();if(!d)return;try{d.transaction('b','readwrite').objectStore('b').put(v,k)}catch{}}
+async function mdbTrim(){const d=await mdb();if(!d)return;try{const all=[];await new Promise(ok=>{const q=d.transaction('b').objectStore('b').openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return ok();all.push([c.key,c.value?.t||0]);c.continue()};q.onerror=()=>ok()});if(all.length<=400)return;all.sort((a,b)=>a[1]-b[1]);const tx=d.transaction('b','readwrite'),st=tx.objectStore('b');all.slice(0,all.length-400).forEach(([k])=>st.delete(k))}catch{}}
+const b64uE=u8=>btoa(String.fromCharCode(...u8)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function mPut(blob,keyB64,keep){const raw=keyB64?unb64u(keyB64):crypto.getRandomValues(new Uint8Array(32)),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,await blob.arrayBuffer())),out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);
+  const r=await fetch(aiUrl().replace(/\/?$/,'/upload'),{method:'POST',headers:{'Content-Type':'application/octet-stream',...(keep?{'X-Keep':'1'}:{})},body:out});const j=await r.json().catch(()=>({}));if(!r.ok||!j.url)throw new Error(j.error||'上傳失敗');
+  return {url:j.url,k:keyB64||b64uE(raw)}}
+async function mBlob(url,k,mime){const hit=await mdbGet(url);if(hit?.b){return hit.b}
+  let buf=null;for(const w of [0,3000,8000,20000]){if(w)await wait(w);try{const r=await fetch(url);if(r.ok){buf=await r.arrayBuffer();break}if(r.status!==404)break}catch{}}
+  if(!buf)throw new Error('照片下載失敗');const u8=new Uint8Array(buf),key=await crypto.subtle.importKey('raw',unb64u(k),'AES-GCM',false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u8.slice(0,12)},key,u8.slice(12)),b=new Blob([pt],{type:mime||'application/octet-stream'});mdbPut(url,{b,t:Date.now()});if(Math.random()<0.05)mdbTrim();return b}
+function mUrl(url,k,mime){if(!url)return Promise.resolve('');if(MURL.has(url))return Promise.resolve(MURL.get(url));if(MLOAD.has(url))return MLOAD.get(url);
+  const p=mBlob(url,k,mime).then(b=>{const u=URL.createObjectURL(b);MURL.set(url,u);if(MURL.size>300){const [ok,ov]=MURL.entries().next().value;MURL.delete(ok);setTimeout(()=>URL.revokeObjectURL(ov),60000)}return u}).finally(()=>MLOAD.delete(url));MLOAD.set(url,p);return p}
+let mRT=0;function mRerender(){clearTimeout(mRT);mRT=setTimeout(()=>{try{if(S.room){const h=msgsEl.scrollHeight-msgsEl.scrollTop,nb=nearBottom();renderChat();if(nb)toBottom();else msgsEl.scrollTop=msgsEl.scrollHeight-h}renderAlbum()}catch{}},120)}
+function mThumb(p){const u=p.tu||p.u;if(MURL.has(u))return MURL.get(u);mUrl(u,p.k,p.tu?'image/jpeg':(p.mime||'image/jpeg')).then(mRerender).catch(()=>{});return PH_IMG}
+const mKeyOf=u=>String(u||'').split('/f/')[1]||'';
+async function mKeep(p){if(!p?.m||!aiUrl())return;try{await fetch(aiUrl().replace(/\/?$/,'/keep'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({keys:[mKeyOf(p.u),mKeyOf(p.tu)].filter(Boolean)})})}catch{}}
+async function dataUrlBlob(d){return (await fetch(d)).blob()}
 const photoSrc=p=>safeSrc(p?.src)||safeUrl(p?.url);
 const PURL=new Map();
-function photoUrl(p){const s=photoSrc(p);if(!s||!s.startsWith('data:'))return s;const k=(p.id||'')+':'+s.length;const hit=PURL.get(k);if(hit){PURL.delete(k);PURL.set(k,hit);return hit}
+function photoUrl(p){if(p?.m)return mThumb(p);const s=photoSrc(p);if(!s||!s.startsWith('data:'))return s;const k=(p.id||'')+':'+s.length;const hit=PURL.get(k);if(hit){PURL.delete(k);PURL.set(k,hit);return hit}
   try{const i=s.indexOf(','),mime=s.slice(5,s.indexOf(';')),bin=atob(s.slice(i+1)),u=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);const url=URL.createObjectURL(new Blob([u],{type:mime}));PURL.set(k,url);
     if(PURL.size>400){const [ok,ov]=PURL.entries().next().value;PURL.delete(ok);setTimeout(()=>URL.revokeObjectURL(ov),60000)}return url}catch{return s}}
 const isVid=p=>p?.kind==='video';
@@ -1218,9 +1244,9 @@ function ctxSheet(id){const list=S.all[S.room]?.list||[];const i=list.findIndex(
 let rec=null,pressing=false,curAudio=null;
 async function vGet(vid){if(!vid)return null;if(!S.voices)S.voices=new Map();if(S.voices.has(vid))return S.voices.get(vid);try{const d=await F.getDoc(F.doc(fs,'rooms',S.room,'voices',vid));const v=d.exists()?d.data():null;if(v){S.voices.set(vid,v);if(S.voices.size>40)S.voices.delete(S.voices.keys().next().value)}return v}catch{return null}}
 async function playVoice(vid){
-  let v=S.voices?.get(vid);if(!v){if(!curAudio)toast('語音載入中…');v=await vGet(vid)}if(!v||!/^data:audio\//.test(v.src||'')){toast('語音載入失敗，再按一次試試');return}
+  let v=S.voices?.get(vid);if(!v){if(!curAudio)toast('語音載入中…');v=await vGet(vid)}if(!v||!(v.m||/^data:audio\//.test(v.src||''))){toast('語音載入失敗，再按一次試試');return}
   if(curAudio){curAudio.pause();const was=S.playing;curAudio=null;S.playing=null;renderChat();if(was===vid)return}
-  fetch(v.src).then(r=>r.blob()).then(b=>{const a=new Audio(URL.createObjectURL(b));curAudio=a;S.playing=vid;renderChat();
+  (v.m?mBlob(v.u,v.k,v.mime||'audio/mp4'):fetch(v.src).then(r=>r.blob())).then(b=>{const a=new Audio(URL.createObjectURL(b));curAudio=a;S.playing=vid;renderChat();
     a.playbackRate=S.vrate;a.onended=()=>{if(curAudio===a){curAudio=null;S.playing=null;renderChat();const n=nextVoice(vid);if(n)setTimeout(()=>playVoice(n),250)}};a.onerror=()=>{if(curAudio===a){curAudio=null;S.playing=null;renderChat()}};return a.play()}).catch(()=>{toast('無法播放');S.playing=null;renderChat()});
 }
 async function recStart(){
@@ -1241,7 +1267,8 @@ async function recFinish(r){
   const dur=(Date.now()-r.t0)/1000;if(r.cancel)return toast('已取消錄音');if(dur<0.8)return toast('按住麥克風久一點才會錄到聲音');
   const blob=new Blob(r.chunks,{type:r.mr.mimeType||'audio/mp4'});if(blob.size>720000)return toast('錄音太長了，請分段傳送');
   const src=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(blob)});
-  try{const ref=await F.addDoc(F.collection(fs,'rooms',S.room,'voices'),{uid:S.uid,ts:Date.now(),src});await send({type:'voice',vid:ref.id,dur:Math.round(dur)},'［語音訊息］')}catch(e){fail(e)}
+  let vdoc={uid:S.uid,ts:Date.now(),src};if(mediaOn()){try{const a=await mPut(blob);vdoc={uid:S.uid,ts:Date.now(),m:1,u:a.url,k:a.k,mime:(blob.type||'audio/mp4').split(';')[0]}}catch(er){console.warn('media voice',er)}}
+  try{const ref=await F.addDoc(F.collection(fs,'rooms',S.room,'voices'),vdoc);await send({type:'voice',vid:ref.id,dur:Math.round(dur)},'［語音訊息］')}catch(e){fail(e)}
 }
 let micY=0;
 $('#micB').addEventListener('pointerdown',e=>{e.preventDefault();pressing=true;micY=e.clientY;try{$('#micB').setPointerCapture(e.pointerId)}catch{}recStart()});
@@ -1316,6 +1343,7 @@ async function upload(files,toChat){
     try{const ts=Date.now(),vid=f.type.startsWith('video/')||/\.(mp4|mov)$/i.test(f.name);let doc;
       if(vid){if(f.size>95e6){toast('影片太大了（最多約 95MB），請剪短一點');continue}doc={uid:S.uid,ts,url:await putFile(f,f.type||'video/mp4'),kind:'video'}}
       else if(r2){try{doc={uid:S.uid,ts,url:await putFile(await shrinkBlob(f),'image/jpeg')}}catch(er){console.warn(er);doc={uid:S.uid,ts,src:await shrink(f)}}}
+      else if(mediaOn()){try{const big=await shrinkBlob(f,2560,.9),th=await shrinkBlob(f,480,.8),a=await mPut(big),b=await mPut(th,a.k);doc={uid:S.uid,ts,m:1,u:a.url,tu:b.url,k:a.k,mime:'image/jpeg'}}catch(er){console.warn('media',er);doc={uid:S.uid,ts,src:await shrink(f),_p:1}}}
       else doc={uid:S.uid,ts,src:await shrink(f),_p:1};
       const ref=doc._p?await putPhoto(S.room,doc.src):await F.addDoc(F.collection(fs,'rooms',S.room,'photos'),doc);if(toChat)await send({type:'image',pid:ref.id},vid?'傳送了影片':'傳送了照片');else touchRoom(vid?'在相簿新增了影片':'在相簿新增了照片',ts)}
     catch(e){console.warn('upload',e);e?.code?fail(e):toast(e?.message&&/上傳|檔案|R2|太大/.test(e.message)?e.message:'這張照片無法讀取（'+String(e?.message||e||'未知錯誤').slice(0,40)+'）')}
@@ -1340,8 +1368,8 @@ function renderAlbum(){
   if(S.phMore)el.insertAdjacentHTML('beforeend',`<button type="button" class="older" id="phMoreB" style="grid-column:1/-1">⬇ 載入更早的照片</button>`);
   $('#phMoreB')?.addEventListener('click',()=>{S.plim=(S.plim||60)+60;subHistory(S.room);toast('載入中…')})}
 $('#album').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)openViewer(+b.dataset.i)});
-function openViewer(i){const p=S.photos[i];if(!p)return;S.vi=i;const vv=$('#vVid'),vd=isVid(p);vv.pause?.();$('#vImg').classList.toggle('hide',vd);vv.classList.toggle('hide',!vd);if(vd){if(p.vk){vv.removeAttribute('src');vv.poster=p.src||'';toast('影片載入中…');vidUrl(p).then(u=>{if(S.vi===i&&u){vv.src=u;vv.play().catch(()=>{})}}).catch(e=>toast(e?.message||'影片載入失敗'))}else{vv.removeAttribute('poster');vv.src=photoSrc(p)}$('#vImg').removeAttribute('src')}else{vv.removeAttribute('src');$('#vImg').src=photoSrc(p);if(p.big)photoFull(p).then(s=>{if(S.vi===i&&s)$('#vImg').src=s})}$('#vInfo').textContent=`${uName(p.uid)}・${dl(p.ts||0)}`;$('#vFav').textContent=p.fav?'❤️ 已收藏':'🤍 收藏';$('#vCount').textContent=`${S.photos.length-i} / ${S.photos.length}`;$('#vDel').style.visibility=p.uid===S.uid?'visible':'hidden';$('#viewer').classList.remove('hide')}
-$('#vFav').onclick=async()=>{const p=S.photos[S.vi];if(!p)return;const v=!p.fav;p.fav=v;$('#vFav').textContent=v?'❤️ 已收藏':'🤍 收藏';renderAlbum();toast(v?'❤️ 已收藏，這張不會被自動刪除':'已取消收藏，30 天後會自動刪除');try{await F.updateDoc(F.doc(fs,'rooms',S.room,'photos',p.id),{fav:v})}catch(e){fail(e)}};
+function openViewer(i){const p=S.photos[i];if(!p)return;S.vi=i;const vv=$('#vVid'),vd=isVid(p);vv.pause?.();$('#vImg').classList.toggle('hide',vd);vv.classList.toggle('hide',!vd);if(vd){if(p.vk){vv.removeAttribute('src');vv.poster=p.src||'';toast('影片載入中…');vidUrl(p).then(u=>{if(S.vi===i&&u){vv.src=u;vv.play().catch(()=>{})}}).catch(e=>toast(e?.message||'影片載入失敗'))}else{vv.removeAttribute('poster');vv.src=photoSrc(p)}$('#vImg').removeAttribute('src')}else{vv.removeAttribute('src');$('#vImg').src=p.m?photoUrl(p):photoSrc(p);if(p.big||p.m)photoFull(p).then(s=>{if(S.vi===i&&s)$('#vImg').src=s})}$('#vInfo').textContent=`${uName(p.uid)}・${dl(p.ts||0)}`;$('#vFav').textContent=p.fav?'❤️ 已收藏':'🤍 收藏';$('#vCount').textContent=`${S.photos.length-i} / ${S.photos.length}`;$('#vDel').style.visibility=p.uid===S.uid?'visible':'hidden';$('#viewer').classList.remove('hide')}
+$('#vFav').onclick=async()=>{const p=S.photos[S.vi];if(!p)return;const v=!p.fav;p.fav=v;$('#vFav').textContent=v?'❤️ 已收藏':'🤍 收藏';renderAlbum();toast(v?'❤️ 已收藏，這張不會被自動刪除':'已取消收藏，超過 5 天會自動刪除');if(v)mKeep(p);try{await F.updateDoc(F.doc(fs,'rooms',S.room,'photos',p.id),{fav:v})}catch(e){fail(e)}};
 $('#vDraw').onclick=()=>{const p=S.photos[S.vi];if(!p||isVid(p))return toast('影片不能塗鴉');$('#vClose').click();photoFull(p).then(s=>drawEditor(s))};
 $('#vClose').onclick=()=>{$('#vVid').pause?.();$('#viewer').classList.add('hide');S.vi=-1};
 $('#vPrev').onclick=()=>openViewer((S.vi+1)%S.photos.length);
@@ -2563,8 +2591,8 @@ async function copyMsg(m,to){const base={uid:S.uid,ts:Date.now(),fwd:true};
   if(m.type==='text')return {...base,type:'text',text:m.text};
   if(m.type==='sticker')return {...base,type:'sticker',stk:m.stk,...(m.src?{src:m.src}:{})};
   if(m.type==='loc')return {...base,type:'loc',lat:m.lat,lng:m.lng,acc:m.acc||0};
-  if(m.type==='image'){if(to===S.room)return {...base,type:'image',pid:m.pid};const p=S.photos.find(x=>x.id===m.pid);if(!p)return null;const r=await F.addDoc(F.collection(fs,'rooms',to,'photos'),{uid:S.uid,ts:Date.now(),...(p.url?{url:p.url,kind:p.kind||null}:p.vk?{src:p.src,kind:'video',vk:p.vk,parts:p.parts||0,vroom:p.vroom||S.room,mime:p.mime||'video/mp4',dur:p.dur||0}:{src:p.big?await photoFull(p):p.src})});return {...base,type:'image',pid:r.id}}
-  if(m.type==='voice'){const v=await vGet(m.vid);if(!v)return null;const r=await F.addDoc(F.collection(fs,'rooms',to,'voices'),{uid:S.uid,ts:Date.now(),src:v.src});return {...base,type:'voice',vid:r.id,dur:m.dur}}
+  if(m.type==='image'){if(to===S.room)return {...base,type:'image',pid:m.pid};const p=S.photos.find(x=>x.id===m.pid);if(!p)return null;const r=await F.addDoc(F.collection(fs,'rooms',to,'photos'),{uid:S.uid,ts:Date.now(),...(p.m?{m:1,u:p.u,tu:p.tu||'',k:p.k,mime:p.mime||'image/jpeg',kind:p.kind||null,vk:p.vk||null,parts:0,dur:p.dur||0}:p.url?{url:p.url,kind:p.kind||null}:p.vk?{src:p.src,kind:'video',vk:p.vk,parts:p.parts||0,vroom:p.vroom||S.room,mime:p.mime||'video/mp4',dur:p.dur||0}:{src:p.big?await photoFull(p):p.src})});return {...base,type:'image',pid:r.id}}
+  if(m.type==='voice'){const v=await vGet(m.vid);if(!v)return null;const r=await F.addDoc(F.collection(fs,'rooms',to,'voices'),v.m?{uid:S.uid,ts:Date.now(),m:1,u:v.u,k:v.k,mime:v.mime||'audio/mp4'}:{uid:S.uid,ts:Date.now(),src:v.src});return {...base,type:'voice',vid:r.id,dur:m.dur}}
   return null}
 async function forwardTo(to){const list=selMsgs();selEnd();let n=0;const prev=S.room;
   for(const m of list){try{const d=await copyMsg(m,to);if(!d)continue;await F.addDoc(F.collection(fs,'rooms',to,'msgs'),d);n++}catch(e){console.warn(e)}}
@@ -5406,6 +5434,9 @@ function vidCompress(file,onP){
     }).catch(()=>bad(new Error('影片無法播放，請再試一次')))})}
 async function vidStore(blob,mime,toChat){
   if(blob.size>VMAX)throw new Error(`影片還是太大（${(blob.size/1e6).toFixed(0)}MB），請剪短一點（最多約 25MB）`);
+  if(mediaOn()&&blob.size<=24.5e6){try{toast('影片上傳中…');const pv=await vidPoster(blob),a=await mPut(blob),b=pv.src?await mPut(await dataUrlBlob(pv.src),a.k):null,now=Date.now();
+    const ref=await F.addDoc(F.collection(fs,'rooms',S.room,'photos'),{uid:S.uid,ts:now,kind:'video',m:1,vk:'m'+now.toString(36),parts:0,u:a.url,tu:b?.url||'',k:a.k,mime:(mime||'video/mp4').split(';')[0],dur:Math.round(pv.dur||0)});
+    if(toChat)await send({type:'image',pid:ref.id},'傳送了影片');else touchRoom('在相簿新增了影片',now);toast('影片已傳送');return}catch(er){console.warn('media video',er)}}
   const ts=Date.now(),buf=await blob.arrayBuffer(),n=Math.ceil(buf.byteLength/VCH),vk='v'+ts.toString(36)+Math.random().toString(36).slice(2,7);
   const pv=await vidPoster(blob);
   for(let i=0;i<n;i++){toast(`影片上傳中 ${Math.round(i/n*100)}%`);await F.setDoc(F.doc(fs,'rooms',S.room,'photos',vk+'_'+i),{uid:S.uid,ts:0,vk,i,src:b64ab(buf.slice(i*VCH,(i+1)*VCH))})}
@@ -5413,7 +5444,7 @@ async function vidStore(blob,mime,toChat){
   if(toChat)await send({type:'image',pid:ref.id},'傳送了影片');else touchRoom('在相簿新增了影片',now);toast('影片已傳送 🎬')}
 async function decBig(s){if(!SEC.ek)throw new Error('需要小窩鑰匙才能看這個影片');const b=unb64u(s.slice(3));return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},SEC.ek,b.slice(12)))}
 const VURL=new Map();
-async function vidUrl(p){if(p.url)return p.url;if(!p.vk)return '';if(VURL.has(p.vk))return VURL.get(p.vk);const R=F._raw||F,room=p.vroom||S.room;
+async function vidUrl(p){if(p.m)return mUrl(p.u,p.k,p.mime||'video/mp4');if(p.url)return p.url;if(!p.vk)return '';if(VURL.has(p.vk))return VURL.get(p.vk);const R=F._raw||F,room=p.vroom||S.room;
   const ds=await Promise.all(Array.from({length:p.parts||0},(_,i)=>R.getDoc(R.doc(fs,'rooms',room,'photos',p.vk+'_'+i))));
   const bufs=[];for(const d of ds){if(!d.exists())throw new Error('影片有片段遺失了');let s=d.data().src||'';if(s.startsWith('e1:'))s=await decBig(s);bufs.push(ab64(s))}
   const u=URL.createObjectURL(new Blob(bufs,{type:p.mime||'video/mp4'}));VURL.set(p.vk,u);return u}
@@ -5618,7 +5649,7 @@ const autoTr=()=>bilingual()&&!S.couple.trTap;
 const toneOn=()=>aiOn()&&S.couple.tone!==false;
 /* 語音轉文字 */
 const sttBusy=new Set();
-async function sttMsg(m){if(!aiOn())return toast('要先開啟 AI（我的 → AI 設定）');if(sttBusy.has(m.id))return;const v=await vGet(m.vid);const src=v?.src||'';
+async function sttMsg(m){if(!aiOn())return toast('要先開啟 AI（我的 → AI 設定）');if(sttBusy.has(m.id))return;const v=await vGet(m.vid);let src=v?.src||'';if(v?.m){try{const b=await mBlob(v.u,v.k,v.mime||'audio/mp4');src=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b)})}catch{}}
   const b64=src.split(',')[1];if(!b64)return toast('語音還在載入，請稍等一下');sttBusy.add(m.id);S.tr['v'+m.id]={st:'busy'};renderChat();
   try{const j=await wk('stt',{audio:b64});await F.updateDoc(F.doc(fs,'rooms',S.room,'msgs',m.id),{stt:String(j.text||'').slice(0,2000)});delete S.tr['v'+m.id]}
   catch(e){S.tr['v'+m.id]={st:'err',msg:friendly(e)}}finally{sttBusy.delete(m.id);renderChat()}}
@@ -5822,8 +5853,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.19d';
+const APP_VER='2026.12.20a';
 const CHANGES=[
+  ['2026.12.20a',['☁️ 媒體分流：Cloudflare 設定好「MEDIA」後，新的照片、影片、語音會在手機加密後存到 Cloudflare，聊天室只讀文字和小縮圖，記憶體大幅減少；照片畫質更好、影片不用再切段','🔒 Cloudflare 上存的是加密亂碼；6 天後自動刪除，❤️ 收藏的永久保留','🛟 媒體空間連不上時自動退回原本的方式，訊息照樣傳得出去']],
   ['2026.12.19d',['🧠 修正聊天室閃退：照片改用輕量網址顯示，不再每次重畫都塞進整張照片；語音按播放才下載，不再一打開聊天室就下載 150 則語音']],
   ['2026.12.19c',['🛠️ 修正「一直閃退、要重新輸入密碼」：切回 App 時不會再自動整頁更新（新版本改成下次打開時自動換）','💬 切回 App 會自動重新連線，新訊息不會卡在舊畫面；聊天最上面一定有「⬆ 載入更早的訊息」，到底會顯示「這是最早的訊息」','📷 照片和影片保留 5 天後自動刪除（❤️ 收藏、記事本用到的、聊天背景不刪）']],
   ['2026.12.19b',['📷 取消「照片 30 天自動刪除」，照片會永久保留','💬 聊天裡比較舊的照片會自動補抓，不會再顯示「已過期」；一開始先載入最近 100 則訊息，往上滑可以一直載入更早的','🖼️ 照片瀏覽一次顯示 200 張，最下面可以「載入更早的照片」']],
@@ -5872,6 +5904,7 @@ async function pfSheet(){const st=await artStat();let logs=[];try{logs=JSON.pars
   const lg=logs.map(([t,m])=>`<li><small>${new Date(t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small> ${esc(m)}</li>`).join('')||'<li>沒有紀錄 👍</li>';
   openSheet({title:'📊 效能與快取',left:'關閉',body:`<p style="margin:0">版本 <b>${APP_VER}</b></p>
   <div class="nxBox"><b>⏱️ 這次打開花的時間</b><ul style="margin:6px 0 0;padding-left:20px">${mk}</ul></div>
+  <div class="nxBox"><b>☁️ 媒體空間（照片、影片、語音）</b><p style="margin:6px 0 0">${mediaOn()?'✅ 已連線：新的照片、影片、語音會加密存到 Cloudflare':'⬜ 還沒設定：照片暫時存在資料庫（Cloudflare 加上 MEDIA 後自動切換）'}</p></div>
   <div class="nxBox"><b>🖼️ 圖片本機快取</b><p style="margin:6px 0 0">存在手機：<b>${st.n}</b> 份、約 <b>${st.mb} MB</b><br>這次打開：用手機裡的 <b>${PF.hit}</b> 次、重新下載 <b>${PF.miss}</b> 次</p><button class="del" id="pfClr" type="button" style="color:var(--ink)">🧹 清除圖片快取（下次會重新下載）</button></div>
   <div class="nxBox"><b>📝 紀錄（自動更新、App 被系統重開）</b><ul style="margin:6px 0 0;padding-left:20px;font-size:13px">${lg}</ul><button class="del" id="pfLc" type="button" style="color:var(--mute)">清除紀錄</button></div>`});
   $('#pfClr').onclick=async()=>{await artClear();toast('已清除圖片快取');closeSheet()};$('#pfLc').onclick=()=>{try{localStorage.removeItem('pf-log')}catch{}toast('已清除');closeSheet()}}
@@ -6310,7 +6343,7 @@ async function thumbOf(src){const img=await loadImg(src),s=Math.min(1,420/Math.m
 async function putPhoto(room,full,extra={}){const th=await thumbOf(full);if(th.length>=full.length*.8)return F.addDoc(F.collection(fs,'rooms',room,'photos'),{uid:S.uid,ts:Date.now(),src:full,...extra});
   const ref=await F.addDoc(F.collection(fs,'rooms',room,'photos'),{uid:S.uid,ts:Date.now(),src:th,big:1,...extra});await F.setDoc(F.doc(fs,'rooms',room,'photos',ref.id+'_f'),{uid:S.uid,ts:0,full:ref.id,src:full});return ref}
 const PFULL={};
-async function photoFull(p,room){if(!p)return '';if(!p.big)return photoSrc(p);const k=(room||p.room||S.room)+'/'+p.id;if(PFULL[k])return PFULL[k];
+async function photoFull(p,room){if(!p)return '';if(p.m){try{return isVid(p)?mThumb(p):await mUrl(p.u,p.k,p.mime||'image/jpeg')}catch{return ''}}if(!p.big)return photoSrc(p);const k=(room||p.room||S.room)+'/'+p.id;if(PFULL[k])return PFULL[k];
   try{const d=await F.getDoc(F.doc(fs,'rooms',room||p.room||S.room,'photos',p.id+'_f'));const s=d.exists()?safeSrc(d.data().src):'';if(s){PFULL[k]=s;return s}}catch(e){console.warn('full',e)}return photoSrc(p)}
 
 /* 6. 長按選單：依使用次數把常用的排前面 */
