@@ -996,7 +996,7 @@ const msgsEl=$('#msgs');
 const nearBottom=()=>msgsEl.scrollHeight-msgsEl.scrollTop-msgsEl.clientHeight<140;
 const toBottom=()=>requestAnimationFrame(()=>msgsEl.scrollTop=msgsEl.scrollHeight);
 function openRoom(id){
-  S.subs.forEach(u=>u());S.subs=[];(S.subH||[]).forEach(u=>u());S.subH=[];S.room=id;S.msgs=[];S.photos=[];S.notes=[];S.nfCur=null;S.voices=new Map();S.mode=null;S.readInit=false;S.fxPrimed=false;$('#chatBg').style.backgroundImage='';$('#pChat').classList.remove('hasbg');setTimeout(applyBg,0);$('#replybar').classList.add('hide');$('#sbar').classList.add('hide');$('#sres').classList.add('hide');
+  S.subs.forEach(u=>u());S.subs=[];(S.subH||[]).forEach(u=>u());S.subH=[];try{S.phUn?.()}catch{}S.phUn=null;S.room=id;S.msgs=[];S.photos=[];S.notes=[];S.nfCur=null;S.voices=new Map();S.mode=null;S.readInit=false;S.fxPrimed=false;$('#chatBg').style.backgroundImage='';$('#pChat').classList.remove('hasbg');setTimeout(applyBg,0);$('#replybar').classList.add('hide');$('#sbar').classList.add('hide');$('#sres').classList.add('hide');
   setPane('chat');renderChat();renderNotes();renderAlbum();
   const r=$('#sRoom');r.classList.remove('hide');requestAnimationFrame(()=>requestAnimationFrame(()=>r.classList.add('in')));
   setTimeout(()=>{try{treePlace();treeMini()}catch{}},380);
@@ -1014,14 +1014,16 @@ $('#selX').onclick=selEnd;$('#selFwd').onclick=fwdSheet;$('#selNote').onclick=se
 $('#sumChip').onclick=()=>{const n=S.unreadOpen;S.unreadOpen=0;sumChip();summarize(n,`剛剛的 ${n} 則未讀訊息`)};
 function subHistory(id){
   (S.subH||[]).forEach(u=>u());const base=['rooms',id];
-  S.subH=[F.onSnapshot(F.query(F.collection(fs,...base,'msgs'),F.orderBy('ts','desc'),F.limit(S.lim)),{includeMetadataChanges:true},s=>{if(!s.metadata?.fromCache){S.histEnd=s.docs.length<S.lim;S.lastSrv=Date.now()}const nb=!S.keepH&&(nearBottom()||!S.msgs.length);S.msgs=s.docs.map(d=>({id:d.id,...d.data(),_p:!!d.metadata?.hasPendingWrites})).reverse();if(!S.fxPrimed){S.msgs.forEach(m=>S.fxSeen.add(m.id));S.fxPrimed=true}else fxCheck(S.msgs);renderChat();if(S.keepH){msgsEl.scrollTop=msgsEl.scrollHeight-S.keepH;S.keepH=0}else if(nb)toBottom();markRead()},fail),
-    F.onSnapshot(F.query(F.collection(fs,...base,'photos'),F.where('ts','>',0),F.orderBy('ts','desc'),F.limit(S.plim||60)),s=>{S.phMore=s.docs.length>=(S.plim||60);S.photos=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>!p.bg);renderAlbum();const nb=nearBottom();const h=msgsEl.scrollHeight-msgsEl.scrollTop;renderChat();if(nb)toBottom();else msgsEl.scrollTop=msgsEl.scrollHeight-h},fail)];
+  S.subH=[F.onSnapshot(F.query(F.collection(fs,...base,'msgs'),F.orderBy('ts','desc'),F.limit(S.lim)),{includeMetadataChanges:true},s=>{if(!s.metadata?.fromCache){S.histEnd=s.docs.length<S.lim;S.lastSrv=Date.now()}const nb=!S.keepH&&(nearBottom()||!S.msgs.length);S.msgs=s.docs.map(d=>({id:d.id,...d.data(),_p:!!d.metadata?.hasPendingWrites})).reverse();if(!S.fxPrimed){S.msgs.forEach(m=>S.fxSeen.add(m.id));S.fxPrimed=true}else fxCheck(S.msgs);renderChat();if(S.keepH){msgsEl.scrollTop=msgsEl.scrollHeight-S.keepH;S.keepH=0}else if(nb)toBottom();markRead()},fail)];phSub(S.pane&&S.pane!=='chat');
 }
+function phSub(on){try{S.phUn?.()}catch{}S.phUn=null;if(!on||!S.room)return;const room=S.room;
+  S.phUn=F.onSnapshot(F.query(F.collection(fs,'rooms',room,'photos'),F.where('ts','>',0),F.orderBy('ts','desc'),F.limit(S.plim||60)),s=>{if(S.room!==room)return;S.phMore=s.docs.length>=(S.plim||60);S.photos=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>!p.bg);renderAlbum();renderNotes()},fail)}
 function olderHistory(){if(!S.room||S.olderBusy||S.histEnd)return;S.olderBusy=1;setTimeout(()=>S.olderBusy=0,1500);S.keepH=msgsEl.scrollHeight-msgsEl.scrollTop;S.lim=Math.max(S.lim,S.msgs.length)+150;subHistory(S.room)}
 msgsEl.addEventListener('scroll',()=>{if(msgsEl.scrollTop<60&&S.room&&!S.histEnd&&S.msgs.length&&!S.keepH)olderHistory()},{passive:true});
 /* 切回 App：強制重新連線資料庫並重新訂閱聊天，避免停在舊內容、新訊息出不來 */
 let rsHid=0,rsBusy=0;
-async function resync(why){if(rsBusy||!fs)return;rsBusy=1;try{await F.disableNetwork(fs).catch(()=>{});await wait(150);await F.enableNetwork(fs).catch(()=>{});if(S.room)subHistory(S.room);PF.log('重新連線（'+why+'）')}catch{}finally{setTimeout(()=>rsBusy=0,3000)}}
+async function resync(why){if(rsBusy||!fs)return;rsBusy=1;try{let ok=false;try{ok=await Promise.race([F.getDocFromServer(F.doc(fs,'users',LOCK_ID)).then(()=>true,()=>false),wait(6000).then(()=>false)])}catch{}if(ok){S.lastSrv=Date.now();return}
+  await F.disableNetwork(fs).catch(()=>{});await wait(200);await F.enableNetwork(fs).catch(()=>{});PF.log('重新連線（'+why+'）')}catch{}finally{setTimeout(()=>rsBusy=0,5000)}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){rsHid=Date.now();return}if(rsHid&&Date.now()-rsHid>15000&&started)resync('切回 App')});
 addEventListener('online',()=>{if(started)resync('網路恢復')});
 setInterval(()=>{if(document.hidden||!S.room||!started)return;if(S.lastSrv&&Date.now()-S.lastSrv>90000&&!$('#sRoom').classList.contains('hide')){S.lastSrv=Date.now();resync('聊天室太久沒收到伺服器更新')}},30000);
@@ -1031,7 +1033,7 @@ let sx=null;$('#sRoom').addEventListener('touchstart',e=>{const x=e.touches[0].c
 $('#sRoom').addEventListener('touchend',e=>{if(sx!==null&&e.changedTouches[0].clientX-sx>90)closeRoom();sx=null});
 const curRoom=()=>S.rooms.find(r=>r.id===S.room);
 $('#roomMore').onclick=()=>{const r=curRoom();if(r)roomSheet(r)};
-function setPane(p){S.pane=p;document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$('#pChat').classList.toggle('hide',p!=='chat');$('#pNotes').classList.toggle('hide',p!=='notes');$('#pAlbum').classList.toggle('hide',p!=='album');if(p==='album'&&S.albumDirty!==0)renderAlbum();if(p==='chat'){toBottom();markRead()}}
+function setPane(p){const was=S.pane;S.pane=p;if(S.room&&(p!=='chat')!==(was&&was!=='chat'))phSub(p!=='chat');document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$('#pChat').classList.toggle('hide',p!=='chat');$('#pNotes').classList.toggle('hide',p!=='notes');$('#pAlbum').classList.toggle('hide',p!=='album');if(p==='album'&&S.albumDirty!==0)renderAlbum();if(p==='chat'){toBottom();markRead()}}
 /* 已讀：在聊天畫面看到最新訊息時，記下讀到哪一則 */
 let readQ=Promise.resolve();const lastMarked={};
 function markRead(){
@@ -1210,7 +1212,7 @@ msgsEl.addEventListener('click',e=>{if(menuEl)return;
   const tre=e.target.closest('[data-tr]');if(tre){const m=S.msgs.find(z=>z.id===tre.dataset.tr);if(m)translateMsg(S.room,m,true);return}
   const en=e.target.closest('[data-en]');if(en){const m=S.msgs.find(z=>z.id===en.dataset.en),t=m&&(m.en||S.tr[m.id]?.en);if(t)say(hasLatin(t)?t:m.text);return}
   const j=e.target.closest('[data-jump]');if(j){jumpTo(j.dataset.jump);return}
-  const img=e.target.closest('img[data-pid]');if(img)openViewer(S.photos.findIndex(p=>p.id===img.dataset.pid))});
+  const img=e.target.closest('img[data-pid]');if(img){const pid=img.dataset.pid;let i=S.photos.findIndex(p=>p.id===pid);if(i<0){const p=S.phx?.get(pid);if(p){S.photos=[{...p,id:pid},...S.photos];i=0}}openViewer(i)}});
 /* 往左滑回覆 */
 let sw=null;
 msgsEl.addEventListener('touchstart',e=>{const row=e.target.closest('.m');if(!row||e.touches.length>1)return;sw={row,x:e.touches[0].clientX,y:e.touches[0].clientY,dx:0,on:false}},{passive:true});
@@ -1359,7 +1361,7 @@ $('#albumIn').onchange=e=>{upload(e.target.files,false);e.target.value=''};
 /* ---------- album + viewer ---------- */
 /* 抓單張照片（聊天裡比較舊的照片不在最近的清單裡） */
 function phxGet(pid){if(!pid||!S.room)return;S.phx=S.phx||new Map();S.phq=S.phq||new Set();if(S.phx.has(pid)||S.phq.has(pid))return;S.phq.add(pid);const room=S.room;
-  F.getDoc(F.doc(fs,'rooms',room,'photos',pid)).then(d=>{S.phx.set(pid,d.exists()?{id:d.id,...d.data()}:null);clearTimeout(S.phxT);S.phxT=setTimeout(()=>{if(S.room!==room)return;const h=msgsEl.scrollHeight-msgsEl.scrollTop,nb=nearBottom();renderChat();if(nb)toBottom();else msgsEl.scrollTop=msgsEl.scrollHeight-h},150)}).catch(()=>{S.phq.delete(pid)})}
+  F.getDoc(F.doc(fs,'rooms',room,'photos',pid)).then(d=>{S.phx.set(pid,d.exists()?{id:d.id,...d.data()}:null);clearTimeout(S.phxT);S.phxT=setTimeout(()=>{if(S.room!==room)return;try{if(S.pane==='notes')renderNotes()}catch{}const h=msgsEl.scrollHeight-msgsEl.scrollTop,nb=nearBottom();renderChat();if(nb)toBottom();else msgsEl.scrollTop=msgsEl.scrollHeight-h},150)}).catch(()=>{S.phq.delete(pid)})}
 function renderAlbum(){
   const el=$('#album');if($('#pAlbum').classList.contains('hide')){S.albumDirty=1;return}S.albumDirty=0;
   if(!S.photos.length){el.innerHTML=`<div class="emptyst" style="grid-column:1/-1">${stk('wow')}<p>照片瀏覽還是空的</p></div>`;return}
@@ -1451,7 +1453,7 @@ function renderNotes(){
   const cf=fl.find(f=>f.id===S.nfCur),list=nfNotes(S.nfCur);
   const head=`<div class="nfHead"><button type="button" data-nfback>‹ 資料夾</button><b>${cf?(cf.im?`<img src="${cf.im}" alt="">`:esc(cf.ic||'📁'))+' '+esc(cf.n):'🗂️ 未分類'}</b>${cf?`<button type="button" data-nfed="${esc(cf.id)}">⋯</button>`:'<span></span>'}</div>`;
   if(!list.length){el.innerHTML=head+`<div class="emptyst">${stk('got')}<p>這個資料夾還沒有記事，按右上「＋ 新增」</p></div>`;return}
-  const pm=new Map(S.photos.map(p=>[p.id,p]));el.innerHTML=head+list.map(n=>`<button class="nc" data-n="${esc(n.id)}">${n.pid&&photoSrc(pm.get(n.pid))&&!isVid(pm.get(n.pid))?`<img src="${photoUrl(pm.get(n.pid))}" alt="" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:8px">`:''}<h4>${esc(n.title||'（無標題）')}</h4><p>${esc(n.body||'')}</p><small>${esc(uName(n.editBy||n.uid))}・${esc(dl(n.ts||0))} ${esc(hm(n.ts||0))}</small></button>`).join('');
+  const pm=new Map([...(S.phx||new Map())].concat(S.photos.map(p=>[p.id,p])));list.forEach(n=>{if(n.pid&&!pm.has(n.pid))phxGet(n.pid)});el.innerHTML=head+list.map(n=>`<button class="nc" data-n="${esc(n.id)}">${n.pid&&photoSrc(pm.get(n.pid))&&!isVid(pm.get(n.pid))?`<img src="${photoUrl(pm.get(n.pid))}" alt="" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:8px">`:''}<h4>${esc(n.title||'（無標題）')}</h4><p>${esc(n.body||'')}</p><small>${esc(uName(n.editBy||n.uid))}・${esc(dl(n.ts||0))} ${esc(hm(n.ts||0))}</small></button>`).join('');
 }
 $('#notes').addEventListener('click',e=>{const t=e.target;let b;if((b=t.closest('[data-nfed]'))){nfEdit(nfList().find(f=>f.id===b.dataset.nfed));return}if(t.closest('[data-nfadd]')){nfEdit(null);return}if(t.closest('[data-nfback]')){S.nfCur=null;renderNotes();return}if((b=t.closest('[data-nf]'))){nfOpen(b.dataset.nf);return}b=t.closest('[data-n]');if(b)noteSheet(S.notes.find(n=>n.id===b.dataset.n))});
 $('#newNote').onclick=()=>noteSheet(null);
@@ -2591,7 +2593,7 @@ async function copyMsg(m,to){const base={uid:S.uid,ts:Date.now(),fwd:true};
   if(m.type==='text')return {...base,type:'text',text:m.text};
   if(m.type==='sticker')return {...base,type:'sticker',stk:m.stk,...(m.src?{src:m.src}:{})};
   if(m.type==='loc')return {...base,type:'loc',lat:m.lat,lng:m.lng,acc:m.acc||0};
-  if(m.type==='image'){if(to===S.room)return {...base,type:'image',pid:m.pid};const p=S.photos.find(x=>x.id===m.pid);if(!p)return null;const r=await F.addDoc(F.collection(fs,'rooms',to,'photos'),{uid:S.uid,ts:Date.now(),...(p.m?{m:1,u:p.u,tu:p.tu||'',k:p.k,mime:p.mime||'image/jpeg',kind:p.kind||null,vk:p.vk||null,parts:0,dur:p.dur||0}:p.url?{url:p.url,kind:p.kind||null}:p.vk?{src:p.src,kind:'video',vk:p.vk,parts:p.parts||0,vroom:p.vroom||S.room,mime:p.mime||'video/mp4',dur:p.dur||0}:{src:p.big?await photoFull(p):p.src})});return {...base,type:'image',pid:r.id}}
+  if(m.type==='image'){if(to===S.room)return {...base,type:'image',pid:m.pid};const p=S.photos.find(x=>x.id===m.pid)||(S.phx?.get(m.pid)&&{id:m.pid,...S.phx.get(m.pid)});if(!p)return null;const r=await F.addDoc(F.collection(fs,'rooms',to,'photos'),{uid:S.uid,ts:Date.now(),...(p.m?{m:1,u:p.u,tu:p.tu||'',k:p.k,mime:p.mime||'image/jpeg',kind:p.kind||null,vk:p.vk||null,parts:0,dur:p.dur||0}:p.url?{url:p.url,kind:p.kind||null}:p.vk?{src:p.src,kind:'video',vk:p.vk,parts:p.parts||0,vroom:p.vroom||S.room,mime:p.mime||'video/mp4',dur:p.dur||0}:{src:p.big?await photoFull(p):p.src})});return {...base,type:'image',pid:r.id}}
   if(m.type==='voice'){const v=await vGet(m.vid);if(!v)return null;const r=await F.addDoc(F.collection(fs,'rooms',to,'voices'),v.m?{uid:S.uid,ts:Date.now(),m:1,u:v.u,k:v.k,mime:v.mime||'audio/mp4'}:{uid:S.uid,ts:Date.now(),src:v.src});return {...base,type:'voice',vid:r.id,dur:m.dur}}
   return null}
 async function forwardTo(to){const list=selMsgs();selEnd();let n=0;const prev=S.room;
@@ -5853,8 +5855,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.20b';
+const APP_VER='2026.12.21a';
 const CHANGES=[
+  ['2026.12.21a',['🧠 聊天室閃退再改善：切回 App 時先輕量確認連線，連線正常就不再重新下載整個聊天室；照片清單只在打開「照片瀏覽／記事本」時才同步，聊天室裡的照片逐張載入']],
   ['2026.12.20b',['☁️ 媒體空間也支援「只貼一小段程式」的 Worker 設定方式（手機也能完成）']],
   ['2026.12.20a',['☁️ 媒體分流：Cloudflare 設定好「MEDIA」後，新的照片、影片、語音會在手機加密後存到 Cloudflare，聊天室只讀文字和小縮圖，記憶體大幅減少；照片畫質更好、影片不用再切段','🔒 Cloudflare 上存的是加密亂碼；6 天後自動刪除，❤️ 收藏的永久保留','🛟 媒體空間連不上時自動退回原本的方式，訊息照樣傳得出去']],
   ['2026.12.19d',['🧠 修正聊天室閃退：照片改用輕量網址顯示，不再每次重畫都塞進整張照片；語音按播放才下載，不再一打開聊天室就下載 150 則語音']],
