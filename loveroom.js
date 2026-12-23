@@ -44,15 +44,15 @@ const WHEEL = ['脖子', '耳朵', '嘴唇', '鎖骨', '腰', '大腿', '背', '
 const TIMES = ['10 秒', '30 秒', '1 分鐘', '3 分鐘'];
 const TRUTH = ['說出你第一次對我有衝動是什麼時候。', '你最想跟我在哪個地方親熱？', '我身上哪個部位最讓你著迷？', '說出一個你一直不敢跟我說的幻想。', '你最喜歡我穿什麼？或什麼都不穿？', '我們之間最讓你臉紅的回憶是哪一次？', '如果今晚由你決定一切，你會怎麼安排？', '你最喜歡我怎麼親你？', '說出一個你想跟我嘗試的新花樣。', '你偷偷想過我的哪個畫面？', '你覺得自己最性感的時候是什麼時候？', '說出一句你最想在我耳邊講的悄悄話。', '你最想被我親哪裡？', '如果可以角色扮演，你想演什麼？', '我做什麼事最讓你受不了？', '今晚你最想要我做的一件事？'];
 const DARE = ['用嘴幫對方脫掉一件衣服。', '在對方耳邊用最誘惑的聲音說「我想要你」。', '幫對方按摩 5 分鐘，手只能往下不能往上。', '讓對方蒙上眼睛，你親他身上三個地方。', '坐到對方腿上，深吻 30 秒。', '只穿一件衣服陪對方聊 3 分鐘。', '用嘴唇沿著對方的脖子一路親到耳朵。', '跳一段 30 秒的性感舞給對方看。', '讓對方在你身上任選一個地方留下吻痕。', '和對方十指緊扣，接吻到其中一方喘不過氣。', '用手指在對方背上慢慢寫「愛你」。', '把對方壓在床上，盯著他的眼睛 10 秒再吻下去。', '接下來 10 分鐘，對方說什麼你都要照做。', '用冰塊或冷飲輕輕碰對方的鎖骨。', '從背後抱住對方，親他的後頸 10 下。', '脫掉一件衣服，換對方也脫一件。', '幫對方解開一顆鈕扣，每解一顆就親一下。', '咬著對方的耳朵說你今晚的計畫。', '用最慢的速度吻對方一分鐘。', '讓對方決定你接下來要脫掉哪一件。'];
-const REMOTE = ['傳一張你現在嘴唇的特寫照。', '錄一段 10 秒的悄悄話，說你現在最想對我做的事。', '拍一張只露出鎖骨的照片。', '用語音說出你心中最完美的約會夜晚。', '拍一張你穿著睡衣躺在床上的照片。', '錄下你說「我想你」最撒嬌的版本。', '拍一張你身上最喜歡被我親的地方。', '寫一段 50 字的情話，要讓我臉紅。', '拍一張你現在的表情：想我的樣子。', '拍一張你枕頭的照片，告訴我你希望誰在旁邊。', '錄一段你哼歌給我聽的聲音。', '用三個表情符號形容你今晚想對我做的事，再解釋給我聽。', '拍一張換上性感衣服的鏡子自拍（可以只拍一半）。', '錄一段你喘氣的聲音……跑完步的那種 😏', '寫下下次見面你第一件想做的事，越詳細越好。', '拍一張你現在的手，想像它正牽著我。'];
-const SPECIAL = ['今天睡前傳一張你躺在床上的照片，配一句只有我看得懂的話。', '錄一段晚安吻的聲音給我，要真的親下去。', '說出今天你最想我的那一刻，是在做什麼？', '拍一張今天的穿搭，但要擺一個勾引我的姿勢。', '寫下你對我身體最喜歡的三個地方，一個比一個害羞。', '錄一段 15 秒的語音，用最性感的聲音叫我的名字。', '傳一張你剛洗完澡的照片（毛巾要在）。', '告訴我：下次見面你想穿哪一套給我看？', '錄一段你說「今晚只屬於你」的聲音。', '拍一張你咬嘴唇的照片。', '寫一段我們下次見面的劇本，從開門那一刻開始。', '說出一個你最近做過、跟我有關的夢。', '拍一張你現在最放鬆的樣子給我看。', '錄一段你最想在我耳邊說的悄悄話，聲音要小小的。'];
+const REMOTE = ['傳一張你現在嘴唇的特寫照。', '寫一段悄悄話，說你現在最想對我做的事。', '拍一張只露出鎖骨的照片。', '寫下你心中最完美的約會夜晚。', '拍一張你穿著睡衣躺在床上的照片。', '用最撒嬌的語氣打一句「我想你」，可以加表情符號。', '拍一張你身上最喜歡被我親的地方。', '寫一段 50 字的情話，要讓我臉紅。', '拍一張你現在的表情：想我的樣子。', '拍一張你枕頭的照片，告訴我你希望誰在旁邊。', '傳一首你現在想唱給我聽的歌名，說說為什麼。', '用三個表情符號形容你今晚想對我做的事，再解釋給我聽。', '拍一張換上性感衣服的鏡子自拍（可以只拍一半）。', '拍一張你運動完滿身大汗的照片 😏', '寫下下次見面你第一件想做的事，越詳細越好。', '拍一張你現在的手，想像它正牽著我。'];
+const SPECIAL = ['今天睡前傳一張你躺在床上的照片，配一句只有我看得懂的話。', '拍一張你對著鏡頭嘟嘴的晚安吻照片。', '說出今天你最想我的那一刻，是在做什麼？', '拍一張今天的穿搭，但要擺一個勾引我的姿勢。', '寫下你對我身體最喜歡的三個地方，一個比一個害羞。', '用最性感的方式寫下我的名字，可以加任何你想加的字。', '傳一張你剛洗完澡的照片（毛巾要在）。', '告訴我：下次見面你想穿哪一套給我看？', '拍一張配上「今晚只屬於你」的照片。', '拍一張你咬嘴唇的照片。', '寫一段我們下次見面的劇本，從開門那一刻開始。', '說出一個你最近做過、跟我有關的夢。', '拍一張你現在最放鬆的樣子給我看。', '寫一段你最想在我耳邊說的悄悄話。'];
 const COCKTAILS = [['初吻馬丁尼', '#ff8fc3', '下次見面的第一個吻，要持續 30 秒不准停。'], ['午夜危險', '#7b2cff', '喝到的人今晚主導一切，對方只能說「好」。'], ['蜜桃誘惑', '#ffb38a', '用嘴餵對方吃一口水果，最後一口要搶回來。'], ['紅唇烈焰', '#e0103a', '在對方身上留下三個唇印，地點自己選。'], ['冰火九重天', '#7fd8ff', '含一口冰水親對方的脖子，再換溫熱的吻。'], ['甜心莫希托', '#9be37a', '在對方耳邊說 10 句甜話，說到他臉紅為止。'], ['黑夜玫瑰', '#5a0b2b', '關燈 3 分鐘，只能用手和嘴認識對方。'], ['香檳泡泡', '#ffe08a', '一起泡澡，幫對方洗頭髮。'], ['藍色月光', '#3e5bff', '牽著手看夜景，然後從背後抱住對方 1 分鐘。'], ['巧克力之吻', '#7a4a2a', '巧克力放嘴裡，用接吻把它分給對方。'], ['禁忌蘋果', '#ff3d3d', '說出一個你從來沒說過的小幻想。'], ['夢幻粉紅', '#ff9ad5', '幫對方按摩 5 分鐘，最後要給一個驚喜的吻。'], ['龍舌蘭日出', '#ff9a3d', '明天早上醒來，第一件事是親對方。'], ['薄荷挑逗', '#bff5e6', '用鼻尖從對方的耳朵蹭到嘴唇。'], ['深夜威士忌', '#b5651d', '用最低沉的聲音唸一段情話給對方聽。'], ['草莓牛奶', '#ffc4d6', '互餵草莓，最後一顆要用嘴傳。']];
 const WISH = [
   ['💋 親密', ['在耳邊說悄悄話直到臉紅', '蒙眼親吻', '全身精油按摩', '一起洗澡', '早上賴床親熱', '在對方身上留下吻痕', '慢慢幫對方脫衣服', '整晚抱著睡', '接吻十分鐘不停', '吃掉對方身上的鮮奶油']],
   ['🎭 角色扮演', ['醫生與病人', '老師與學生', '主管與秘書', '陌生人搭訕', '女僕與主人', '警察與犯人', '空姐與乘客', '吸血鬼與獵物']],
   ['🌙 情境', ['汽車旅館過夜', '溫泉包廂', '浴室鏡子前', '沙發上看電影看到一半', '在廚房裡', '陽台看夜景', '帳篷露營', '飯店落地窗前']],
   ['🎁 道具', ['眼罩', '毛絨手銬', '羽毛', '按摩油', '冰塊', '情趣內衣', '領帶', '香氛蠟燭']],
-  ['📱 遠距', ['睡前視訊不掛斷', '互傳性感自拍', '語音說情話', '一起看同一部電影', '傳錄音的晚安吻', '視訊時換衣服給對方看', '寫一封情書寄過去', '約好同一時間想對方']],
+  ['📱 遠距', ['睡前視訊不掛斷', '互傳性感自拍', '傳訊息說情話', '一起看同一部電影', '傳晚安吻的自拍', '視訊時換衣服給對方看', '寫一封情書寄過去', '約好同一時間想對方']],
 ];
 const INV_T = ['今晚早點上床', '一起泡澡', '幫我按摩', '角色扮演', '燭光晚餐後', '來玩骰子', '試試新玩具', '整晚不准睡'];
 const LIGHTS = [['粉紅', 'rgba(255,70,160,.22)'], ['紫色', 'rgba(140,60,255,.24)'], ['紅色', 'rgba(255,30,60,.24)'], ['燭光', 'rgba(255,150,60,.22)'], ['星空', 'rgba(20,30,90,.42)']];
@@ -332,7 +332,7 @@ export async function openLove(X) {
   async function aiCards() {
     const day = today(); try { const s = await F.getDoc(dref('dy_lrai')); const x = s.exists() ? s.data().x : null; if (x && x.day === day) { AI = x; return } if (x) AI = x } catch { }
     if (!X.ai || aiBusy) return; aiBusy = true;
-    const mm = matches(), pr = `請幫一對感情很好的夫妻（老公在台中、老婆在南竿，遠距離）設計今天的情侶調情遊戲卡片。用繁體中文（台灣用語），語氣甜蜜、曖昧、帶點挑逗，但不要露骨的性描述。\n${mm.m.length ? `他們兩個都想嘗試：${mm.m.slice(0, 12).join('、')}。` : ''}${mm.tk.length ? `可以聊聊的：${mm.tk.slice(0, 8).join('、')}。` : ''}${mm.m.length || mm.tk.length ? '請多參考這些喜好。\n' : ''}請產生：\n- 6 題「真心話」問題（用文字或語音回答）\n- 6 個「大冒險」（下次見面時才做的親密小任務）\n- 6 個「遠距任務」（現在就能用拍照、錄音或文字完成）\n每題 12～40 個字，不要重複、不要編號。\n只輸出 JSON，格式：{"t":["…"],"d":["…"],"r":["…"]}`;
+    const mm = matches(), pr = `請幫一對感情很好的夫妻（老公在台中、老婆在南竿，遠距離）設計今天的情侶調情遊戲卡片。用繁體中文（台灣用語），語氣甜蜜、曖昧、帶點挑逗，但不要露骨的性描述。\n${mm.m.length ? `他們兩個都想嘗試：${mm.m.slice(0, 12).join('、')}。` : ''}${mm.tk.length ? `可以聊聊的：${mm.tk.slice(0, 8).join('、')}。` : ''}${mm.m.length || mm.tk.length ? '請多參考這些喜好。\n' : ''}請產生：\n- 6 題「真心話」問題（用文字回答）\n- 6 個「大冒險」（下次見面時才做的親密小任務）\n- 6 個「遠距任務」（現在就能用拍照或文字完成，不要錄音）\n每題 12～40 個字，不要重複、不要編號。\n只輸出 JSON，格式：{"t":["…"],"d":["…"],"r":["…"]}`;
     try { const txt = await X.ai(pr), j = JSON.parse((String(txt).match(/\{[\s\S]*\}/) || ['{}'])[0]), ok = a => (Array.isArray(a) ? a : []).map(s => String(s).trim()).filter(s => s.length >= 6 && s.length <= 80).slice(0, 8); const x = { day, t: ok(j.t), d: ok(j.d), r: ok(j.r), by: me }; if (x.t.length + x.d.length + x.r.length >= 6) { AI = x; await F.setDoc(dref('dy_lrai'), { x, ts: Date.now() }) } } catch (e) { console.warn('ai cards', e) } finally { aiBusy = false }
   }
   const aiLeft = ty => AI && AI.day === today() ? (AI[ty] || []).filter(q => !(U.me.aiUsed || {})[q]) : [];
@@ -421,8 +421,8 @@ export async function openLove(X) {
   const face = ty => { const a = cardArt(), i = { t: 0, d: 1, r: 2, x: 0 }[ty]; return a ? `url(${a[i ?? 1]})` : (FB[ty] || FB.d) }, back = () => { const a = cardArt(); return a ? `url(${a[3]})` : FB.bk };
   function showCard() {
     const mine = D.cardsIn, dk = 'lrDaily_' + me, dailyDone = localStorage.getItem(dk) === today(), nAI = ['t', 'd', 'r'].reduce((n, k) => n + aiLeft(k).length, 0);
-    open(`${mine.length ? `<h3>💌 ${esc(X.name(pt))}留給你的卡（${mine.length}）</h3><small>先用手指刮開，再決定怎麼完成</small>${mine.map((k, i) => `<div class="lrCard" data-i="${i}"><b>${TYN[k.ty] || '🃏'}${k.ai ? ' ✨' : ''}</b><br>${esc(k.q)}<canvas></canvas></div><div class="row" data-act="${i}" style="display:none">${isRemote(k.ty) ? `<button class="go" type="button" data-pf="photo" data-i="${i}">📷 拍照證明</button><button type="button" data-pf="voice" data-i="${i}">🎙️ 錄音</button><button type="button" data-pf="text" data-i="${i}">✍️ 文字</button>` : `<button class="go" type="button" data-cp="${i}">🎟️ 收進兌換券（見面用）</button>${k.ty === 'w' ? `<button type="button" data-up="${i}">🔥 加碼丟回去</button>` : ''}`}<button type="button" data-ok="${i}">✔ 我們已經做了</button></div>`).join('')}<hr style="border:0;border-top:1px solid rgba(255,255,255,.1);margin:14px 0">` : ''}
-      <h3>🃏 抽一張留給${esc(X.name(pt))}</h3><small>${nAI ? `✨ 今天有 ${nAI} 張 AI 新卡，會優先抽到` : '真心話、遠距任務可以用照片或錄音完成；大冒險會變成見面兌換券'}</small>
+    open(`${mine.length ? `<h3>💌 ${esc(X.name(pt))}留給你的卡（${mine.length}）</h3><small>先用手指刮開，再決定怎麼完成</small>${mine.map((k, i) => `<div class="lrCard" data-i="${i}"><b>${TYN[k.ty] || '🃏'}${k.ai ? ' ✨' : ''}</b><br>${esc(k.q)}<canvas></canvas></div><div class="row" data-act="${i}" style="display:none">${isRemote(k.ty) ? `<button class="go" type="button" data-pf="photo" data-i="${i}">📷 拍照證明</button><button type="button" data-pf="text" data-i="${i}">✍️ 文字</button>` : `<button class="go" type="button" data-cp="${i}">🎟️ 收進兌換券（見面用）</button>${k.ty === 'w' ? `<button type="button" data-up="${i}">🔥 加碼丟回去</button>` : ''}`}<button type="button" data-ok="${i}">✔ 我們已經做了</button></div>`).join('')}<hr style="border:0;border-top:1px solid rgba(255,255,255,.1);margin:14px 0">` : ''}
+      <h3>🃏 抽一張留給${esc(X.name(pt))}</h3><small>${nAI ? `✨ 今天有 ${nAI} 張 AI 新卡，會優先抽到` : '真心話、遠距任務可以用照片或文字完成；大冒險會變成見面兌換券'}</small>
       <div class="lrDecks">${[['t', '💬 真心話'], ['d', '🔥 大冒險'], ['r', '📱 遠距'], ['x', dailyDone ? '🌙 明天再來' : '🌙 今日限定']].map(([k, n]) => `<button type="button" data-dk="${k}" style="background-image:${back()}" ${k === 'x' && dailyDone ? 'disabled' : ''}>${aiLeft(k).length ? '✨ ' : ''}${n}</button>`).join('')}</div>
       <div id="flip"></div>`, p => {
       qa('.lrCard[data-i]').forEach(el => scratch(el.querySelector('canvas'), { done: () => { beep(990, .2); panel.querySelector(`[data-act="${el.dataset.i}"]`).style.display = 'flex' } }));
@@ -440,21 +440,10 @@ export async function openLove(X) {
       qa('[data-ok]').forEach(b => b.onclick = async () => { const c0 = k(+b.dataset.ok); await act({ done: done(c0.id), album: album({ ...c0, by: me }) }, `✔ 完成了：${c0.q}`); burst(['💗', '💋'], 14); showCard() });
     }, true);
   }
-  /* 證明：照片、錄音、文字 */
+  /* 證明：照片、文字 */
   function proof(kind, cb) {
     if (kind === 'photo') return pickFile('image/*').then(async src => { if (!src) return; X.toast('上傳中…'); try { cb(await saveMedia(await compress(src), 'photo')) } catch { X.toast('照片處理失敗，換一張試試') } });
     if (kind === 'text') { open(`<h3>✍️ 用文字完成</h3><textarea id="pt" rows="5" style="width:100%;box-sizing:border-box;border-radius:12px;padding:10px;font-size:15px;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2)" placeholder="寫給${esc(X.name(pt))}……"></textarea><div class="row"><button class="go" type="button" id="ps">送出</button></div>`, p => { p.querySelector('#ps').onclick = () => { const v = p.querySelector('#pt').value.trim(); if (!v) return; cb({ kind: 'text', text: v.slice(0, 600) }) } }); return }
-    open(`<h3>🎙️ 錄音完成</h3><small>按一下開始，最長 15 秒，再按一下結束</small><button type="button" class="lrMic" id="mc">🎙️</button><div id="mv" style="text-align:center"></div>`, p => {
-      let rec = null, ch = [], st = null, tm = 0;
-      const stop = () => { try { rec && rec.state !== 'inactive' && rec.stop() } catch { } st && st.getTracks().forEach(t => t.stop()); clearTimeout(tm) }; pcl.push(stop);
-      p.querySelector('#mc').onclick = async () => {
-        if (rec && rec.state === 'recording') return stop();
-        try { st = await navigator.mediaDevices.getUserMedia({ audio: true }) } catch { return X.toast('沒有麥克風權限，請到設定允許') }
-        ch = []; try { rec = new MediaRecorder(st) } catch { st.getTracks().forEach(t => t.stop()); return X.toast('這支手機不支援錄音，改用文字吧') } rec.ondataavailable = e => e.data.size && ch.push(e.data);
-        rec.onstop = () => { p.querySelector('#mc').classList.remove('on'); const b = new Blob(ch, { type: rec.mimeType || 'audio/mp4' }); const r = new FileReader(); r.onload = () => { p.querySelector('#mv').innerHTML = `<audio controls src="${r.result}" style="width:100%"></audio><div class="row" style="justify-content:center"><button class="go" type="button" id="ms">送出這段</button><button type="button" id="mr">重錄</button></div>`; p.querySelector('#mr').onclick = () => p.querySelector('#mc').click(); p.querySelector('#ms').onclick = async () => { if (r.result.length > 900000) return X.toast('太長了，錄短一點'); try { cb(await saveMedia(r.result, 'voice')) } catch { X.toast('上傳失敗') } } }; r.readAsDataURL(b) };
-        rec.start(); p.querySelector('#mc').classList.add('on'); p.querySelector('#mv').textContent = '錄音中…'; tm = setTimeout(stop, 15000);
-      };
-    });
   }
   async function viewProof(pr) {
     let src = '';
@@ -579,7 +568,7 @@ export async function openLove(X) {
   function showHide() {
     const mine = D.hideIn, out = D.hideOut.slice(0, 6);
     open(`${mine.length ? `<div class="lrCard" style="background:linear-gradient(135deg,#7a4a00,#3a1d00);border-color:#ffd76a"><b>✨ ${esc(X.name(pt))}在房間裡藏了 ${mine.length} 個寶物</b><br><small>點房間裡的設施找找看，會告訴你冷還是熱</small></div><div class="row"><button class="go" type="button" id="hs">🔦 開始找</button></div>` : ''}
-      <h3>🗝️ 藏一個寶物給${esc(X.name(pt))}</h3><small>1. 選要藏什麼</small><div class="row"><button type="button" data-hk="photo">📷 照片</button><button type="button" data-hk="voice">🎙️ 錄音</button><button type="button" data-hk="text">✍️ 情話</button></div>
+      <h3>🗝️ 藏一個寶物給${esc(X.name(pt))}</h3><small>1. 選要藏什麼</small><div class="row"><button type="button" data-hk="photo">📷 照片</button><button type="button" data-hk="text">✍️ 情話</button></div>
       ${out.length ? `<div class="lrLog">${out.map(x => `<div>藏在「${esc((SPOTS.find(s => s.k === x.spot) || {}).n)}」・${x.kind === 'photo' ? '📷' : x.kind === 'voice' ? '🎙️' : '✍️'} → ${x.found ? '✅ 找到了' : '還沒找到'}</div>`).join('')}</div>` : ''}`, p => {
       q('#hs')?.addEventListener('click', () => { closeP(); hunt = true; huntMiss = 0; const b = document.createElement('div'); b.className = 'lrHunt'; b.id = 'lrHuntB'; b.innerHTML = '🔦 尋寶中：點房間裡的設施 <button type="button">結束</button>'; W.appendChild(b); b.querySelector('button').onclick = endHunt });
       qa('[data-hk]').forEach(b => b.onclick = () => proof(b.dataset.hk, pr => { open(`<h3>🗝️ 2. 藏在哪裡？</h3><div class="row">${SPOTS.filter(s => s.k !== 'exit').map(s => `<button type="button" data-hp="${s.k}">${s.ic} ${esc(s.n)}</button>`).join('')}</div>`, () => qa('[data-hp]').forEach(x => x.onclick = async () => { await act({ hide: push('hide', { by: me, to: pt, spot: x.dataset.hp, ...pr }) }, '🗝️ 藏了一個寶物'); X.push(); X.toast('藏好了，等對方來找 🤫'); closeP() })) }));

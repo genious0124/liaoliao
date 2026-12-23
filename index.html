@@ -567,7 +567,7 @@ body.ledOn .ov{z-index:31}.viewer:not(.hide)~.ov,.ov.in{z-index:31}
       <button class="ib" type="button" id="stkBtn" aria-label="貼圖"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 14.5q3.5 3 7 0" stroke-linecap="round"/></svg></button>
       <input type="file" id="picIn" accept="image/*" multiple class="hide">
       <textarea id="txt" rows="1" placeholder="訊息"></textarea>
-      <button class="ib mic" type="button" id="micB" aria-label="按住錄音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button class="ib mic" type="button" id="micB" aria-label="按住錄音" style="display:none" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <button class="sendb hide" id="sendB" type="submit" disabled aria-label="傳送"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button>
     </form>
     <div class="stkw hide" id="stks"><div class="stool" id="stool"></div><div class="stabs" id="stabs"><button data-set="r" aria-label="最近使用">🕘</button><button data-set="y" class="on" aria-label="圓圓小人">●</button><button data-set="m" aria-label="小丸">♥</button><button data-set="c" aria-label="我的貼圖">★</button></div><div class="stks" id="stkGrid"></div></div>
@@ -1006,7 +1006,7 @@ function openRoom(id){
   setTimeout(()=>{if(S.room!==id)return;S.voices=new Map();
   S.subs.push(F.onSnapshot(F.query(F.collection(fs,...base,'notes'),F.orderBy('ts','desc'),F.limit(200)),s=>{S.notes=s.docs.map(d=>({id:d.id,...d.data()}));renderNotes()},fail))},500);
 }
-const TIPS=[['👈','往左滑訊息＝回覆','把任何一則訊息往左滑，就能直接回覆那一則。'],['👆','長按訊息有更多功能','表情回應、編輯、設為公告、加入記事本、收回，都在長按選單裡。'],['🎤','按住麥克風錄語音','沒打字的時候，右下角是麥克風：按住說話，放開傳送，往上滑取消。'],['➕','其他功能都在「＋」','拍照、想你、位置、預約訊息、行事曆、問 AI，都收在左下角的＋裡；照片按鈕就在＋旁邊。']];
+const TIPS=[['👈','往左滑訊息＝回覆','把任何一則訊息往左滑，就能直接回覆那一則。'],['👆','長按訊息有更多功能','表情回應、編輯、設為公告、加入記事本、收回，都在長按選單裡。'],['➕','其他功能都在「＋」','拍照、想你、位置、預約訊息、行事曆、問 AI，都收在左下角的＋裡；照片按鈕就在＋旁邊。']];
 function showTips(){let done=false;try{done=localStorage.getItem('tips-v3')==='1'}catch{}if(done)return;try{localStorage.setItem('tips-v3','1')}catch{}
   let i=0;const ov=document.createElement('div');ov.className='tipov';document.body.appendChild(ov);
   const draw=()=>{const [ic,h,b]=TIPS[i];ov.innerHTML=`<div class="tipc"><b>${ic} ${h}</b><p>${b}</p><div class="row"><span>小提示 ${i+1} / ${TIPS.length}</span><button class="btn" type="button" style="width:auto;padding:8px 22px">${i<TIPS.length-1?'下一個':'知道了'}</button></div></div>`};
@@ -1135,7 +1135,7 @@ function setMode(type,m){S.mode={type,m};$('#rbWho').textContent=type==='edit'?'
 function clearMode(){if(S.mode?.type==='edit'){txt.value='';grow()}S.mode=null;$('#replybar').classList.add('hide')}
 $('#rbX').onclick=clearMode;
 const txt=$('#txt');
-const grow=()=>{txt.style.height='36px';txt.style.height=Math.min(txt.scrollHeight,120)+'px';const has=!!txt.value.trim();$('#sendB').disabled=!has;$('#sendB').classList.toggle('hide',!has);$('#micB').classList.toggle('hide',has)};
+const grow=()=>{txt.style.height='36px';txt.style.height=Math.min(txt.scrollHeight,120)+'px';const has=!!txt.value.trim();$('#sendB').disabled=!has;$('#sendB').classList.toggle('hide',false);$('#micB').classList.add('hide')};
 txt.addEventListener('input',()=>{grow();if(txt.value.trim())typingPing();else typingStop()});
 txt.addEventListener('focus',()=>{$('#stks').classList.add('hide');setTimeout(toBottom,300)});
 txt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229&&deskKb()){e.preventDefault();if($('#comp').requestSubmit)$('#comp').requestSubmit();else $('#sendB').click()}});
@@ -1252,7 +1252,7 @@ async function playVoice(vid){
   (v.m?mBlob(v.u,v.k,v.mime||'audio/mp4'):fetch(v.src).then(r=>r.blob())).then(b=>{const a=new Audio(URL.createObjectURL(b));curAudio=a;S.playing=vid;renderChat();
     a.playbackRate=S.vrate;a.onended=()=>{if(curAudio===a){curAudio=null;S.playing=null;renderChat();const n=nextVoice(vid);if(n)setTimeout(()=>playVoice(n),250)}};a.onerror=()=>{if(curAudio===a){curAudio=null;S.playing=null;renderChat()}};return a.play()}).catch(()=>{toast('無法播放');S.playing=null;renderChat()});
 }
-async function recStart(){
+async function recStart(){return;
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('這台裝置不支援錄音');return}
   let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch{toast('請允許 App 使用麥克風');return}
   const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported?.(t))||'';
@@ -2350,7 +2350,7 @@ $('#onbCell').onclick=()=>onbShow(0);
 
 /* ---------- 🎤 語音輸入（手機支援就直接聽寫；不支援就提示用鍵盤上的麥克風） ---------- */
 const SRx=window.SpeechRecognition||window.webkitSpeechRecognition;let micRec=null;
-const micBtn=(id,num)=>`<button type="button" class="mic" data-mic="${id}"${num?` data-micnum="${num}"`:''} aria-label="語音輸入">🎤</button>`;
+const micBtn=()=>'';
 function cnNum(t){const D={零:0,〇:0,一:1,二:2,兩:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9},U={十:10,百:100,千:1000};let tot=0,sec=0,n=0,any=false;for(const ch of t){if(ch in D){n=D[ch];any=true}else if(ch in U){sec+=(n||1)*U[ch];n=0;any=true}else if(ch==='萬'){tot+=(sec+n)*10000;sec=0;n=0;any=true}else return null}return any?tot+sec+n:null}
 function micAmt(t){let m=t.match(/(\d+(?:\.\d+)?)\s*(?:元|塊|块|圓)?/);if(m)return {n:m[1],rest:(t.slice(0,m.index)+t.slice(m.index+m[0].length)).trim()};m=t.match(/([零〇一二兩三四五六七八九十百千萬]+)\s*(?:元|塊|块|圓)/)||t.match(/([零〇一二兩三四五六七八九十百千萬]{2,})$/);if(m){const v=cnNum(m[1]);if(v!=null)return {n:String(v),rest:(t.slice(0,m.index)+t.slice(m.index+m[0].length)).trim()}}return null}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mic]');if(!b)return;e.preventDefault();const inp=document.getElementById(b.dataset.mic);if(!inp)return;
@@ -2439,7 +2439,7 @@ async function dyRender(){const el=$('#dyS');if(!el)return;const [h,w]=treePair(
    <p class="dyLeg"><em style="background:${col(S.uid)}"></em>我　${p?`<em style="background:${col(p)}"></em>${esc(uName(p))}`:''}</p>
    <h4 class="dyH">${dd.getMonth()+1} 月 ${dd.getDate()} 日（${'日一二三四五六'[dd.getDay()]}）</h4>
    ${future?'<p style="color:var(--mute)">還沒到這一天喔</p>':`<div class="dyBox mine"><b>我的心情</b><div class="dyMd">${DY_MD.map(m=>`<button type="button" data-md="${m}" class="${me?.m===m?'on':''}">${m}</button>`).join('')}</div>
-   <div class="micRow ta"><textarea id="dyT" maxlength="3000" placeholder="今天發生了什麼？開心、難過、生氣都可以寫下來…（也可以按 🎤 用說的）">${esc(me?.t||'')}</textarea>${micBtn('dyT')}</div>
+   <div class="micRow ta"><textarea id="dyT" maxlength="3000" placeholder="今天發生了什麼？開心、難過、生氣都可以寫下來…">${esc(me?.t||'')}</textarea>${micBtn('dyT')}</div>
    <div class="dyPh"><span id="dyPv"></span><button type="button" class="del" style="color:var(--brand)" id="dyPAdd">📷 ${me?.p?'換一張照片':'加一張照片'}</button>${me?.p?'<button type="button" class="del" style="color:var(--mute)" id="dyPDel">移除照片</button>':''}<input type="file" id="dyF" accept="image/*" class="hide"></div>
    <button type="button" class="btn" id="dyGo">${me?'更新這篇':'儲存'}</button>${me?`<small style="color:var(--mute)">最後修改：${esc(hm(me.ts||0))}</small>`:''}</div>
    ${p?`<div class="dyBox"><b>${esc(uName(p))}的心情 ${pe?.m||''}</b>${pe?`<p>${esc(pe.t||'').replace(/\n/g,'<br>')||'（只選了心情）'}</p><span id="dyPv2"></span>`:'<p style="color:var(--mute)">這天還沒寫</p>'}</div>`:''}`}
@@ -3683,7 +3683,7 @@ const NE=`地球初生|火山大地|熔岩洞穴,有火光的洞穴,有溫泉的
 星際|銀河|太空艙,星際站房間,環形太空城,銀河中心的宇宙愛情城|宇宙級靈魂伴侶|閃亮星空披風與小星星頭飾`.split('\n').map(l=>{const [n,p,s,t,c]=l.split('|');return {n,p,s:s.split(','),t,c}});
 const NG=[['默契大考驗','🧠',1],['你有多了解我','🔍',84],['遠距約會任務卡','💌',167],['情話接龍','💬',251],['心動挑戰','💓',334],['真心話轉盤','🎡',417],['我們的第一次','📸',501],['見面兌換券','🎟️',584],['密室情書','🔐',667],['今晚的小秘密','🌙',751],['AI 情境劇場','🎭',834],['愛情大富翁','🎲',917]];
 const NP=[['wave','揮手'],['love','比愛心'],['jump','開心跳'],['shy','害羞'],['sleep','打瞌睡'],['cut','剪綵'],['point','指著房子'],['kiss','飛吻']];
-const NWT=['一起拍今天的晚餐傳到聊天室','互相說一句「謝謝你」','視訊或通話聊 10 分鐘','分享一首最近在聽的歌','各傳一張今天的天空','說一個對方的優點','一起決定下次見面要吃什麼','互傳一張小時候的照片','一起看同一部影片或影集','寫一句情話給對方','互相推薦一支 YouTube 影片','睡前聊今天最開心的一件事','同一天吃同一種食物，拍照比一比','各傳一張做鬼臉的自拍','一起規劃一個小約會','問對方一個從來沒問過的問題','聊一個最近的小煩惱','三天都一起打卡','幫對方挑一件衣服（網購頁面也算）','一起聽同一首歌，說說感想','用貼圖聊 5 分鐘不打字','傳一段語音說「我愛你」','回憶第一次約會的一個細節','兩個人都幫愛情樹澆水'];
+const NWT=['一起拍今天的晚餐傳到聊天室','互相說一句「謝謝你」','視訊或通話聊 10 分鐘','分享一首最近在聽的歌','各傳一張今天的天空','說一個對方的優點','一起決定下次見面要吃什麼','互傳一張小時候的照片','一起看同一部影片或影集','寫一句情話給對方','互相推薦一支 YouTube 影片','睡前聊今天最開心的一件事','同一天吃同一種食物，拍照比一比','各傳一張做鬼臉的自拍','一起規劃一個小約會','問對方一個從來沒問過的問題','聊一個最近的小煩惱','三天都一起打卡','幫對方挑一件衣服（網購頁面也算）','一起聽同一首歌，說說感想','用貼圖聊 5 分鐘不打字','寫一段話說「我愛你」，越肉麻越好','回憶第一次約會的一個細節','兩個人都幫愛情樹澆水'];
 const NXP={ci:20,tree:10,msg:10,mood:10,led:10,dy:10,game:10,trip:5},NXP_LAB={ci:'打卡',tree:'澆水',msg:'傳訊息',mood:'心情',led:'記帳',dy:'抒發心情',game:'本期遊戲',trip:'一起出遊'};
 const NEST_ID='__nest',nk2=e=>String(e+1).padStart(2,'0');
 S.nx={};S.nest={born:0,xl:{}};S.nxL={};S.nxQ=[];S.nimg={};S.nxc=null;const nxUnsub={};let nestUnsub=null;
@@ -5289,7 +5289,7 @@ function ledOpen(){if(!S.room&&!ledCfg().room)return toast('先打開聊天室�
     <div class="lgSeg"><button type="button" data-k="out">💸 記帳（支出）</button><button type="button" data-k="inc">💰 入帳（收入）</button></div>
     <div class="lgBody" id="lgBody"><div class="lgSum" id="lgSum"></div>
       <div class="lgForm"><div class="lgRow"><label for="lgD">日期</label><input type="date" id="lgD"></div><div class="lgCats" id="lgCats"></div>
-        <div class="micRow"><input id="lgT" maxlength="40" placeholder="細項，例如：午餐拉麵（🎤 可以說「午餐拉麵 一百五十元」）" enterkeyhint="next"><button type="button" class="mic" data-mic="lgT" data-micnum="lgA" aria-label="語音輸入">🎤</button></div><div class="lgRow"><input id="lgA" inputmode="decimal" placeholder="金額（不知道可先空白）" maxlength="12" enterkeyhint="done"><button type="button" class="lgAdd" id="lgAdd">記一筆</button></div></div>
+        <div class="micRow"><input id="lgT" maxlength="40" placeholder="細項，例如：午餐拉麵" enterkeyhint="next"></div><div class="lgRow"><input id="lgA" inputmode="decimal" placeholder="金額（不知道可先空白）" maxlength="12" enterkeyhint="done"><button type="button" class="lgAdd" id="lgAdd">記一筆</button></div></div>
       <div id="lgDue"></div><div id="lgBars"></div><div id="lgList"></div>
       <div class="lgFoot"><button type="button" id="lgXls">📤 匯出 Excel</button><button type="button" id="lgAi">🤖 AI 月總結</button></div><p class="lgNote">每筆都會自動整理到記事本的「○月記帳紀錄／○月入帳紀錄」。</p></div><div class="lgCoins" id="lgCoins"></div>`;
     $('#lgX').onclick=ledClose;$('#lgPrev').onclick=()=>ledView(ymAdd(LD.m,-1));$('#lgNext').onclick=()=>{if(LD.m<thisYM())ledView(ymAdd(LD.m,1))};
@@ -5899,8 +5899,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.23f';
+const APP_VER='2026.12.23g';
 const CHANGES=[
+  ['2026.12.23g',['🎙️ 拿掉錄音和麥克風：聊天不能再錄語音（以前的語音訊息還是可以播放）、拿掉 🎤 語音輸入、情色小窩的證明和藏寶改成照片或文字']],
   ['2026.12.23f',['👼 星空山丘多了一尊邱比特：情色小窩有人留東西給你時會發金光，沒有就是石像','🪐 望遠鏡裡的宇宙多了太陽、月亮、行星、恆星、彗星，流星會一直劃過，滑動時有遠近感','✨ AI 每天寫新卡（會參考你們默契清單都想要的項目）','💗 拿掉心動值，所有房間直接開放（見面之夜只在見面當天）','🚶 人物可以有走路動作；🔒 兩人同時操作不會再互相蓋掉資料；照片、錄音證明會放進媒體空間（部署後）']],
   ['2026.12.23e',['🔭 情色小窩搬家：星空山丘點望遠鏡 → 滑動看宇宙 → 點黑洞被吸進去；淫水成河搬到房間裡的書櫃','👗 情趣衣櫃：兩人各 16 套服裝，可以幫對方換裝','🎮 設施全部變成小遊戲：浴缸搓泡泡、圓床心跳同步／留擁抱、吧台搖手機調酒、情趣椅命令轉盤、鏡子自拍加相框貼紙','🎲 3D 骰子（可搖手機擲、對方即時看到）、🃏 翻牌刮刮卡＋照片／錄音證明、🎟️ 見面兌換券與卡冊','💘 默契慾望清單（兩人都想要才揭曉）、🗝️ 藏寶、💞 見面倒數（當天開放星光蜜月房）']],
   ['2026.12.23d',['🛡️ 匯入格子圖時如果選到截圖（不是正方形）會先提醒，不會切成亂掉的格子']],
