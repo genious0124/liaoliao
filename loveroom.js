@@ -6,7 +6,7 @@ export const THEMES = [
   { k: 'rose', n: '浪漫玫瑰房', need: 0, c1: '#3a0d1f', c2: '#a8325a', pc: '#ff4d7d', d: '紅玫瑰花瓣灑滿的心形圓床、酒紅色絲絨牆、垂墜的紗簾、燭光' },
   { k: 'neon', n: '夜店霓虹房', need: 60, c1: '#120a2e', c2: '#6a1b9a', pc: '#d36bff', d: '紫粉色霓虹燈管、黑色亮面地板、鏡面球、圓床有 LED 燈帶' },
   { k: 'onsen', n: '日式溫泉房', need: 150, c1: '#1d1410', c2: '#7a4e2a', pc: '#ffb7c5', d: '榻榻米和木格窗、冒著熱氣的檜木湯池、紙燈籠、窗外竹林夜景' },
-  { k: 'island', n: '海島度假房', need: 280, c1: '#06243a', c2: '#1f8a9e', pc: '#ffd27a', d: '面海的落地窗、白紗帳四柱床、戶外無邊際泳池、夕陽和椰子樹' },
+  { k: 'island', n: '海島度假房', need: 280, c1: '#06243a', c2: '#1f8a9e', pc: '#ffa8cf', d: '面海的落地窗、白紗帳四柱床、戶外無邊際泳池、夕陽和椰子樹' },
   { k: 'space', n: '太空艙房', need: 450, c1: '#04050f', c2: '#28307a', pc: '#8fd3ff', d: '圓形舷窗外是星雲和地球、銀白色流線型艙壁、漂浮感的圓形床、藍色光帶' },
   { k: 'honey', n: '見面之夜・星光蜜月房', need: 0, meet: true, c1: '#2a1a05', c2: '#b8862b', pc: '#ffe08a', d: '金色星光、香檳塔、玫瑰花瓣鋪成的大愛心、超大圓床、落地窗外滿天煙火' },
 ];
@@ -68,7 +68,7 @@ const wishId = (g, i) => `w${g}_${i}`;
 const isRemote = ty => ['t', 'r', 'x'].includes(ty);
 
 /* ---------- 提示詞（上傳中心用） ---------- */
-export function bgPrompt(t, S3D, SPEC) { return `請畫一張直式（9:16）的情侶主題房間插畫，${t.n}：${t.d}。\n${S3D}。房間裡擺放（位置盡量照這樣）：正中間偏下是一張大圓床；左下角是按摩浴缸；右下是一張情趣貴妃椅；右上牆面是一整面鏡子；左上是小吧台和調酒用具；左中是一個玩具櫃；中上方靠牆是一個放滿相簿的小書櫃；天花板有氣氛燈。\n房間裡不要有任何人物。氣氛性感、浪漫、有質感，燈光柔和昏暗，色調以 ${t.c1} 和 ${t.c2} 為主。不要裸露、不要任何文字或浮水印。\n${SPEC}` }
+export function bgPrompt(t, S3D, SPEC) { return `請畫一張直式（9:16）的情侶主題房間插畫，${t.n}：${t.d}。\n${S3D}。\n重要構圖：像「人站在房間裡」看到的視角，整張圖從上到下、從左到右都是房間內部（牆、地板、家具），畫面要被房間塞滿；不要畫成漂浮在背景上的立體方塊或剖面模型、不要外框、四周不要留任何空白或深色背景。房間裡擺放（位置盡量照這樣）：正中間偏下是一張大圓床；左下角是按摩浴缸；右下是一張情趣貴妃椅；右上牆面是一整面鏡子；左上是小吧台和調酒用具；左中是一個玩具櫃；中上方靠牆是一個放滿相簿的小書櫃；天花板有氣氛燈。\n房間裡不要有任何人物。氣氛性感、浪漫、有質感，燈光柔和昏暗，色調以 ${t.c1} 和 ${t.c2} 為主。不要裸露、不要任何文字或浮水印。\n${SPEC}` }
 export function holePrompt(S3D) { return `請畫一個小小的「漩渦黑洞傳送門」，放在純白色背景（#FFFFFF）正中間，四周留白，不要有任何文字。\n${S3D}。黑洞中心是深邃的黑紫色，外圈是旋轉的粉紅、紫色、桃紅色光帶，帶著一點星塵和愛心形狀的光點，看起來神秘又曖昧。整體是圓形、正面俯視，大小佔畫面約 70%。` }
 export function cosmosPrompt(S3D) { return `請畫一張橫式（寬:高 = 2:1）的宇宙全景插畫，這是從望遠鏡看出去的夜空。\n${S3D}。深藍到黑紫色的宇宙，有粉紅、紫色、桃紅色的星雲、閃爍的星星、幾顆可愛的小行星和一條淡淡的銀河；整體浪漫、神秘、帶點曖昧的粉紫色調。\n畫面右邊三分之一處、高度中間偏上，要留一塊比較暗、比較乾淨的區域（App 會在那裡畫一個旋轉的黑洞）。左右兩邊的邊緣要能自然接起來（可以左右無限捲動）。不要任何文字、人物或浮水印。` }
 export function posePrompt(S3D, REF) { return `我上傳的圖：老公照片、老婆照片（如果有「人物設定圖」也一起附上）。請畫一張正方形圖片，平均分成 4×4 共 16 格，整張是純白色背景（#FFFFFF），格子之間不要畫線，不要有任何文字。\n${S3D}，Q 版 3 頭身。每格是老公和老婆兩個人的互動全身圖，穿著性感的睡衣或浴袍，氣氛曖昧甜蜜，不要裸露。\n16 格依序：\n${POSES.map((p, i) => `${i + 1}. ${p}`).join('\n')}\n每格的人物大小一致、置中，兩個人的臉要和照片一樣。\n${REF}` }
@@ -158,7 +158,7 @@ export function view(me, pt, A, B) {
   const wear = {}, wearBy = {}; for (const u of [me, pt]) { const a = (A.wear || {})[u], b = (B.wear || {})[u], x = !b || (a && a.ts >= b.ts) ? a : b; if (x) { wear[u] = x.i; wearBy[u] = x === a ? me : pt; wear[u + '_ts'] = x.ts } }
   const td = today(), cnt = U => U.day && U.day.d === td ? U.day.n : 0;
   return {
-    theme: v('theme') || 'rose', light: v('light') || 0, lay: v('lay') || {}, cur: v('cur') || null, meet: v('meet') || null, wear, wearBy,
+    theme: v('theme') || 'rose', light: v('light') || 0, zoom: v('zoom') || {}, lay: v('lay') || {}, cur: v('cur') || null, meet: v('meet') || null, wear, wearBy,
     cardsIn: (B.cards || []).filter(c => c.to === me && !(A.done || {})[c.id]), cardsOut: (A.cards || []).filter(c => !(B.done || {})[c.id]),
     proofsIn: (B.proofs || []).filter(p => p.to === me && !(A.done || {})[p.id]), proofsOut: (A.proofs || []).filter(p => !(B.done || {})[p.id]),
     coupons: [...(A.coupons || []), ...(B.coupons || [])].filter(x => !doneAll[x.id]).sort((a, b) => b.ts - a.ts),
@@ -251,7 +251,7 @@ export async function openLove(X) {
   .lrTop{display:flex;align-items:center;gap:6px;padding:8px 10px}.lrTop b{flex:1;font-size:15px;line-height:1.25}.lrTop button,.lrBar button{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:99px;height:36px;padding:0 12px;font-size:14px;flex:none}
   .lrHeart{display:flex;align-items:center;gap:6px;font-size:12px;padding:0 12px 4px;color:#ffc6dc}.lrHeart i{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}.lrHeart i em{display:block;height:100%;background:linear-gradient(90deg,#ff6fae,#ff3d6e)}
   .lrSub{display:flex;gap:6px;padding:0 10px 6px;font-size:12px}.lrSub button{background:rgba(255,255,255,.1);color:#ffd6ea;border:0;border-radius:99px;padding:4px 10px;font-size:12px}.lrSub .on{background:rgba(60,200,120,.25);color:#b9ffd6}
-  .lrWrap{flex:1;position:relative;overflow:hidden;min-height:0}.lrWrap canvas{position:absolute;inset:0;width:100%;height:100%}
+  .lrWrap{flex:1;position:relative;overflow:hidden;min-height:0}.lrLoad{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(0,0,0,.55);border-radius:99px;padding:10px 18px;font-size:14px;color:#ffd6ea;pointer-events:none;animation:lrBeat 1.2s infinite}.lrZ{display:none}.lrEdit .lrZ{display:inline-block}.lrWrap canvas{position:absolute;inset:0;width:100%;height:100%}
   .lrBar{display:flex;gap:6px;padding:8px;overflow-x:auto;touch-action:pan-x}.lrBar button{height:46px;border-radius:14px;padding:0 12px;font-size:13px;position:relative}.lrBar .dot::after{content:'';position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:9px;background:#ff3d6e;box-shadow:0 0 6px #ff3d6e}
   .lrHunt{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(255,200,60,.92);color:#3a1d00;border-radius:99px;padding:7px 14px;font-size:13px;font-weight:700;z-index:3;display:flex;gap:8px;align-items:center}.lrHunt button{background:rgba(0,0,0,.15);border:0;border-radius:99px;padding:2px 8px;color:#3a1d00}
   .lrP{position:absolute;left:8px;right:8px;bottom:8px;max-height:72%;overflow-y:auto;background:rgba(28,12,26,.96);border:1px solid rgba(255,120,180,.35);border-radius:20px;padding:14px;touch-action:pan-y;box-shadow:0 10px 40px rgba(0,0,0,.6);animation:lrUp .28s cubic-bezier(.2,.8,.2,1);z-index:5}.lrP.lrBig{max-height:90%;top:8px}
@@ -287,7 +287,7 @@ export async function openLove(X) {
   @media (prefers-reduced-motion:reduce){.lrSwirl,.cube,.lrFly,.lrHold span{animation:none;transition:none}}`;
   document.head.appendChild(css);
   const V = document.createElement('div'); V.id = 'lrV'; V.className = 'lrV';
-  V.innerHTML = `<div class="lrTop"><button id="lrX" type="button">🌀 離開</button><b id="lrT">情色小窩</b><button id="lrTheme" type="button">🏩 換房間</button><button id="lrEd" type="button">🛠️</button></div>
+  V.innerHTML = `<div class="lrTop"><button id="lrX" type="button">🌀 離開</button><b id="lrT">情色小窩</b><button id="lrTheme" type="button">🏩 換房間</button><button id="lrZm" class="lrZ" type="button">🔍－</button><button id="lrZp" class="lrZ" type="button">🔍＋</button><button id="lrEd" type="button">🛠️</button></div>
   <div class="lrSub"><button type="button" id="lrMeet">💞 設定見面日</button><button type="button" id="lrOn">⚪ 對方不在</button></div>
   <div class="lrWrap" id="lrW"><canvas id="lrC"></canvas></div>
   <div class="lrBar"><button data-a="dice" type="button">🎲 骰子</button><button data-a="card" type="button" id="bCard">🃏 卡片</button><button data-a="wish" type="button" id="bWish">💘 默契清單</button><button data-a="alb" type="button" id="bAlb">🎟️ 卡冊</button><button data-a="wear" type="button">👗 衣櫃</button><button data-a="hide" type="button" id="bHide">🗝️ 藏寶</button><button data-a="inv" type="button" id="bInv">💌 邀請</button><button data-a="light" type="button">💡 燈光</button><button data-a="music" type="button">🎵 音樂</button></div>`;
@@ -307,7 +307,7 @@ export async function openLove(X) {
   let wsT = 0; const saveWish = () => { clearTimeout(wsT); wsT = setTimeout(() => F.setDoc(dref('dy_lrw_' + me), { x: WS.me, ts: Date.now() }).catch(() => X.toast('儲存失敗')), 500) };
   const prev = { cards: -1, proofs: -1, hide: -1, inv: -1, wear: null, hug: 0, meet: null };
   const subs = [];
-  try { const has = await migrate(F, fs, me, pt); if (has[me]) U.me = { ...blankU(), ...has[me] }; if (has[pt]) U.pt = { ...blankU(), ...has[pt] }; D = view(me, pt, U.me, U.pt) } catch (e) { console.warn(e) }
+  Promise.race([migrate(F, fs, me, pt), new Promise(r => setTimeout(() => r(null), 6000))]).then(has => { if (!has) return; if (has[me] && !U.me.cards.length) U.me = { ...blankU(), ...has[me] }; if (has[pt] && !U.pt.cards.length) U.pt = { ...blankU(), ...has[pt] }; D = view(me, pt, U.me, U.pt); ui() }).catch(e => console.warn(e));
   subs.push(F.onSnapshot(dref('dy_lrs_' + me), d => { if (d.exists() && d.data().x && !d.metadata?.hasPendingWrites) { U.me = { ...blankU(), ...d.data().x }; D = view(me, pt, U.me, U.pt); ui() } }, () => { }));
   if (pt) {
     subs.push(F.onSnapshot(dref('dy_lrs_' + pt), d => { U.pt = { ...blankU(), ...((d.exists() && d.data().x) || {}) }; D = view(me, pt, U.me, U.pt); notify(); ui(); if (!seen0) { seen0 = true; setTimeout(firstLook, 700) } }, () => { }));
@@ -354,10 +354,17 @@ export async function openLove(X) {
   const pet = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), s: 4 + Math.random() * 5, v: .0006 + Math.random() * .0012, a: Math.random() * 6, gold: Math.random() < .5 }));
   const P = { h: { x: .42, y: .82, f: 1 }, w: { x: .58, y: .82, f: 1 } };
   function frame(u, i, walk) { const wi = D.wear[u] >= 0 ? D.wear[u] : 0; if (walk) { const ws = X.sheet16(i ? 'lrwwk' : 'lrhwk', i ? '__lr_wwk' : '__lr_hwk'), im = ws && ws.s && ws.s[wi] ? img(ws.s[wi]) : null; if (im) return [im, 1] } const sh = X.sheet16(i ? 'lrww' : 'lrwh', i ? '__lr_ww' : '__lr_wh'); if (sh && sh.s && sh.s.length) { const im = img(sh.s[wi]); if (im) return [im, 0] } return [X.sprites()[i], 0] }
+  function bbox(im) { if (im._bb) return im._bb; const n = 160, k = n / Math.max(im.naturalWidth, im.naturalHeight), cw = Math.round(im.naturalWidth * k), ch = Math.round(im.naturalHeight * k), t = document.createElement('canvas'); t.width = cw; t.height = ch; const g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, cw, ch); let bb = { x: 0, y: 0, w: im.naturalWidth, h: im.naturalHeight, full: 1 };
+    try { const d = g.getImageData(0, 0, cw, ch).data, px = (x, y) => { const i = (y * cw + x) * 4; return [d[i], d[i + 1], d[i + 2]] }, cs = [px(1, 1), px(cw - 2, 1), px(1, ch - 2), px(cw - 2, ch - 2)], ref = [0, 1, 2].map(j => cs.reduce((a, c2) => a + c2[j], 0) / 4); const cc = new Array(cw).fill(0), rc = new Array(ch).fill(0); for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const p = px(x, y); if (Math.abs(p[0] - ref[0]) + Math.abs(p[1] - ref[1]) + Math.abs(p[2] - ref[2]) > 80) { cc[x]++; rc[y]++ } } const fx = cc.map(v => v > ch * .12), fy = rc.map(v => v > cw * .12), x0 = fx.indexOf(true), x1 = fx.lastIndexOf(true), y0 = fy.indexOf(true), y1 = fy.lastIndexOf(true); if (x1 > x0 && y1 > y0) { const a = (x1 - x0) * (y1 - y0) / (cw * ch); bb = { x: x0 / k, y: y0 / k, w: (x1 - x0) / k, h: (y1 - y0) / k, full: a > .88 ? 1 : 0 } } } catch { }
+    return im._bb = bb }
+  const zoomOf = () => { const z = (D.zoom || {})[theme().k]; return z > 0 ? z : null };
   function draw(t) {
     if (!run) return; requestAnimationFrame(draw);
+    try { draw0(t) } catch (e) { if (!draw.err) { draw.err = 1; console.warn('lr draw', e) } }
+  }
+  function draw0(t) {
     const w = W.clientWidth, h = W.clientHeight, th = theme(), bg = X.doc1('lrbg_' + th.k, '__lr_bg_' + th.k), bi = bg && bg.s ? img(bg.s) : null;
-    if (bi) { const s = Math.max(w / bi.naturalWidth, h / bi.naturalHeight); c.drawImage(bi, (w - bi.naturalWidth * s) / 2, (h - bi.naturalHeight * s) / 2, bi.naturalWidth * s, bi.naturalHeight * s) }
+    if (bi) { const bb = bbox(bi), A = w / h; let sw = bb.w / bb.h > A ? bb.h * A : bb.w, sh = sw / A; const z = zoomOf() || (bb.full ? 1 : 1.45); sw /= z; sh /= z; let sx = bb.x + bb.w / 2 - sw / 2, sy = bb.y + bb.h / 2 - sh / 2; sx = Math.max(0, Math.min(bi.naturalWidth - sw, sx)); sy = Math.max(0, Math.min(bi.naturalHeight - sh, sy)); c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.drawImage(bi, sx, sy, sw, sh, 0, 0, w, h) }
     else { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, th.c1); g.addColorStop(1, th.c2); c.fillStyle = g; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,.07)'; c.beginPath(); c.moveTo(0, h * .55); c.lineTo(w, h * .5); c.lineTo(w, h); c.lineTo(0, h); c.fill() }
     const sp = spotsOf();
     for (const s of sp) { const x = s.x * w, y = s.y * h; if (s.k === 'exit') { drawHole(c, X, x, y, w * .055, t); continue } if (!bi || edit) { c.save(); c.globalAlpha = edit ? .95 : .85; c.font = `${Math.round(w * .085)}px serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s.ic, x, y); c.restore() } else { const a = .25 + .25 * Math.sin(t / 600 + s.x * 9); c.strokeStyle = `rgba(255,190,230,${a})`; c.lineWidth = 2; c.beginPath(); c.arc(x, y, w * .045 + Math.sin(t / 600 + s.y * 7) * 3, 0, 7); c.stroke() } if (edit) { c.save(); c.strokeStyle = '#ff8fc3'; c.setLineDash([5, 4]); c.beginPath(); c.arc(x, y, w * .08, 0, 7); c.stroke(); c.setLineDash([]); c.font = '12px sans-serif'; c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(s.n, x, y + w * .1); c.restore() } }
@@ -376,15 +383,19 @@ export async function openLove(X) {
   }
   function heartsAt(x, y, t) { for (let i = 0; i < 3; i++) { const k = ((t / 1400) + i / 3) % 1; c.globalAlpha = 1 - k; c.font = `${14 + k * 8}px serif`; c.textAlign = 'center'; c.fillText('💕', x + Math.sin(k * 6 + i) * 14, y - k * 40) } c.globalAlpha = 1 }
   requestAnimationFrame(draw);
+  if (!seen0) { const ld = document.createElement('div'); ld.className = 'lrLoad'; ld.textContent = '💗 房間佈置中…'; W.appendChild(ld); const chk = setInterval(() => { if (seen0 || !run) { clearInterval(chk); ld.remove() } }, 300); setTimeout(() => { clearInterval(chk); ld.remove() }, 8000) }
   function burst(e = '💗', n = 14) { const r = W.getBoundingClientRect(); for (let i = 0; i < n; i++) { const s = document.createElement('div'); s.className = 'lrFly'; s.textContent = Array.isArray(e) ? pick(e) : e; s.style.left = (r.width * (.2 + Math.random() * .6)) + 'px'; s.style.top = (r.height * (.55 + Math.random() * .3)) + 'px'; s.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); s.style.setProperty('--r', (Math.random() * 80 - 40) + 'deg'); s.style.animationDelay = (Math.random() * .4) + 's'; W.appendChild(s); setTimeout(() => s.remove(), 2400) } }
   /* ---------- 點設施 ---------- */
   let drag = null;
   cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, sp = spotsOf(); const hit = sp.map(s => [s, Math.hypot((s.x - x) * r.width, (s.y - y) * r.height)]).sort((a, b) => a[1] - b[1])[0]; if (!hit || hit[1] > r.width * .12) return; if (edit) { drag = hit[0].k; layDraft = layDraft || JSON.parse(JSON.stringify(D.lay || {})); cv.setPointerCapture(e.pointerId); return } use(hit[0]) });
   cv.addEventListener('pointermove', e => { if (!drag) return; const r = cv.getBoundingClientRect(), x = Math.max(.03, Math.min(.97, (e.clientX - r.left) / r.width)), y = Math.max(.05, Math.min(.97, (e.clientY - r.top) / r.height)), k = theme().k; layDraft[k] = { ...(layDraft[k] || {}), [drag]: { x, y } } });
   cv.addEventListener('pointerup', () => { if (drag) { drag = null; const l = layDraft; setS('lay', l).then(() => { layDraft = null }) } });
-  $('#lrEd').onclick = () => { edit = !edit; $('#lrEd').textContent = edit ? '✅ 存好' : '🛠️'; X.toast(edit ? '拖曳圖示，對準房間圖上的家具' : '位置已儲存'); };
+  $('#lrEd').onclick = () => { edit = !edit; V.classList.toggle('lrEdit', edit); $('#lrEd').textContent = edit ? '✅ 存好' : '🛠️'; X.toast(edit ? '拖曳圖示對準家具；🔍 可以放大縮小房間' : '位置已儲存'); };
+  const zb = d => { const bi = (() => { const bg = X.doc1('lrbg_' + theme().k, '__lr_bg_' + theme().k); return bg && bg.s ? img(bg.s) : null })(), cur = zoomOf() || (bi && bbox(bi).full ? 1 : 1.45), z = Math.round(Math.max(1, Math.min(2.5, cur + d)) * 100) / 100; setS('zoom', { ...(D.zoom || {}), [theme().k]: z }); X.toast('房間縮放 ' + Math.round(z * 100) + '%') };
+  $('#lrZm').onclick = () => zb(-.1); $('#lrZp').onclick = () => zb(.1);
   function go(s, fn) { if (s.poses.length) { const p = D.cur && D.cur.k === s.k ? s.poses[(s.poses.indexOf(D.cur.p) + 1) % s.poses.length] : s.poses[0]; setS('cur', { k: s.k, p }) } setTimeout(fn, 650) }
   function use(s) {
+    X.track && X.track('情色小窩｜' + s.n);
     if (hunt) return huntTap(s);
     if (s.k === 'exit') return close();
     ({ bed: () => go(s, gBed), tub: () => go(s, gTub), chair: () => go(s, gWheel), mirror: () => go(s, gMirror), bar: () => go(s, gBar), cab: () => go(s, showCab), shelf: () => { X.vault() }, light: () => go(s, showLight) })[s.k]?.();
@@ -625,6 +636,7 @@ export async function openLove(X) {
   $('#lrX').onclick = close;
   const lk = setInterval(() => { if (!document.getElementById('lrV')) return clearInterval(lk); if (!X.unlocked()) { clearInterval(lk); X.toast('🔒 5 分鐘沒動作，情色小窩已上鎖'); close() } }, 15000);
   V.addEventListener('pointerdown', () => X.touch && X.touch(), true);
+  X.seen && SPOTS.forEach(s => X.seen('情色小窩｜' + s.n));
   ui();
   return { close };
 }
