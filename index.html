@@ -2066,21 +2066,21 @@ function loadMorning(){
   let first=true;
   mUnsub=F.onSnapshot(F.doc(fs,'users',mId(day,0)),d=>{
     const v=d.exists()?d.data():null,src=v?safeSrc(v.src):'';
-    if(S.morning.day!==day)return;if(v&&(v.prompt||v.line)){F.deleteDoc(F.doc(fs,'users',mId(day,0))).catch(()=>{});S.morning.img=null;renderMorning();return}S.morning.img=src||null;S.morning.prompt=String(v?.prompt||'');
+    if(S.morning.day!==day)return;let ma='';try{ma=localStorage.getItem('mAuto')||''}catch{}if(v&&(v.prompt||v.line||(ma===String(day)&&v.by===S.uid))){try{localStorage.removeItem('mAuto')}catch{}F.deleteDoc(F.doc(fs,'users',mId(day,0))).catch(()=>{});S.morning.img=mAutoSrc;S.morning.auto=!!mAutoSrc;renderMorning();if(!mAutoSrc)mAutoPick();return}if(src){S.morning.img=src;S.morning.auto=false}else{S.morning.img=mAutoSrc;S.morning.auto=!!mAutoSrc}S.morning.prompt=String(v?.prompt||'');
     renderMorning();if(first){first=false;maybeGenMorning()}
   },()=>{renderMorning()});
   renderMorning();
 }
-/* 早安圖還沒上傳時：從書櫃（私密相簿）隨機抽一張，不加字；同一天兩支手機抽到同一張 */
-let mAutoBusy=0;
-async function mAutoPick(day){try{if(mAutoBusy||S.morning.img||new Date().getHours()<5)return;let done='';try{done=localStorage.getItem('mAuto')||''}catch{}if(done===String(day))return;mAutoBusy=1;
-  await wait(2500);if(S.morning.day!==day||S.morning.img)return;
-  const ix=await F.getDoc(F.doc(fs,'users','dy_vidx'));const items=(ix.exists()&&Array.isArray(ix.data().x?.items)?ix.data().x.items:[]).filter(i=>i&&i.id).sort((a,b)=>String(a.id).localeCompare(String(b.id)));if(!items.length)return;
-  let h=(day*2654435761)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;const pick=items[(h>>>0)%items.length];
+/* 早安圖還沒有人上傳時：每次打開 App 都從書櫃（私密相簿）隨機抽一張顯示（只在這支手機上顯示、不另存、不加字） */
+let mAutoBusy=0,mAutoSrc=null,mHid=0;
+async function mAutoPick(force){try{if(mAutoBusy||(S.morning.img&&!S.morning.auto))return;if(mAutoSrc&&!force){S.morning.img=mAutoSrc;S.morning.auto=true;renderMorning();return}mAutoBusy=1;
+  const ix=await F.getDoc(F.doc(fs,'users','dy_vidx'));const items=(ix.exists()&&Array.isArray(ix.data().x?.items)?ix.data().x.items:[]).filter(i=>i&&i.id);if(!items.length)return;
+  let last='';try{last=localStorage.getItem('mAutoLast')||''}catch{}const pool=items.length>1?items.filter(i=>i.id!==last):items,pick=pool[Math.floor(Math.random()*pool.length)];
   const d=await F.getDoc(F.doc(fs,'users','dy_v_'+pick.id));const src=d.exists()?safeSrc(d.data().x?.src||''):'';if(!src)return;
-  const out=await mFit(src);if(S.morning.day!==day||S.morning.img)return;await saveMorning(out,'','');try{localStorage.setItem('mAuto',String(day))}catch{}renderMorning()}catch(e){console.warn('mAuto',e)}finally{mAutoBusy=0}}
+  if(S.morning.img&&!S.morning.auto)return;mAutoSrc=src;try{localStorage.setItem('mAutoLast',pick.id)}catch{}S.morning.img=src;S.morning.auto=true;renderMorning()}catch(e){console.warn('mAuto',e)}finally{mAutoBusy=0}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){mHid=Date.now();return}if(mHid&&Date.now()-mHid>3*60000&&started&&S.morning?.auto)mAutoPick(true)});
 async function maybeGenMorning(){
-  const day0=mdayNo();for(let d=day0-7;d>day0-21;d--)for(const k of [0,1])F.deleteDoc(F.doc(fs,'users',mId(d,k))).catch(()=>{});mAutoPick(day0);return;
+  const day0=mdayNo();for(let d=day0-7;d>day0-21;d--)for(const k of [0,1])F.deleteDoc(F.doc(fs,'users',mId(d,k))).catch(()=>{});mAutoPick();return;
   if(!aiOn()||S.morning.state==='busy'||S.morning.img||new Date().getHours()<5)return;
   const day=mdayNo();
   /* 避免兩支手機同時畫：先登記「我在畫」，2 分鐘內別人就不會重複畫 */
@@ -2129,7 +2129,7 @@ function pickArr(t){const m=String(t||'').match(/\[[\s\S]*\]/);try{return m?JSON
 function renderMorning(){
   const el=$('#morning');if(!el)return;
   const busy=S.morning.state==='busy',other=S.morning.state==='other',img=S.morning.img;
-  el.innerHTML=`<div class="mhead">☀️ 今日早安圖<small>${busy?'上傳中…':''}</small><button type="button" data-mpref class="mpref">🎨 喜好</button></div>
+  el.innerHTML=`<div class="mhead">☀️ 今日早安圖<small>${busy?'上傳中…':S.morning.auto&&img?'從書櫃隨機抽的':''}</small>${S.morning.auto&&img?'<button type="button" data-mshuf class="mpref">🔀 換一張</button>':''}<button type="button" data-mpref class="mpref">🎨 喜好</button></div>
   ${img?`<button type="button" class="mone mimg" data-mi><img src="${img}" alt="今日早安圖"></button>`:`<div class="mph mone">${busy?'<span class="spin"></span>上傳中':'<span>今天還沒有早安圖</span>'}</div>`}
   <div class="mbtns m3"><button type="button" data-mgpt>🎨 ChatGPT</button><button type="button" data-med>✏️ 自己排版</button><button type="button" data-mup>📷 上傳成品</button></div>
   ${S.morning.err?`<p class="merr">${esc(S.morning.err)}</p>`:''}`;
@@ -2173,6 +2173,7 @@ $('#morning').addEventListener('click',e=>{
   if(e.target.closest('[data-mgpt]'))return gptSheet();
   if(e.target.closest('[data-mup]'))return upSheet();
   if(e.target.closest('[data-med]'))return mEdit();
+  if(e.target.closest('[data-mshuf]')){toast('換一張…');return mAutoPick(true)}
   const b=e.target.closest('[data-mi]');if(!b)return;const src=S.morning.img;if(!src)return;
   openSheet({title:'早安圖',left:'關閉',body:`<img src="${src}" alt="" style="width:100%;border-radius:14px"><button class="del" style="color:var(--brand)" id="mSend" type="button">💌 傳給對方</button><button class="del" style="color:var(--ink)" id="mSave" type="button">📥 存到手機</button>
     <button class="del" style="color:var(--ink)" id="mGpt" type="button">🎨 用 ChatGPT 畫一張新的</button><button class="del" style="color:var(--ink)" id="mEd2" type="button">✏️ 自己排版一張新的</button><button class="del" style="color:var(--ink)" id="mUp" type="button">📷 換成相簿裡的圖</button><p style="color:var(--mute);font-size:13px;text-align:center">也可以長按圖片直接儲存</p>`});
@@ -5855,8 +5856,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.21a';
+const APP_VER='2026.12.23a';
 const CHANGES=[
+  ['2026.12.23a',['☀️ 早安圖還沒有人上傳時，每次打開 App 都會從書櫃隨機換一張（離開 3 分鐘以上再回來也會換）；卡片上多了「🔀 換一張」','🔒 抽到的照片只在自己手機上顯示，不再另存一份沒加密的；自己上傳或排版的早安圖會固定顯示']],
   ['2026.12.21a',['🧠 聊天室閃退再改善：切回 App 時先輕量確認連線，連線正常就不再重新下載整個聊天室；照片清單只在打開「照片瀏覽／記事本」時才同步，聊天室裡的照片逐張載入']],
   ['2026.12.20b',['☁️ 媒體空間也支援「只貼一小段程式」的 Worker 設定方式（手機也能完成）']],
   ['2026.12.20a',['☁️ 媒體分流：Cloudflare 設定好「MEDIA」後，新的照片、影片、語音會在手機加密後存到 Cloudflare，聊天室只讀文字和小縮圖，記憶體大幅減少；照片畫質更好、影片不用再切段','🔒 Cloudflare 上存的是加密亂碼；6 天後自動刪除，❤️ 收藏的永久保留','🛟 媒體空間連不上時自動退回原本的方式，訊息照樣傳得出去']],
