@@ -5887,8 +5887,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.23c';
+const APP_VER='2026.12.23d';
 const CHANGES=[
+  ['2026.12.23d',['🛡️ 匯入格子圖時如果選到截圖（不是正方形）會先提醒，不會切成亂掉的格子']],
   ['2026.12.23c',['🌀 黑洞入口自動去掉白底、修成圓形','💞 動作圖、道具圖等 16 格圖太大存不進去的問題修好了，會自動壓縮']],
   ['2026.12.23b',['🌀 小窩室內多了一個小小的漩渦黑洞（可以在 🛠️ 擺放移動），走過去輸入淫水成河的密碼就會被吸進「情色小窩」','🏩 5 間主題房（玫瑰、霓虹、溫泉、海島、太空），用心動值解鎖；圓床、浴缸、情趣椅、鏡子、吧台、玩具櫃、氣氛燈都能用','🎲 情趣骰子、🃏 真心話大冒險（火辣）、🎁 助興玩具櫃、💌 今晚的邀請、💡 燈光、🎵 音樂、🪞 鏡面自拍；一個人先抽，留給對方','🎨 上傳中心新增「💋 情色小窩」：黑洞、5 張房間、動作圖、道具圖示、5 張自拍，全部用 Gemini 畫']],
   ['2026.12.23a',['☀️ 早安圖還沒有人上傳時，每次打開 App 都會從書櫃隨機換一張（離開 3 分鐘以上再回來也會換）；卡片上多了「🔀 換一張」','🔒 抽到的照片只在自己手機上顯示，不再另存一份沒加密的；自己上傳或排版的早安圖會固定顯示']],
@@ -6119,7 +6120,7 @@ function qSetRender(){const el=$('#qSet');if(!el)return;const bd=el.closest('.bo
     i.onchange=async()=>{const f=i.files[0];i.remove();if(f)qImport(sh,f)};i.click()});
   const mg=$('#qMg');if(mg)mg.onclick=qManage;if(bd)bd.scrollTop=sTop}
 /* 找格子之間的白色空隙，切成 4×4 */
-async function qSlice(src,G=4){const img=await loadImg(src),W0=img.naturalWidth,H0=img.naturalHeight,s=Math.min(1,1400/Math.max(W0,H0)),W=Math.round(W0*s),H=Math.round(H0*s);
+async function qSlice(src,G=4){const img=await loadImg(src),W0=img.naturalWidth,H0=img.naturalHeight,s=Math.min(1,1400/Math.max(W0,H0)),W=Math.round(W0*s),H=Math.round(H0*s);if(W0/H0<.7||W0/H0>1.45)throw new Error('這張不是正方形的格子圖，可能選到截圖了');
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,H);c.drawImage(img,0,0,W,H);const d=c.getImageData(0,0,W,H).data;
   const ink=(x,y)=>{const i=(y*W+x)*4;return d[i]<232||d[i+1]<232||d[i+2]<232};const col=new Float32Array(W),row=new Float32Array(H);
   for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2)if(ink(x,y)){col[x]++;row[y]++}
