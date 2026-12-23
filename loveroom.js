@@ -77,6 +77,11 @@ export function cardPrompt(S3D) { return `請畫一張正方形圖片，平均�
 export function toyPrompt() { return `請畫一張正方形圖片，平均分成 4×4 共 16 格，每格正中間一個可愛的物品圖示，整張是純白色背景（#FFFFFF），格子之間不要畫線、不要有任何文字。\n風格：3D 黏土質感、圓潤可愛、柔和的左上方打光，配色以酒紅、桃粉、紫色、金色為主，帶點性感又不低俗的感覺；每個圖示周圍留白、不要互相碰到。\n前 12 格依序：${TOYS.map((t, i) => `${i + 1}. ${t.n}`).join('、')}；13. 兩顆粉紅色骰子、14. 愛心撲克牌、15. 封著唇印的情書、16. 粉紅色愛心。` }
 export function photoPrompt(t, S3D, REF) { return `我上傳的圖：老公照片、老婆照片（如果有「人物設定圖」也一起附上）。請畫一張直式的兩人合照：兩個人在「${t.n}」（${t.d}）的鏡子前自拍，老公拿著手機，兩個人穿著性感的睡衣或浴袍親密地靠在一起。\n${S3D}，Q 版 3 頭身。氣氛曖昧浪漫、燈光柔和，不要裸露、不要任何文字。\n${REF}` }
 
+export const SKY = ['太陽', '滿月', '彎月', '土星（有光環）', '地球', '木星', '火星', '粉紅色愛心星球', '紫色冰晶星球', '小行星', '閃亮的金色恆星（十字光芒）', '藍白色恆星', '彗星（帶長尾巴）', '流星（斜斜劃過、長長的光尾）', '閃爍的星團', '粉紫色螺旋銀河'];
+export function skyPrompt(S3D) { return `請畫一張正方形圖片，平均分成 4×4 共 16 格，每格正中間一個宇宙天體，整張是純白色背景（#FFFFFF），格子之間不要畫線、不要有任何文字。\n${S3D}，夢幻、浪漫、帶點粉紫色的光暈；每個天體周圍留白、不要碰到格子邊。\n16 格依序：\n${SKY.map((s, i) => `${i + 1}. ${s}`).join('\n')}` }
+export function walkPrompt(isWife, S3D, REF) { const L = isWife ? WEAR_W : WEAR_H; return `我上傳的圖：${isWife ? '老婆' : '老公'}的「情趣衣櫃」那張 4×4 圖（請照它的服裝和順序）。請再畫一張一樣排列的正方形圖片，4×4 共 16 格，純白色背景（#FFFFFF），格子之間不要畫線、不要有任何文字。\n${S3D}，Q 版 3 頭身。每格是同一套服裝的「走路中」全身側面圖：面向右邊、一隻腳往前跨、手自然擺動，表情開心。\n16 格依序：\n${L.map((p, i) => `${i + 1}. ${p[0]}`).join('\n')}\n每格人物大小和衣櫃那張一致、腳底對齊、置中，四周留白。\n${REF}` }
+export function cupidPrompt(gold, S3D) { return gold ? `我上傳的圖：邱比特石像。請把「同一尊」邱比特雕像畫成發光的版本：整尊變成閃亮的金色，周圍有溫暖的金色光芒、愛心和星星光點，翅膀微微展開、像活過來一樣，弓箭上的箭頭是粉紅色愛心。構圖、大小、姿勢和石像完全一樣，純白色背景（#FFFFFF），不要任何文字。\n${S3D}` : `請畫一尊小小的「愛神邱比特」石像，放在純白色背景（#FFFFFF）正中間，四周留白、不要任何文字。\n${S3D}。灰白色大理石質感、帶一點青苔和裂紋，邱比特是可愛的 Q 版小天使，有翅膀，拿著弓箭，站在圓形石台上，表情像在睡覺；整體是全身正面、佔畫面約 75%。` }
+
 /* ---------- 小工具 ---------- */
 const IMC = {};
 function img(src) { if (!src) return null; if (!IMC[src]) { const i = new Image(); i.src = src; IMC[src] = i } const i = IMC[src]; return i.complete && i.naturalWidth ? i : null }
@@ -118,7 +123,69 @@ function scratch(cv, { label = '用手指刮開 💋', color = ['#c9c9d6', '#9a9
   cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); last = null; rub(e) }); cv.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') rub(e) }); cv.addEventListener('pointerup', () => { last = null; chk() });
 }
 
+/* ================= 資料 =================
+   每個人只寫自己的一份 dy_lrs_<uid>（不會互相蓋掉），畫面上看到的是兩份合起來的結果 */
+const CAP = { cards: 40, proofs: 30, coupons: 40, album: 80, hide: 20, inv: 20, log: 30, wishC: 40 };
+export function blankU() { return { mig: 1, cards: [], proofs: [], coupons: [], album: [], hide: [], inv: [], done: {}, ans: {}, set: {}, wear: {}, hug: null, wishC: [], log: [], day: null, aiUsed: {} } }
+export function trimU(U) { for (const k in CAP) if (Array.isArray(U[k])) U[k] = U[k].slice(-CAP[k]); const dk = Object.entries(U.done || {}); if (dk.length > 400) U.done = Object.fromEntries(dk.sort((a, b) => a[1] - b[1]).slice(-400)); const ak = Object.keys(U.aiUsed || {}); if (ak.length > 200) U.aiUsed = Object.fromEntries(ak.slice(-200).map(k => [k, 1])); return U }
+/* 舊版（一份共用的 dy_lr）搬到新版：誰先打開就幫兩個人都搬好 */
+export async function migrate(F, fs, me, pt) {
+  const ref = id => F.doc(fs, 'users', id);
+  const [o, a, b] = await Promise.all([F.getDoc(ref('dy_lr')), F.getDoc(ref('dy_lrs_' + me)), pt ? F.getDoc(ref('dy_lrs_' + pt)) : null]);
+  const D = o.exists() ? o.data().x : null, has = { [me]: a.exists() && a.data().x, [pt]: b && b.exists() && b.data().x };
+  if (!D || D.migrated || typeof D !== 'object') return has;
+  const U = { [me]: blankU(), [pt]: blankU() }, other = u => u === me ? pt : me, by = (x, k = 'by') => x[k] && U[x[k]] ? x[k] : me;
+  for (const [t, arr] of Object.entries(D.cards || {})) for (const c of arr || []) { const f = c.from && U[c.from] ? c.from : other(t); U[f].cards.push({ ...c, from: f, to: t }) }
+  for (const p of D.proofs || []) U[by(p)].proofs.push(p);
+  for (const p of D.coupons || []) U[by(p, 'doer')].coupons.push(p);
+  for (const p of D.album || []) U[by(p)].album.push(p);
+  for (const p of D.hide || []) { U[by(p)].hide.push(p); if (p.found && U[p.to]) U[p.to].done[p.id] = p.found }
+  for (const p of D.inv || []) { U[by(p)].inv.push(p); if (p.ans && U[p.to]) U[p.to].ans[p.id] = p.ans }
+  for (const p of D.wishC || []) U[by(p)].wishC.push(p);
+  for (const p of D.log || []) U[by(p)].log.unshift(p);
+  if (D.hug && U[D.hug.by]) U[D.hug.by].hug = D.hug;
+  U[me].set = { theme: { v: D.theme || 'rose', ts: 1 }, light: { v: D.light || 0, ts: 1 }, lay: { v: D.lay || {}, ts: 1 }, meet: { v: D.meet || null, ts: 1 } };
+  for (const [k, i] of Object.entries(D.wear || {})) U[D.wearBy && U[D.wearBy] ? D.wearBy : me].wear[k] = { i, ts: 1 };
+  for (const u of [me, pt]) if (u && !has[u]) { trimU(U[u]); await F.setDoc(ref('dy_lrs_' + u), { x: U[u], ts: Date.now() }); has[u] = U[u] }
+  await F.setDoc(ref('dy_lr'), { x: { ...D, migrated: Date.now() }, ts: Date.now() });
+  return has;
+}
+/* 合起來的畫面狀態 */
+export function view(me, pt, A, B) {
+  A = A || blankU(); B = B || blankU();
+  const lt = k => { const a = (A.set || {})[k], b = (B.set || {})[k]; return (!b || (a && a.ts >= b.ts)) ? a : b };
+  const v = k => (lt(k) || {}).v, doneAll = { ...(A.done || {}), ...(B.done || {}) };
+  const wear = {}, wearBy = {}; for (const u of [me, pt]) { const a = (A.wear || {})[u], b = (B.wear || {})[u], x = !b || (a && a.ts >= b.ts) ? a : b; if (x) { wear[u] = x.i; wearBy[u] = x === a ? me : pt; wear[u + '_ts'] = x.ts } }
+  const td = today(), cnt = U => U.day && U.day.d === td ? U.day.n : 0;
+  return {
+    theme: v('theme') || 'rose', light: v('light') || 0, lay: v('lay') || {}, cur: v('cur') || null, meet: v('meet') || null, wear, wearBy,
+    cardsIn: (B.cards || []).filter(c => c.to === me && !(A.done || {})[c.id]), cardsOut: (A.cards || []).filter(c => !(B.done || {})[c.id]),
+    proofsIn: (B.proofs || []).filter(p => p.to === me && !(A.done || {})[p.id]), proofsOut: (A.proofs || []).filter(p => !(B.done || {})[p.id]),
+    coupons: [...(A.coupons || []), ...(B.coupons || [])].filter(x => !doneAll[x.id]).sort((a, b) => b.ts - a.ts),
+    album: [...(A.album || []), ...(B.album || [])].sort((a, b) => b.ts - a.ts),
+    hideIn: (B.hide || []).filter(x => x.to === me && !(A.done || {})[x.id]), hideOut: (A.hide || []).map(x => ({ ...x, found: (B.done || {})[x.id] })).reverse(),
+    invIn: (B.inv || []).filter(x => x.to === me && !(A.ans || {})[x.id]), invOut: (A.inv || []).map(x => ({ ...x, ans: (B.ans || {})[x.id] })).reverse(),
+    hug: B.hug && B.hug.to === me ? B.hug : null,
+    wishC: [...(A.wishC || []), ...(B.wishC || [])],
+    log: [...(A.log || []), ...(B.log || [])].sort((a, b) => b.ts - a.ts).slice(0, 30),
+    candles: cnt(A) + cnt(B),
+  };
+}
+/* 星空山丘的邱比特：有沒有東西在等我 */
+export function pending(me, pt, A, B, hugSeen) { const V = view(me, pt, A, B), n = { cards: V.cardsIn.length, proofs: V.proofsIn.length, hide: V.hideIn.length, inv: V.invIn.length, hug: V.hug && V.hug.ts > (hugSeen || 0) ? 1 : 0 }; n.total = n.cards + n.proofs + n.hide + n.inv + n.hug; return n }
+
 /* ================= 🔭 望遠鏡裡的宇宙 ================= */
+/* 天體擺放：x、y 是在全景裡的位置，z 是大小（相對畫面高度），p 是視差（越大越近、移動越快） */
+const SKYPOS = [[0, .06, .26, .3, .6], [1, .3, .17, .15, .75], [2, .9, .72, .09, 1.2], [3, .44, .64, .2, 1.1], [4, .18, .72, .13, 1.25], [5, .55, .2, .17, .85], [6, .8, .26, .07, 1], [7, .97, .42, .11, 1.15], [8, .37, .86, .08, 1.3], [9, .63, .82, .06, 1.35], [10, .14, .1, .06, .7], [11, .74, .1, .05, .8], [14, .52, .47, .12, .55], [15, .25, .44, .22, .5]];
+function skyFallback(c, i, x, y, r, t) {
+  if (i === 0) { r *= .55; const g = c.createRadialGradient(x, y, r * .1, x, y, r * 1.6); g.addColorStop(0, '#fff6c8'); g.addColorStop(.35, '#ffc24d'); g.addColorStop(.6, 'rgba(255,120,60,.35)'); g.addColorStop(1, 'rgba(255,90,60,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 1.6, 0, 7); c.fill(); return }
+  if (i === 1 || i === 2) { c.fillStyle = '#f4efe2'; c.beginPath(); c.arc(x, y, r * .5, 0, 7); c.fill(); if (i === 2) { c.fillStyle = '#0b0618'; c.beginPath(); c.arc(x + r * .22, y - r * .08, r * .45, 0, 7); c.fill() } else { c.fillStyle = 'rgba(180,170,150,.5)';[[-.15, -.1, .1], [.15, .12, .07], [.05, -.22, .05]].forEach(([a, b, s]) => { c.beginPath(); c.arc(x + a * r, y + b * r, s * r, 0, 7); c.fill() }) } return }
+  if (i === 3) { c.fillStyle = '#e8c48a'; c.beginPath(); c.arc(x, y, r * .35, 0, 7); c.fill(); c.strokeStyle = 'rgba(240,215,160,.85)'; c.lineWidth = r * .07; c.beginPath(); c.ellipse(x, y, r * .62, r * .17, -.35, 0, 7); c.stroke(); return }
+  if (i === 4) { c.fillStyle = '#3d7bff'; c.beginPath(); c.arc(x, y, r * .45, 0, 7); c.fill(); c.fillStyle = '#5fd07a'; c.beginPath(); c.ellipse(x - r * .1, y - r * .08, r * .18, r * .12, .5, 0, 7); c.fill(); return }
+  if (i === 5 || i === 6 || i === 7 || i === 8 || i === 9) { c.fillStyle = ['', '', '', '', '', '#d9a77a', '#d8553a', '#ff7fb6', '#b9a2ff', '#8a7d74'][i]; c.beginPath(); c.arc(x, y, r * .42, 0, 7); c.fill(); return }
+  if (i === 10 || i === 11) { const s = r * (.35 + .1 * Math.sin(t / 300 + i)); c.fillStyle = i === 10 ? '#ffe9a0' : '#cfe6ff'; c.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, rr = k % 2 ? s * .25 : s; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) } c.fill(); return }
+  if (i === 14 || i === 15) { const g = c.createRadialGradient(x, y, 0, x, y, r * .6); g.addColorStop(0, 'rgba(255,220,255,.7)'); g.addColorStop(1, 'rgba(160,90,255,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(x, y, r * .6, r * .3, -.4, 0, 7); c.fill() }
+}
 export async function openCosmos(X) {
   if (document.getElementById('lrCos')) return;
   document.body.classList.add('lrOn');
@@ -126,18 +193,18 @@ export async function openCosmos(X) {
   V.style.cssText = 'position:fixed;inset:0;z-index:8700;background:#000;touch-action:none;color:#fff';
   V.innerHTML = `<canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas><button type="button" id="lcX" style="position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:99px;height:38px;padding:0 14px;font-size:14px">✕ 放下望遠鏡</button><div id="lcH" style="position:absolute;bottom:calc(env(safe-area-inset-bottom) + 28px);left:0;right:0;text-align:center;color:#ffd6ea;font-size:15px;pointer-events:none;text-shadow:0 1px 6px #000">👆 左右滑動看看宇宙，找到那個黑洞…</div>`;
   document.body.appendChild(V);
-  const cv = V.querySelector('canvas'), c = cv.getContext('2d'); let w = 0, h = 0, run = true;
-  const size = () => { const dp = Math.min(2, devicePixelRatio || 1); w = innerWidth; h = innerHeight; cv.width = w * dp; cv.height = h * dp; c.setTransform(dp, 0, 0, dp, 0, 0); fb = null }; addEventListener('resize', size);
-  let fb = null; size();
-  const stars = Array.from({ length: 140 }, () => [Math.random(), Math.random(), Math.random() * 1.6 + .4, Math.random() * 9]);
-  let off = w * .2, vel = 0, drag = null, moved = 0, zoom = null, t0 = performance.now(), shoot = null;
+  const cv = V.querySelector('canvas'), c = cv.getContext('2d'); let w = 0, h = 0, run = true, fb = null;
+  const size = () => { const dp = Math.min(2, devicePixelRatio || 1); w = innerWidth; h = innerHeight; cv.width = w * dp; cv.height = h * dp; c.setTransform(dp, 0, 0, dp, 0, 0); fb = null }; addEventListener('resize', size); size();
+  const stars = Array.from({ length: 160 }, () => [Math.random(), Math.random(), Math.random() * 1.6 + .4, Math.random() * 9]);
+  let off = w * .2, vel = 0, drag = null, moved = 0, zoom = null, t0 = performance.now(), mets = [], nextMet = performance.now() + 800;
   function pano() {
     const o = X.doc1('lrcos', '__lr_cosmos'), im = o && o.s ? img(o.s) : null;
     if (im) { const s = h / im.naturalHeight, pw = Math.max(im.naturalWidth * s, w * 1.3); return { pw, draw: x => c.drawImage(im, x, 0, pw, h) } }
     const pw = w * 2.6;
-    if (!fb || fb.width !== Math.round(pw)) { fb = document.createElement('canvas'); fb.width = Math.round(pw); fb.height = Math.round(h); const g = fb.getContext('2d'); const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#05030f'); bg.addColorStop(1, '#1a0830'); g.fillStyle = bg; g.fillRect(0, 0, pw, h); [[.15, .3, '#ff4fa0'], [.4, .7, '#7b2cff'], [.62, .25, '#ff6fc8'], [.85, .6, '#4a3cff'], [.97, .35, '#ff4fa0']].forEach(([x, y, col]) => { const r = h * .5, rg = g.createRadialGradient(x * pw, y * h, 0, x * pw, y * h, r); rg.addColorStop(0, col + '55'); rg.addColorStop(1, col + '00'); g.fillStyle = rg; g.fillRect(0, 0, pw, h) }); for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .8})`; g.fillRect(Math.random() * pw, Math.random() * h, 1.2, 1.2) } }
+    if (!fb || fb.width !== Math.round(pw)) { fb = document.createElement('canvas'); fb.width = Math.round(pw); fb.height = Math.round(h); const g = fb.getContext('2d'); const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#05030f'); bg.addColorStop(1, '#1a0830'); g.fillStyle = bg; g.fillRect(0, 0, pw, h); [[.15, .3, '#ff4fa0'], [.4, .7, '#7b2cff'], [.62, .25, '#ff6fc8'], [.85, .6, '#4a3cff'], [.97, .35, '#ff4fa0']].forEach(([x, y, col]) => { const r = h * .5, rg = g.createRadialGradient(x * pw, y * h, 0, x * pw, y * h, r); rg.addColorStop(0, col + '55'); rg.addColorStop(1, col + '00'); g.fillStyle = rg; g.fillRect(0, 0, pw, h) }); g.save(); g.translate(0, h * .55); g.rotate(-.18); const mw = g.createLinearGradient(0, -h * .12, 0, h * .12); mw.addColorStop(0, 'rgba(255,230,255,0)'); mw.addColorStop(.5, 'rgba(255,230,255,.18)'); mw.addColorStop(1, 'rgba(255,230,255,0)'); g.fillStyle = mw; g.fillRect(-pw * .1, -h * .12, pw * 1.3, h * .24); g.restore(); for (let i = 0; i < 600; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .8})`; g.fillRect(Math.random() * pw, Math.random() * h, 1.2, 1.2) } }
     return { pw, draw: x => c.drawImage(fb, x, 0, pw, h) };
   }
+  const wrapX = (x, L) => { x = ((x % L) + L) % L; return x > L - w * .3 ? x - L : x };
   function draw(t) {
     if (!run) return; requestAnimationFrame(draw);
     const P = pano(), pw = P.pw; if (!drag && !zoom) { off += vel; vel *= .94 } off = ((off % pw) + pw) % pw;
@@ -145,18 +212,27 @@ export async function openCosmos(X) {
     if (zoom) { const k = Math.min(1, (t - zoom.t) / 1100), s = 1 + k * k * 9; c.translate(zoom.x, zoom.y); c.scale(s, s); c.rotate(k * 1.2); c.translate(-zoom.x, -zoom.y); if (k >= 1 && !zoom.done) { zoom.done = 1; X.enter(); setTimeout(close, 900) } }
     P.draw(-off); P.draw(pw - off); if (pw - off < w) P.draw(2 * pw - off);
     for (const s of stars) { c.globalAlpha = .25 + .75 * Math.abs(Math.sin(t / 800 + s[3])); c.fillStyle = '#fff'; c.fillRect(s[0] * w, s[1] * h, s[2], s[2]) } c.globalAlpha = 1;
-    if (!shoot && Math.random() < .004) shoot = { x: Math.random() * w, y: Math.random() * h * .4, t }; if (shoot) { const k = (t - shoot.t) / 700; if (k > 1) shoot = null; else { c.strokeStyle = `rgba(255,230,250,${1 - k})`; c.lineWidth = 2; c.beginPath(); c.moveTo(shoot.x + k * 160, shoot.y + k * 70); c.lineTo(shoot.x + k * 160 - 50, shoot.y + k * 70 - 22); c.stroke() } }
+    // 天體：太陽、月亮、行星、恆星、星團、銀河（有視差，滑動時有遠近感）
+    const sk = X.sheet16('lrsky', '__lr_sky');
+    for (const [i, fx, fy, fz, p] of SKYPOS) { const L = pw * p, x = wrapX(fx * L - off * p, L), y = fy * h + Math.sin(t / 3000 + i) * 4, r = fz * h; if (x < -r * 2 || x > w + r * 2) continue; const im = sk && sk.s && sk.s[i] ? img(sk.s[i]) : null;
+      if (i === 0) { const g = c.createRadialGradient(x, y, r * .2, x, y, r * .95); g.addColorStop(0, 'rgba(255,210,120,.4)'); g.addColorStop(1, 'rgba(255,140,80,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r * .95 * (1 + .03 * Math.sin(t / 700)), 0, 7); c.fill() }
+      if (im) { c.save(); c.translate(x, y); if (i === 10 || i === 11) { const k = 1 + .15 * Math.sin(t / 260 + i); c.scale(k, k) } else if (i === 15 || i === 14) c.rotate(t / 20000); else if (i === 9) c.rotate(t / 4000); c.drawImage(im, -r / 2, -r / 2, r, r); c.restore() } else skyFallback(c, i, x, y, r, t) }
+    // 彗星慢慢飄過
+    { const L = pw * .9, x = wrapX(.85 * L - off * .9 + t * .006, L), y = h * .1, r = h * .14, im = sk && sk.s && sk.s[12] ? img(sk.s[12]) : null; if (x > -r && x < w + r) { if (im) c.drawImage(im, x - r / 2, y - r / 2, r, r); else { const g = c.createLinearGradient(x, y, x + r, y - r * .3); g.addColorStop(0, 'rgba(200,240,255,.9)'); g.addColorStop(1, 'rgba(200,240,255,0)'); c.strokeStyle = g; c.lineWidth = 4; c.beginPath(); c.moveTo(x, y); c.lineTo(x + r, y - r * .3); c.stroke() } } }
+    // 常態流星：每 1.5～3.5 秒一顆
+    if (t > nextMet) { mets.push({ x: Math.random() * w * 1.1, y: Math.random() * h * .5, t, s: .7 + Math.random() * .6 }); nextMet = t + 1500 + Math.random() * 2000 }
+    const mi = sk && sk.s && sk.s[13] ? img(sk.s[13]) : null;
+    mets = mets.filter(m => { const k = (t - m.t) / 900; if (k > 1) return false; const x = m.x - k * 260 * m.s, y = m.y + k * 140 * m.s; c.globalAlpha = 1 - k; if (mi) { c.save(); c.translate(x, y); c.rotate(Math.atan2(140, -260) + Math.PI); const r = h * .12 * m.s; c.drawImage(mi, -r / 2, -r / 2, r, r); c.restore() } else { c.strokeStyle = '#fff0fa'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 70 * m.s, y - 38 * m.s); c.stroke() } c.globalAlpha = 1; return true });
     let hx = pw * .68 - off; if (hx < -pw / 2) hx += pw; if (hx > pw / 2 + w) hx -= pw; const hy = h * .42, r = Math.min(w, h) * .1 * (1 + .06 * Math.sin(t / 500));
     drawHole(c, X, hx, hy, r, t); V._hole = [hx, hy, r];
     c.restore();
     if (!zoom && (hx < -r || hx > w + r)) { const left = hx < 0; c.fillStyle = 'rgba(255,150,210,' + (.5 + .4 * Math.sin(t / 300)) + ')'; c.font = '28px serif'; c.textAlign = 'center'; c.fillText(left ? '◀' : '▶', left ? 24 : w - 24, hy) }
-    // 望遠鏡的圓形視野：一開始慢慢打開
     const k = Math.min(1, (t - t0) / 1200), R = Math.max(w, h) * (.25 + k * .65);
     const g = c.createRadialGradient(w / 2, h / 2, R * .82, w / 2, h / 2, R); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
     if (zoom) { const kk = Math.min(1, (t - zoom.t) / 1100); c.fillStyle = `rgba(10,0,20,${kk})`; c.fillRect(0, 0, w, h) }
   }
   requestAnimationFrame(draw);
-  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, o: off, t: performance.now() }; moved = 0; vel = 0; cv.setPointerCapture(e.pointerId) });
+  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, o: off }; moved = 0; vel = 0; cv.setPointerCapture(e.pointerId) });
   cv.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; moved = Math.max(moved, Math.abs(dx)); const no = drag.o - dx; vel = (no - off) * .9; off = no });
   cv.addEventListener('pointerup', e => { const d = drag; drag = null; if (!d || moved > 8 || zoom) return; const [hx, hy, r] = V._hole || [0, 0, 0]; if (Math.hypot(e.clientX - hx, e.clientY - hy) < r * 1.7) { vel = 0; zoom = { x: hx, y: hy, t: performance.now() }; V.querySelector('#lcH').textContent = '🌀 被吸進去了……'; beep(220, 1.2, 'sawtooth', .05) } else V.querySelector('#lcH').textContent = '找到黑洞後點它 🌀' });
   function close() { run = false; removeEventListener('resize', size); V.remove(); if (!document.getElementById('lrV')) document.body.classList.remove('lrOn') }
@@ -212,50 +288,63 @@ export async function openLove(X) {
   document.head.appendChild(css);
   const V = document.createElement('div'); V.id = 'lrV'; V.className = 'lrV';
   V.innerHTML = `<div class="lrTop"><button id="lrX" type="button">🌀 離開</button><b id="lrT">情色小窩</b><button id="lrTheme" type="button">🏩 換房間</button><button id="lrEd" type="button">🛠️</button></div>
-  <div class="lrHeart">💗 心動值<i><em id="lrHv"></em></i><span id="lrHt"></span></div>
   <div class="lrSub"><button type="button" id="lrMeet">💞 設定見面日</button><button type="button" id="lrOn">⚪ 對方不在</button></div>
   <div class="lrWrap" id="lrW"><canvas id="lrC"></canvas></div>
   <div class="lrBar"><button data-a="dice" type="button">🎲 骰子</button><button data-a="card" type="button" id="bCard">🃏 卡片</button><button data-a="wish" type="button" id="bWish">💘 默契清單</button><button data-a="alb" type="button" id="bAlb">🎟️ 卡冊</button><button data-a="wear" type="button">👗 衣櫃</button><button data-a="hide" type="button" id="bHide">🗝️ 藏寶</button><button data-a="inv" type="button" id="bInv">💌 邀請</button><button data-a="light" type="button">💡 燈光</button><button data-a="music" type="button">🎵 音樂</button></div>`;
   document.body.appendChild(V);
   const $ = s => V.querySelector(s), W = $('#lrW'), cv = $('#lrC'), c = cv.getContext('2d');
-  let D = { theme: 'rose', light: 0, heart: 0, lay: {}, log: [], cards: {}, inv: [], cur: null, wear: {}, wishC: [], album: [], coupons: [], proofs: [], meet: null, hide: [], day: null, hug: null };
-  let seen0 = false, edit = false, panel = null, pcl = [], run = true, audio = null, hunt = false, huntMiss = 0;
-  const LV = { me: {}, pt: {} }, WS = { me: {}, pt: {} };
   const F = X.F, fs = X.fs, dref = id => F.doc(fs, 'users', id);
-  /* ---------- 資料：共用狀態 dy_lr、各自的即時狀態 dy_lrl_<uid>、各自的默契清單 dy_lrw_<uid>（全部加密） ---------- */
-  const save = async patch => { Object.assign(D, patch); ui(); try { await F.setDoc(dref('dy_lr'), { x: D, ts: Date.now() }) } catch (e) { X.toast('儲存失敗，請確認網路') } };
-  const logOf = t => [{ t, by: me, ts: Date.now() }, ...(D.log || [])].slice(0, 40);
-  const bump = (n, patch = {}, msg) => { const h0 = D.heart || 0, h = Math.min(99999, h0 + n), td = today(), day = D.day && D.day.d === td ? { d: td, n: D.day.n + 1 } : { d: td, n: 1 }; THEMES.filter(t => !t.meet && t.need > h0 && t.need <= h).forEach(t => setTimeout(() => X.toast(`🎉 心動值 ${h}，解鎖「${t.n}」！`), 400)); return save({ ...patch, heart: h, day, ...(msg ? { log: logOf(msg) } : {}) }) };
+  const U = { me: blankU(), pt: blankU() }; let D = view(me, pt, U.me, U.pt), AI = null, aiBusy = false;
+  let seen0 = false, edit = false, panel = null, pcl = [], run = true, audio = null, hunt = false, huntMiss = 0, layDraft = null;
+  const LV = { me: {}, pt: {} }, WS = { me: {}, pt: {} };
+  /* ---------- 存檔：只寫自己那一份 ---------- */
+  const saveMe = async patch => { U.me = trimU({ ...U.me, ...patch }); D = view(me, pt, U.me, U.pt); ui(); try { await F.setDoc(dref('dy_lrs_' + me), { x: U.me, ts: Date.now() }) } catch (e) { X.toast('儲存失敗，請確認網路') } };
+  const act = (patch = {}, msg) => { const td = today(), day = U.me.day && U.me.day.d === td ? { d: td, n: U.me.day.n + 1 } : { d: td, n: 1 }; return saveMe({ ...patch, day, ...(msg ? { log: [...(U.me.log || []), { t: msg, by: me, ts: Date.now() }] } : {}) }) };
+  const setS = (k, v, extra = {}) => saveMe({ set: { ...(U.me.set || {}), [k]: { v, ts: Date.now() } }, ...extra });
+  const done = (...ids) => { const d = { ...(U.me.done || {}) }; ids.forEach(i => d[i] = Date.now()); return d };
+  const push = (k, item) => [...(U.me[k] || []), { id: uid6(), ts: Date.now(), ...item }];
   const live = p => { LV.me = { ...LV.me, ...p, at: p.at === 0 ? 0 : Date.now() }; F.setDoc(dref('dy_lrl_' + me), { x: LV.me, ts: Date.now() }).catch(() => { }) };
   let wsT = 0; const saveWish = () => { clearTimeout(wsT); wsT = setTimeout(() => F.setDoc(dref('dy_lrw_' + me), { x: WS.me, ts: Date.now() }).catch(() => X.toast('儲存失敗')), 500) };
-  const prev = { cards: -1, proofs: -1, hide: -1, wear: null, hug: 0, meet: null, match: -1 };
+  const prev = { cards: -1, proofs: -1, hide: -1, inv: -1, wear: null, hug: 0, meet: null };
   const subs = [];
-  subs.push(F.onSnapshot(dref('dy_lr'), d => { const v = d.exists() ? d.data().x : null; if (v && typeof v === 'object') D = { ...D, ...v }; notify(); ui(); if (!seen0) { seen0 = true; setTimeout(firstLook, 700) } }, () => { }));
-  if (pt) { subs.push(F.onSnapshot(dref('dy_lrl_' + pt), d => { const v = d.exists() ? d.data().x : null; const old = LV.pt; LV.pt = v || {}; if (v && v.roll && v.roll.ts > Date.now() - 60000 && (!old.roll || old.roll.ts !== v.roll.ts) && seen0) rollFx(v.roll); ui() }, () => { })); subs.push(F.onSnapshot(dref('dy_lrw_' + pt), d => { WS.pt = (d.exists() && d.data().x) || {}; ui(); matchNote() }, () => { })) }
-  F.getDoc(dref('dy_lrw_' + me)).then(d => { WS.me = (d.exists() && d.data().x) || {}; ui() }).catch(() => { });
+  try { const has = await migrate(F, fs, me, pt); if (has[me]) U.me = { ...blankU(), ...has[me] }; if (has[pt]) U.pt = { ...blankU(), ...has[pt] }; D = view(me, pt, U.me, U.pt) } catch (e) { console.warn(e) }
+  subs.push(F.onSnapshot(dref('dy_lrs_' + me), d => { if (d.exists() && d.data().x && !d.metadata?.hasPendingWrites) { U.me = { ...blankU(), ...d.data().x }; D = view(me, pt, U.me, U.pt); ui() } }, () => { }));
+  if (pt) {
+    subs.push(F.onSnapshot(dref('dy_lrs_' + pt), d => { U.pt = { ...blankU(), ...((d.exists() && d.data().x) || {}) }; D = view(me, pt, U.me, U.pt); notify(); ui(); if (!seen0) { seen0 = true; setTimeout(firstLook, 700) } }, () => { }));
+    subs.push(F.onSnapshot(dref('dy_lrl_' + pt), d => { const v = d.exists() ? d.data().x : null; const old = LV.pt; LV.pt = v || {}; if (v && v.roll && v.roll.ts > Date.now() - 60000 && (!old.roll || old.roll.ts !== v.roll.ts) && seen0) rollFx(v.roll); ui() }, () => { }));
+    subs.push(F.onSnapshot(dref('dy_lrw_' + pt), d => { WS.pt = (d.exists() && d.data().x) || {}; ui(); matchNote() }, () => { }));
+  } else { seen0 = true }
+  F.getDoc(dref('dy_lrw_' + me)).then(d => { WS.me = (d.exists() && d.data().x) || {}; ui(); setTimeout(aiCards, 1500) }).catch(() => { });
   live({ hold: 0 }); const hb = setInterval(() => live({}), 20000);
   const ptOn = () => !!(LV.pt.at && Date.now() - LV.pt.at < 50000);
-  const myCards = () => (D.cards || {})[me] || [], myProofs = () => (D.proofs || []).filter(p => p.to === me), myHide = () => (D.hide || []).filter(x => x.to === me && !x.found);
   function matches() { const a = WS.me.a || {}, b = WS.pt.a || {}, all = [...WISH.flatMap((g, gi) => g[1].map((t, i) => [wishId(gi, i), t])), ...(D.wishC || []).map(x => [x.id, x.t])], m = [], tk = []; for (const [id, t] of all) { if (a[id] === 1 && b[id] === 1) m.push(t); else if (a[id] && b[id] && a[id] < 3 && b[id] < 3) tk.push(t) } return { m, tk, all } }
   function notify() {
-    if (!seen0) { prev.cards = myCards().length; prev.proofs = myProofs().length; prev.hide = myHide().length; prev.wear = JSON.stringify((D.wear || {})[me] ?? null); prev.hug = D.hug && D.hug.ts || 0; prev.meet = D.meet && D.meet.date; return }
-    if (myCards().length > prev.cards) X.toast(`🃏 ${X.name(pt)}留了一張卡給你`); if (myProofs().length > prev.proofs) X.toast(`📎 ${X.name(pt)}交了證明，等你確認 ❤️`); if (myHide().length > prev.hide) X.toast(`✨ ${X.name(pt)}在房間裡藏了寶物`);
-    const wv = JSON.stringify((D.wear || {})[me] ?? null); if (wv !== prev.wear && D.wearBy && D.wearBy !== me) { const L = me === WU ? WEAR_W : WEAR_H; X.toast(`👗 ${X.name(pt)}幫你換上了「${(L[(D.wear || {})[me]] || [])[0] || ''}」`) }
-    if (D.hug && D.hug.ts !== prev.hug && D.hug.to === me) hugFx(); if (D.meet && D.meet.date !== prev.meet && D.meet.by !== me) X.toast(`💞 ${X.name(pt)}設定了見面日：${D.meet.date}`);
-    prev.cards = myCards().length; prev.proofs = myProofs().length; prev.hide = myHide().length; prev.wear = wv; prev.hug = D.hug && D.hug.ts || 0; prev.meet = D.meet && D.meet.date;
+    const wv = JSON.stringify([D.wear[me], D.wear[me + '_ts']]);
+    if (!seen0) { prev.cards = D.cardsIn.length; prev.proofs = D.proofsIn.length; prev.hide = D.hideIn.length; prev.inv = D.invIn.length; prev.wear = wv; prev.hug = D.hug && D.hug.ts || 0; prev.meet = D.meet && D.meet.date; return }
+    if (D.cardsIn.length > prev.cards) X.toast(`🃏 ${X.name(pt)}留了一張卡給你`); if (D.proofsIn.length > prev.proofs) X.toast(`📎 ${X.name(pt)}交了證明，等你確認 ❤️`); if (D.hideIn.length > prev.hide) X.toast(`✨ ${X.name(pt)}在房間裡藏了寶物`); if (D.invIn.length > prev.inv) X.toast(`💌 ${X.name(pt)}寄了一封邀請`);
+    if (wv !== prev.wear && D.wearBy[me] === pt) { const L = me === WU ? WEAR_W : WEAR_H; X.toast(`👗 ${X.name(pt)}幫你換上了「${(L[D.wear[me]] || [])[0] || ''}」`) }
+    if (D.hug && D.hug.ts !== prev.hug) hugFx(); if (D.meet && D.meet.date !== prev.meet && D.meet.by !== me) X.toast(`💞 ${X.name(pt)}設定了見面日：${D.meet.date}`);
+    prev.cards = D.cardsIn.length; prev.proofs = D.proofsIn.length; prev.hide = D.hideIn.length; prev.inv = D.invIn.length; prev.wear = wv; prev.hug = D.hug && D.hug.ts || 0; prev.meet = D.meet && D.meet.date;
   }
   function matchNote() { const n = matches().m.length, k = 'lrWm_' + me, o = +(localStorage.getItem(k) || 0); if (n > o && seen0) { X.toast(`💘 你們有 ${n - o} 個新的默契配對！`); burst('💘', 12) } try { localStorage.setItem(k, n) } catch { } }
-  function firstLook() { const hs = D.hug && D.hug.to === me && D.hug.ts > +(localStorage.getItem('lrHug') || 0); if (hs) return hugFx(); if (myCards().length) return showCard(); if (myProofs().length) return showAlb(); if (myHide().length) X.toast(`✨ 房間裡藏了 ${myHide().length} 個寶物，按「🗝️ 藏寶」開始找`) }
-  const theme = () => THEMES.find(t => t.k === D.theme) || THEMES[0];
+  function firstLook() { if (D.hug && D.hug.ts > +(localStorage.getItem('lrHug') || 0)) return hugFx(); if (D.cardsIn.length) return showCard(); if (D.proofsIn.length) return showAlb(); if (D.invIn.length) return showInv(); if (D.hideIn.length) X.toast(`✨ 房間裡藏了 ${D.hideIn.length} 個寶物，按「🗝️ 藏寶」開始找`) }
+  /* ---------- ✨ AI 每天寫新卡（參考兩個人都想要的默契項目） ---------- */
+  async function aiCards() {
+    const day = today(); try { const s = await F.getDoc(dref('dy_lrai')); const x = s.exists() ? s.data().x : null; if (x && x.day === day) { AI = x; return } if (x) AI = x } catch { }
+    if (!X.ai || aiBusy) return; aiBusy = true;
+    const mm = matches(), pr = `請幫一對感情很好的夫妻（老公在台中、老婆在南竿，遠距離）設計今天的情侶調情遊戲卡片。用繁體中文（台灣用語），語氣甜蜜、曖昧、帶點挑逗，但不要露骨的性描述。\n${mm.m.length ? `他們兩個都想嘗試：${mm.m.slice(0, 12).join('、')}。` : ''}${mm.tk.length ? `可以聊聊的：${mm.tk.slice(0, 8).join('、')}。` : ''}${mm.m.length || mm.tk.length ? '請多參考這些喜好。\n' : ''}請產生：\n- 6 題「真心話」問題（用文字或語音回答）\n- 6 個「大冒險」（下次見面時才做的親密小任務）\n- 6 個「遠距任務」（現在就能用拍照、錄音或文字完成）\n每題 12～40 個字，不要重複、不要編號。\n只輸出 JSON，格式：{"t":["…"],"d":["…"],"r":["…"]}`;
+    try { const txt = await X.ai(pr), j = JSON.parse((String(txt).match(/\{[\s\S]*\}/) || ['{}'])[0]), ok = a => (Array.isArray(a) ? a : []).map(s => String(s).trim()).filter(s => s.length >= 6 && s.length <= 80).slice(0, 8); const x = { day, t: ok(j.t), d: ok(j.d), r: ok(j.r), by: me }; if (x.t.length + x.d.length + x.r.length >= 6) { AI = x; await F.setDoc(dref('dy_lrai'), { x, ts: Date.now() }) } } catch (e) { console.warn('ai cards', e) } finally { aiBusy = false }
+  }
+  const aiLeft = ty => AI && AI.day === today() ? (AI[ty] || []).filter(q => !(U.me.aiUsed || {})[q]) : [];
+  const theme = () => { const t = THEMES.find(t => t.k === D.theme) || THEMES[0]; return t.meet && !meetDay() ? THEMES[0] : t };
   const meetDay = () => { const d = dayDiff(D.meet && D.meet.date); return d === 0 || d === -1 };
-  const spotsOf = () => SPOTS.map(s => ({ ...s, ...((D.lay || {})[D.theme] || {})[s.k] || {} }));
+  const spotsOf = () => { const lay = layDraft || D.lay || {}; return SPOTS.map(s => ({ ...s, ...(lay[theme().k] || {})[s.k] || {} })) };
   function ui() {
-    const t = theme(), h = D.heart || 0, next = THEMES.find(x => !x.meet && x.need > h);
-    $('#lrT').textContent = '情色小窩・' + t.n; $('#lrHv').style.width = Math.min(100, next ? h / next.need * 100 : 100) + '%'; $('#lrHt').textContent = next ? `${h}／${next.need} 解鎖${next.n}` : `${h}・全部解鎖`;
+    const t = theme(); $('#lrT').textContent = '情色小窩・' + t.n;
     const dd = dayDiff(D.meet && D.meet.date); $('#lrMeet').textContent = dd == null || dd < -1 ? '💞 設定見面日' : dd > 0 ? `💞 見面倒數 ${dd} 天` : dd === 0 ? '💞 今天見面！' : '💞 見面之夜';
     const on = ptOn(); $('#lrOn').textContent = on ? `🟢 ${X.name(pt)}也在房間` : `⚪ ${X.name(pt)}不在`; $('#lrOn').classList.toggle('on', on);
-    const pc = myCards().length; $('#bCard').classList.toggle('dot', pc > 0); $('#bCard').textContent = pc ? `🃏 收到 ${pc} 張` : '🃏 卡片';
-    $('#bAlb').classList.toggle('dot', myProofs().length > 0); $('#bHide').classList.toggle('dot', myHide().length > 0); $('#bInv').classList.toggle('dot', (D.inv || []).some(i => i.to === me && !i.ans));
+    const pc = D.cardsIn.length; $('#bCard').classList.toggle('dot', pc > 0); $('#bCard').textContent = pc ? `🃏 收到 ${pc} 張` : '🃏 卡片';
+    $('#bAlb').classList.toggle('dot', D.proofsIn.length > 0); $('#bHide').classList.toggle('dot', D.hideIn.length > 0); $('#bInv').classList.toggle('dot', D.invIn.length > 0);
     const mm = matches(); $('#bWish').textContent = mm.m.length ? `💘 配對 ${mm.m.length}` : '💘 默契清單';
   }
   /* ---------- 畫面 ---------- */
@@ -263,27 +352,24 @@ export async function openLove(X) {
   const ro = new ResizeObserver(size); ro.observe(W); size();
   const stars = Array.from({ length: 60 }, () => [Math.random(), Math.random(), Math.random()]);
   const pet = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), s: 4 + Math.random() * 5, v: .0006 + Math.random() * .0012, a: Math.random() * 6, gold: Math.random() < .5 }));
-  const P = { h: { x: .42, y: .82 }, w: { x: .58, y: .82 } };
-  function sprite(u, i) { const sh = X.sheet16(i ? 'lrww' : 'lrwh', i ? '__lr_ww' : '__lr_wh'), wi = (D.wear || {})[u]; if (sh && sh.s && sh.s.length) { const im = img(sh.s[wi >= 0 ? wi : 0]); if (im) return im } return X.sprites()[i] }
+  const P = { h: { x: .42, y: .82, f: 1 }, w: { x: .58, y: .82, f: 1 } };
+  function frame(u, i, walk) { const wi = D.wear[u] >= 0 ? D.wear[u] : 0; if (walk) { const ws = X.sheet16(i ? 'lrwwk' : 'lrhwk', i ? '__lr_wwk' : '__lr_hwk'), im = ws && ws.s && ws.s[wi] ? img(ws.s[wi]) : null; if (im) return [im, 1] } const sh = X.sheet16(i ? 'lrww' : 'lrwh', i ? '__lr_ww' : '__lr_wh'); if (sh && sh.s && sh.s.length) { const im = img(sh.s[wi]); if (im) return [im, 0] } return [X.sprites()[i], 0] }
   function draw(t) {
     if (!run) return; requestAnimationFrame(draw);
     const w = W.clientWidth, h = W.clientHeight, th = theme(), bg = X.doc1('lrbg_' + th.k, '__lr_bg_' + th.k), bi = bg && bg.s ? img(bg.s) : null;
     if (bi) { const s = Math.max(w / bi.naturalWidth, h / bi.naturalHeight); c.drawImage(bi, (w - bi.naturalWidth * s) / 2, (h - bi.naturalHeight * s) / 2, bi.naturalWidth * s, bi.naturalHeight * s) }
     else { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, th.c1); g.addColorStop(1, th.c2); c.fillStyle = g; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,.07)'; c.beginPath(); c.moveTo(0, h * .55); c.lineTo(w, h * .5); c.lineTo(w, h); c.lineTo(0, h); c.fill() }
     const sp = spotsOf();
-    // 設施：有背景圖時只畫一圈若隱若現的光點，讓人知道可以點
     for (const s of sp) { const x = s.x * w, y = s.y * h; if (s.k === 'exit') { drawHole(c, X, x, y, w * .055, t); continue } if (!bi || edit) { c.save(); c.globalAlpha = edit ? .95 : .85; c.font = `${Math.round(w * .085)}px serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s.ic, x, y); c.restore() } else { const a = .25 + .25 * Math.sin(t / 600 + s.x * 9); c.strokeStyle = `rgba(255,190,230,${a})`; c.lineWidth = 2; c.beginPath(); c.arc(x, y, w * .045 + Math.sin(t / 600 + s.y * 7) * 3, 0, 7); c.stroke() } if (edit) { c.save(); c.strokeStyle = '#ff8fc3'; c.setLineDash([5, 4]); c.beginPath(); c.arc(x, y, w * .08, 0, 7); c.stroke(); c.setLineDash([]); c.font = '12px sans-serif'; c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(s.n, x, y + w * .1); c.restore() } }
-    if (hunt) { const tr = myHide()[0]; if (tr && huntMiss >= 5) { const s = sp.find(z => z.k === tr.spot); if (s) { c.font = '22px serif'; c.textAlign = 'center'; c.globalAlpha = .5 + .5 * Math.sin(t / 200); c.fillText('✨', s.x * w + 18, s.y * h - 18); c.globalAlpha = 1 } } }
-    // 兩個人：走到正在用的設施；到了而且有雙人動作圖就換成動作圖
+    if (hunt) { const tr = D.hideIn[0]; if (tr && huntMiss >= 5) { const s = sp.find(z => z.k === tr.spot); if (s) { c.font = '22px serif'; c.textAlign = 'center'; c.globalAlpha = .5 + .5 * Math.sin(t / 200); c.fillText('✨', s.x * w + 18, s.y * h - 18); c.globalAlpha = 1 } } }
     const cur = D.cur && sp.find(s => s.k === D.cur.k), tg = cur ? { h: { x: cur.x - .08, y: Math.min(.95, cur.y + .1) }, w: { x: cur.x + .08, y: Math.min(.95, cur.y + .1) } } : { h: { x: .42, y: .84 }, w: { x: .58, y: .84 } };
-    let mv = 0; for (const k of ['h', 'w']) { const dx = tg[k].x - P[k].x, dy = tg[k].y - P[k].y; P[k].x += dx * .05; P[k].y += dy * .05; mv = Math.max(mv, Math.hypot(dx, dy)) }
+    let mv = 0; for (const k of ['h', 'w']) { const dx = tg[k].x - P[k].x, dy = tg[k].y - P[k].y; if (Math.abs(dx) > .004) P[k].f = dx > 0 ? 1 : -1; P[k].x += dx * .045; P[k].y += dy * .045; P[k].mv = Math.hypot(dx, dy); mv = Math.max(mv, P[k].mv) }
     const ps = X.sheet16('lrpose', '__lr_pose'), pf = cur && D.cur.p != null && ps && ps.s && ps.s[D.cur.p] ? img(ps.s[D.cur.p]) : null;
     if (pf && mv < .02) { const sz = w * .46, bob = Math.sin(t / 700) * 2; c.drawImage(pf, cur.x * w - sz / 2, Math.min(h - sz, cur.y * h - sz * .62) + bob, sz, sz); heartsAt(cur.x * w, cur.y * h - sz * .55, t) }
-    else { const sz = w * .3; [[HU, 0, P.h], [WU, 1, P.w]].forEach(([u, i, p]) => { const im = sprite(u, i); if (!im) return; const walk = mv > .02, ph = t / (walk ? 130 : 700) + i * 1.7, bob = walk ? -Math.abs(Math.sin(ph)) * 8 : Math.sin(ph) * 2, sq = 1 + (walk ? 0 : Math.sin(ph) * .015), rot = walk ? Math.sin(ph) * .06 : Math.sin(ph * .5) * .035; c.save(); c.translate(p.x * w, p.y * h + bob); c.rotate(rot); c.scale(1 / sq, sq); c.globalAlpha = .28; c.fillStyle = '#000'; c.beginPath(); c.ellipse(0, 2, sz * .22, sz * .05, 0, 0, 7); c.fill(); c.globalAlpha = (u === pt && !ptOn()) ? .88 : 1; c.drawImage(im, -sz / 2, -sz, sz, sz); c.restore(); if (u === pt && ptOn()) { c.fillStyle = '#3ddc84'; c.beginPath(); c.arc(p.x * w + sz * .26, p.y * h - sz * .92, 5, 0, 7); c.fill() } }); if (cur && mv < .02) heartsAt(cur.x * w, cur.y * h - sz * .9, t) }
-    // 花瓣：越接近見面越多；燭光：今天一起玩越多次點越多根
-    const dd = dayDiff(D.meet && D.meet.date), md = meetDay(), np = Math.min(70, 8 + Math.floor((D.heart || 0) / 40) + (dd != null && dd >= 0 ? Math.max(0, 30 - dd) * 1.5 : 0) + (md ? 30 : 0));
+    else { const sz = w * .3; [[HU, 0, P.h], [WU, 1, P.w]].forEach(([u, i, p]) => { const walk = p.mv > .02, [im, isW] = frame(u, i, walk); if (!im) return; const ph = t / (walk ? 120 : 700) + i * 1.7, bob = walk ? -Math.abs(Math.sin(ph)) * 7 : Math.sin(ph) * 2, sq = 1 + (walk ? 0 : Math.sin(ph) * .015), rot = walk ? Math.sin(ph) * (isW ? .03 : .07) : Math.sin(ph * .5) * .035; c.save(); c.translate(p.x * w, p.y * h + bob); c.rotate(rot); c.scale((isW ? p.f : 1) / sq, sq); c.globalAlpha = .28; c.fillStyle = '#000'; c.beginPath(); c.ellipse(0, 2, sz * .22, sz * .05, 0, 0, 7); c.fill(); c.globalAlpha = (u === pt && !ptOn()) ? .88 : 1; c.drawImage(im, -sz / 2, -sz, sz, sz); c.restore(); if (u === pt && ptOn()) { c.fillStyle = '#3ddc84'; c.beginPath(); c.arc(p.x * w + sz * .26, p.y * h - sz * .92, 5, 0, 7); c.fill() } }); if (cur && mv < .02) heartsAt(cur.x * w, cur.y * h - sz * .9, t) }
+    const dd = dayDiff(D.meet && D.meet.date), md = meetDay(), np = Math.min(70, 12 + (dd != null && dd >= 0 ? Math.max(0, 30 - dd) * 1.5 : 0) + (md ? 30 : 0) + Math.min(10, D.album.length / 3));
     for (let i = 0; i < np; i++) { const p = pet[i]; p.y += p.v; p.a += .02; if (p.y > 1.02) { p.y = -.03; p.x = Math.random() } const x = (p.x + Math.sin(p.a) * .02) * w, y = p.y * h; c.save(); c.translate(x, y); c.rotate(p.a); c.fillStyle = md && p.gold ? '#ffd76a' : th.pc; c.globalAlpha = .75; c.beginPath(); c.ellipse(0, 0, p.s, p.s * .55, 0, 0, 7); c.fill(); c.restore() }
-    const nc = D.day && D.day.d === today() ? Math.min(10, D.day.n) : 0; for (let i = 0; i < nc; i++) { const x = w * (.06 + i * .098), y = h * .985, f = 1 + .25 * Math.sin(t / 90 + i * 2) * Math.sin(t / 53 + i); c.fillStyle = '#f5e6d3'; c.fillRect(x - 3, y - 14, 6, 14); const g = c.createRadialGradient(x, y - 18, 0, x, y - 18, 16 * f); g.addColorStop(0, 'rgba(255,200,90,.85)'); g.addColorStop(1, 'rgba(255,140,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y - 18, 16 * f, 0, 7); c.fill(); c.fillStyle = '#ffdd66'; c.beginPath(); c.ellipse(x, y - 18, 2.6, 5 * f, 0, 0, 7); c.fill() }
+    const nc = Math.min(10, D.candles); for (let i = 0; i < nc; i++) { const x = w * (.06 + i * .098), y = h * .985, f = 1 + .25 * Math.sin(t / 90 + i * 2) * Math.sin(t / 53 + i); c.fillStyle = '#f5e6d3'; c.fillRect(x - 3, y - 14, 6, 14); const g = c.createRadialGradient(x, y - 18, 0, x, y - 18, 16 * f); g.addColorStop(0, 'rgba(255,200,90,.85)'); g.addColorStop(1, 'rgba(255,140,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y - 18, 16 * f, 0, 7); c.fill(); c.fillStyle = '#ffdd66'; c.beginPath(); c.ellipse(x, y - 18, 2.6, 5 * f, 0, 0, 7); c.fill() }
     const L = LIGHTS[D.light || 0]; c.save(); c.fillStyle = L[1]; if ((D.light || 0) === 3) c.globalAlpha = .85 + .15 * Math.sin(t / 180) * Math.sin(t / 77); c.fillRect(0, 0, w, h); c.restore();
     if ((D.light || 0) === 4) { c.fillStyle = '#fff'; for (const s of stars) { c.globalAlpha = .3 + .7 * Math.abs(Math.sin(t / 900 + s[2] * 9)); c.fillRect(s[0] * w, s[1] * h * .6, 1.6, 1.6) } c.globalAlpha = 1 }
     const v = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .35, w / 2, h / 2, Math.max(w, h) * .75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(10,0,10,.5)'); c.fillStyle = v; c.fillRect(0, 0, w, h);
@@ -293,11 +379,11 @@ export async function openLove(X) {
   function burst(e = '💗', n = 14) { const r = W.getBoundingClientRect(); for (let i = 0; i < n; i++) { const s = document.createElement('div'); s.className = 'lrFly'; s.textContent = Array.isArray(e) ? pick(e) : e; s.style.left = (r.width * (.2 + Math.random() * .6)) + 'px'; s.style.top = (r.height * (.55 + Math.random() * .3)) + 'px'; s.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); s.style.setProperty('--r', (Math.random() * 80 - 40) + 'deg'); s.style.animationDelay = (Math.random() * .4) + 's'; W.appendChild(s); setTimeout(() => s.remove(), 2400) } }
   /* ---------- 點設施 ---------- */
   let drag = null;
-  cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, sp = spotsOf(); const hit = sp.map(s => [s, Math.hypot((s.x - x) * r.width, (s.y - y) * r.height)]).sort((a, b) => a[1] - b[1])[0]; if (!hit || hit[1] > r.width * .12) return; if (edit) { drag = hit[0].k; cv.setPointerCapture(e.pointerId); return } use(hit[0]) });
-  cv.addEventListener('pointermove', e => { if (!drag) return; const r = cv.getBoundingClientRect(), x = Math.max(.03, Math.min(.97, (e.clientX - r.left) / r.width)), y = Math.max(.05, Math.min(.97, (e.clientY - r.top) / r.height)); const lay = { ...(D.lay || {}) }; lay[D.theme] = { ...(lay[D.theme] || {}), [drag]: { x, y } }; D.lay = lay });
-  cv.addEventListener('pointerup', () => { if (drag) { drag = null; save({ lay: D.lay }) } });
+  cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, sp = spotsOf(); const hit = sp.map(s => [s, Math.hypot((s.x - x) * r.width, (s.y - y) * r.height)]).sort((a, b) => a[1] - b[1])[0]; if (!hit || hit[1] > r.width * .12) return; if (edit) { drag = hit[0].k; layDraft = layDraft || JSON.parse(JSON.stringify(D.lay || {})); cv.setPointerCapture(e.pointerId); return } use(hit[0]) });
+  cv.addEventListener('pointermove', e => { if (!drag) return; const r = cv.getBoundingClientRect(), x = Math.max(.03, Math.min(.97, (e.clientX - r.left) / r.width)), y = Math.max(.05, Math.min(.97, (e.clientY - r.top) / r.height)), k = theme().k; layDraft[k] = { ...(layDraft[k] || {}), [drag]: { x, y } } });
+  cv.addEventListener('pointerup', () => { if (drag) { drag = null; const l = layDraft; setS('lay', l).then(() => { layDraft = null }) } });
   $('#lrEd').onclick = () => { edit = !edit; $('#lrEd').textContent = edit ? '✅ 存好' : '🛠️'; X.toast(edit ? '拖曳圖示，對準房間圖上的家具' : '位置已儲存'); };
-  function go(s, fn) { if (s.poses.length) { const p = D.cur && D.cur.k === s.k ? s.poses[(s.poses.indexOf(D.cur.p) + 1) % s.poses.length] : s.poses[0]; save({ cur: { k: s.k, p } }) } setTimeout(fn, 650) }
+  function go(s, fn) { if (s.poses.length) { const p = D.cur && D.cur.k === s.k ? s.poses[(s.poses.indexOf(D.cur.p) + 1) % s.poses.length] : s.poses[0]; setS('cur', { k: s.k, p }) } setTimeout(fn, 650) }
   function use(s) {
     if (hunt) return huntTap(s);
     if (s.k === 'exit') return close();
@@ -307,103 +393,113 @@ export async function openLove(X) {
   function open(html, bind, big) { closeP(); panel = document.createElement('div'); panel.className = 'lrP' + (big ? ' lrBig' : ''); panel.innerHTML = `<button class="x" type="button" aria-label="關閉">✕</button>` + html; W.appendChild(panel); panel.querySelector('.x').onclick = closeP; bind && bind(panel); return panel }
   function closeP() { pcl.forEach(f => { try { f() } catch { } }); pcl = []; panel?.remove(); panel = null }
   const q = s => panel && panel.querySelector(s), qa = s => panel ? [...panel.querySelectorAll(s)] : [];
-  const giveCard = (k, msg) => { const cards = { ...(D.cards || {}) }; cards[pt] = [...(cards[pt] || []), { id: uid6(), from: me, ts: Date.now(), ...k }].slice(-15); return bump(4, { cards }, msg || `留了一張${TYN[k.ty] || '卡'}`).then(() => { X.push(); X.toast(`已經留給${X.name(pt)}了 💌`) }) };
-  const toAlbum = (k, extra = {}) => [{ id: uid6(), ty: k.ty, q: k.q, by: k.by || me, ts: Date.now(), ...extra }, ...(D.album || [])].slice(0, 80);
-  /* 🎲 骰子：3D 翻滾、搖手機擲、對方即時看到 */
+  const giveCard = (k, msg) => act({ cards: push('cards', { from: me, to: pt, ...k }), ...(k.ai ? { aiUsed: { ...(U.me.aiUsed || {}), [k.q]: 1 } } : {}) }, msg || `留了一張${TYN[k.ty] || '卡'}`).then(() => { X.push(); X.toast(`已經留給${X.name(pt)}了 💌`) });
+  const album = (k, extra = {}) => push('album', { ty: k.ty, q: k.q, by: k.by || me, ...extra });
+  /* 證明的照片、錄音：有媒體空間就放媒體空間（加密、永久保留），沒有就放資料庫 */
+  async function saveMedia(src, kind) {
+    if (X.media && X.media.on()) { try { const b = await (await fetch(src)).blob(), a = await X.media.put(b); return { kind, mu: a.url, mk: a.k, mime: (b.type || '').split(';')[0] } } catch (e) { console.warn(e) } }
+    const pid = uid6(); await F.setDoc(dref('dy_lrp_' + pid), { x: { src, kind }, ts: Date.now() }); return { kind, pid };
+  }
+  /* 🎲 骰子 */
   let spin = 0;
   function cubeTo(el, words, res) { const fi = Math.floor(Math.random() * 6), opts = [...words].sort(() => Math.random() - .5).filter(x => x !== res).slice(0, 5); opts.splice(fi, 0, res); [...el.children].forEach((f, i) => f.textContent = opts[i]); spin += 2; const rot = [[0, 0], [0, -90], [0, -180], [0, 90], [-90, 0], [90, 0]][fi]; el.style.transform = `rotateX(${spin * 360 + rot[0]}deg) rotateY(${spin * 360 + rot[1]}deg)` }
   const cubeHtml = cls => `<div class="cube ${cls}">${[0, 1, 2, 3, 4, 5].map(i => `<div class="f${i}"></div>`).join('')}</div>`;
   function showDice(remote) {
     open(`<h3>🎲 情趣骰子</h3><small>${remote ? `${esc(X.name(pt))}剛剛擲出了：` : '按「擲骰子」或直接搖手機。擲出來的結果對方會即時看到 👀'}</small><div class="lrD3">${cubeHtml('a')}${cubeHtml('b')}</div><div class="lrRes" id="dr"></div><div class="row" style="justify-content:center">${remote ? '' : '<button class="go" type="button" id="dg">🎲 擲骰子</button><button type="button" id="dm">📳 搖手機擲</button>'}</div><div id="dx"></div>`, p => {
       const A = p.querySelector('.cube.a'), B = p.querySelector('.cube.b'); [...A.children].forEach((f, i) => f.textContent = DICE_A[i]); [...B.children].forEach((f, i) => f.textContent = DICE_B[i]);
-      const after = (a, b, by) => { setTimeout(() => { q('#dr').textContent = `${b}・${a}`; beep(880, .15); beep(1320, .2); burst(['💋', '💕'], 8); q('#dx').innerHTML = `<div class="row" style="justify-content:center"><button type="button" id="dt">⏱️ 開始 30 秒</button>${by === me ? '<button class="go" type="button" id="dl">💌 留給對方照做</button>' : ''}</div><div id="dtv"></div>`; q('#dt').onclick = () => timer(30, q('#dtv')); q('#dl')?.addEventListener('click', () => giveCard({ ty: 'dice', q: `${b}・${a}（${pick(TIMES)}）` }, `🎲 ${b}・${a}`)) }, 1750) };
-      const roll = () => { const a = pick(DICE_A), b = pick(DICE_B); cubeTo(A, DICE_A, a); cubeTo(B, DICE_B, b); beep(300, .5, 'triangle', .04); live({ roll: { a, b, ts: Date.now() } }); bump(3, {}, `🎲 ${b}・${a}`); after(a, b, me) };
+      const after = (a, b, by) => { setTimeout(() => { if (!q('#dr')) return; q('#dr').textContent = `${b}・${a}`; beep(880, .15); beep(1320, .2); burst(['💋', '💕'], 8); q('#dx').innerHTML = `<div class="row" style="justify-content:center"><button type="button" id="dt">⏱️ 開始 30 秒</button>${by === me ? '<button class="go" type="button" id="dl">💌 留給對方照做</button>' : ''}</div><div id="dtv"></div>`; q('#dt').onclick = () => timer(30, q('#dtv')); q('#dl')?.addEventListener('click', () => giveCard({ ty: 'dice', q: `${b}・${a}（${pick(TIMES)}）` }, `🎲 ${b}・${a}`)) }, 1750) };
+      const roll = () => { const a = pick(DICE_A), b = pick(DICE_B); cubeTo(A, DICE_A, a); cubeTo(B, DICE_B, b); beep(300, .5, 'triangle', .04); live({ roll: { a, b, ts: Date.now() } }); act({}, `🎲 ${b}・${a}`); after(a, b, me) };
       if (remote) { cubeTo(A, DICE_A, remote.a); cubeTo(B, DICE_B, remote.b); after(remote.a, remote.b, pt); return }
       p.querySelector('#dg').onclick = roll; p.querySelector('#dm').onclick = async () => { if (!(await motionOK())) return X.toast('這支手機沒有開放動作感應，用按的就好'); X.toast('📳 搖一搖！'); const off = onShake(() => { off(); roll() }); pcl.push(off) };
     });
   }
   function rollFx(r) { if (panel) { X.toast(`🎲 ${X.name(pt)}擲出：${r.b}・${r.a}`); return } showDice(r) }
   function timer(sec, el) { let s = sec; const tick = () => { el.innerHTML = `<div class="lrRing" style="--p:${(1 - s / sec) * 100}%"><span>${s}</span></div>`; if (s-- <= 0) { clearInterval(iv); el.innerHTML = '<div class="lrRes">時間到 💥</div>'; beep(660, .3); beep(990, .4); burst(['💗', '🔥'], 10) } }; const iv = setInterval(tick, 1000); tick(); pcl.push(() => clearInterval(iv)) }
-  /* 🃏 卡片：牌堆、翻牌、刮開、交證明 */
+  /* 🃏 卡片 */
   function cardArt() { const o = X.doc1('lrcard', '__lr_card'), im = o && o.s ? img(o.s) : null; if (!im) return null; if (im._q) return im._q; const out = []; const w2 = im.naturalWidth / 2, h2 = im.naturalHeight / 2; for (let i = 0; i < 4; i++) { const cvq = document.createElement('canvas'); cvq.width = Math.round(w2); cvq.height = Math.round(h2); cvq.getContext('2d').drawImage(im, (i % 2) * w2, Math.floor(i / 2) * h2, w2, h2, 0, 0, w2, h2); out.push(cvq.toDataURL('image/jpeg', .85)) } im._q = out; return out }
   const FB = { t: 'linear-gradient(160deg,#ff9ccc,#c2185b)', d: 'linear-gradient(160deg,#ff5a3d,#5a0b2b)', r: 'linear-gradient(160deg,#8f7bff,#2a1a6a)', x: 'linear-gradient(160deg,#ffe08a,#b8862b)', bk: 'repeating-linear-gradient(45deg,#5a0b2b 0 10px,#6d1036 10px 20px)' };
   const face = ty => { const a = cardArt(), i = { t: 0, d: 1, r: 2, x: 0 }[ty]; return a ? `url(${a[i ?? 1]})` : (FB[ty] || FB.d) }, back = () => { const a = cardArt(); return a ? `url(${a[3]})` : FB.bk };
   function showCard() {
-    const mine = myCards(), dk = 'lrDaily_' + me, dailyDone = localStorage.getItem(dk) === today();
-    open(`${mine.length ? `<h3>💌 ${esc(X.name(pt))}留給你的卡（${mine.length}）</h3><small>先用手指刮開，再決定怎麼完成</small>${mine.map((k, i) => `<div class="lrCard" data-i="${i}"><b>${TYN[k.ty] || '🃏'}</b><br>${esc(k.q)}<canvas></canvas></div><div class="row" data-act="${i}" style="display:none">${isRemote(k.ty) ? `<button class="go" type="button" data-pf="photo" data-i="${i}">📷 拍照證明</button><button type="button" data-pf="voice" data-i="${i}">🎙️ 錄音</button><button type="button" data-pf="text" data-i="${i}">✍️ 文字</button>` : `<button class="go" type="button" data-cp="${i}">🎟️ 收進兌換券（見面用）</button>${k.ty === 'w' ? `<button type="button" data-up="${i}">🔥 加碼丟回去</button>` : ''}`}<button type="button" data-ok="${i}">✔ 我們已經做了</button></div>`).join('')}<hr style="border:0;border-top:1px solid rgba(255,255,255,.1);margin:14px 0">` : ''}
-      <h3>🃏 抽一張留給${esc(X.name(pt))}</h3><small>真心話、遠距任務可以用照片或錄音完成；大冒險會變成見面兌換券</small>
-      <div class="lrDecks">${[['t', '💬 真心話'], ['d', '🔥 大冒險'], ['r', '📱 遠距'], ['x', dailyDone ? '🌙 明天再來' : '🌙 今日限定']].map(([k, n]) => `<button type="button" data-dk="${k}" style="background-image:${back()}" ${k === 'x' && dailyDone ? 'disabled' : ''}>${n}</button>`).join('')}</div>
+    const mine = D.cardsIn, dk = 'lrDaily_' + me, dailyDone = localStorage.getItem(dk) === today(), nAI = ['t', 'd', 'r'].reduce((n, k) => n + aiLeft(k).length, 0);
+    open(`${mine.length ? `<h3>💌 ${esc(X.name(pt))}留給你的卡（${mine.length}）</h3><small>先用手指刮開，再決定怎麼完成</small>${mine.map((k, i) => `<div class="lrCard" data-i="${i}"><b>${TYN[k.ty] || '🃏'}${k.ai ? ' ✨' : ''}</b><br>${esc(k.q)}<canvas></canvas></div><div class="row" data-act="${i}" style="display:none">${isRemote(k.ty) ? `<button class="go" type="button" data-pf="photo" data-i="${i}">📷 拍照證明</button><button type="button" data-pf="voice" data-i="${i}">🎙️ 錄音</button><button type="button" data-pf="text" data-i="${i}">✍️ 文字</button>` : `<button class="go" type="button" data-cp="${i}">🎟️ 收進兌換券（見面用）</button>${k.ty === 'w' ? `<button type="button" data-up="${i}">🔥 加碼丟回去</button>` : ''}`}<button type="button" data-ok="${i}">✔ 我們已經做了</button></div>`).join('')}<hr style="border:0;border-top:1px solid rgba(255,255,255,.1);margin:14px 0">` : ''}
+      <h3>🃏 抽一張留給${esc(X.name(pt))}</h3><small>${nAI ? `✨ 今天有 ${nAI} 張 AI 新卡，會優先抽到` : '真心話、遠距任務可以用照片或錄音完成；大冒險會變成見面兌換券'}</small>
+      <div class="lrDecks">${[['t', '💬 真心話'], ['d', '🔥 大冒險'], ['r', '📱 遠距'], ['x', dailyDone ? '🌙 明天再來' : '🌙 今日限定']].map(([k, n]) => `<button type="button" data-dk="${k}" style="background-image:${back()}" ${k === 'x' && dailyDone ? 'disabled' : ''}>${aiLeft(k).length ? '✨ ' : ''}${n}</button>`).join('')}</div>
       <div id="flip"></div>`, p => {
       qa('.lrCard[data-i]').forEach(el => scratch(el.querySelector('canvas'), { done: () => { beep(990, .2); panel.querySelector(`[data-act="${el.dataset.i}"]`).style.display = 'flex' } }));
       qa('[data-dk]').forEach(b => b.onclick = () => {
-        const ty = b.dataset.dk, qq = pick({ t: TRUTH, d: DARE, r: REMOTE, x: SPECIAL }[ty]);
-        q('#flip').innerHTML = `<div class="lrFlip"><div class="in"><div class="bk" style="background:${back()};background-size:cover"></div><div class="fc" style="background:${face(ty)};background-size:cover"><b>${TYN[ty]}</b><p>${esc(qq)}</p></div></div></div><div class="row" style="justify-content:center"><button class="go" type="button" id="cg">💌 留給${esc(X.name(pt))}</button><button type="button" id="cr">🔄 換一張</button></div>`;
+        const ty = b.dataset.dk, al = aiLeft(ty), ai = al.length > 0, qq = ai ? pick(al) : pick({ t: TRUTH, d: DARE, r: REMOTE, x: SPECIAL }[ty]);
+        q('#flip').innerHTML = `<div class="lrFlip"><div class="in"><div class="bk" style="background:${back()};background-size:cover"></div><div class="fc" style="background:${face(ty)};background-size:cover"><b>${TYN[ty]}${ai ? ' ✨ 今日新卡' : ''}</b><p>${esc(qq)}</p></div></div></div><div class="row" style="justify-content:center"><button class="go" type="button" id="cg">💌 留給${esc(X.name(pt))}</button><button type="button" id="cr">🔄 換一張</button></div>`;
         beep(520, .12); setTimeout(() => { q('.lrFlip')?.classList.add('on'); beep(780, .15) }, 120);
         q('#cr').onclick = () => b.click();
-        q('#cg').onclick = () => { if (ty === 'x') { try { localStorage.setItem(dk, today()) } catch { } } giveCard({ ty, q: qq }).then(() => { burst('💌', 8); if (ty === 'x') bump(6); showCard() }) };
+        q('#cg').onclick = () => { if (ty === 'x') { try { localStorage.setItem(dk, today()) } catch { } } giveCard({ ty, q: qq, ...(ai ? { ai: 1 } : {}) }).then(() => { burst('💌', 8); showCard() }) };
       });
-      const rm = (i) => { const cards = { ...(D.cards || {}) }; const k = (cards[me] || [])[i]; cards[me] = (cards[me] || []).filter((_, j) => j !== i); return [cards, k] };
-      qa('[data-pf]').forEach(b => b.onclick = () => proof(b.dataset.pf, async (pr) => { const [cards, k] = rm(+b.dataset.i); const proofs = [{ id: uid6(), ty: k.ty, q: k.q, by: me, to: k.from || pt, ...pr, ts: Date.now() }, ...(D.proofs || [])].slice(0, 30); await bump(5, { cards, proofs }, `📎 交了證明：${k.q}`); X.push(); burst(['📎', '💗'], 10); X.toast('交出去了，等對方確認 ❤️'); showCard() }));
-      qa('[data-cp]').forEach(b => b.onclick = async () => { const [cards, k] = rm(+b.dataset.cp); const coupons = [{ id: uid6(), q: k.q, ty: k.ty, from: k.from || pt, doer: me, ts: Date.now() }, ...(D.coupons || [])].slice(0, 40); await bump(4, { cards, coupons }, `🎟️ 收下兌換券：${k.q}`); burst('🎟️', 8); X.toast('收進兌換券了，見面時兌現 🎟️'); showCard() });
-      qa('[data-up]').forEach(b => b.onclick = async () => { const [cards, k] = rm(+b.dataset.up); const nq = k.q.replace(/（.*?）$/, '') + `（加碼：時間加倍！）`; cards[k.from || pt] = [...(cards[k.from || pt] || []), { id: uid6(), ty: 'w', q: nq, from: me, ts: Date.now() }]; await bump(4, { cards }, '🔥 加碼丟回去了'); X.push(); X.toast('加碼丟回去了 😈'); showCard() });
-      qa('[data-ok]').forEach(b => b.onclick = async () => { const [cards, k] = rm(+b.dataset.ok); await bump(8, { cards, album: toAlbum({ ...k, by: me }) }, `✔ 完成了：${k.q}`); burst(['💗', '💋'], 14); showCard() });
+      const k = i => mine[i];
+      qa('[data-pf]').forEach(b => b.onclick = () => proof(b.dataset.pf, async pr => { const c0 = k(+b.dataset.i); await act({ done: done(c0.id), proofs: push('proofs', { ty: c0.ty, q: c0.q, by: me, to: c0.from || pt, ...pr }) }, `📎 交了證明：${c0.q}`); X.push(); burst(['📎', '💗'], 10); X.toast('交出去了，等對方確認 ❤️'); showCard() }));
+      qa('[data-cp]').forEach(b => b.onclick = async () => { const c0 = k(+b.dataset.cp); await act({ done: done(c0.id), coupons: push('coupons', { q: c0.q, ty: c0.ty, from: c0.from || pt, doer: me }) }, `🎟️ 收下兌換券：${c0.q}`); burst('🎟️', 8); X.toast('收進兌換券了，見面時兌現 🎟️'); showCard() });
+      qa('[data-up]').forEach(b => b.onclick = async () => { const c0 = k(+b.dataset.up); await act({ done: done(c0.id), cards: push('cards', { ty: 'w', q: c0.q.replace(/（.*?）$/, '') + '（加碼：時間加倍！）', from: me, to: c0.from || pt }) }, '🔥 加碼丟回去了'); X.push(); X.toast('加碼丟回去了 😈'); showCard() });
+      qa('[data-ok]').forEach(b => b.onclick = async () => { const c0 = k(+b.dataset.ok); await act({ done: done(c0.id), album: album({ ...c0, by: me }) }, `✔ 完成了：${c0.q}`); burst(['💗', '💋'], 14); showCard() });
     }, true);
   }
   /* 證明：照片、錄音、文字 */
-  function proof(kind, done) {
-    if (kind === 'photo') return pickFile('image/*').then(async src => { if (!src) return; try { const s = await compress(src); const pid = uid6(); await F.setDoc(dref('dy_lrp_' + pid), { x: { src: s, kind: 'photo' }, ts: Date.now() }); done({ kind: 'photo', pid }) } catch { X.toast('照片處理失敗，換一張試試') } });
-    if (kind === 'text') { open(`<h3>✍️ 用文字完成</h3><textarea id="pt" rows="5" style="width:100%;box-sizing:border-box;border-radius:12px;padding:10px;font-size:15px;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2)" placeholder="寫給${esc(X.name(pt))}……"></textarea><div class="row"><button class="go" type="button" id="ps">送出</button></div>`, p => { p.querySelector('#ps').onclick = () => { const v = p.querySelector('#pt').value.trim(); if (!v) return; done({ kind: 'text', text: v.slice(0, 600) }) } }); return }
+  function proof(kind, cb) {
+    if (kind === 'photo') return pickFile('image/*').then(async src => { if (!src) return; X.toast('上傳中…'); try { cb(await saveMedia(await compress(src), 'photo')) } catch { X.toast('照片處理失敗，換一張試試') } });
+    if (kind === 'text') { open(`<h3>✍️ 用文字完成</h3><textarea id="pt" rows="5" style="width:100%;box-sizing:border-box;border-radius:12px;padding:10px;font-size:15px;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2)" placeholder="寫給${esc(X.name(pt))}……"></textarea><div class="row"><button class="go" type="button" id="ps">送出</button></div>`, p => { p.querySelector('#ps').onclick = () => { const v = p.querySelector('#pt').value.trim(); if (!v) return; cb({ kind: 'text', text: v.slice(0, 600) }) } }); return }
     open(`<h3>🎙️ 錄音完成</h3><small>按一下開始，最長 15 秒，再按一下結束</small><button type="button" class="lrMic" id="mc">🎙️</button><div id="mv" style="text-align:center"></div>`, p => {
       let rec = null, ch = [], st = null, tm = 0;
       const stop = () => { try { rec && rec.state !== 'inactive' && rec.stop() } catch { } st && st.getTracks().forEach(t => t.stop()); clearTimeout(tm) }; pcl.push(stop);
       p.querySelector('#mc').onclick = async () => {
         if (rec && rec.state === 'recording') return stop();
         try { st = await navigator.mediaDevices.getUserMedia({ audio: true }) } catch { return X.toast('沒有麥克風權限，請到設定允許') }
-        ch = []; rec = new MediaRecorder(st); rec.ondataavailable = e => e.data.size && ch.push(e.data);
-        rec.onstop = () => { p.querySelector('#mc').classList.remove('on'); const b = new Blob(ch, { type: rec.mimeType || 'audio/mp4' }); const r = new FileReader(); r.onload = () => { p.querySelector('#mv').innerHTML = `<audio controls src="${r.result}" style="width:100%"></audio><div class="row" style="justify-content:center"><button class="go" type="button" id="ms">送出這段</button><button type="button" id="mr">重錄</button></div>`; p.querySelector('#mr').onclick = () => p.querySelector('#mc').click(); p.querySelector('#ms').onclick = async () => { if (r.result.length > 900000) return X.toast('太長了，錄短一點'); const pid = uid6(); try { await F.setDoc(dref('dy_lrp_' + pid), { x: { src: r.result, kind: 'voice' }, ts: Date.now() }); done({ kind: 'voice', pid }) } catch { X.toast('上傳失敗') } } }; r.readAsDataURL(b) };
+        ch = []; try { rec = new MediaRecorder(st) } catch { st.getTracks().forEach(t => t.stop()); return X.toast('這支手機不支援錄音，改用文字吧') } rec.ondataavailable = e => e.data.size && ch.push(e.data);
+        rec.onstop = () => { p.querySelector('#mc').classList.remove('on'); const b = new Blob(ch, { type: rec.mimeType || 'audio/mp4' }); const r = new FileReader(); r.onload = () => { p.querySelector('#mv').innerHTML = `<audio controls src="${r.result}" style="width:100%"></audio><div class="row" style="justify-content:center"><button class="go" type="button" id="ms">送出這段</button><button type="button" id="mr">重錄</button></div>`; p.querySelector('#mr').onclick = () => p.querySelector('#mc').click(); p.querySelector('#ms').onclick = async () => { if (r.result.length > 900000) return X.toast('太長了，錄短一點'); try { cb(await saveMedia(r.result, 'voice')) } catch { X.toast('上傳失敗') } } }; r.readAsDataURL(b) };
         rec.start(); p.querySelector('#mc').classList.add('on'); p.querySelector('#mv').textContent = '錄音中…'; tm = setTimeout(stop, 15000);
       };
     });
   }
-  async function viewProof(pr) { let src = ''; if (pr.pid) { try { const d = await F.getDoc(dref('dy_lrp_' + pr.pid)); src = d.exists() ? (d.data().x || {}).src : '' } catch { } } return pr.kind === 'photo' ? (src ? `<img class="lrPv" src="${src}" alt="">` : '<small>照片讀取中失敗</small>') : pr.kind === 'voice' ? (src ? `<audio controls src="${src}" style="width:100%"></audio>` : '<small>錄音讀取失敗</small>') : `<div class="lrCard">${esc(pr.text)}</div>` }
-  /* 🎟️ 卡冊：等你確認的證明、兌換券、收藏 */
+  async function viewProof(pr) {
+    let src = '';
+    if (pr.mu && X.media) { try { src = URL.createObjectURL(await X.media.get(pr.mu, pr.mk, pr.mime)) } catch { } }
+    else if (pr.pid) { try { const d = await F.getDoc(dref('dy_lrp_' + pr.pid)); src = d.exists() ? (d.data().x || {}).src : '' } catch { } }
+    return pr.kind === 'photo' ? (src ? `<img class="lrPv" src="${src}" alt="">` : '<small>照片讀取失敗</small>') : pr.kind === 'voice' ? (src ? `<audio controls src="${src}" style="width:100%"></audio>` : '<small>錄音讀取失敗</small>') : `<div class="lrCard">${esc(pr.text)}</div>`;
+  }
+  /* 🎟️ 卡冊 */
   function showAlb(tab) {
-    const pf = myProofs(), cps = D.coupons || [], alb = D.album || []; tab = tab || (pf.length ? 'pf' : cps.length ? 'cp' : 'al');
+    const pf = D.proofsIn, cps = D.coupons, alb = D.album; tab = tab || (pf.length ? 'pf' : cps.length ? 'cp' : 'al');
     open(`<h3>🎟️ 卡冊</h3><div class="lrTabs"><button type="button" data-tb="pf" class="${tab === 'pf' ? 'on' : ''}">📎 待確認 ${pf.length}</button><button type="button" data-tb="cp" class="${tab === 'cp' ? 'on' : ''}">🎟️ 兌換券 ${cps.length}</button><button type="button" data-tb="al" class="${tab === 'al' ? 'on' : ''}">💗 收藏 ${alb.length}</button></div><div id="ab"></div>`, async p => {
       qa('[data-tb]').forEach(b => b.onclick = () => showAlb(b.dataset.tb)); const ab = q('#ab');
-      if (tab === 'pf') { if (!pf.length) { ab.innerHTML = '<small>沒有等你確認的證明。留卡片給對方，他完成後會出現在這裡。</small>'; return } ab.innerHTML = pf.map((x, i) => `<div class="lrCard"><b>${TYN[x.ty] || '🃏'}</b> ${esc(x.q)}<div data-pv="${i}"><small>讀取中…</small></div></div><div class="row"><button class="go" type="button" data-lk="${i}">❤️ 收下</button></div>`).join(''); pf.forEach(async (x, i) => { const h = await viewProof(x); const el = panel && panel.querySelector(`[data-pv="${i}"]`); if (el) el.innerHTML = h }); qa('[data-lk]').forEach(b => b.onclick = async () => { const x = pf[+b.dataset.lk]; await bump(8, { proofs: (D.proofs || []).filter(y => y.id !== x.id), album: toAlbum(x, { pid: x.pid, kind: x.kind, text: x.text, by: x.by }) }, `❤️ 收下了：${x.q}`); X.push(); burst(['❤️', '💋'], 16); showAlb('pf') }); return }
-      if (tab === 'cp') { if (!cps.length) { ab.innerHTML = '<small>還沒有兌換券。大冒險、特調、轉盤這類見面才能做的卡，收下後會變成兌換券。</small>'; return } ab.innerHTML = cps.map((x, i) => `<div class="lrCard" style="background:linear-gradient(135deg,#5a0b2b,#b8862b)"><b>🎟️ ${esc(nm(x.doer))}欠${esc(nm(x.from))}一次</b><br>${esc(x.q)}<br><small>${new Date(x.ts).toLocaleDateString()}</small></div><div class="row"><button class="go" type="button" data-us="${i}">✔ 兌現了</button></div>`).join(''); qa('[data-us]').forEach(b => b.onclick = async () => { const x = cps[+b.dataset.us]; await bump(10, { coupons: cps.filter(y => y.id !== x.id), album: toAlbum({ ...x, by: x.doer }) }, `🎟️ 兌現了：${x.q}`); X.push(); burst(['🎟️', '🔥', '💗'], 18); showAlb('cp') }); return }
-      if (!alb.length) { ab.innerHTML = '<small>完成的卡片都會收藏在這裡。</small>'; return } ab.innerHTML = `<div class="lrAlb">${alb.map((x, i) => `<button type="button" data-al="${i}"><b>${TYN[x.ty] || '💗'}</b><br>${esc(String(x.q).slice(0, 40))}<br><small>${esc(nm(x.by))}・${new Date(x.ts).toLocaleDateString()}${x.pid || x.text ? ' 📎' : ''}</small></button>`).join('')}</div><div id="av"></div>`; qa('[data-al]').forEach(b => b.onclick = async () => { const x = alb[+b.dataset.al]; q('#av').innerHTML = `<div class="lrCard"><b>${TYN[x.ty] || '💗'}</b><br>${esc(x.q)}</div>${x.pid || x.text ? await viewProof(x) : ''}`; q('#av').scrollIntoView({ behavior: 'smooth' }) });
+      if (tab === 'pf') { if (!pf.length) { ab.innerHTML = `<small>沒有等你確認的證明。${D.proofsOut.length ? `你交出去的 ${D.proofsOut.length} 個還在等${esc(X.name(pt))}確認。` : '留卡片給對方，他完成後會出現在這裡。'}</small>`; return } ab.innerHTML = pf.map((x, i) => `<div class="lrCard"><b>${TYN[x.ty] || '🃏'}</b> ${esc(x.q)}<div data-pv="${i}"><small>讀取中…</small></div></div><div class="row"><button class="go" type="button" data-lk="${i}">❤️ 收下</button></div>`).join(''); pf.forEach(async (x, i) => { const h = await viewProof(x); const el = panel && panel.querySelector(`[data-pv="${i}"]`); if (el) el.innerHTML = h }); qa('[data-lk]').forEach(b => b.onclick = async () => { const x = pf[+b.dataset.lk]; await act({ done: done(x.id), album: album(x, { pid: x.pid, mu: x.mu, mk: x.mk, mime: x.mime, kind: x.kind, text: x.text, by: x.by }) }, `❤️ 收下了：${x.q}`); X.push(); burst(['❤️', '💋'], 16); showAlb('pf') }); return }
+      if (tab === 'cp') { if (!cps.length) { ab.innerHTML = '<small>還沒有兌換券。大冒險、特調、轉盤這類見面才能做的卡，收下後會變成兌換券。</small>'; return } ab.innerHTML = cps.map((x, i) => `<div class="lrCard" style="background:linear-gradient(135deg,#5a0b2b,#b8862b)"><b>🎟️ ${esc(nm(x.doer))}欠${esc(nm(x.from))}一次</b><br>${esc(x.q)}<br><small>${new Date(x.ts).toLocaleDateString()}</small></div><div class="row"><button class="go" type="button" data-us="${i}">✔ 兌現了</button></div>`).join(''); qa('[data-us]').forEach(b => b.onclick = async () => { const x = cps[+b.dataset.us]; await act({ done: done(x.id), album: album({ ...x, by: x.doer }) }, `🎟️ 兌現了：${x.q}`); X.push(); burst(['🎟️', '🔥', '💗'], 18); showAlb('cp') }); return }
+      if (!alb.length) { ab.innerHTML = '<small>完成的卡片都會收藏在這裡。</small>'; return } ab.innerHTML = `<div class="lrAlb">${alb.map((x, i) => `<button type="button" data-al="${i}"><b>${TYN[x.ty] || '💗'}</b><br>${esc(String(x.q).slice(0, 40))}<br><small>${esc(nm(x.by))}・${new Date(x.ts).toLocaleDateString()}${x.pid || x.mu || x.text ? ' 📎' : ''}</small></button>`).join('')}</div><div id="av"></div>`; qa('[data-al]').forEach(b => b.onclick = async () => { const x = alb[+b.dataset.al]; q('#av').innerHTML = `<div class="lrCard"><b>${TYN[x.ty] || '💗'}</b><br>${esc(x.q)}</div>${x.pid || x.mu || x.text ? await viewProof(x) : ''}`; q('#av').scrollIntoView({ behavior: 'smooth' }) });
     }, true);
   }
-  /* 💘 默契慾望清單：各自偷偷勾，兩人都想要的才會揭曉 */
+  /* 💘 默契慾望清單 */
   function showWish(tab = 'a') {
-    const mm = matches(), a = WS.me.a || {}, b = WS.pt.a || {}, done = Object.keys(a).length, pd = Object.keys(b).length;
-    open(`<h3>💘 默契慾望清單</h3><small>各自偷偷勾，對方看不到你勾了什麼；只有「兩個人都想要」的才會揭曉。</small><div class="lrTabs" style="margin-top:10px"><button type="button" data-tb="a" class="${tab === 'a' ? 'on' : ''}">✍️ 我的作答 ${done}/${mm.all.length}</button><button type="button" data-tb="m" class="${tab === 'm' ? 'on' : ''}">💘 配對 ${mm.m.length}</button></div><div id="wb"></div>`, p => {
+    const mm = matches(), a = WS.me.a || {}, b = WS.pt.a || {}, dn = Object.keys(a).length, pd = Object.keys(b).length;
+    open(`<h3>💘 默契慾望清單</h3><small>各自偷偷勾，對方看不到你勾了什麼；只有「兩個人都想要」的才會揭曉。配對到的項目，AI 每天寫新卡時會參考。</small><div class="lrTabs" style="margin-top:10px"><button type="button" data-tb="a" class="${tab === 'a' ? 'on' : ''}">✍️ 我的作答 ${dn}/${mm.all.length}</button><button type="button" data-tb="m" class="${tab === 'm' ? 'on' : ''}">💘 配對 ${mm.m.length}</button></div><div id="wb"></div>`, p => {
       qa('[data-tb]').forEach(x => x.onclick = () => showWish(x.dataset.tb)); const wb = q('#wb');
       if (tab === 'm') { wb.innerHTML = `<small>${esc(X.name(pt))}已經回答 ${pd} 題</small>${mm.m.length ? `<h3 style="margin-top:12px">💘 你們都想要</h3>${mm.m.map(t => `<div class="lrMatch">💘 ${esc(t)}</div>`).join('')}` : '<p>還沒有配對，兩個人都多勾一點吧 😏</p>'}${mm.tk.length ? `<h3 style="margin-top:12px">💬 可以聊聊</h3><small>至少一個人是「可以聊」</small>${mm.tk.map(t => `<div class="lrMatch" style="background:rgba(255,255,255,.08);font-weight:400">💬 ${esc(t)}</div>`).join('')}` : ''}`; return }
       const row = (id, t) => `<div class="lrWish"><span>${esc(t)}</span>${[[1, '😍'], [2, '🤔'], [3, '🙅']].map(([v, e]) => `<button type="button" data-w="${id}" data-v="${v}" class="${a[id] === v ? 'on' : ''}">${e}</button>`).join('')}</div>`;
       wb.innerHTML = `<small>😍 想試　🤔 可以聊　🙅 不要</small>${WISH.map((g, gi) => `<h3 style="margin-top:14px">${g[0]}</h3>${g[1].map((t, i) => row(wishId(gi, i), t)).join('')}`).join('')}<h3 style="margin-top:14px">✨ 我們自己加的</h3>${(D.wishC || []).map(x => row(x.id, x.t)).join('') || '<small>還沒有</small>'}<div class="row"><input id="wn" maxlength="30" placeholder="新增一個項目（兩個人都看得到題目）" style="flex:1;min-width:0;border-radius:12px;padding:10px;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2);font-size:15px"><button type="button" id="wa">新增</button></div>`;
       qa('[data-w]').forEach(x => x.onclick = () => { const id = x.dataset.w, v = +x.dataset.v; WS.me.a = { ...(WS.me.a || {}) }; if (WS.me.a[id] === v) delete WS.me.a[id]; else WS.me.a[id] = v; qa(`[data-w="${id}"]`).forEach(y => y.classList.toggle('on', WS.me.a[id] === +y.dataset.v)); beep(700 + v * 120, .06); saveWish(); matchNote(); ui(); const k = panel.querySelector('[data-tb="a"]'); if (k) k.textContent = `✍️ 我的作答 ${Object.keys(WS.me.a).length}/${matches().all.length}` });
-      q('#wa').onclick = async () => { const t = q('#wn').value.trim(); if (!t) return; await save({ wishC: [...(D.wishC || []), { id: 'c' + uid6(), t, by: me }].slice(-40) }); X.push(); showWish('a') };
+      q('#wa').onclick = async () => { const t = q('#wn').value.trim(); if (!t) return; await saveMe({ wishC: [...(U.me.wishC || []), { id: 'c' + uid6(), t, by: me }] }); X.push(); showWish('a') };
     }, true);
   }
-  /* 👗 情趣衣櫃：幫自己或對方換裝 */
+  /* 👗 情趣衣櫃 */
   function showWear(who) {
-    who = who || me; const isW = who === WU, L = isW ? WEAR_W : WEAR_H, sh = X.sheet16(isW ? 'lrww' : 'lrwh', isW ? '__lr_ww' : '__lr_wh'), cur = (D.wear || {})[who] ?? 0;
+    who = who || me; const isW = who === WU, L = isW ? WEAR_W : WEAR_H, sh = X.sheet16(isW ? 'lrww' : 'lrwh', isW ? '__lr_ww' : '__lr_wh'), cur = D.wear[who] ?? 0;
     open(`<h3>👗 情趣衣櫃</h3><div class="lrTabs"><button type="button" data-wh="${me}" class="${who === me ? 'on' : ''}">我穿什麼</button><button type="button" data-wh="${pt}" class="${who === pt ? 'on' : ''}">😏 幫${esc(X.name(pt))}換</button></div><div class="lrGrid">${L.map((o, i) => `<button type="button" data-o="${i}" class="${cur === i ? 'on' : ''}">${sh && sh.s && sh.s[i] ? `<img src="${sh.s[i]}" alt="">` : `<span>${o[1]}</span>`}${esc(o[0])}</button>`).join('')}</div>${sh && sh.s ? '' : '<small style="margin-top:8px">服裝圖還沒畫，老公可以到上傳中心匯入「衣櫃」</small>'}`, p => {
       qa('[data-wh]').forEach(b => b.onclick = () => showWear(b.dataset.wh));
-      qa('[data-o]').forEach(b => b.onclick = async () => { const i = +b.dataset.o; await bump(who === me ? 1 : 3, { wear: { ...(D.wear || {}), [who]: i }, wearBy: me }, who === me ? `👗 換上了${L[i][0]}` : `👗 幫${X.name(pt)}換上${L[i][0]}`); if (who !== me) { X.push(); X.toast(`你幫${X.name(pt)}換上了「${L[i][0]}」😏`) } burst(['✨', L[i][1]], 8); showWear(who) });
+      qa('[data-o]').forEach(b => b.onclick = async () => { const i = +b.dataset.o; await act({ wear: { ...(U.me.wear || {}), [who]: { i, ts: Date.now() } } }, who === me ? `👗 換上了${L[i][0]}` : `👗 幫${X.name(pt)}換上${L[i][0]}`); if (who !== me) { X.push(); X.toast(`你幫${X.name(pt)}換上了「${L[i][0]}」😏`) } burst(['✨', L[i][1]], 8); showWear(who) });
     }, true);
   }
-  /* 🛁 浴缸：搓泡泡，泡泡搓開就看到兩人泡澡 */
+  /* 🛁 浴缸 */
   function gTub() {
     const ps = X.sheet16('lrpose', '__lr_pose'), s = ps && ps.s && ps.s[4];
     open(`<h3>🛁 一起泡澡</h3><small>用手指搓開泡泡 🫧</small><div class="lrCard" style="height:260px;padding:0;background:${s ? `url(${s}) center/contain no-repeat,linear-gradient(#7fd8ff,#ffc4e1)` : 'linear-gradient(#7fd8ff,#ffc4e1)'}">${s ? '' : '<div style="font-size:90px;text-align:center;line-height:260px">🛁💕</div>'}<canvas></canvas></div><div id="tr"></div>`, p => {
-      scratch(p.querySelector('canvas'), { foam: true, pct: .55, done: () => { beep(660, .2); beep(990, .3); burst(['🫧', '💕', '🌹'], 18); bump(5, {}, '🛁 一起泡了澡'); q('#tr').innerHTML = `<p style="text-align:center">泡泡搓完了，水溫剛剛好 🫧</p><div class="row" style="justify-content:center"><button class="go" type="button" id="tg">💌 邀${esc(X.name(pt))}今晚一起泡</button></div>`; q('#tg').onclick = () => giveCard({ ty: 'c', q: '今晚一起泡澡，幫對方洗頭髮、搓背。' }) } });
+      scratch(p.querySelector('canvas'), { foam: true, pct: .55, done: () => { beep(660, .2); beep(990, .3); burst(['🫧', '💕', '🌹'], 18); act({}, '🛁 一起泡了澡'); q('#tr').innerHTML = `<p style="text-align:center">泡泡搓完了，水溫剛剛好 🫧</p><div class="row" style="justify-content:center"><button class="go" type="button" id="tg">💌 邀${esc(X.name(pt))}今晚一起泡</button></div>`; q('#tg').onclick = () => giveCard({ ty: 'c', q: '今晚一起泡澡，幫對方洗頭髮、搓背。' }) } });
     });
   }
-  /* 🛏️ 圓床：兩人同時按住愛心 10 秒；對方不在就留下一個擁抱 */
+  /* 🛏️ 心跳同步 */
   function gBed() {
     open(`<h3>🛏️ 心跳同步</h3><small id="bs"></small><div class="lrHold" id="bh"><span>❤️</span></div><div id="br" style="text-align:center"></div>`, p => {
       const bh = p.querySelector('#bh'); let holding = false, prog = 0, lastW = 0, fin = false;
@@ -417,37 +513,37 @@ export async function openLove(X) {
         if (holding && (ph || !on)) { prog = Math.min(1, prog + .01); if (Math.round(prog * 100) % 10 === 0) beep(ph ? 440 : 330, .08, 'sine', .05) } else prog = Math.max(0, prog - .006);
         bh.style.setProperty('--p', prog * 100 + '%');
         if (prog >= 1) { fin = true; up(); const ps = X.sheet16('lrpose', '__lr_pose'), s = ps && ps.s && (ph ? ps.s[15] : ps.s[9]); burst(['❤️', '💓', '💕'], 22); beep(523, .2); beep(659, .25); beep(784, .4);
-          if (ph) { bump(10, {}, '💓 一起心跳同步了 10 秒'); p.querySelector('#br').innerHTML = `${s ? `<img src="${s}" alt="" style="width:70%">` : ''}<p>💓 兩顆心跳同步了！</p>` }
-          else { bump(5, { hug: { by: me, to: pt, ts: Date.now() } }, '🤗 留下一個 10 秒的擁抱'); X.push(); p.querySelector('#br').innerHTML = `${s ? `<img src="${s}" alt="" style="width:70%">` : ''}<p>🤗 已經留下一個 10 秒的擁抱給${esc(X.name(pt))}</p>` } }
+          if (ph) { act({}, '💓 一起心跳同步了 10 秒'); p.querySelector('#br').innerHTML = `${s ? `<img src="${s}" alt="" style="width:70%">` : ''}<p>💓 兩顆心跳同步了！</p>` }
+          else { act({ hug: { by: me, to: pt, ts: Date.now() } }, '🤗 留下一個 10 秒的擁抱'); X.push(); p.querySelector('#br').innerHTML = `${s ? `<img src="${s}" alt="" style="width:70%">` : ''}<p>🤗 已經留下一個 10 秒的擁抱給${esc(X.name(pt))}</p>` } }
       }, 100);
       pcl.push(() => { clearInterval(iv); up() }); st();
     });
   }
-  function hugFx() { try { localStorage.setItem('lrHug', String(D.hug.ts)) } catch { } const ps = X.sheet16('lrpose', '__lr_pose'), s = ps && ps.s && ps.s[9]; open(`<h3>🤗 ${esc(X.name(D.hug.by))}留給你一個擁抱</h3>${s ? `<img src="${s}" alt="" style="width:70%;display:block;margin:0 auto">` : '<div style="font-size:90px;text-align:center">🤗</div>'}<p style="text-align:center">他按著愛心整整 10 秒，想著你 💓</p><div class="row" style="justify-content:center"><button class="go" type="button" id="hb">🤗 抱回去</button></div>`, p => { burst(['🤗', '💕', '❤️'], 20); p.querySelector('#hb').onclick = () => gBed() }) }
-  /* 🍸 吧台：搖手機調酒 */
+  function hugFx() { try { localStorage.setItem('lrHug', String(D.hug.ts)) } catch { } const ps = X.sheet16('lrpose', '__lr_pose'), s = ps && ps.s && ps.s[9]; open(`<h3>🤗 ${esc(X.name(pt))}留給你一個擁抱</h3>${s ? `<img src="${s}" alt="" style="width:70%;display:block;margin:0 auto">` : '<div style="font-size:90px;text-align:center">🤗</div>'}<p style="text-align:center">按著愛心整整 10 秒，想著你 💓</p><div class="row" style="justify-content:center"><button class="go" type="button" id="hb">🤗 抱回去</button></div>`, p => { burst(['🤗', '💕', '❤️'], 20); p.querySelector('#hb').onclick = () => gBed() }) }
+  /* 🍸 吧台 */
   function gBar() {
     open(`<h3>🍸 今晚特調</h3><small>搖手機（或連點雪克杯）15 下，調出一杯今晚的特調</small><div class="lrShaker" id="sk">🍸</div><div class="lrHeart" style="padding:0"><i><em id="sp" style="width:0"></em></i></div><div class="row" style="justify-content:center"><button type="button" id="sm">📳 用搖的</button></div><div id="sr"></div>`, p => {
       let n = 0, fin = false; const sk = p.querySelector('#sk');
-      const hit = () => { if (fin) return; n++; sk.classList.remove('s'); void sk.offsetWidth; sk.classList.add('s'); beep(200 + n * 40, .06, 'square', .03); p.querySelector('#sp').style.width = (n / 15 * 100) + '%'; if (n >= 15) { fin = true; const k = pick(COCKTAILS); sk.style.display = 'none'; burst(['🍸', '✨', '💋'], 14); beep(880, .3); bump(4, {}, `🍸 調出「${k[0]}」`);
+      const hit = () => { if (fin) return; n++; sk.classList.remove('s'); void sk.offsetWidth; sk.classList.add('s'); beep(200 + n * 40, .06, 'square', .03); p.querySelector('#sp').style.width = (n / 15 * 100) + '%'; if (n >= 15) { fin = true; const k = pick(COCKTAILS); sk.style.display = 'none'; burst(['🍸', '✨', '💋'], 14); beep(880, .3); act({}, `🍸 調出「${k[0]}」`);
         p.querySelector('#sr').innerHTML = `<div class="lrGlass"><i></i><em style="background:linear-gradient(180deg,${k[1]},${k[1]}cc)"></em><b></b><u></u></div><div class="lrRes">${esc(k[0])}</div><div class="lrCard" style="text-align:center">${esc(k[2])}</div><div class="row" style="justify-content:center"><button class="go" type="button" id="sg">💌 請${esc(X.name(pt))}喝</button><button type="button" id="sa">🔄 再調一杯</button></div>`; p.querySelector('#sg').onclick = () => giveCard({ ty: 'c', q: `「${k[0]}」：${k[2]}` }); p.querySelector('#sa').onclick = gBar } };
       sk.addEventListener('pointerdown', hit);
       p.querySelector('#sm').onclick = async () => { if (!(await motionOK())) return X.toast('這支手機沒有開放動作感應，用點的就好'); X.toast('📳 開始搖！'); pcl.push(onShake(hit)) };
     });
   }
-  /* 🎡 情趣椅：命令轉盤 */
+  /* 🎡 命令轉盤 */
   function gWheel() {
     open(`<h3>🎡 命令轉盤</h3><small>用手指撥轉盤，或按「轉」</small><div style="position:relative;width:270px;height:270px;margin:12px auto"><canvas id="wc" width="540" height="540" style="width:270px;height:270px;touch-action:none"></canvas><div style="position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-size:28px">🔻</div></div><div class="lrRes" id="wr"></div><div class="row" style="justify-content:center"><button class="go" type="button" id="wg">🎡 轉</button></div><div id="wx"></div>`, p => {
       const wc = p.querySelector('#wc'), g = wc.getContext('2d'), N = WHEEL.length, cols = ['#ff5fa2', '#c2185b', '#ff8fc3', '#8e24aa', '#ff3d6e', '#6a1b9a', '#ffa3c7', '#ad1457']; let ang = 0, v = 0, spinning = false, raf = 0, lx = null;
       const drawW = () => { g.clearRect(0, 0, 540, 540); g.save(); g.translate(270, 270); g.rotate(ang); for (let i = 0; i < N; i++) { g.fillStyle = cols[i]; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 260, i * 2 * Math.PI / N, (i + 1) * 2 * Math.PI / N); g.fill(); g.save(); g.rotate((i + .5) * 2 * Math.PI / N); g.fillStyle = '#fff'; g.font = '700 34px sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(WHEEL[i], 235, 0); g.restore() } g.restore(); g.fillStyle = '#fff'; g.beginPath(); g.arc(270, 270, 34, 0, 7); g.fill(); g.font = '40px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('💋', 270, 272) };
-      const step = () => { ang += v; v *= .985; if (Math.abs(v) > .002) { if (Math.random() < Math.abs(v) * 2) beep(1200, .02, 'square', .02); drawW(); raf = requestAnimationFrame(step) } else { spinning = false; drawW(); const a = ((-Math.PI / 2 - ang) % (2 * Math.PI) + 4 * Math.PI) % (2 * Math.PI), part = WHEEL[Math.floor(a / (2 * Math.PI / N))], act = pick(DICE_A), tm = pick(TIMES); p.querySelector('#wr').textContent = `${part}・${act}・${tm}`; beep(880, .2); burst(['🎡', '🔥'], 10); bump(3, {}, `🎡 ${part}・${act}`);
-        p.querySelector('#wx').innerHTML = `<div class="row" style="justify-content:center"><button class="go" type="button" id="wl">💌 命令${esc(X.name(pt))}</button><button type="button" id="wt">⏱️ 現在就做</button></div><div id="wtv"></div>`; p.querySelector('#wl').onclick = () => giveCard({ ty: 'w', q: `${part}・${act}（${tm}）` }); p.querySelector('#wt').onclick = () => timer(tm === '10 秒' ? 10 : tm === '30 秒' ? 30 : tm === '1 分鐘' ? 60 : 180, p.querySelector('#wtv')) } };
+      const step = () => { ang += v; v *= .985; if (Math.abs(v) > .002) { if (Math.random() < Math.abs(v) * 2) beep(1200, .02, 'square', .02); drawW(); raf = requestAnimationFrame(step) } else { spinning = false; drawW(); const a = ((-Math.PI / 2 - ang) % (2 * Math.PI) + 4 * Math.PI) % (2 * Math.PI), part = WHEEL[Math.floor(a / (2 * Math.PI / N))], ac = pick(DICE_A), tm = pick(TIMES); p.querySelector('#wr').textContent = `${part}・${ac}・${tm}`; beep(880, .2); burst(['🎡', '🔥'], 10); act({}, `🎡 ${part}・${ac}`);
+        p.querySelector('#wx').innerHTML = `<div class="row" style="justify-content:center"><button class="go" type="button" id="wl">💌 命令${esc(X.name(pt))}</button><button type="button" id="wt">⏱️ 現在就做</button></div><div id="wtv"></div>`; p.querySelector('#wl').onclick = () => giveCard({ ty: 'w', q: `${part}・${ac}（${tm}）` }); p.querySelector('#wt').onclick = () => timer(tm === '10 秒' ? 10 : tm === '30 秒' ? 30 : tm === '1 分鐘' ? 60 : 180, p.querySelector('#wtv')) } };
       const go = sp => { if (spinning) return; spinning = true; v = sp; p.querySelector('#wr').textContent = ''; step() };
       wc.addEventListener('pointerdown', e => { lx = [e.clientX, e.clientY, performance.now()]; wc.setPointerCapture(e.pointerId) });
       wc.addEventListener('pointerup', e => { if (!lx) return; const d = Math.hypot(e.clientX - lx[0], e.clientY - lx[1]), dt = Math.max(30, performance.now() - lx[2]); lx = null; if (d > 20) go(Math.max(.15, Math.min(.6, d / dt * .12))) });
       p.querySelector('#wg').onclick = () => go(.3 + Math.random() * .25); drawW(); pcl.push(() => cancelAnimationFrame(raf));
     });
   }
-  /* 🪞 鏡子：自己拍＋情趣相框貼紙；也可以看 Gemini 合照 */
+  /* 🪞 鏡子 */
   function gMirror(tab = 'cam') {
     const t = theme(), ph = X.doc1('lrph_' + t.k, '__lr_ph_' + t.k);
     open(`<h3>🪞 鏡面自拍</h3><div class="lrTabs"><button type="button" data-tb="cam" class="${tab === 'cam' ? 'on' : ''}">📷 我們自己拍</button><button type="button" data-tb="ai" class="${tab === 'ai' ? 'on' : ''}">🖼️ ${esc(t.n)}合照</button></div><div id="mb"></div>`, p => {
@@ -467,7 +563,7 @@ export async function openLove(X) {
         qa('[data-fr]').forEach(b => b.onclick = () => { fr = +b.dataset.fr; qa('[data-fr]').forEach(x => x.classList.toggle('on', x === b)); render() });
         qa('[data-sk]').forEach(b => b.onclick = () => { sel = b.dataset.sk; qa('[data-sk]').forEach(x => x.classList.toggle('on', x === b)) });
         q('#mu').onclick = () => { stk.pop(); render() };
-        q('#msv').onclick = async () => { const b = q('#msv'); b.disabled = true; b.textContent = '儲存中…'; try { await X.saveVault(mc.toDataURL('image/jpeg', .85)); bump(4, {}, '🪞 拍了一張鏡面自拍'); burst(['📸', '💋'], 10); X.toast('已存進淫水成河 🔒'); b.textContent = '✅ 已存' } catch { b.disabled = false; b.textContent = '🔒 存進淫水成河'; X.toast('存檔失敗') } };
+        q('#msv').onclick = async () => { const b = q('#msv'); b.disabled = true; b.textContent = '儲存中…'; try { await X.saveVault(mc.toDataURL('image/jpeg', .85)); act({}, '🪞 拍了一張鏡面自拍'); burst(['📸', '💋'], 10); X.toast('已存進淫水成河 🔒'); b.textContent = '✅ 已存' } catch { b.disabled = false; b.textContent = '🔒 存進淫水成河'; X.toast('存檔失敗') } };
       };
       q('#mc').onclick = () => pickFile('image/*', 'user').then(edit); q('#mp').onclick = () => pickFile('image/*').then(edit);
     }, true);
@@ -481,28 +577,28 @@ export async function openLove(X) {
   }
   /* 🗝️ 藏寶 */
   function showHide() {
-    const mine = myHide(), out = (D.hide || []).filter(x => x.by === me).slice(0, 6);
+    const mine = D.hideIn, out = D.hideOut.slice(0, 6);
     open(`${mine.length ? `<div class="lrCard" style="background:linear-gradient(135deg,#7a4a00,#3a1d00);border-color:#ffd76a"><b>✨ ${esc(X.name(pt))}在房間裡藏了 ${mine.length} 個寶物</b><br><small>點房間裡的設施找找看，會告訴你冷還是熱</small></div><div class="row"><button class="go" type="button" id="hs">🔦 開始找</button></div>` : ''}
-      <h3>🗝️ 藏一個寶物給${esc(X.name(pt))}</h3><small>1. 選要藏什麼</small><div class="row"><button type="button" data-hk="photo">📷 照片</button><button type="button" data-hk="voice">🎙️ 錄音</button><button type="button" data-hk="text">✍️ 情話</button></div><div id="hz"></div>
+      <h3>🗝️ 藏一個寶物給${esc(X.name(pt))}</h3><small>1. 選要藏什麼</small><div class="row"><button type="button" data-hk="photo">📷 照片</button><button type="button" data-hk="voice">🎙️ 錄音</button><button type="button" data-hk="text">✍️ 情話</button></div>
       ${out.length ? `<div class="lrLog">${out.map(x => `<div>藏在「${esc((SPOTS.find(s => s.k === x.spot) || {}).n)}」・${x.kind === 'photo' ? '📷' : x.kind === 'voice' ? '🎙️' : '✍️'} → ${x.found ? '✅ 找到了' : '還沒找到'}</div>`).join('')}</div>` : ''}`, p => {
       q('#hs')?.addEventListener('click', () => { closeP(); hunt = true; huntMiss = 0; const b = document.createElement('div'); b.className = 'lrHunt'; b.id = 'lrHuntB'; b.innerHTML = '🔦 尋寶中：點房間裡的設施 <button type="button">結束</button>'; W.appendChild(b); b.querySelector('button').onclick = endHunt });
-      qa('[data-hk]').forEach(b => b.onclick = () => proof(b.dataset.hk, pr => { open(`<h3>🗝️ 2. 藏在哪裡？</h3><div class="row">${SPOTS.filter(s => s.k !== 'exit').map(s => `<button type="button" data-hp="${s.k}">${s.ic} ${esc(s.n)}</button>`).join('')}</div>`, () => qa('[data-hp]').forEach(x => x.onclick = async () => { await bump(4, { hide: [{ id: uid6(), by: me, to: pt, spot: x.dataset.hp, ...pr, ts: Date.now() }, ...(D.hide || [])].slice(0, 20) }, '🗝️ 藏了一個寶物'); X.push(); X.toast('藏好了，等對方來找 🤫'); closeP() })) }));
+      qa('[data-hk]').forEach(b => b.onclick = () => proof(b.dataset.hk, pr => { open(`<h3>🗝️ 2. 藏在哪裡？</h3><div class="row">${SPOTS.filter(s => s.k !== 'exit').map(s => `<button type="button" data-hp="${s.k}">${s.ic} ${esc(s.n)}</button>`).join('')}</div>`, () => qa('[data-hp]').forEach(x => x.onclick = async () => { await act({ hide: push('hide', { by: me, to: pt, spot: x.dataset.hp, ...pr }) }, '🗝️ 藏了一個寶物'); X.push(); X.toast('藏好了，等對方來找 🤫'); closeP() })) }));
     });
   }
   function endHunt() { hunt = false; document.getElementById('lrHuntB')?.remove() }
   async function huntTap(s) {
-    const tr = myHide(); if (!tr.length) return endHunt();
+    const tr = D.hideIn; if (!tr.length) return endHunt();
     const f = tr.find(x => x.spot === s.k);
     if (!f) { huntMiss++; const sp = spotsOf(), d = Math.min(...tr.map(x => { const z = sp.find(y => y.k === x.spot); return z ? Math.hypot(z.x - s.x, z.y - s.y) : 9 })); X.toast(d < .25 ? '🔥 很燙了！就在附近' : d < .45 ? '😊 有點溫度了' : '🧊 冷冰冰的……'); beep(d < .25 ? 880 : d < .45 ? 520 : 260, .1); return }
     beep(660, .15); beep(990, .25); burst(['✨', '💎', '💗'], 20);
-    await bump(6, { hide: (D.hide || []).map(x => x.id === f.id ? { ...x, found: Date.now() } : x) }, `✨ 找到了藏在${s.n}的寶物`); X.push();
+    await act({ done: done(f.id) }, `✨ 找到了藏在${s.n}的寶物`); X.push();
     open(`<h3>💎 找到了！藏在${esc(s.n)}</h3><div id="hv"><small>打開中…</small></div>`, async () => { const el = q('#hv'), h = await viewProof(f); if (el) el.innerHTML = h });
-    if (myHide().length <= 1) endHunt();
+    if (!D.hideIn.length) endHunt();
   }
   /* 💌 邀請 */
   function showInv() {
-    const inc = (D.inv || []).filter(i => i.to === me && !i.ans), out = (D.inv || []).filter(i => i.by === me).slice(0, 3);
-    open(`${inc.map(i => `<div class="lrCard">💌 ${esc(X.name(i.by))}的邀請<br><b>${esc(i.th)}</b>・${esc(i.tm)}</div><div class="row"><button class="go" type="button" data-ok="${i.id}">💗 接受</button><button type="button" data-no="${i.id}">🙈 撒嬌拒絕</button></div>`).join('')}
+    const inc = D.invIn, out = D.invOut.slice(0, 3);
+    open(`${inc.map(i => `<div class="lrCard">💌 ${esc(X.name(pt))}的邀請<br><b>${esc(i.th)}</b>・${esc(i.tm)}</div><div class="row"><button class="go" type="button" data-ok="${i.id}">💗 接受</button><button type="button" data-no="${i.id}">🙈 撒嬌拒絕</button></div>`).join('')}
       <h3>💌 寄一封今晚的邀請</h3><div class="row">${INV_T.map((t, i) => `<button type="button" data-th="${i}">${esc(t)}</button>`).join('')}</div>
       <div class="row">${['今晚 9 點', '今晚 10 點', '今晚 11 點', '等等就來', '下次見面'].map(t => `<button type="button" data-tm="${esc(t)}">${esc(t)}</button>`).join('')}</div>
       <div class="row"><button class="go" type="button" id="is">寄出邀請</button></div>
@@ -510,8 +606,8 @@ export async function openLove(X) {
       let th = '', tm = '';
       qa('[data-th]').forEach(b => b.onclick = () => { th = INV_T[+b.dataset.th]; qa('[data-th]').forEach(x => x.classList.toggle('on', x === b)) });
       qa('[data-tm]').forEach(b => b.onclick = () => { tm = b.dataset.tm; qa('[data-tm]').forEach(x => x.classList.toggle('on', x === b)) });
-      q('#is').onclick = async () => { if (!th || !tm) return X.toast('選一個主題和時間'); const inv = [{ id: uid6(), by: me, to: pt, th, tm, ts: Date.now() }, ...(D.inv || [])].slice(0, 20); await save({ inv, log: logOf(`💌 寄出邀請：${th}`) }); X.push(); X.toast('邀請寄出了 💌'); burst('💌', 8); closeP() };
-      const ans = async (id, a) => { const inv = (D.inv || []).map(i => i.id === id ? { ...i, ans: a } : i); if (a === 'ok') { await bump(8, { inv }, '💗 接受了今晚的邀請'); burst(['💗', '💋'], 16) } else await save({ inv, log: logOf('🙈 撒嬌拒絕了邀請') }); X.push(); showInv() };
+      q('#is').onclick = async () => { if (!th || !tm) return X.toast('選一個主題和時間'); await act({ inv: push('inv', { by: me, to: pt, th, tm }) }, `💌 寄出邀請：${th}`); X.push(); X.toast('邀請寄出了 💌'); burst('💌', 8); closeP() };
+      const ans = async (id, a) => { await act({ ans: { ...(U.me.ans || {}), [id]: a } }, a === 'ok' ? '💗 接受了今晚的邀請' : '🙈 撒嬌拒絕了邀請'); if (a === 'ok') burst(['💗', '💋'], 16); X.push(); showInv() };
       qa('[data-ok]').forEach(b => b.onclick = () => ans(b.dataset.ok, 'ok')); qa('[data-no]').forEach(b => b.onclick = () => ans(b.dataset.no, 'no'));
     });
   }
@@ -519,11 +615,11 @@ export async function openLove(X) {
   function showMeet() {
     const dd = dayDiff(D.meet && D.meet.date);
     open(`<h3>💞 見面倒數</h3>${dd != null && dd >= -1 ? `<div class="lrRes" style="font-size:40px">${dd > 0 ? dd + ' 天' : dd === 0 ? '就是今天！' : '見面之夜'}</div><small style="text-align:center">${esc(D.meet.date)}・${esc(nm(D.meet.by))}設定的</small>` : ''}<p>越接近見面，房間裡的花瓣會越多；見面當天會開放「見面之夜・星光蜜月房」。</p><div class="row"><input type="date" id="md" value="${esc(D.meet && D.meet.date || '')}" style="flex:1;border-radius:12px;padding:10px;font-size:16px;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2)"><button class="go" type="button" id="ms">設定</button></div>${D.meet ? '<div class="row"><button type="button" id="mx">清除</button></div>' : ''}`, p => {
-      q('#ms').onclick = async () => { const v = q('#md').value; if (!v) return; await save({ meet: { date: v, by: me }, log: logOf(`💞 設定見面日 ${v}`) }); X.push(); burst(['💞', '✨'], 14); showMeet() };
-      q('#mx')?.addEventListener('click', async () => { await save({ meet: null }); showMeet() });
+      q('#ms').onclick = async () => { const v = q('#md').value; if (!v) return; await setS('meet', { date: v, by: me }); X.push(); burst(['💞', '✨'], 14); showMeet() };
+      q('#mx')?.addEventListener('click', async () => { await setS('meet', null); showMeet() });
     });
   }
-  function showLight() { open(`<h3>💡 氣氛燈</h3><small>兩支手機會一起換</small><div class="row">${LIGHTS.map((l, i) => `<button type="button" data-l="${i}" class="${(D.light || 0) === i ? 'on' : ''}">${l[0]}</button>`).join('')}</div>`, () => qa('[data-l]').forEach(b => b.onclick = () => { save({ light: +b.dataset.l }); beep(500 + 80 * +b.dataset.l, .1); showLight() })) }
+  function showLight() { open(`<h3>💡 氣氛燈</h3><small>兩支手機會一起換</small><div class="row">${LIGHTS.map((l, i) => `<button type="button" data-l="${i}" class="${(D.light || 0) === i ? 'on' : ''}">${l[0]}</button>`).join('')}</div>`, () => qa('[data-l]').forEach(b => b.onclick = () => { setS('light', +b.dataset.l); beep(500 + 80 * +b.dataset.l, .1); showLight() })) }
   function showMusic() { open(`<h3>🎵 背景音樂</h3><div class="row">${MUSIC.map((m, i) => `<button type="button" data-m="${i}" class="${audio && audio.i === i ? 'on' : ''}">${m[0]}</button>`).join('')}<button type="button" data-m="-1">⏹ 關掉</button></div><small>音樂只在自己的手機播放</small>`, () => qa('[data-m]').forEach(b => b.onclick = () => { music(+b.dataset.m); showMusic() })) }
   function music(i) {
     try { if (audio) { audio.stop(); audio = null } if (i < 0) return; const A = new (window.AudioContext || window.webkitAudioContext)(), out = A.createGain(); out.gain.value = 0; out.connect(A.destination); out.gain.linearRampToValueAtTime(.12, A.currentTime + 2);
@@ -532,10 +628,9 @@ export async function openLove(X) {
       let n = 0; const tick = setInterval(() => { n++; osc.forEach((o, k) => o.frequency.setTargetAtTime(MUSIC[i][1][(k + n) % 4] / (n % 2 ? 2 : 1.5), A.currentTime, 1.2)) }, 4000);
       audio = { i, stop: () => { clearInterval(tick); try { out.gain.linearRampToValueAtTime(0, A.currentTime + .4); setTimeout(() => A.close(), 500) } catch { } } } } catch { X.toast('這支手機沒辦法播放音樂') }
   }
-  function showTheme() { const h = D.heart || 0, md = meetDay(); open(`<h3>🏩 換房間</h3><div class="row">${THEMES.map(t => { const lock = t.meet ? !md : h < t.need; return `<button type="button" data-th="${t.k}" class="${D.theme === t.k ? 'on' : ''}" ${lock ? 'disabled' : ''}>${esc(t.n)}${lock ? (t.meet ? '（見面當天開放）' : `（💗${t.need}）`) : ''}</button>` }).join('')}</div><small>一起玩房間裡的設施、骰子、卡片、邀請，會累積心動值解鎖新房間</small>`, () => qa('[data-th]').forEach(b => b.onclick = () => { if (b.disabled) return; save({ theme: b.dataset.th, cur: null }); burst('✨', 10); closeP() })) }
+  function showTheme() { const md = meetDay(); open(`<h3>🏩 換房間</h3><div class="row">${THEMES.map(t => { const lock = t.meet && !md; return `<button type="button" data-th="${t.k}" class="${theme().k === t.k ? 'on' : ''}" ${lock ? 'disabled' : ''}>${esc(t.n)}${lock ? '（見面當天開放）' : ''}</button>` }).join('')}</div>`, () => qa('[data-th]').forEach(b => b.onclick = () => { if (b.disabled) return; setS('theme', b.dataset.th, { set: { ...(U.me.set || {}), theme: { v: b.dataset.th, ts: Date.now() }, cur: { v: null, ts: Date.now() } } }); burst('✨', 10); closeP() })) }
   V.querySelectorAll('[data-a]').forEach(b => b.onclick = () => ({ dice: () => showDice(), card: showCard, wish: () => showWish(), alb: () => showAlb(), wear: () => showWear(), hide: showHide, inv: showInv, light: showLight, music: showMusic })[b.dataset.a]());
   $('#lrTheme').onclick = showTheme; $('#lrMeet').onclick = showMeet; $('#lrOn').onclick = () => X.toast(ptOn() ? `${X.name(pt)}現在也在情色小窩裡 🟢，可以一起玩骰子、心跳同步` : `${X.name(pt)}現在不在，留卡片、藏寶物給他吧`);
-  if (D.theme === 'honey' && !meetDay()) D.theme = 'rose';
   /* ---------- 離開、自動上鎖 ---------- */
   function close() { const sw = document.createElement('div'); sw.className = 'lrSwirl'; document.body.appendChild(sw); setTimeout(() => { run = false; closeP(); music(-1); subs.forEach(u => { try { u() } catch { } }); clearInterval(hb); live({ hold: 0, at: 0 }); ro.disconnect(); V.remove(); css.remove(); if (!document.getElementById('lrCos')) document.body.classList.remove('lrOn'); sw.classList.add('out'); setTimeout(() => sw.remove(), 800); X.onClose && X.onClose() }, 700) }
   $('#lrX').onclick = close;
