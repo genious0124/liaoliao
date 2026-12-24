@@ -4286,7 +4286,9 @@ const MROW=['hill','tree','home','farm','beach','park'],MART=['tree','farm','bea
 const MP={cur:'home',fx:null,hit:[],ride:null,seat:0,walk:null,build:0,call:null,landed:false,trip:0,tl:0,mbg:{},mob:{},mph:{},say:null,beach:{},gift:{},night:0};
 const mpName=m=>MAPS[m]?MAPS[m][0]+' '+MAPS[m][1]:'';
 const mpSleep=()=>{const h=new Date().getHours();return h>=22||h<6};
-const mpAwake=()=>LV.on&&Date.now()-(LV.lastMsg||0)<180000;
+/* 晚上睡覺：有在操作（點畫面、打字、傳訊息）就醒著，5 分鐘沒動作再回去睡 */
+const mpAwake=()=>Date.now()-Math.max(LV.lastMsg||0,LV.act||0)<300000;
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{try{LV.act=Date.now()}catch{}},{capture:true,passive:true}));
 const mpE=()=>{const n=S.nxc;return n?nxV(n).e:0};
 function mpHash(s){let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,0x5bd1e995);h^=h>>>15;h=Math.imul(h,0x27d4eb2d);h^=h>>>16;return (h>>>0)/4294967296}
 function mpOf(u){if(!u)return 'home';if(u===S.uid)return MP.cur;const v=LV.other?.[u];if(!v||!lvOn(u))return mpSleep()?(MP.cur==='in'?'in':'home'):MP.cur;return MAPS[v.mp]?v.mp:'home'}
@@ -5915,8 +5917,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.24g';
+const APP_VER='2026.12.24h';
 const CHANGES=[
+  ['2026.12.24h',['🌙 晚上睡覺：只要你在操作，兩個人就會醒來陪你；5 分鐘沒動作才回去睡（也不會再被強制送回家）']],
   ['2026.12.24g',['🃏 情趣撲克牌：52 張姿勢牌，抽一張或三選一，可以加最愛；對方在房間會同步看到','🎯 玩具櫃改成情趣飛鏢：往上滑丟飛鏢，射中哪格玩哪個，正中紅心今晚聽你的','📦 撲克牌和飛鏢的內容放在私密內容包，匯入一次後加密保存']],
   ['2026.12.24f',['💆 情色小窩拿掉按摩']],
   ['2026.12.24e',['👆 戳戳人偶：點頭會害羞、點身體兩個人牽手、連點 4 下撒嬌換動作，對方在房間會同步看到','💃 換裝伸展台：挑衣服讓對方（或自己）走秀，聚光燈、音樂、閃光燈，最後一幕可以存進淫水成河','💆 按摩小遊戲：在背上找舒服的點，塗按摩油效果更好，按完對方會收到通知']],
