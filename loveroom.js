@@ -16,7 +16,7 @@ const SPOTS = [
   { k: 'chair', n: '情趣椅', ic: '🪑', x: .83, y: .7, poses: [5, 13] },
   { k: 'mirror', n: '鏡面牆', ic: '🪞', x: .86, y: .36, poses: [6] },
   { k: 'bar', n: '小吧台', ic: '🍸', x: .14, y: .44, poses: [7, 8] },
-  { k: 'cab', n: '玩具櫃', ic: '🎁', x: .34, y: .32, poses: [11] },
+  { k: 'cab', n: '情趣飛鏢', ic: '🎯', x: .34, y: .32, poses: [] },
   { k: 'shelf', n: '書櫃・淫水成河', ic: '📚', x: .62, y: .3, poses: [] },
   { k: 'light', n: '氣氛燈', ic: '💡', x: .5, y: .1, poses: [12, 10] },
   { k: 'exit', n: '黑洞出口', ic: '🌀', x: .08, y: .9, poses: [] },
@@ -74,6 +74,8 @@ export function cosmosPrompt(S3D) { return `請畫一張橫式（寬:高 = 2:1�
 export function posePrompt(S3D, REF) { return `我上傳的圖：老公照片、老婆照片（如果有「人物設定圖」也一起附上）。請畫一張正方形圖片，平均分成 4×4 共 16 格，整張是純白色背景（#FFFFFF），格子之間不要畫線，不要有任何文字。\n${S3D}，Q 版 3 頭身。每格是老公和老婆兩個人的互動全身圖，穿著性感的睡衣或浴袍，氣氛曖昧甜蜜，不要裸露。\n16 格依序：\n${POSES.map((p, i) => `${i + 1}. ${p}`).join('\n')}\n每格的人物大小一致、置中，兩個人的臉要和照片一樣。\n${REF}` }
 export function wardPrompt(isWife, S3D, REF) { const L = isWife ? WEAR_W : WEAR_H; return `我上傳的圖：${isWife ? '老婆' : '老公'}的照片（如果有「人物設定圖」也一起附上）。請畫一張正方形圖片，平均分成 4×4 共 16 格，整張是純白色背景（#FFFFFF），格子之間不要畫線，不要有任何文字。\n${S3D}，Q 版 3 頭身。每格是${isWife ? '老婆' : '老公'}一個人的全身正面站姿，換上不同的性感服裝，表情${isWife ? '害羞又帶點放電' : '自信、帶點壞壞的笑'}，姿勢可愛撩人；性感但不裸露、不露點。\n16 格依序：\n${L.map((p, i) => `${i + 1}. ${p[0]}`).join('\n')}\n每格人物大小一致、腳底對齊、置中，臉要和照片一樣，四周留白不要碰到格子邊。\n${REF}` }
 export function cardPrompt(S3D) { return `請畫一張正方形圖片，平均分成 2×2 共 4 格，每格是一張直式撲克牌卡面的插畫（畫滿整格），格子之間不要畫線，不要有任何文字或數字。\n${S3D}，精緻、性感、有質感。\n1. 左上「真心話」卡面：粉紅色調，愛心、對話泡泡、柔和光暈\n2. 右上「大冒險」卡面：紅黑色調，火焰、唇印、玫瑰\n3. 左下「遠距任務」卡面：紫藍色調，手機、星星、愛心訊號\n4. 右下「卡背」：酒紅色絲絨、金色花紋邊框，正中間一個金色唇印\n前三張的中間要留一大塊比較乾淨、顏色淡的區域（App 會在那裡放文字）。` }
+export function pkFacePrompt(S3D) { return `請畫一張正方形圖片，平均分成 2×2 共 4 格，每格是一張直式撲克牌牌面的插畫（畫滿整格），格子之間不要畫線，不要有任何文字、數字或花色符號。\n${S3D}，精緻、性感、浪漫，不要人物裸露。\n1. 左上「紅心」：粉紅與紅色的愛心、玫瑰花瓣、柔和光暈\n2. 右上「方塊」：香檳色的鑽石、珍珠、金色緞帶\n3. 左下「梅花」：酒紅色絲絨、黑色蕾絲、燭光\n4. 右下「黑桃」：黑色與紫色、火焰、唇印、霓虹光\n每格的中間到下半部要留一大塊比較乾淨、顏色淡的區域（App 會在那裡放文字）。` }
+export function pkBackPrompt(S3D) { return `請畫一張直式（2:3）的撲克牌牌背，畫滿整張，不要任何文字。\n${S3D}。酒紅色絲絨底、金色對稱的花紋邊框，正中間是一個金色唇印和小愛心，四個角落有小小的金色玫瑰；精緻、性感、有質感。` }
 export function toyPrompt() { return `請畫一張正方形圖片，平均分成 4×4 共 16 格，每格正中間一個可愛的物品圖示，整張是純白色背景（#FFFFFF），格子之間不要畫線、不要有任何文字。\n風格：3D 黏土質感、圓潤可愛、柔和的左上方打光，配色以酒紅、桃粉、紫色、金色為主，帶點性感又不低俗的感覺；每個圖示周圍留白、不要互相碰到。\n前 12 格依序：${TOYS.map((t, i) => `${i + 1}. ${t.n}`).join('、')}；13. 兩顆粉紅色骰子、14. 愛心撲克牌、15. 封著唇印的情書、16. 粉紅色愛心。` }
 export function photoPrompt(t, S3D, REF) { return `我上傳的圖：老公照片、老婆照片（如果有「人物設定圖」也一起附上）。請畫一張直式的兩人合照：兩個人在「${t.n}」（${t.d}）的鏡子前自拍，老公拿著手機，兩個人穿著性感的睡衣或浴袍親密地靠在一起。\n${S3D}，Q 版 3 頭身。氣氛曖昧浪漫、燈光柔和，不要裸露、不要任何文字。\n${REF}` }
 
@@ -253,7 +255,7 @@ export async function openLove(X) {
   .lrTop{display:flex;align-items:center;gap:6px;padding:8px 10px}.lrTop b{flex:1;font-size:15px;line-height:1.25}.lrTop button,.lrBar button{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:99px;height:36px;padding:0 12px;font-size:14px;flex:none}
   .lrHeart{display:flex;align-items:center;gap:6px;font-size:12px;padding:0 12px 4px;color:#ffc6dc}.lrHeart i{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}.lrHeart i em{display:block;height:100%;background:linear-gradient(90deg,#ff6fae,#ff3d6e)}
   .lrSub{display:flex;gap:6px;padding:0 10px 6px;font-size:12px}.lrSub button{background:rgba(255,255,255,.1);color:#ffd6ea;border:0;border-radius:99px;padding:4px 10px;font-size:12px}.lrSub .on{background:rgba(60,200,120,.25);color:#b9ffd6}
-  .lrWrap{flex:1;position:relative;overflow:hidden;min-height:0}.lrLoad{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(0,0,0,.55);border-radius:99px;padding:10px 18px;font-size:14px;color:#ffd6ea;pointer-events:none;animation:lrBeat 1.2s infinite}.lrZ{display:none}.lrEdit .lrZ{display:inline-block}.lrWrap canvas{position:absolute;inset:0;width:100%;height:100%}
+  .lrWrap{flex:1;position:relative;overflow:hidden;min-height:0}.pkDeck{position:relative;width:110px;height:160px;margin:14px auto}.pkDeck i{position:absolute;inset:0;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.5);border:3px solid #fff}.pkDeck.sh i:nth-child(1){animation:pkSh .6s}.pkDeck.sh i:nth-child(3){animation:pkSh .6s reverse}@keyframes pkSh{30%{transform:translate(-40px,0) rotate(-12deg)}60%{transform:translate(40px,0) rotate(12deg)}}.pkFlip{width:min(260px,76%)}.pkFlip .bk{border:4px solid #fff}.pkF{position:absolute;inset:0;border-radius:16px;border:2px solid #eee;color:var(--c);display:flex;flex-direction:column;align-items:center;padding:12px 14px;text-align:center;background:#fff}.pkC{position:absolute;left:8px;top:6px;font-weight:800;font-size:16px;line-height:1}.pkC2{left:auto;top:auto;right:8px;bottom:6px;transform:rotate(180deg)}.pkArt{width:84%;height:38%;border-radius:12px;margin-top:14px;display:flex;align-items:center;justify-content:center;font-size:54px}.pkN{font-size:22px;font-weight:900;margin-top:10px}.pkS{font-size:12px;opacity:.75;margin:2px 0 6px}.pkD{font-size:13.5px;line-height:1.55;color:#3a1d2e}.pk3{display:flex;gap:10px;justify-content:center;margin:10px 0}.pk3 button{width:28%;aspect-ratio:2/3;border-radius:12px;border:3px solid #fff!important;box-shadow:0 6px 16px rgba(0,0,0,.5);transition:transform .2s}.pk3 button:active{transform:scale(.95) translateY(-6px)}.lrLoad{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(0,0,0,.55);border-radius:99px;padding:10px 18px;font-size:14px;color:#ffd6ea;pointer-events:none;animation:lrBeat 1.2s infinite}.lrZ{display:none}.lrEdit .lrZ{display:inline-block}.lrWrap canvas{position:absolute;inset:0;width:100%;height:100%}
   .lrBar{display:flex;gap:6px;padding:8px;overflow-x:auto;touch-action:pan-x}.lrBar button{height:46px;border-radius:14px;padding:0 12px;font-size:13px;position:relative}.lrBar .dot::after{content:'';position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:9px;background:#ff3d6e;box-shadow:0 0 6px #ff3d6e}
   .lrHunt{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(255,200,60,.92);color:#3a1d00;border-radius:99px;padding:7px 14px;font-size:13px;font-weight:700;z-index:3;display:flex;gap:8px;align-items:center}.lrHunt button{background:rgba(0,0,0,.15);border:0;border-radius:99px;padding:2px 8px;color:#3a1d00}
   .lrP{position:absolute;left:8px;right:8px;bottom:8px;max-height:72%;overflow-y:auto;background:rgba(28,12,26,.96);border:1px solid rgba(255,120,180,.35);border-radius:20px;padding:14px;touch-action:pan-y;box-shadow:0 10px 40px rgba(0,0,0,.6);animation:lrUp .28s cubic-bezier(.2,.8,.2,1);z-index:5}.lrP.lrBig{max-height:90%;top:8px}
@@ -292,7 +294,7 @@ export async function openLove(X) {
   V.innerHTML = `<div class="lrTop"><button id="lrX" type="button">🌀 離開</button><b id="lrT">情色小窩</b><button id="lrTheme" type="button">🏩 換房間</button><button id="lrZm" class="lrZ" type="button">🔍－</button><button id="lrZp" class="lrZ" type="button">🔍＋</button><button id="lrEd" type="button">🛠️</button></div>
   <div class="lrSub"><button type="button" id="lrMeet">💞 設定見面日</button><button type="button" id="lrOn">⚪ 對方不在</button></div>
   <div class="lrWrap" id="lrW"><canvas id="lrC"></canvas></div>
-  <div class="lrBar"><button data-a="dice" type="button">🎲 骰子</button><button data-a="show" type="button">💃 走秀</button><button data-a="wish" type="button" id="bWish">💘 默契清單</button><button data-a="wear" type="button">👗 衣櫃</button><button data-a="light" type="button">💡 燈光</button><button data-a="music" type="button">🎵 音樂</button></div>`;
+  <div class="lrBar"><button data-a="dice" type="button">🎲 骰子</button><button data-a="pk" type="button">🃏 撲克牌</button><button data-a="show" type="button">💃 走秀</button><button data-a="wish" type="button" id="bWish">💘 默契清單</button><button data-a="wear" type="button">👗 衣櫃</button><button data-a="light" type="button">💡 燈光</button><button data-a="music" type="button">🎵 音樂</button></div>`;
   document.body.appendChild(V);
   const $ = s => V.querySelector(s), W = $('#lrW'), cv = $('#lrC'), c = cv.getContext('2d');
   const F = X.F, fs = X.fs, dref = id => F.doc(fs, 'users', id);
@@ -313,10 +315,11 @@ export async function openLove(X) {
   subs.push(F.onSnapshot(dref('dy_lrs_' + me), d => { if (d.exists() && d.data().x && !d.metadata?.hasPendingWrites) { U.me = { ...blankU(), ...d.data().x }; D = view(me, pt, U.me, U.pt); ui() } }, () => { }));
   if (pt) {
     subs.push(F.onSnapshot(dref('dy_lrs_' + pt), d => { U.pt = { ...blankU(), ...((d.exists() && d.data().x) || {}) }; D = view(me, pt, U.me, U.pt); notify(); ui(); if (!seen0) { seen0 = true; setTimeout(firstLook, 700) } }, () => { }));
-    subs.push(F.onSnapshot(dref('dy_lrl_' + pt), d => { const v = d.exists() ? d.data().x : null; const old = LV.pt; LV.pt = v || {}; if (v && seen0) { if (v.poke && v.poke.ts > Date.now() - 30000 && (!old.poke || old.poke.ts !== v.poke.ts)) poke(v.poke.u, v.poke.part, true); if (v.show && v.show.ts > Date.now() - 60000 && (!old.show || old.show.ts !== v.show.ts)) { try { localStorage.setItem('lrShowSeen_' + me, String(v.show.ts)) } catch { } showRunway(v.show.who, v.show.i, true) } if (v.msg && v.msg.ts > Date.now() - 30000 && (!old.msg || old.msg.ts !== v.msg.ts)) X.toast(v.msg.t) } if (v && v.roll && v.roll.ts > Date.now() - 60000 && (!old.roll || old.roll.ts !== v.roll.ts) && seen0) rollFx(v.roll); ui() }, () => { }));
+    subs.push(F.onSnapshot(dref('dy_lrl_' + pt), d => { const v = d.exists() ? d.data().x : null; const old = LV.pt; LV.pt = v || {}; if (v && seen0) { if (v.poke && v.poke.ts > Date.now() - 30000 && (!old.poke || old.poke.ts !== v.poke.ts)) poke(v.poke.u, v.poke.part, true); if (v.show && v.show.ts > Date.now() - 60000 && (!old.show || old.show.ts !== v.show.ts)) { try { localStorage.setItem('lrShowSeen_' + me, String(v.show.ts)) } catch { } showRunway(v.show.who, v.show.i, true) } if (v.pk && v.pk.ts > Date.now() - 60000 && (!old.pk || old.pk.ts !== v.pk.ts)) pkRemote(v.pk.i); if (v.dart && v.dart.ts > Date.now() - 60000 && (!old.dart || old.dart.ts !== v.dart.ts)) X.toast(`🎯 ${X.name(pt)}射中了「${v.dart.n}」`); if (v.msg && v.msg.ts > Date.now() - 30000 && (!old.msg || old.msg.ts !== v.msg.ts)) X.toast(v.msg.t) } if (v && v.roll && v.roll.ts > Date.now() - 60000 && (!old.roll || old.roll.ts !== v.roll.ts) && seen0) rollFx(v.roll); ui() }, () => { }));
     subs.push(F.onSnapshot(dref('dy_lrw_' + pt), d => { WS.pt = (d.exists() && d.data().x) || {}; ui(); matchNote() }, () => { }));
   } else { seen0 = true }
   F.getDoc(dref('dy_lrw_' + me)).then(d => { WS.me = (d.exists() && d.data().x) || {}; ui() }).catch(() => { });
+  let PACK = null; subs.push(F.onSnapshot(dref('dy_lrpack'), d => { const x = d.exists() ? d.data().x : null; PACK = x && x.kind === 'lr-pack' ? x : null }, () => { }));
   live({ hold: 0 }); const hb = setInterval(() => live({}), 20000);
   const ptOn = () => !!(LV.pt.at && Date.now() - LV.pt.at < 50000);
   function matches() { const a = WS.me.a || {}, b = WS.pt.a || {}, all = [...WISH.flatMap((g, gi) => g[1].map((t, i) => [wishId(gi, i), t])), ...(D.wishC || []).map(x => [x.id, x.t])], m = [], tk = []; for (const [id, t] of all) { if (a[id] === 1 && b[id] === 1) m.push(t); else if (a[id] && b[id] && a[id] < 3 && b[id] < 3) tk.push(t) } return { m, tk, all } }
@@ -401,7 +404,7 @@ export async function openLove(X) {
     X.track && X.track('情色小窩｜' + s.n);
     if (hunt) return huntTap(s);
     if (s.k === 'exit') return close();
-    ({ bed: () => { closeP(); go(s) }, tub: () => go(s, gTub), chair: () => go(s, gWheel), mirror: () => go(s, gMirror), bar: () => { closeP(); go(s) }, cab: () => go(s, showCab), shelf: () => { X.vault() }, light: showLight })[s.k]?.();
+    ({ bed: () => { closeP(); go(s) }, tub: () => go(s, gTub), chair: () => go(s, gWheel), mirror: () => go(s, gMirror), bar: () => { closeP(); go(s) }, cab: () => go(s, gDarts), shelf: () => { X.vault() }, light: showLight })[s.k]?.();
   }
   /* ---------- 面板 ---------- */
   function open(html, bind, big) { closeP(); panel = document.createElement('div'); panel.className = 'lrP' + (big ? ' lrBig' : ''); panel.innerHTML = `<button class="x" type="button" aria-label="關閉">✕</button>` + html; W.appendChild(panel); panel.querySelector('.x').onclick = closeP; bind && bind(panel); return panel }
@@ -721,6 +724,69 @@ export async function openLove(X) {
       pcl.push(() => { run3 = false });
     }, true);
   }
+
+  /* 📦 私密內容包：姿勢、玩具清單不放在公開程式裡，匯入後加密存在自己的資料庫 */
+  function needPack() { return `<p>這個遊戲的內容放在「私密內容包」裡（不會出現在公開的網站程式中）。</p><small>請先匯入 <b>情色小窩內容包.json</b>，匯入一次兩個人都能用，內容會加密保存。</small><div class="row"><button class="go" type="button" id="pkImp">📥 匯入內容包</button></div>` }
+  function bindImp(after) { const b = q('#pkImp'); if (!b) return; b.onclick = async () => { const src = await pickFile('.json,application/json'); if (!src) return; try { const bin = atob(src.split(',')[1]), u8 = Uint8Array.from(bin, ch => ch.charCodeAt(0)), j = JSON.parse(new TextDecoder().decode(u8)); if (j.kind !== 'lr-pack' || !Array.isArray(j.poker)) throw 0; await F.setDoc(dref('dy_lrpack'), { x: j, ts: Date.now() }); PACK = j; X.toast(`📦 匯入完成：撲克牌 ${j.poker.length} 張、飛鏢 ${j.darts.length} 格`); after() } catch { X.toast('這不是情色小窩的內容包') } } }
+  /* 🃏 情趣撲克牌 */
+  const RED = s2 => s2 === '♥' || s2 === '♦';
+  function pkArt() { const o = X.doc1('lrpkf', '__lr_pkf'), im = o && o.s ? img(o.s) : null; if (!im) return null; if (im._q) return im._q; const out = [], w2 = im.naturalWidth / 2, h2 = im.naturalHeight / 2; for (let i = 0; i < 4; i++) { const q2 = document.createElement('canvas'); q2.width = Math.round(w2); q2.height = Math.round(h2); q2.getContext('2d').drawImage(im, (i % 2) * w2, Math.floor(i / 2) * h2, w2, h2, 0, 0, w2, h2); out.push(q2.toDataURL('image/jpeg', .85)) } return im._q = out }
+  const pkBack = () => { const o = X.doc1('lrpkb', '__lr_pkb'); return o && o.s ? `url(${o.s}) center/cover` : 'repeating-linear-gradient(45deg,#5a0b2b 0 10px,#6d1036 10px 20px)' };
+  const pkFav = () => ({ ...(U.pt.pkFav || {}), ...(U.me.pkFav || {}) });
+  function pkFace(c0, i) { const art = pkArt(), si = ['♥', '♦', '♣', '♠'].indexOf(c0.s), col = RED(c0.s) ? '#d81b60' : '#2a0c22', fav = pkFav()[i]; return `<div class="pkF" style="--c:${col}"><div class="pkC">${c0.r}<br>${c0.s}</div><div class="pkC pkC2">${c0.r}<br>${c0.s}</div><div class="pkArt" style="background:${art ? `url(${art[si]}) center/cover` : `radial-gradient(circle,${RED(c0.s) ? '#ffd1e3' : '#e6d4ff'},#fff)`}">${art ? '' : `<span>${c0.s}</span>`}</div><div class="pkN">${esc(c0.n)}${fav ? ' ❤️' : ''}</div><div class="pkS">${esc(c0.s + ' ' + c0.sn)}・難度 ${'★'.repeat(Math.ceil((['A','2','3','4','5','6','7','8','9','10','J','Q','K'].indexOf(c0.r) + 1) / 13 * 5))}</div><div class="pkD">${esc(c0.d)}</div></div>` }
+  function gPoker(mode) {
+    if (!PACK) { open('<h3>🃏 情趣撲克牌</h3>' + needPack(), () => bindImp(() => gPoker()), true); return }
+    const P2 = PACK.poker, used = U.me.pkUsed || [], fav = pkFav(), onlyFav = mode === 'fav', pool = P2.map((c0, i) => i).filter(i => onlyFav ? fav[i] : !used.includes(i));
+    open(`<h3>🃏 情趣撲克牌</h3><small>做愛前抽一張，照牌上的姿勢來。${onlyFav ? `只抽最愛（${pool.length} 張）` : `這副牌還剩 <b>${pool.length}</b>／52 張`}</small>
+      <div class="pkDeck" id="pkD">${[0, 1, 2].map(n => `<i style="background:${pkBack()};transform:translate(${n * 3}px,${-n * 3}px) rotate(${(n - 1) * 3}deg)"></i>`).join('')}</div>
+      <div class="row" style="justify-content:center"><button class="go" type="button" id="pk1">🃏 抽一張</button><button type="button" id="pk3">🎴 抽三張選一</button></div>
+      <div class="row" style="justify-content:center"><button type="button" id="pkF" class="${onlyFav ? 'on' : ''}">❤️ 只抽最愛 ${Object.keys(fav).length}</button><button type="button" id="pkR">🔄 重新洗牌</button></div><div id="pkOut"></div>`, p => {
+      const deck = q('#pkD');
+      const shuffle = cb => { deck.classList.remove('sh'); void deck.offsetWidth; deck.classList.add('sh'); for (let n = 0; n < 6; n++) setTimeout(() => beep(300 + Math.random() * 200, .04, 'square', .02), n * 90); setTimeout(cb, 650) };
+      const reveal = i => { const c0 = P2[i]; q('#pkOut').innerHTML = `<div class="lrFlip pkFlip"><div class="in"><div class="bk" style="background:${pkBack()}"></div><div class="fc" style="background:#fff;padding:0">${pkFace(c0, i)}</div></div></div><div class="row" style="justify-content:center"><button type="button" id="pkLike">${pkFav()[i] ? '💔 取消最愛' : '❤️ 加到最愛'}</button><button class="go" type="button" id="pkAg">🃏 再抽一張</button></div>`; beep(520, .1); setTimeout(() => { q('.pkFlip')?.classList.add('on'); beep(784, .15); burst(['💋', RED(c0.s) ? '❤️' : '🖤'], 8) }, 120); if (!onlyFav) saveMe({ pkUsed: [...(U.me.pkUsed || []).filter(x => x !== i), i].slice(-52) }); act({}, `🃏 抽到 ${c0.s}${c0.r}「${c0.n}」`); live({ pk: { i, ts: Date.now() } }); X.track && X.track('情色小窩｜撲克牌');
+        q('#pkLike').onclick = () => { const f2 = { ...(U.me.pkFav || {}) }; if (pkFav()[i]) { delete f2[i]; const g2 = { ...(U.pt.pkFav || {}) }; if (g2[i]) X.toast('這張是對方加的最愛，對方取消才會拿掉') } else { f2[i] = 1; burst('❤️', 6) } saveMe({ pkFav: f2 }).then(() => { q('#pkLike').textContent = pkFav()[i] ? '💔 取消最愛' : '❤️ 加到最愛' }) }; q('#pkAg').onclick = () => gPoker(mode); setTimeout(() => q('#pkOut')?.scrollIntoView({ behavior: 'smooth' }), 300) };
+      q('#pk1').onclick = () => { if (!pool.length) return X.toast(onlyFav ? '還沒有最愛的牌，抽到喜歡的按 ❤️' : '這副牌抽完了，按「重新洗牌」'); shuffle(() => reveal(pick(pool))) };
+      q('#pk3').onclick = () => { if (pool.length < 3) return X.toast('剩下的牌不到 3 張，按「重新洗牌」'); const three = [...pool].sort(() => Math.random() - .5).slice(0, 3); shuffle(() => { q('#pkOut').innerHTML = `<small style="text-align:center">憑直覺選一張 👇</small><div class="pk3">${three.map(i => `<button type="button" data-pi="${i}" style="background:${pkBack()}"></button>`).join('')}</div>`; qa('[data-pi]').forEach(b => b.onclick = () => reveal(+b.dataset.pi)) }) };
+      q('#pkF').onclick = () => gPoker(onlyFav ? '' : 'fav');
+      q('#pkR').onclick = () => { saveMe({ pkUsed: [] }).then(() => { X.toast('🔄 52 張重新洗好了'); gPoker() }) };
+    }, true);
+  }
+  function pkRemote(i) { if (!PACK || !PACK.poker[i]) return; const c0 = PACK.poker[i]; if (panel) { X.toast(`🃏 ${X.name(pt)}抽到 ${c0.s}${c0.r}「${c0.n}」`); return } open(`<h3>🃏 ${esc(X.name(pt))}抽到了這張</h3><div class="lrFlip pkFlip"><div class="in"><div class="bk" style="background:${pkBack()}"></div><div class="fc" style="background:#fff;padding:0">${pkFace(c0, i)}</div></div></div>`, () => setTimeout(() => { q('.pkFlip')?.classList.add('on'); beep(784, .15) }, 200)) }
+  /* 🎯 情趣飛鏢 */
+  function gDarts() {
+    if (!PACK) { open('<h3>🎯 情趣飛鏢</h3>' + needPack(), () => bindImp(() => gDarts()), true); return }
+    const T2 = PACK.darts, N = T2.length, ts2 = X.sheet16('lrtoy', '__lr_toy');
+    open(`<h3>🎯 情趣飛鏢</h3><small>手指在靶下面<b>往上滑</b>丟出飛鏢，射中哪一格就玩哪一個。正中紅心：今晚全部聽你的。</small><div style="position:relative"><canvas id="dtC" style="width:100%;height:430px;touch-action:none;display:block"></canvas></div><div id="dtR"></div>`, p => {
+      const dc = p.querySelector('#dtC'), r0 = dc.getBoundingClientRect(), dp = Math.min(2, devicePixelRatio || 1), DW = r0.width, DH = 430; dc.width = DW * dp; dc.height = DH * dp; const g = dc.getContext('2d'); g.scale(dp, dp);
+      const cx = DW / 2, cy = 170, R = Math.min(DW * .44, 150), bullR = R * .13; let rot = 0, run4 = true, darts = [], fly = null, st = null, n0 = 0;
+      const icons = T2.map((d2, i) => i < 12 && ts2 && ts2.s && ts2.s[i] ? ts2.s[i] : null);
+      function drawD(t) {
+        if (!run4) return; requestAnimationFrame(drawD); rot += .0035; g.clearRect(0, 0, DW, DH);
+        g.save(); g.translate(cx, cy); g.fillStyle = '#1a0710'; g.beginPath(); g.arc(0, 0, R + 12, 0, 7); g.fill();
+        g.rotate(rot); for (let i = 0; i < N; i++) { g.fillStyle = i % 2 ? '#7a0f35' : '#2a0c22'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R, i * 2 * Math.PI / N, (i + 1) * 2 * Math.PI / N); g.fill(); g.strokeStyle = 'rgba(255,200,120,.5)'; g.lineWidth = 1; g.stroke();
+          g.save(); g.rotate((i + .5) * 2 * Math.PI / N); g.translate(R * .68, 0); g.rotate(-(i + .5) * 2 * Math.PI / N - rot); const ic = icons[i] ? img(icons[i]) : null, z = R * .26; if (ic) g.drawImage(ic, -z / 2, -z / 2, z, z); else { g.font = `${Math.round(z * .75)}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(T2[i].e, 0, 0) } g.restore() }
+        g.strokeStyle = '#ffcf6a'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, R * .42, 0, 7); g.stroke(); g.restore();
+        g.save(); g.translate(cx, cy); const bg2 = g.createRadialGradient(0, 0, 0, 0, 0, bullR); bg2.addColorStop(0, '#ffe9a0'); bg2.addColorStop(1, '#e0103a'); g.fillStyle = bg2; g.beginPath(); g.arc(0, 0, bullR, 0, 7); g.fill(); g.restore();
+        for (const d2 of darts) drawDart(d2.x, d2.y, 1, d2.a);
+        if (fly) { const k = Math.min(1, (performance.now() - fly.t) / 420), x = fly.x0 + (fly.x - fly.x0) * k, y = fly.y0 + (fly.y - fly.y0) * k - Math.sin(k * Math.PI) * 60, sc = 2.2 - k * 1.2; drawDart(x, y, sc, fly.a); if (k >= 1) { const d3 = fly; fly = null; darts.push(d3); if (darts.length > 3) darts.shift(); hit(d3) } }
+        g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(0, DH - 80, DW, 80); g.fillStyle = 'rgba(255,214,234,.8)'; g.font = '14px sans-serif'; g.textAlign = 'center'; g.fillText(fly ? '' : '👆 在這裡往上滑，丟出飛鏢', DW / 2, DH - 34);
+        if (!fly) drawDart(DW / 2, DH - 52 + Math.sin(t / 300) * 3, 1.6, 0);
+      }
+      function drawDart(x, y, sc, a) { g.save(); g.translate(x, y); g.rotate(a); g.scale(sc, sc); g.fillStyle = '#ff5fa2'; g.beginPath(); g.moveTo(0, 20); g.lineTo(-7, 30); g.lineTo(7, 30); g.closePath(); g.fill(); g.fillStyle = '#ddd'; g.fillRect(-1.5, 0, 3, 22); g.fillStyle = '#999'; g.beginPath(); g.moveTo(-1.5, 0); g.lineTo(0, -8); g.lineTo(1.5, 0); g.fill(); g.restore() }
+      function hit(d2) {
+        const dx = d2.x - cx, dy = d2.y - cy, r = Math.hypot(dx, dy); let it = null, bull = false;
+        if (r < bullR) { bull = true; it = PACK.bull } else if (r < R) { let a = Math.atan2(dy, dx) - rot; a = ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI); it = T2[Math.floor(a / (2 * Math.PI / N))] }
+        if (!it) { beep(200, .15, 'sawtooth', .04); X.toast('😝 沒射中，再一次！'); return }
+        beep(1200, .05, 'square', .04); beep(bull ? 1568 : 880, .2); burst(bull ? ['🎯', '🔥', '💋', '✨'] : ['💘', it.e], bull ? 20 : 10); n0++;
+        const ic = T2.indexOf(it) > -1 && icons[T2.indexOf(it)];
+        q('#dtR').innerHTML = `<div class="lrCard" style="text-align:center;${bull ? 'background:linear-gradient(135deg,#7a4a00,#e0103a);border-color:#ffd76a' : ''}">${ic ? `<img src="${ic}" alt="" style="width:64px">` : `<div style="font-size:46px">${it.e}</div>`}<div style="font-size:20px;font-weight:800;margin:4px 0">${esc(it.n)}</div><div style="font-size:14px;opacity:.9">${esc(it.how)}</div><div style="margin-top:10px;font-weight:700">🔥 ${esc(it.dare)}</div></div>`;
+        act({}, `🎯 射中「${it.n}」`); live({ dart: { n: it.n, ts: Date.now() } }); X.track && X.track('情色小窩｜飛鏢'); setTimeout(() => q('#dtR')?.scrollIntoView({ behavior: 'smooth' }), 200);
+      }
+      dc.addEventListener('pointerdown', e => { if (fly) return; const b = dc.getBoundingClientRect(); st = { x: e.clientX - b.left, y: e.clientY - b.top, t: performance.now() }; dc.setPointerCapture(e.pointerId) });
+      dc.addEventListener('pointerup', e => { if (!st || fly) return; const b = dc.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, dy = st.y - y, dx = x - st.x, dt = Math.max(40, performance.now() - st.t); const s0 = st; st = null; if (dy < 30) { X.toast('👆 手指往上滑才會丟出去'); return } const sp = dy / dt, tx = cx + dx / dy * (cy - s0.y) * .9 + (Math.random() - .5) * R * .35, ty = cy + (1.1 - sp) * R * .9 + (Math.random() - .5) * R * .35; fly = { x0: s0.x, y0: s0.y, x: tx, y: ty, t: performance.now(), a: Math.atan2(tx - s0.x, s0.y - ty) * .3 }; beep(600, .08, 'triangle', .04) });
+      requestAnimationFrame(drawD); pcl.push(() => { run4 = false });
+    }, true);
+  }
   function showLight() { open(`<h3>💡 氣氛燈</h3><small>兩支手機會一起換</small><div class="row">${LIGHTS.map((l, i) => `<button type="button" data-l="${i}" class="${(D.light || 0) === i ? 'on' : ''}">${l[0]}</button>`).join('')}</div>`, () => qa('[data-l]').forEach(b => b.onclick = () => { setS('light', +b.dataset.l); beep(500 + 80 * +b.dataset.l, .1); showLight() })) }
   function showMusic() { open(`<h3>🎵 背景音樂</h3><div class="row">${MUSIC.map((m, i) => `<button type="button" data-m="${i}" class="${audio && audio.i === i ? 'on' : ''}">${m[0]}</button>`).join('')}<button type="button" data-m="-1">⏹ 關掉</button></div><small>音樂只在自己的手機播放</small>`, () => qa('[data-m]').forEach(b => b.onclick = () => { music(+b.dataset.m); showMusic() })) }
   function music(i) {
@@ -731,7 +797,7 @@ export async function openLove(X) {
       audio = { i, stop: () => { clearInterval(tick); try { out.gain.linearRampToValueAtTime(0, A.currentTime + .4); setTimeout(() => A.close(), 500) } catch { } } } } catch { X.toast('這支手機沒辦法播放音樂') }
   }
   function showTheme() { const md = meetDay(); open(`<h3>🏩 換房間</h3><div class="row">${THEMES.map(t => { const lock = t.meet && !md; return `<button type="button" data-th="${t.k}" class="${theme().k === t.k ? 'on' : ''}" ${lock ? 'disabled' : ''}>${esc(t.n)}${lock ? '（見面當天開放）' : ''}</button>` }).join('')}</div>`, () => qa('[data-th]').forEach(b => b.onclick = () => { if (b.disabled) return; setS('theme', b.dataset.th, { set: { ...(U.me.set || {}), theme: { v: b.dataset.th, ts: Date.now() }, cur: { v: null, ts: Date.now() } } }); burst('✨', 10); closeP() })) }
-  V.querySelectorAll('[data-a]').forEach(b => b.onclick = () => ({ dice: () => showDice(), show: () => showPick(), wish: () => showWish(), wear: () => showWear(), light: showLight, music: showMusic })[b.dataset.a]());
+  V.querySelectorAll('[data-a]').forEach(b => b.onclick = () => ({ dice: () => showDice(), show: () => showPick(), pk: () => gPoker(), wish: () => showWish(), wear: () => showWear(), light: showLight, music: showMusic })[b.dataset.a]());
   $('#lrTheme').onclick = showTheme; $('#lrMeet').onclick = showMeet; $('#lrOn').onclick = () => X.toast(ptOn() ? `${X.name(pt)}現在也在情色小窩裡 🟢，可以一起擲骰子` : `${X.name(pt)}現在不在，先去勾默契清單、幫他挑衣服吧`);
   /* ---------- 離開、自動上鎖 ---------- */
   function close() { if (SHOW) SHOW.end(); const sw = document.createElement('div'); sw.className = 'lrSwirl'; document.body.appendChild(sw); setTimeout(() => { run = false; closeP(); music(-1); subs.forEach(u => { try { u() } catch { } }); clearInterval(hb); live({ hold: 0, at: 0 }); ro.disconnect(); V.remove(); css.remove(); if (!document.getElementById('lrCos')) document.body.classList.remove('lrOn'); sw.classList.add('out'); setTimeout(() => sw.remove(), 800); X.onClose && X.onClose() }, 700) }
