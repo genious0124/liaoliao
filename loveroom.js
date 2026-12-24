@@ -292,12 +292,12 @@ export async function openLove(X) {
   V.innerHTML = `<div class="lrTop"><button id="lrX" type="button">🌀 離開</button><b id="lrT">情色小窩</b><button id="lrTheme" type="button">🏩 換房間</button><button id="lrZm" class="lrZ" type="button">🔍－</button><button id="lrZp" class="lrZ" type="button">🔍＋</button><button id="lrEd" type="button">🛠️</button></div>
   <div class="lrSub"><button type="button" id="lrMeet">💞 設定見面日</button><button type="button" id="lrOn">⚪ 對方不在</button></div>
   <div class="lrWrap" id="lrW"><canvas id="lrC"></canvas></div>
-  <div class="lrBar"><button data-a="dice" type="button">🎲 骰子</button><button data-a="wish" type="button" id="bWish">💘 默契清單</button><button data-a="wear" type="button">👗 衣櫃</button><button data-a="light" type="button">💡 燈光</button><button data-a="music" type="button">🎵 音樂</button></div>`;
+  <div class="lrBar"><button data-a="dice" type="button">🎲 骰子</button><button data-a="show" type="button">💃 走秀</button><button data-a="mas" type="button">💆 按摩</button><button data-a="wish" type="button" id="bWish">💘 默契清單</button><button data-a="wear" type="button">👗 衣櫃</button><button data-a="light" type="button">💡 燈光</button><button data-a="music" type="button">🎵 音樂</button></div>`;
   document.body.appendChild(V);
   const $ = s => V.querySelector(s), W = $('#lrW'), cv = $('#lrC'), c = cv.getContext('2d');
   const F = X.F, fs = X.fs, dref = id => F.doc(fs, 'users', id);
   const U = { me: blankU(), pt: blankU() }; let D = view(me, pt, U.me, U.pt), AI = null, aiBusy = false;
-  let curOff = 0, seen0 = false, edit = false, panel = null, pcl = [], run = true, audio = null, hunt = false, huntMiss = 0, layDraft = null;
+  let curOff = 0, CH = [], R = {}, HAND = 0, TPOSE = null, TAPS = {}, SHOW = null, seen0 = false, edit = false, panel = null, pcl = [], run = true, audio = null, hunt = false, huntMiss = 0, layDraft = null;
   const LV = { me: {}, pt: {} }, WS = { me: {}, pt: {} };
   /* ---------- 存檔：只寫自己那一份 ---------- */
   const saveMe = async patch => { U.me = trimU({ ...U.me, ...patch }); D = view(me, pt, U.me, U.pt); ui(); try { await F.setDoc(dref('dy_lrs_' + me), { x: U.me, ts: Date.now() }) } catch (e) { X.toast('儲存失敗，請確認網路') } };
@@ -313,7 +313,7 @@ export async function openLove(X) {
   subs.push(F.onSnapshot(dref('dy_lrs_' + me), d => { if (d.exists() && d.data().x && !d.metadata?.hasPendingWrites) { U.me = { ...blankU(), ...d.data().x }; D = view(me, pt, U.me, U.pt); ui() } }, () => { }));
   if (pt) {
     subs.push(F.onSnapshot(dref('dy_lrs_' + pt), d => { U.pt = { ...blankU(), ...((d.exists() && d.data().x) || {}) }; D = view(me, pt, U.me, U.pt); notify(); ui(); if (!seen0) { seen0 = true; setTimeout(firstLook, 700) } }, () => { }));
-    subs.push(F.onSnapshot(dref('dy_lrl_' + pt), d => { const v = d.exists() ? d.data().x : null; const old = LV.pt; LV.pt = v || {}; if (v && v.roll && v.roll.ts > Date.now() - 60000 && (!old.roll || old.roll.ts !== v.roll.ts) && seen0) rollFx(v.roll); ui() }, () => { }));
+    subs.push(F.onSnapshot(dref('dy_lrl_' + pt), d => { const v = d.exists() ? d.data().x : null; const old = LV.pt; LV.pt = v || {}; if (v && seen0) { if (v.poke && v.poke.ts > Date.now() - 30000 && (!old.poke || old.poke.ts !== v.poke.ts)) poke(v.poke.u, v.poke.part, true); if (v.show && v.show.ts > Date.now() - 60000 && (!old.show || old.show.ts !== v.show.ts)) { try { localStorage.setItem('lrShowSeen_' + me, String(v.show.ts)) } catch { } showRunway(v.show.who, v.show.i, true) } if (v.msg && v.msg.ts > Date.now() - 30000 && (!old.msg || old.msg.ts !== v.msg.ts)) X.toast(v.msg.t) } if (v && v.roll && v.roll.ts > Date.now() - 60000 && (!old.roll || old.roll.ts !== v.roll.ts) && seen0) rollFx(v.roll); ui() }, () => { }));
     subs.push(F.onSnapshot(dref('dy_lrw_' + pt), d => { WS.pt = (d.exists() && d.data().x) || {}; ui(); matchNote() }, () => { }));
   } else { seen0 = true }
   F.getDoc(dref('dy_lrw_' + me)).then(d => { WS.me = (d.exists() && d.data().x) || {}; ui() }).catch(() => { });
@@ -328,7 +328,7 @@ export async function openLove(X) {
     prev.cards = D.cardsIn.length; prev.proofs = D.proofsIn.length; prev.hide = D.hideIn.length; prev.inv = D.invIn.length; prev.wear = wv; prev.hug = D.hug && D.hug.ts || 0; prev.meet = D.meet && D.meet.date;
   }
   function matchNote() { const n = matches().m.length, k = 'lrWm_' + me, o = +(localStorage.getItem(k) || 0); if (n > o && seen0) { X.toast(`💘 你們有 ${n - o} 個新的默契配對！`); burst('💘', 12) } try { localStorage.setItem(k, n) } catch { } }
-  function firstLook() { try { localStorage.setItem('lrWearSeen_' + me, String(Date.now())) } catch { } }
+  function firstLook() { try { localStorage.setItem('lrWearSeen_' + me, String(Date.now())) } catch { } const sh = U.pt.show; if (sh && sh.ts > +(localStorage.getItem('lrShowSeen_' + me) || 0)) { try { localStorage.setItem('lrShowSeen_' + me, String(sh.ts)) } catch { } X.toast(`💃 ${X.name(pt)}準備了一場走秀給你看`); setTimeout(() => showRunway(sh.who, sh.i, true), 900) } }
   /* ---------- ✨ AI 每天寫新卡（參考兩個人都想要的默契項目） ---------- */
   async function aiCards() {
     const day = today(); try { const s = await F.getDoc(dref('dy_lrai')); const x = s.exists() ? s.data().x : null; if (x && x.day === day) { AI = x; return } if (x) AI = x } catch { }
@@ -368,11 +368,15 @@ export async function openLove(X) {
     const sp = spotsOf();
     for (const s of sp) { const x = s.x * w, y = s.y * h; if (s.k === 'exit') { drawHole(c, X, x, y, w * .055, t); continue } if (!bi || edit) { c.save(); c.globalAlpha = edit ? .95 : .85; c.font = `${Math.round(w * .085)}px serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s.ic, x, y); c.restore() } else { const a = .45 + .55 * Math.max(0, Math.sin(t / 380 + s.x * 9 + s.y * 5)), r0 = Math.max(3, w * .011); c.save(); const g = c.createRadialGradient(x, y, 0, x, y, r0 * 3.2); g.addColorStop(0, `rgba(255,90,170,${a * .55})`); g.addColorStop(1, 'rgba(255,90,170,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r0 * 3.2, 0, 7); c.fill(); c.globalAlpha = .55 + .45 * a; c.fillStyle = '#ff5fa8'; c.beginPath(); c.arc(x, y, r0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(x - r0 * .3, y - r0 * .3, r0 * .35, 0, 7); c.fill(); c.restore() } if (edit) { c.save(); c.strokeStyle = '#ff8fc3'; c.setLineDash([5, 4]); c.beginPath(); c.arc(x, y, w * .08, 0, 7); c.stroke(); c.setLineDash([]); c.font = '12px sans-serif'; c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(s.n, x, y + w * .1); c.restore() } }
     if (hunt) { const tr = D.hideIn[0]; if (tr && huntMiss >= 5) { const s = sp.find(z => z.k === tr.spot); if (s) { c.font = '22px serif'; c.textAlign = 'center'; c.globalAlpha = .5 + .5 * Math.sin(t / 200); c.fillText('✨', s.x * w + 18, s.y * h - 18); c.globalAlpha = 1 } } }
-    const ca = D.cur && D.cur.ts && Date.now() - D.cur.ts < 30000 && D.cur.ts !== curOff, cur = ca ? sp.find(s => s.k === D.cur.k) : null, tg = cur ? { h: { x: cur.x - .08, y: Math.min(.95, cur.y + .1) }, w: { x: cur.x + .08, y: Math.min(.95, cur.y + .1) } } : { h: { x: .42, y: .84 }, w: { x: .58, y: .84 } };
+    const ca = D.cur && D.cur.ts && Date.now() - D.cur.ts < 30000 && D.cur.ts !== curOff, cur = ca ? sp.find(s => s.k === D.cur.k) : null, hand = HAND && performance.now() - HAND < 7000, tg0 = cur ? { h: { x: cur.x - .08, y: Math.min(.95, cur.y + .1) }, w: { x: cur.x + .08, y: Math.min(.95, cur.y + .1) } } : { h: { x: .42, y: .84 }, w: { x: .58, y: .84 } }, tg = hand && !cur ? (() => { const m = Math.max(.2, Math.min(.8, (P.h.x + P.w.x) / 2)), y = (P.h.y + P.w.y) / 2; return { h: { x: m - .06, y }, w: { x: m + .06, y } } })() : tg0;
     let mv = 0; for (const k of ['h', 'w']) { const dx = tg[k].x - P[k].x, dy = tg[k].y - P[k].y; if (Math.abs(dx) > .004) P[k].f = dx > 0 ? 1 : -1; P[k].x += dx * .045; P[k].y += dy * .045; P[k].mv = Math.hypot(dx, dy); mv = Math.max(mv, P[k].mv) }
     const ps = X.sheet16('lrpose', '__lr_pose'), pf = cur && D.cur.p != null && ps && ps.s && ps.s[D.cur.p] ? img(ps.s[D.cur.p]) : null;
-    if (pf && mv < .02) { const sz = w * .4, bob = Math.sin(t / 700) * 2; c.drawImage(pf, cur.x * w - sz / 2, Math.min(h - sz, cur.y * h - sz * .62) + bob, sz, sz); heartsAt(cur.x * w, cur.y * h - sz * .55, t) }
-    else { const sz = w * .3; [[HU, 0, P.h], [WU, 1, P.w]].forEach(([u, i, p]) => { const walk = p.mv > .02, [im, isW] = frame(u, i, walk); if (!im) return; const ph = t / (walk ? 120 : 700) + i * 1.7, bob = walk ? -Math.abs(Math.sin(ph)) * 7 : Math.sin(ph) * 2, sq = 1 + (walk ? 0 : Math.sin(ph) * .015), rot = walk ? Math.sin(ph) * (isW ? .03 : .07) : Math.sin(ph * .5) * .035; c.save(); c.translate(p.x * w, p.y * h + bob); c.rotate(rot); c.scale((isW ? p.f : 1) / sq, sq); c.globalAlpha = .28; c.fillStyle = '#000'; c.beginPath(); c.ellipse(0, 2, sz * .22, sz * .05, 0, 0, 7); c.fill(); c.globalAlpha = (u === pt && !ptOn()) ? .88 : 1; c.drawImage(im, -sz / 2, -sz, sz, sz); c.restore(); if (u === pt && ptOn()) { c.fillStyle = '#3ddc84'; c.beginPath(); c.arc(p.x * w + sz * .26, p.y * h - sz * .92, 5, 0, 7); c.fill() } }); if (cur && mv < .02) heartsAt(cur.x * w, cur.y * h - sz * .9, t) }
+    const tp = TPOSE && performance.now() - TPOSE.t < 4000 && ps && ps.s && ps.s[TPOSE.p] ? img(ps.s[TPOSE.p]) : null;
+    CH = [];
+    if (tp && !pf) { const sz = w * .42, b2 = Math.sin(t / 120) * 3; c.drawImage(tp, (P.h.x + P.w.x) / 2 * w - sz / 2, Math.min(h - sz, (P.h.y + P.w.y) / 2 * h - sz * .9) + b2, sz, sz); heartsAt((P.h.x + P.w.x) / 2 * w, (P.h.y + P.w.y) / 2 * h - sz * .8, t) }
+    else if (pf && mv < .02) { const sz = w * .4, bob = Math.sin(t / 700) * 2; c.drawImage(pf, cur.x * w - sz / 2, Math.min(h - sz, cur.y * h - sz * .62) + bob, sz, sz); heartsAt(cur.x * w, cur.y * h - sz * .55, t) }
+    else { const sz = w * .3; [[HU, 0, P.h], [WU, 1, P.w]].forEach(([u, i, p]) => { const walk = p.mv > .02, [im, isW] = frame(u, i, walk); if (!im) return; const ph = t / (walk ? 120 : 700) + i * 1.7, rr = R[u], rk = rr ? (performance.now() - rr.t0) / 1000 : 9; let bob = walk ? -Math.abs(Math.sin(ph)) * 7 : Math.sin(ph) * 2, sq = 1 + (walk ? 0 : Math.sin(ph) * .015), rot = walk ? Math.sin(ph) * (isW ? .03 : .07) : Math.sin(ph * .5) * .035; if (rr && rr.kind === 'head' && rk < 1.6) { bob -= Math.abs(Math.sin(rk * 9)) * 16 * (1 - rk / 1.6); sq += .06 * Math.sin(rk * 18) * (1 - rk / 1.6) } if (rr && rr.kind === 'tickle' && rk < 2.5) rot += Math.sin(rk * 32) * .2 * (1 - rk / 2.5); CH.push({ u, x: p.x * w, y: p.y * h, sz }); c.save(); c.translate(p.x * w, p.y * h + bob); c.rotate(rot); c.scale((isW ? p.f : 1) / sq, sq); c.globalAlpha = .28; c.fillStyle = '#000'; c.beginPath(); c.ellipse(0, 2, sz * .22, sz * .05, 0, 0, 7); c.fill(); c.globalAlpha = (u === pt && !ptOn()) ? .88 : 1; c.drawImage(im, -sz / 2, -sz, sz, sz); c.restore(); if (u === pt && ptOn()) { c.fillStyle = '#3ddc84'; c.beginPath(); c.arc(p.x * w + sz * .26, p.y * h - sz * .92, 5, 0, 7); c.fill() } if (rr && rr.e && rk < 2.2) { const a = Math.min(1, (2.2 - rk) * 2), yy = p.y * h - sz * 1.05 - rk * 10; c.save(); c.globalAlpha = a; c.fillStyle = '#fff'; c.beginPath(); c.ellipse(p.x * w, yy, sz * .16, sz * .13, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(p.x * w - 4, yy + sz * .11); c.lineTo(p.x * w, yy + sz * .19); c.lineTo(p.x * w + 5, yy + sz * .11); c.fill(); c.font = `${Math.round(sz * .17)}px serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(rr.e, p.x * w, yy); c.restore() } });
+      if (hand) { const hx = (P.h.x + P.w.x) / 2 * w, hy = (P.h.y + P.w.y) / 2 * h - sz * .42, k = 1 + .15 * Math.sin(t / 160); c.save(); c.font = `${Math.round(sz * .22 * k)}px serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('💞', hx, hy); c.restore() } if (cur && mv < .02) heartsAt(cur.x * w, cur.y * h - sz * .9, t) }
     const dd = dayDiff(D.meet && D.meet.date), md = meetDay(), np = Math.min(70, 12 + (dd != null && dd >= 0 ? Math.max(0, 30 - dd) * 1.5 : 0) + (md ? 30 : 0) + Math.min(10, D.album.length / 3));
     for (let i = 0; i < np; i++) { const p = pet[i]; p.y += p.v; p.a += .02; if (p.y > 1.02) { p.y = -.03; p.x = Math.random() } const x = (p.x + Math.sin(p.a) * .02) * w, y = p.y * h; c.save(); c.translate(x, y); c.rotate(p.a); c.fillStyle = md && p.gold ? '#ffd76a' : th.pc; c.globalAlpha = .75; c.beginPath(); c.ellipse(0, 0, p.s, p.s * .55, 0, 0, 7); c.fill(); c.restore() }
     const nc = Math.min(10, D.candles); for (let i = 0; i < nc; i++) { const x = w * (.06 + i * .098), y = h * .985, f = 1 + .25 * Math.sin(t / 90 + i * 2) * Math.sin(t / 53 + i); c.fillStyle = '#f5e6d3'; c.fillRect(x - 3, y - 14, 6, 14); const g = c.createRadialGradient(x, y - 18, 0, x, y - 18, 16 * f); g.addColorStop(0, 'rgba(255,200,90,.85)'); g.addColorStop(1, 'rgba(255,140,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y - 18, 16 * f, 0, 7); c.fill(); c.fillStyle = '#ffdd66'; c.beginPath(); c.ellipse(x, y - 18, 2.6, 5 * f, 0, 0, 7); c.fill() }
@@ -386,7 +390,7 @@ export async function openLove(X) {
   function burst(e = '💗', n = 14) { const r = W.getBoundingClientRect(); for (let i = 0; i < n; i++) { const s = document.createElement('div'); s.className = 'lrFly'; s.textContent = Array.isArray(e) ? pick(e) : e; s.style.left = (r.width * (.2 + Math.random() * .6)) + 'px'; s.style.top = (r.height * (.55 + Math.random() * .3)) + 'px'; s.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); s.style.setProperty('--r', (Math.random() * 80 - 40) + 'deg'); s.style.animationDelay = (Math.random() * .4) + 's'; W.appendChild(s); setTimeout(() => s.remove(), 2400) } }
   /* ---------- 點設施 ---------- */
   let drag = null;
-  cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, sp = spotsOf(); const hit = sp.map(s => [s, Math.hypot((s.x - x) * r.width, (s.y - y) * r.height)]).sort((a, b) => a[1] - b[1])[0]; if (!hit || hit[1] > r.width * .12) { if (panel) closeP(); else if (D.cur && D.cur.ts) curOff = D.cur.ts; return } if (edit) { drag = hit[0].k; layDraft = layDraft || JSON.parse(JSON.stringify(D.lay || {})); cv.setPointerCapture(e.pointerId); return } use(hit[0]) });
+  cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, sp = spotsOf(); if (!edit) { const px = e.clientX - r.left, py = e.clientY - r.top, ch = CH.find(o => px > o.x - o.sz * .3 && px < o.x + o.sz * .3 && py > o.y - o.sz * .95 && py < o.y); if (ch) { const rel = (ch.y - py) / ch.sz, tp = (TAPS[ch.u] || []).filter(v => Date.now() - v < 1500); tp.push(Date.now()); TAPS[ch.u] = tp; if (panel) closeP(); poke(ch.u, tp.length >= 4 ? 'tickle' : rel > .62 ? 'head' : 'hand'); if (tp.length >= 4) TAPS[ch.u] = []; return } } const hit = sp.map(s => [s, Math.hypot((s.x - x) * r.width, (s.y - y) * r.height)]).sort((a, b) => a[1] - b[1])[0]; if (!hit || hit[1] > r.width * .12) { if (panel) closeP(); else if (D.cur && D.cur.ts) curOff = D.cur.ts; return } if (edit) { drag = hit[0].k; layDraft = layDraft || JSON.parse(JSON.stringify(D.lay || {})); cv.setPointerCapture(e.pointerId); return } use(hit[0]) });
   cv.addEventListener('pointermove', e => { if (!drag) return; const r = cv.getBoundingClientRect(), x = Math.max(.03, Math.min(.97, (e.clientX - r.left) / r.width)), y = Math.max(.05, Math.min(.97, (e.clientY - r.top) / r.height)), k = theme().k; layDraft[k] = { ...(layDraft[k] || {}), [drag]: { x, y } } });
   cv.addEventListener('pointerup', () => { if (drag) { drag = null; const l = layDraft; setS('lay', l).then(() => { layDraft = null }) } });
   $('#lrEd').onclick = () => { edit = !edit; V.classList.toggle('lrEdit', edit); $('#lrEd').textContent = edit ? '✅ 存好' : '🛠️'; X.toast(edit ? '拖曳圖示對準家具；🔍 可以放大縮小房間' : '位置已儲存'); };
@@ -618,6 +622,105 @@ export async function openLove(X) {
       q('#mx')?.addEventListener('click', async () => { await setS('meet', null); showMeet() });
     });
   }
+
+  /* 👆 戳戳人偶：點頭害羞、點身體牽手、連點撒嬌 */
+  function poke(u, part, remote) {
+    const now = performance.now(), cx = (CH.find(o => o.u === u) || {}).x;
+    if (part === 'head') { R[u] = { t0: now, kind: 'head', e: pick(['😳', '🥰', '😘', '☺️', '💗']) }; beep(880, .08); beep(1175, .12) }
+    else if (part === 'hand') { HAND = now; R[HU] = { t0: now, kind: 'head', e: '💞' }; R[WU] = { t0: now + 120, kind: 'head', e: '🤭' }; beep(523, .1); beep(659, .15) }
+    else { R[u] = { t0: now, kind: 'tickle', e: pick(['😆', '🤣', '😝']) }; TPOSE = { t: now, p: pick([9, 13, 5, 12, 0, 3]) }; beep(700, .06, 'square', .03); beep(900, .06, 'square', .03) }
+    burst(part === 'hand' ? ['💞', '🤝', '💗'] : part === 'head' ? ['💗', '💕'] : ['😆', '💗', '✨'], part === 'tickle' ? 14 : 7);
+    if (remote) { const pn = { head: '頭', hand: '手', tickle: '癢癢' }[part]; X.toast(part === 'tickle' ? `😆 ${X.name(pt)}一直戳${u === me ? '你' : '自己'}，撒嬌中` : `👆 ${X.name(pt)}戳了${u === me ? '你' : '自己'}的${pn}`) }
+    else { live({ poke: { u, part, ts: Date.now() } }); X.track && X.track('情色小窩｜戳戳人偶・' + part) }
+  }
+  /* 💃 換裝伸展台 */
+  function showPick(who) {
+    who = who || pt; const isW = who === WU, L = isW ? WEAR_W : WEAR_H, sh = X.sheet16(isW ? 'lrww' : 'lrwh', isW ? '__lr_ww' : '__lr_wh'); let sel = D.wear[who] ?? 0;
+    open(`<h3>💃 換裝伸展台</h3><small>挑一套衣服，按「開始走秀」。${esc(X.name(pt))}在房間就會即時看到，不在的話下次進來會自動播放。</small><div class="lrTabs" style="margin-top:8px"><button type="button" data-wh="${pt}" class="${who === pt ? 'on' : ''}">😏 讓${esc(X.name(pt))}走秀</button><button type="button" data-wh="${me}" class="${who === me ? 'on' : ''}">我來走秀</button></div><div class="lrGrid">${L.map((o, i) => `<button type="button" data-o="${i}" class="${sel === i ? 'on' : ''}">${sh && sh.s && sh.s[i] ? `<img src="${sh.s[i]}" alt="">` : `<span>${o[1]}</span>`}${esc(o[0])}</button>`).join('')}</div><div class="row" style="justify-content:center"><button class="go" type="button" id="sgo">💃 開始走秀</button></div>`, p => {
+      qa('[data-wh]').forEach(b => b.onclick = () => showPick(b.dataset.wh));
+      qa('[data-o]').forEach(b => b.onclick = () => { sel = +b.dataset.o; qa('[data-o]').forEach(x => x.classList.toggle('on', x === b)); beep(700, .05) });
+      q('#sgo').onclick = () => { const ts = Date.now(); closeP(); act({ wear: { ...(U.me.wear || {}), [who]: { i: sel, ts } }, show: { who, i: sel, ts } }, `💃 ${who === me ? '我' : X.name(pt)}的「${L[sel][0]}」走秀`); live({ show: { who, i: sel, ts } }); X.push(); showRunway(who, sel, false) };
+    }, true);
+  }
+  function showRunway(who, wi, remote) {
+    if (SHOW) return; const isW = who === WU, L = isW ? WEAR_W : WEAR_H, i = isW ? 1 : 0;
+    const ov = document.createElement('div'); ov.style.cssText = 'position:absolute;inset:0;z-index:7;background:#000;touch-action:none'; ov.innerHTML = `<canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas><div id="rwB" style="position:absolute;left:0;right:0;bottom:14px;display:none;justify-content:center;gap:8px"><button type="button" data-rw="again" style="background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:12px;padding:10px 14px">👏 再看一次</button><button type="button" data-rw="save" style="background:linear-gradient(135deg,#ff5fa2,#c2185b);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:700">🔒 存最後一幕</button><button type="button" data-rw="x" style="background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:12px;padding:10px 14px">✕ 關閉</button></div>`;
+    W.appendChild(ov); const rc = ov.querySelector('canvas'), g = rc.getContext('2d'), dp = Math.min(2, devicePixelRatio || 1), RW = W.clientWidth, RH = W.clientHeight; rc.width = RW * dp; rc.height = RH * dp; g.scale(dp, dp);
+    const bgShot = document.createElement('canvas'); bgShot.width = cv.width; bgShot.height = cv.height; bgShot.getContext('2d').drawImage(cv, 0, 0);
+    const wear0 = D.wear[who]; D.wear[who] = wi; const [im] = frame(who, i, false); D.wear[who] = wear0;
+    let t0 = performance.now(), run2 = true, shot = null, beat = 0;
+    const music = setInterval(() => { beat++; beep(beat % 2 ? 90 : 70, .12, 'sine', .12); if (beat % 2 === 0) beep(2400, .03, 'square', .015); if (beat % 8 === 4) beep([523, 587, 659, 784][(beat / 8 | 0) % 4], .25, 'triangle', .04) }, 260);
+    const flashes = [];
+    function fr(t) {
+      if (!run2) return; requestAnimationFrame(fr); const k = (t - t0) / 1000; g.clearRect(0, 0, RW, RH);
+      g.globalAlpha = 1; g.drawImage(bgShot, 0, 0, RW, RH); g.fillStyle = `rgba(5,0,10,${Math.min(.82, k * .8)})`; g.fillRect(0, 0, RW, RH);
+      // 伸展台
+      const top = RH * .34, bot = RH * .98; g.fillStyle = 'rgba(40,10,40,.95)'; g.beginPath(); g.moveTo(RW * .44, top); g.lineTo(RW * .56, top); g.lineTo(RW * .82, bot); g.lineTo(RW * .18, bot); g.fill();
+      for (let n = 0; n < 12; n++) { const f = n / 11, y = top + (bot - top) * f, on = (Math.floor(k * 6) + n) % 3 === 0; g.fillStyle = on ? '#ff8fc3' : 'rgba(255,143,195,.35)'; const xl = RW * (.44 - .26 * f), xr = RW * (.56 + .26 * f), r2 = 1.5 + f * 2.5; g.beginPath(); g.arc(xl, y, r2, 0, 7); g.arc(xr, y, r2, 0, 7); g.fill() }
+      // 走秀的人：從後面走到最前面，再擺姿勢
+      const wk = Math.min(1, Math.max(0, (k - 1) / 5)), e2 = wk * wk * (3 - 2 * wk), y = top + (bot - top - RH * .06) * e2, sc = .45 + e2 * .75, sz = RW * .42 * sc, posing = k > 6;
+      const sx = RW / 2 + (posing ? 0 : Math.sin(k * 7) * 4 * sc);
+      const sp2 = g.createRadialGradient(sx, y - sz * .5, 0, sx, y - sz * .5, sz * .9); sp2.addColorStop(0, `rgba(255,240,250,${k > .8 ? .38 : 0})`); sp2.addColorStop(1, 'rgba(255,240,250,0)'); g.fillStyle = sp2; g.beginPath(); g.moveTo(sx - sz * .12, -10); g.lineTo(sx + sz * .12, -10); g.lineTo(sx + sz * .7, y + 6); g.lineTo(sx - sz * .7, y + 6); g.fill();
+      g.fillStyle = 'rgba(255,220,240,.18)'; g.beginPath(); g.ellipse(sx, y, sz * .5, sz * .09, 0, 0, 7); g.fill();
+      if (im && k > .8) { const bob = posing ? 0 : -Math.abs(Math.sin(k * 7)) * 7 * sc, flip = posing && ((k > 7.2 && k < 8.4) || k > 9.2) ? -1 : 1, pk = posing ? 1 + .05 * Math.sin((k - 6) * 6) : 1, rot = posing ? Math.sin((k - 6) * 3) * .06 : Math.sin(k * 7) * .04; g.save(); g.translate(sx, y + bob); g.rotate(rot); g.scale(flip * pk, pk); g.drawImage(im, -sz / 2, -sz, sz, sz); g.restore() }
+      if (posing && Math.random() < .12) flashes.push({ x: Math.random() < .5 ? RW * (.05 + Math.random() * .12) : RW * (.83 + Math.random() * .12), y: RH * (.4 + Math.random() * .5), t: k });
+      for (const f2 of flashes) { const a = 1 - (k - f2.t) * 4; if (a > 0) { g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.arc(f2.x, f2.y, 6 + (1 - a) * 10, 0, 7); g.fill() } }
+      if (posing && k < 6.15) { g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(0, 0, RW, RH) }
+      if (posing) { for (let n = 0; n < 6; n++) { const a = (k * 1.4 + n / 6) % 1; g.globalAlpha = 1 - a; g.font = `${16 + a * 12}px serif`; g.textAlign = 'center'; g.fillText(['💗', '✨', '💋'][n % 3], sx + Math.sin(n * 2 + k) * sz * .45, y - sz - a * 60) } g.globalAlpha = 1 }
+      g.fillStyle = '#ffd6ea'; g.font = '700 17px sans-serif'; g.textAlign = 'center'; g.globalAlpha = Math.min(1, k); g.fillText(`💃 ${who === me ? '我' : X.name(who)}的「${L[wi][0]}」走秀`, RW / 2, 34); g.globalAlpha = 1;
+      if (k > 8.1 && !shot) { try { shot = rc.toDataURL('image/jpeg', .88) } catch { } }
+      if (k > 10 && ov.querySelector('#rwB').style.display !== 'flex') { ov.querySelector('#rwB').style.display = 'flex'; clearInterval(music); beep(784, .2); beep(1047, .35); burst(['👏', '💗', '✨'], 16) }
+    }
+    requestAnimationFrame(fr);
+    const end = () => { run2 = false; clearInterval(music); ov.remove(); SHOW = null }; SHOW = { end };
+    ov.querySelector('[data-rw="again"]').onclick = () => { end(); showRunway(who, wi, true) };
+    ov.querySelector('[data-rw="x"]').onclick = end;
+    ov.querySelector('[data-rw="save"]').onclick = async e => { const b = e.currentTarget; if (!shot) return; b.disabled = true; b.textContent = '儲存中…'; try { await X.saveVault(shot); b.textContent = '✅ 已存'; X.toast('已存進淫水成河 🔒') } catch { b.disabled = false; b.textContent = '🔒 存最後一幕'; X.toast('存檔失敗') } };
+    if (!remote) X.track && X.track('情色小窩｜走秀');
+  }
+  /* 💆 按摩小遊戲：找到舒服的點，用手指按 */
+  function gMassage() {
+    const who = pt;
+    open(`<h3>💆 幫${esc(X.name(who))}按摩</h3><small>用手指在背上慢慢按，越接近舒服的地方，愛心越多。🧴 塗上按摩油效果更好。</small><div style="position:relative;margin:10px 0"><canvas id="msC" style="width:100%;height:360px;border-radius:18px;touch-action:none;display:block"></canvas><div id="msBub" style="position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#fff;color:#c2185b;border-radius:14px;padding:6px 12px;font-size:14px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none"></div></div><div class="lrHeart" style="padding:0">😌 舒服值<i><em id="msV" style="width:0"></em></i><span id="msN">0%</span></div><div class="row" style="justify-content:center"><button type="button" id="msO">🧴 塗按摩油</button></div><div id="msR"></div>`, p => {
+      const mc = p.querySelector('#msC'), r0 = mc.getBoundingClientRect(), dp = Math.min(2, devicePixelRatio || 1), MW = r0.width, MH = 360; mc.width = MW * dp; mc.height = MH * dp; const g = mc.getContext('2d'); g.scale(dp, dp);
+      const heat = document.createElement('canvas'); heat.width = MW; heat.height = MH; const hg = heat.getContext('2d');
+      const bx = MW / 2, top = MH * .2, bot = MH * .86, sw = Math.min(MW * .42, 200);
+      const inBack = (x, y) => { if (y < top || y > bot) return false; const f = (y - top) / (bot - top), half = sw * (1 - .28 * Math.sin(f * Math.PI * .9)); return Math.abs(x - bx) < half };
+      const spots = []; while (spots.length < 3) { const x = bx + (Math.random() - .5) * sw * 1.4, y = top + 20 + Math.random() * (bot - top - 60); if (inBack(x, y) && spots.every(s2 => Math.hypot(s2.x - x, s2.y - y) > 70)) spots.push({ x, y, hp: 0 }) }
+      let val = 0, oil = false, fin = false, lastBub = 0, last = null, run3 = true, glints = [];
+      const say = tx => { const b = p.querySelector('#msBub'); b.textContent = tx; b.style.opacity = 1; clearTimeout(say.t); say.t = setTimeout(() => b.style.opacity = 0, 1300) };
+      function drawM(t) {
+        if (!run3) return; requestAnimationFrame(drawM);
+        g.clearRect(0, 0, MW, MH); const bgG = g.createLinearGradient(0, 0, 0, MH); bgG.addColorStop(0, '#3a1530'); bgG.addColorStop(1, '#1d0a1a'); g.fillStyle = bgG; g.fillRect(0, 0, MW, MH);
+        g.fillStyle = '#f2e6ef'; g.beginPath(); g.ellipse(bx, MH * .55, sw * 1.5, MH * .5, 0, 0, 7); g.fill();
+        // 頭髮（從背後看）
+        g.fillStyle = '#4a2c20'; g.beginPath(); g.ellipse(bx, top - 26, sw * .32, 30, 0, 0, 7); g.fill();
+        // 背
+        g.beginPath(); for (let y = top; y <= bot; y += 4) { const f = (y - top) / (bot - top), half = sw * (1 - .28 * Math.sin(f * Math.PI * .9)) + (f < .08 ? -sw * .25 * (1 - f / .08) : 0); g.lineTo(bx - half, y) } for (let y = bot; y >= top; y -= 4) { const f = (y - top) / (bot - top), half = sw * (1 - .28 * Math.sin(f * Math.PI * .9)) + (f < .08 ? -sw * .25 * (1 - f / .08) : 0); g.lineTo(bx + half, y) } g.closePath();
+        const sk = g.createRadialGradient(bx - sw * .3, MH * .4, 10, bx, MH * .55, sw * 1.3); sk.addColorStop(0, '#ffe3d3'); sk.addColorStop(1, '#e8b59b'); g.fillStyle = sk; g.fill();
+        g.save(); g.clip(); g.globalAlpha = .9; g.drawImage(heat, 0, 0); g.globalAlpha = 1; g.strokeStyle = 'rgba(160,100,80,.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(bx, top + 30); g.lineTo(bx, bot - 30); g.stroke(); [-1, 1].forEach(sd => { g.beginPath(); g.ellipse(bx + sd * sw * .42, top + (bot - top) * .25, sw * .22, (bot - top) * .12, sd * .3, 0, Math.PI); g.stroke() });
+        if (oil) { for (const gl of glints) { const a = .5 + .5 * Math.sin(t / 200 + gl[2]); g.fillStyle = `rgba(255,255,255,${a * .7})`; g.beginPath(); g.ellipse(gl[0], gl[1], 6, 2, -.6, 0, 7); g.fill() } } g.restore();
+        g.fillStyle = '#fff'; g.fillRect(bx - sw * 1.1, bot - 6, sw * 2.2, MH - bot + 6); g.strokeStyle = '#e6dbe2'; for (let n = 0; n < 5; n++) { g.beginPath(); g.moveTo(bx - sw + n * sw * .5, bot + 4); g.lineTo(bx - sw + n * sw * .5 + 18, MH); g.stroke() }
+        hg.globalCompositeOperation = 'destination-out'; hg.fillStyle = 'rgba(0,0,0,.015)'; hg.fillRect(0, 0, MW, MH); hg.globalCompositeOperation = 'source-over';
+      }
+      requestAnimationFrame(drawM);
+      const rub = (x, y) => {
+        if (fin || !inBack(x, y)) return; const sp3 = last ? Math.min(40, Math.hypot(x - last[0], y - last[1])) : 0; last = [x, y];
+        const hr = hg.createRadialGradient(x, y, 0, x, y, 34); hr.addColorStop(0, 'rgba(255,110,150,.18)'); hr.addColorStop(1, 'rgba(255,110,150,0)'); hg.fillStyle = hr; hg.beginPath(); hg.arc(x, y, 34, 0, 7); hg.fill();
+        let near = 9; for (const s2 of spots) { const d = Math.hypot(s2.x - x, s2.y - y); near = Math.min(near, d / 60); if (d < 42 && s2.hp < 100) { s2.hp = Math.min(100, s2.hp + sp3 * (oil ? .9 : .55)); if (s2.hp >= 100) { burst(['💗', '😌', '✨'], 10); beep(660, .15); beep(880, .25); say(pick(['就是那裡！', '啊…好舒服', '不要停～'])) } } }
+        val = Math.min(100, val + sp3 * .02 * (oil ? 1.6 : 1) + (near < .7 ? sp3 * .06 * (oil ? 1.6 : 1) : 0));
+        if (near < .7 && Math.random() < .3) { const s4 = document.createElement('div'); s4.className = 'lrFly'; s4.textContent = '💗'; const wr = W.getBoundingClientRect(), cr = mc.getBoundingClientRect(); s4.style.left = (cr.left - wr.left + x) + 'px'; s4.style.top = (cr.top - wr.top + y) + 'px'; s4.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px'); s4.style.setProperty('--r', '0deg'); s4.style.fontSize = '18px'; W.appendChild(s4); setTimeout(() => s4.remove(), 1900); if (Math.random() < .2) beep(500 + Math.random() * 300, .05, 'sine', .03) }
+        if (Date.now() - lastBub > 2200 && Math.random() < .08) { lastBub = Date.now(); say(near < .7 ? pick(['嗯～好舒服', '再大力一點', '手好溫暖', '好放鬆…']) : near < 1.6 ? pick(['再往旁邊一點', '快到了…', '有點感覺了']) : pick(['不是這裡啦', '癢癢的 😆'])) }
+        const allDone = spots.every(s2 => s2.hp >= 100); if (allDone) val = 100;
+        p.querySelector('#msV').style.width = val + '%'; p.querySelector('#msN').textContent = Math.round(val) + '%';
+        if (val >= 100 && !fin) { fin = true; const ps = X.sheet16('lrpose', '__lr_pose'), s5 = ps && ps.s && ps.s[11]; burst(['💗', '😌', '💕', '✨'], 22); beep(523, .2); beep(659, .25); beep(784, .4); say('整個人都融化了～'); act({}, `💆 幫${X.name(who)}按摩`); live({ msg: { t: `💆 ${X.name(me)}剛剛幫你按摩了，整個人融化了～`, ts: Date.now() } }); X.track && X.track('情色小窩｜按摩完成'); p.querySelector('#msR').innerHTML = `${s5 ? `<img src="${s5}" alt="" style="width:60%;display:block;margin:6px auto">` : ''}<p style="text-align:center">😌 ${esc(X.name(who))}整個人都融化了～</p><div class="row" style="justify-content:center"><button type="button" id="msA">🔄 再按一次</button></div>`; p.querySelector('#msA').onclick = gMassage }
+      };
+      const pos = e => { const b = mc.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top] };
+      mc.addEventListener('pointerdown', e => { mc.setPointerCapture(e.pointerId); last = null; rub(...pos(e)) }); mc.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') rub(...pos(e)) }); mc.addEventListener('pointerup', () => last = null);
+      p.querySelector('#msO').onclick = e => { if (oil) return; oil = true; e.currentTarget.textContent = '✨ 已塗按摩油'; for (let n = 0; n < 40; n++) { const x = bx + (Math.random() - .5) * sw * 1.6, y = top + Math.random() * (bot - top); if (inBack(x, y)) glints.push([x, y, Math.random() * 6]) } beep(400, .3, 'sine', .05); say('涼涼的～') };
+      pcl.push(() => { run3 = false });
+    }, true);
+  }
   function showLight() { open(`<h3>💡 氣氛燈</h3><small>兩支手機會一起換</small><div class="row">${LIGHTS.map((l, i) => `<button type="button" data-l="${i}" class="${(D.light || 0) === i ? 'on' : ''}">${l[0]}</button>`).join('')}</div>`, () => qa('[data-l]').forEach(b => b.onclick = () => { setS('light', +b.dataset.l); beep(500 + 80 * +b.dataset.l, .1); showLight() })) }
   function showMusic() { open(`<h3>🎵 背景音樂</h3><div class="row">${MUSIC.map((m, i) => `<button type="button" data-m="${i}" class="${audio && audio.i === i ? 'on' : ''}">${m[0]}</button>`).join('')}<button type="button" data-m="-1">⏹ 關掉</button></div><small>音樂只在自己的手機播放</small>`, () => qa('[data-m]').forEach(b => b.onclick = () => { music(+b.dataset.m); showMusic() })) }
   function music(i) {
@@ -628,10 +731,10 @@ export async function openLove(X) {
       audio = { i, stop: () => { clearInterval(tick); try { out.gain.linearRampToValueAtTime(0, A.currentTime + .4); setTimeout(() => A.close(), 500) } catch { } } } } catch { X.toast('這支手機沒辦法播放音樂') }
   }
   function showTheme() { const md = meetDay(); open(`<h3>🏩 換房間</h3><div class="row">${THEMES.map(t => { const lock = t.meet && !md; return `<button type="button" data-th="${t.k}" class="${theme().k === t.k ? 'on' : ''}" ${lock ? 'disabled' : ''}>${esc(t.n)}${lock ? '（見面當天開放）' : ''}</button>` }).join('')}</div>`, () => qa('[data-th]').forEach(b => b.onclick = () => { if (b.disabled) return; setS('theme', b.dataset.th, { set: { ...(U.me.set || {}), theme: { v: b.dataset.th, ts: Date.now() }, cur: { v: null, ts: Date.now() } } }); burst('✨', 10); closeP() })) }
-  V.querySelectorAll('[data-a]').forEach(b => b.onclick = () => ({ dice: () => showDice(), wish: () => showWish(), wear: () => showWear(), light: showLight, music: showMusic })[b.dataset.a]());
+  V.querySelectorAll('[data-a]').forEach(b => b.onclick = () => ({ dice: () => showDice(), show: () => showPick(), mas: () => gMassage(), wish: () => showWish(), wear: () => showWear(), light: showLight, music: showMusic })[b.dataset.a]());
   $('#lrTheme').onclick = showTheme; $('#lrMeet').onclick = showMeet; $('#lrOn').onclick = () => X.toast(ptOn() ? `${X.name(pt)}現在也在情色小窩裡 🟢，可以一起擲骰子` : `${X.name(pt)}現在不在，先去勾默契清單、幫他挑衣服吧`);
   /* ---------- 離開、自動上鎖 ---------- */
-  function close() { const sw = document.createElement('div'); sw.className = 'lrSwirl'; document.body.appendChild(sw); setTimeout(() => { run = false; closeP(); music(-1); subs.forEach(u => { try { u() } catch { } }); clearInterval(hb); live({ hold: 0, at: 0 }); ro.disconnect(); V.remove(); css.remove(); if (!document.getElementById('lrCos')) document.body.classList.remove('lrOn'); sw.classList.add('out'); setTimeout(() => sw.remove(), 800); X.onClose && X.onClose() }, 700) }
+  function close() { if (SHOW) SHOW.end(); const sw = document.createElement('div'); sw.className = 'lrSwirl'; document.body.appendChild(sw); setTimeout(() => { run = false; closeP(); music(-1); subs.forEach(u => { try { u() } catch { } }); clearInterval(hb); live({ hold: 0, at: 0 }); ro.disconnect(); V.remove(); css.remove(); if (!document.getElementById('lrCos')) document.body.classList.remove('lrOn'); sw.classList.add('out'); setTimeout(() => sw.remove(), 800); X.onClose && X.onClose() }, 700) }
   $('#lrX').onclick = close;
   const lk = setInterval(() => { if (!document.getElementById('lrV')) return clearInterval(lk); if (!X.unlocked()) { clearInterval(lk); X.toast('🔒 5 分鐘沒動作，情色小窩已上鎖'); close() } }, 15000);
   V.addEventListener('pointerdown', () => X.touch && X.touch(), true);
