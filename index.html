@@ -4669,8 +4669,10 @@ function mpPick(cb){const i=document.createElement('input');i.type='file';i.acce
 async function mpImport1(f,o){const u=URL.createObjectURL(f);openSheet({title:'📥 '+o.title,left:'取消',body:`<p class="qlk" id="m1Msg">處理中…</p><div id="m1G" style="background:linear-gradient(#bfe6ff,#e9f6ff);border-radius:12px;min-height:80px"></div><button class="btn" type="button" id="m1Go" disabled>✅ 存進小窩</button><small style="color:var(--mute)">${o.note||''}</small>`});
   let out='';try{const img=await loadImg(u),k=Math.min(1,(o.max||1000)/Math.max(img.naturalWidth,img.naturalHeight)),W=Math.round(img.naturalWidth*k),H=Math.round(img.naturalHeight*k),cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d',{willReadFrequently:true});c.fillStyle='#fff';c.fillRect(0,0,W,H);c.drawImage(img,0,0,W,H);
     if(o.cut){const d=c.getImageData(0,0,W,H),p=d.data,seen=new Uint8Array(W*H),q=[];const wh=i=>p[i*4]>228&&p[i*4+1]>228&&p[i*4+2]>228;for(let x=0;x<W;x++)q.push(x);for(let y=0;y<H*0.5;y++)q.push(y*W,y*W+W-1);while(q.length){const i=q.pop();if(seen[i]||!wh(i))continue;seen[i]=1;p[i*4+3]=0;const x=i%W,y=(i/W)|0;if(x>0)q.push(i-1);if(x<W-1)q.push(i+1);if(y>0)q.push(i-W);if(y<H-1)q.push(i+W)}c.putImageData(d,0,0)}
-    for(const qq of [.82,.7,.55]){out=cv.toDataURL('image/webp',qq);if(!out.startsWith('data:image/webp'))out=o.cut?cv.toDataURL('image/png'):cv.toDataURL('image/jpeg',qq);if(out.length<850000)break}if(out.length>950000)throw new Error('圖片太大了，請換一張小一點的');
-    $('#m1G').innerHTML=`<img src="${out}" alt="" style="width:100%;display:block">`;$('#m1Msg').textContent=o.cut?'看一下天空有沒有變透明（白色會換成 App 的天空）':'看一下圖片對不對';$('#m1Go').disabled=false}catch(er){$('#m1Msg').textContent='⚠️ '+friendly(er);return}finally{URL.revokeObjectURL(u)}
+    for(const qq of [.82,.7,.55]){out=cv.toDataURL('image/webp',qq);if(!out.startsWith('data:image/webp'))out=o.cut?cv.toDataURL('image/png'):cv.toDataURL('image/jpeg',qq);if(out.length<850000)break}
+    /* iPhone 沒辦法存 webp：去背的 PNG 太大就自動縮小，直到放得進去 */
+    let src2=cv;for(let n=0;n<10&&out.length>850000;n++){const nc=document.createElement('canvas');nc.width=Math.max(64,Math.round(src2.width*.85));nc.height=Math.max(64,Math.round(src2.height*.85));nc.getContext('2d').drawImage(src2,0,0,nc.width,nc.height);src2=nc;out=nc.toDataURL('image/webp',.8);if(!out.startsWith('data:image/webp'))out=o.cut?nc.toDataURL('image/png'):nc.toDataURL('image/jpeg',.75)}if(out.length>950000)throw new Error('圖片太大了，請換一張小一點的');
+    $('#m1G').innerHTML=`<img src="${out}" alt="" style="width:100%;display:block">`;$('#m1Msg').textContent=o.cut?(o.id.startsWith('__lr_')?'看一下白色背景有沒有去乾淨':'看一下天空有沒有變透明（白色會換成 App 的天空）'):'看一下圖片對不對';$('#m1Go').disabled=false}catch(er){$('#m1Msg').textContent='⚠️ '+friendly(er);return}finally{URL.revokeObjectURL(u)}
   $('#m1Go').onclick=async()=>{const b=$('#m1Go');b.disabled=true;b.textContent='儲存中…';try{await F.setDoc(F.doc(fs,'users',o.id),{s:out,v:o.v||2,pv:o.pv||1,ts:Date.now(),by:S.uid});o.done();toast('✅ 已更新');nestSheet()}catch(er){fail(er);b.disabled=false;b.textContent='✅ 存進小窩'}}}
 async function fitFrames(a,lim=880000){let sc=1,q=.8;for(let n=0;n<8&&a.reduce((t,x)=>t+x.length,0)>lim;n++){sc*=.85;q=Math.max(.5,q-.05);a=await Promise.all(a.map(async src=>{const im=await loadImg(src),cv=document.createElement('canvas');cv.width=Math.max(60,Math.round(im.naturalWidth*sc));cv.height=Math.max(60,Math.round(im.naturalHeight*sc));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);let o=cv.toDataURL('image/webp',q);if(!o.startsWith('data:image/webp'))o=cv.toDataURL('image/png');return o}))}return a}
 async function mpImport16(f,o){const u=URL.createObjectURL(f);openSheet({title:'📥 '+o.title,left:'取消',body:`<p class="qlk" id="m6Msg">✂️ 切圖中…</p><div class="nxPv" id="m6G"></div><button class="btn" type="button" id="m6Go" disabled>✅ 存進小窩</button><small style="color:var(--mute)">${o.note||''}</small>`});
@@ -5917,8 +5919,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.24j';
+const APP_VER='2026.12.24k';
 const CHANGES=[
+  ['2026.12.24k',['🛠️ 修正 iPhone 匯入去背圖（飛鏢盤、邱比特、黑洞…）顯示「圖片太大」：現在會自動縮小到放得進去']],
   ['2026.12.24j',['💘 飛鏢改成「邱比特之箭」：邱比特拉弓隨機射中一格，射中的地方會噴出愛心亮片、留下唇印']],
   ['2026.12.24i',['🎯 飛鏢盤和飛鏢可以用 Gemini 畫（上傳中心 → 💋 情色小窩）']],
   ['2026.12.24h',['🌙 晚上睡覺：只要你在操作，兩個人就會醒來陪你；5 分鐘沒動作才回去睡（也不會再被強制送回家）']],
