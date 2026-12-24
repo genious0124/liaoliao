@@ -295,7 +295,7 @@ export async function openLove(X) {
   const $ = s => V.querySelector(s), W = $('#lrW'), cv = $('#lrC'), c = cv.getContext('2d');
   const F = X.F, fs = X.fs, dref = id => F.doc(fs, 'users', id);
   const U = { me: blankU(), pt: blankU() }; let D = view(me, pt, U.me, U.pt), AI = null, aiBusy = false;
-  let seen0 = false, edit = false, panel = null, pcl = [], run = true, audio = null, hunt = false, huntMiss = 0, layDraft = null;
+  let curOff = 0, seen0 = false, edit = false, panel = null, pcl = [], run = true, audio = null, hunt = false, huntMiss = 0, layDraft = null;
   const LV = { me: {}, pt: {} }, WS = { me: {}, pt: {} };
   /* ---------- 存檔：只寫自己那一份 ---------- */
   const saveMe = async patch => { U.me = trimU({ ...U.me, ...patch }); D = view(me, pt, U.me, U.pt); ui(); try { await F.setDoc(dref('dy_lrs_' + me), { x: U.me, ts: Date.now() }) } catch (e) { X.toast('儲存失敗，請確認網路') } };
@@ -369,10 +369,10 @@ export async function openLove(X) {
     const sp = spotsOf();
     for (const s of sp) { const x = s.x * w, y = s.y * h; if (s.k === 'exit') { drawHole(c, X, x, y, w * .055, t); continue } if (!bi || edit) { c.save(); c.globalAlpha = edit ? .95 : .85; c.font = `${Math.round(w * .085)}px serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s.ic, x, y); c.restore() } else { const a = .25 + .25 * Math.sin(t / 600 + s.x * 9); c.strokeStyle = `rgba(255,190,230,${a})`; c.lineWidth = 2; c.beginPath(); c.arc(x, y, w * .045 + Math.sin(t / 600 + s.y * 7) * 3, 0, 7); c.stroke() } if (edit) { c.save(); c.strokeStyle = '#ff8fc3'; c.setLineDash([5, 4]); c.beginPath(); c.arc(x, y, w * .08, 0, 7); c.stroke(); c.setLineDash([]); c.font = '12px sans-serif'; c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(s.n, x, y + w * .1); c.restore() } }
     if (hunt) { const tr = D.hideIn[0]; if (tr && huntMiss >= 5) { const s = sp.find(z => z.k === tr.spot); if (s) { c.font = '22px serif'; c.textAlign = 'center'; c.globalAlpha = .5 + .5 * Math.sin(t / 200); c.fillText('✨', s.x * w + 18, s.y * h - 18); c.globalAlpha = 1 } } }
-    const cur = D.cur && sp.find(s => s.k === D.cur.k), tg = cur ? { h: { x: cur.x - .08, y: Math.min(.95, cur.y + .1) }, w: { x: cur.x + .08, y: Math.min(.95, cur.y + .1) } } : { h: { x: .42, y: .84 }, w: { x: .58, y: .84 } };
+    const ca = D.cur && D.cur.ts && Date.now() - D.cur.ts < 30000 && D.cur.ts !== curOff, cur = ca ? sp.find(s => s.k === D.cur.k) : null, tg = cur ? { h: { x: cur.x - .08, y: Math.min(.95, cur.y + .1) }, w: { x: cur.x + .08, y: Math.min(.95, cur.y + .1) } } : { h: { x: .42, y: .84 }, w: { x: .58, y: .84 } };
     let mv = 0; for (const k of ['h', 'w']) { const dx = tg[k].x - P[k].x, dy = tg[k].y - P[k].y; if (Math.abs(dx) > .004) P[k].f = dx > 0 ? 1 : -1; P[k].x += dx * .045; P[k].y += dy * .045; P[k].mv = Math.hypot(dx, dy); mv = Math.max(mv, P[k].mv) }
     const ps = X.sheet16('lrpose', '__lr_pose'), pf = cur && D.cur.p != null && ps && ps.s && ps.s[D.cur.p] ? img(ps.s[D.cur.p]) : null;
-    if (pf && mv < .02) { const sz = w * .46, bob = Math.sin(t / 700) * 2; c.drawImage(pf, cur.x * w - sz / 2, Math.min(h - sz, cur.y * h - sz * .62) + bob, sz, sz); heartsAt(cur.x * w, cur.y * h - sz * .55, t) }
+    if (pf && mv < .02) { const sz = w * .4, bob = Math.sin(t / 700) * 2; c.drawImage(pf, cur.x * w - sz / 2, Math.min(h - sz, cur.y * h - sz * .62) + bob, sz, sz); heartsAt(cur.x * w, cur.y * h - sz * .55, t) }
     else { const sz = w * .3; [[HU, 0, P.h], [WU, 1, P.w]].forEach(([u, i, p]) => { const walk = p.mv > .02, [im, isW] = frame(u, i, walk); if (!im) return; const ph = t / (walk ? 120 : 700) + i * 1.7, bob = walk ? -Math.abs(Math.sin(ph)) * 7 : Math.sin(ph) * 2, sq = 1 + (walk ? 0 : Math.sin(ph) * .015), rot = walk ? Math.sin(ph) * (isW ? .03 : .07) : Math.sin(ph * .5) * .035; c.save(); c.translate(p.x * w, p.y * h + bob); c.rotate(rot); c.scale((isW ? p.f : 1) / sq, sq); c.globalAlpha = .28; c.fillStyle = '#000'; c.beginPath(); c.ellipse(0, 2, sz * .22, sz * .05, 0, 0, 7); c.fill(); c.globalAlpha = (u === pt && !ptOn()) ? .88 : 1; c.drawImage(im, -sz / 2, -sz, sz, sz); c.restore(); if (u === pt && ptOn()) { c.fillStyle = '#3ddc84'; c.beginPath(); c.arc(p.x * w + sz * .26, p.y * h - sz * .92, 5, 0, 7); c.fill() } }); if (cur && mv < .02) heartsAt(cur.x * w, cur.y * h - sz * .9, t) }
     const dd = dayDiff(D.meet && D.meet.date), md = meetDay(), np = Math.min(70, 12 + (dd != null && dd >= 0 ? Math.max(0, 30 - dd) * 1.5 : 0) + (md ? 30 : 0) + Math.min(10, D.album.length / 3));
     for (let i = 0; i < np; i++) { const p = pet[i]; p.y += p.v; p.a += .02; if (p.y > 1.02) { p.y = -.03; p.x = Math.random() } const x = (p.x + Math.sin(p.a) * .02) * w, y = p.y * h; c.save(); c.translate(x, y); c.rotate(p.a); c.fillStyle = md && p.gold ? '#ffd76a' : th.pc; c.globalAlpha = .75; c.beginPath(); c.ellipse(0, 0, p.s, p.s * .55, 0, 0, 7); c.fill(); c.restore() }
@@ -387,13 +387,13 @@ export async function openLove(X) {
   function burst(e = '💗', n = 14) { const r = W.getBoundingClientRect(); for (let i = 0; i < n; i++) { const s = document.createElement('div'); s.className = 'lrFly'; s.textContent = Array.isArray(e) ? pick(e) : e; s.style.left = (r.width * (.2 + Math.random() * .6)) + 'px'; s.style.top = (r.height * (.55 + Math.random() * .3)) + 'px'; s.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); s.style.setProperty('--r', (Math.random() * 80 - 40) + 'deg'); s.style.animationDelay = (Math.random() * .4) + 's'; W.appendChild(s); setTimeout(() => s.remove(), 2400) } }
   /* ---------- 點設施 ---------- */
   let drag = null;
-  cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, sp = spotsOf(); const hit = sp.map(s => [s, Math.hypot((s.x - x) * r.width, (s.y - y) * r.height)]).sort((a, b) => a[1] - b[1])[0]; if (!hit || hit[1] > r.width * .12) return; if (edit) { drag = hit[0].k; layDraft = layDraft || JSON.parse(JSON.stringify(D.lay || {})); cv.setPointerCapture(e.pointerId); return } use(hit[0]) });
+  cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, sp = spotsOf(); const hit = sp.map(s => [s, Math.hypot((s.x - x) * r.width, (s.y - y) * r.height)]).sort((a, b) => a[1] - b[1])[0]; if (!hit || hit[1] > r.width * .12) { if (panel) closeP(); else if (D.cur && D.cur.ts) curOff = D.cur.ts; return } if (edit) { drag = hit[0].k; layDraft = layDraft || JSON.parse(JSON.stringify(D.lay || {})); cv.setPointerCapture(e.pointerId); return } use(hit[0]) });
   cv.addEventListener('pointermove', e => { if (!drag) return; const r = cv.getBoundingClientRect(), x = Math.max(.03, Math.min(.97, (e.clientX - r.left) / r.width)), y = Math.max(.05, Math.min(.97, (e.clientY - r.top) / r.height)), k = theme().k; layDraft[k] = { ...(layDraft[k] || {}), [drag]: { x, y } } });
   cv.addEventListener('pointerup', () => { if (drag) { drag = null; const l = layDraft; setS('lay', l).then(() => { layDraft = null }) } });
   $('#lrEd').onclick = () => { edit = !edit; V.classList.toggle('lrEdit', edit); $('#lrEd').textContent = edit ? '✅ 存好' : '🛠️'; X.toast(edit ? '拖曳圖示對準家具；🔍 可以放大縮小房間' : '位置已儲存'); };
   const zb = d => { const bi = (() => { const bg = X.doc1('lrbg_' + theme().k, '__lr_bg_' + theme().k); return bg && bg.s ? img(bg.s) : null })(), cur = zoomOf() || (bi && bbox(bi).full ? 1 : 1.45), z = Math.round(Math.max(1, Math.min(2.5, cur + d)) * 100) / 100; setS('zoom', { ...(D.zoom || {}), [theme().k]: z }); X.toast('房間縮放 ' + Math.round(z * 100) + '%') };
   $('#lrZm').onclick = () => zb(-.1); $('#lrZp').onclick = () => zb(.1);
-  function go(s, fn) { if (s.poses.length) { const p = D.cur && D.cur.k === s.k ? s.poses[(s.poses.indexOf(D.cur.p) + 1) % s.poses.length] : s.poses[0]; setS('cur', { k: s.k, p }) } setTimeout(fn, 650) }
+  function go(s, fn) { if (s.poses.length) { const p = D.cur && D.cur.k === s.k ? s.poses[(s.poses.indexOf(D.cur.p) + 1) % s.poses.length] : s.poses[0]; setS('cur', { k: s.k, p, ts: Date.now() }) } setTimeout(fn, 650) }
   function use(s) {
     X.track && X.track('情色小窩｜' + s.n);
     if (hunt) return huntTap(s);
@@ -402,7 +402,7 @@ export async function openLove(X) {
   }
   /* ---------- 面板 ---------- */
   function open(html, bind, big) { closeP(); panel = document.createElement('div'); panel.className = 'lrP' + (big ? ' lrBig' : ''); panel.innerHTML = `<button class="x" type="button" aria-label="關閉">✕</button>` + html; W.appendChild(panel); panel.querySelector('.x').onclick = closeP; bind && bind(panel); return panel }
-  function closeP() { pcl.forEach(f => { try { f() } catch { } }); pcl = []; panel?.remove(); panel = null }
+  function closeP() { pcl.forEach(f => { try { f() } catch { } }); pcl = []; if (panel && D.cur && D.cur.ts) curOff = D.cur.ts; panel?.remove(); panel = null }
   const q = s => panel && panel.querySelector(s), qa = s => panel ? [...panel.querySelectorAll(s)] : [];
   const giveCard = (k, msg) => act({ cards: push('cards', { from: me, to: pt, ...k }), ...(k.ai ? { aiUsed: { ...(U.me.aiUsed || {}), [k.q]: 1 } } : {}) }, msg || `留了一張${TYN[k.ty] || '卡'}`).then(() => { X.push(); X.toast(`已經留給${X.name(pt)}了 💌`) });
   const album = (k, extra = {}) => push('album', { ty: k.ty, q: k.q, by: k.by || me, ...extra });
