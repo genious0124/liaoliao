@@ -292,7 +292,7 @@ export async function openLove(X) {
   V.innerHTML = `<div class="lrTop"><button id="lrX" type="button">🌀 離開</button><b id="lrT">情色小窩</b><button id="lrTheme" type="button">🏩 換房間</button><button id="lrZm" class="lrZ" type="button">🔍－</button><button id="lrZp" class="lrZ" type="button">🔍＋</button><button id="lrEd" type="button">🛠️</button></div>
   <div class="lrSub"><button type="button" id="lrMeet">💞 設定見面日</button><button type="button" id="lrOn">⚪ 對方不在</button></div>
   <div class="lrWrap" id="lrW"><canvas id="lrC"></canvas></div>
-  <div class="lrBar"><button data-a="dice" type="button">🎲 骰子</button><button data-a="show" type="button">💃 走秀</button><button data-a="mas" type="button">💆 按摩</button><button data-a="wish" type="button" id="bWish">💘 默契清單</button><button data-a="wear" type="button">👗 衣櫃</button><button data-a="light" type="button">💡 燈光</button><button data-a="music" type="button">🎵 音樂</button></div>`;
+  <div class="lrBar"><button data-a="dice" type="button">🎲 骰子</button><button data-a="show" type="button">💃 走秀</button><button data-a="wish" type="button" id="bWish">💘 默契清單</button><button data-a="wear" type="button">👗 衣櫃</button><button data-a="light" type="button">💡 燈光</button><button data-a="music" type="button">🎵 音樂</button></div>`;
   document.body.appendChild(V);
   const $ = s => V.querySelector(s), W = $('#lrW'), cv = $('#lrC'), c = cv.getContext('2d');
   const F = X.F, fs = X.fs, dref = id => F.doc(fs, 'users', id);
@@ -731,7 +731,7 @@ export async function openLove(X) {
       audio = { i, stop: () => { clearInterval(tick); try { out.gain.linearRampToValueAtTime(0, A.currentTime + .4); setTimeout(() => A.close(), 500) } catch { } } } } catch { X.toast('這支手機沒辦法播放音樂') }
   }
   function showTheme() { const md = meetDay(); open(`<h3>🏩 換房間</h3><div class="row">${THEMES.map(t => { const lock = t.meet && !md; return `<button type="button" data-th="${t.k}" class="${theme().k === t.k ? 'on' : ''}" ${lock ? 'disabled' : ''}>${esc(t.n)}${lock ? '（見面當天開放）' : ''}</button>` }).join('')}</div>`, () => qa('[data-th]').forEach(b => b.onclick = () => { if (b.disabled) return; setS('theme', b.dataset.th, { set: { ...(U.me.set || {}), theme: { v: b.dataset.th, ts: Date.now() }, cur: { v: null, ts: Date.now() } } }); burst('✨', 10); closeP() })) }
-  V.querySelectorAll('[data-a]').forEach(b => b.onclick = () => ({ dice: () => showDice(), show: () => showPick(), mas: () => gMassage(), wish: () => showWish(), wear: () => showWear(), light: showLight, music: showMusic })[b.dataset.a]());
+  V.querySelectorAll('[data-a]').forEach(b => b.onclick = () => ({ dice: () => showDice(), show: () => showPick(), wish: () => showWish(), wear: () => showWear(), light: showLight, music: showMusic })[b.dataset.a]());
   $('#lrTheme').onclick = showTheme; $('#lrMeet').onclick = showMeet; $('#lrOn').onclick = () => X.toast(ptOn() ? `${X.name(pt)}現在也在情色小窩裡 🟢，可以一起擲骰子` : `${X.name(pt)}現在不在，先去勾默契清單、幫他挑衣服吧`);
   /* ---------- 離開、自動上鎖 ---------- */
   function close() { if (SHOW) SHOW.end(); const sw = document.createElement('div'); sw.className = 'lrSwirl'; document.body.appendChild(sw); setTimeout(() => { run = false; closeP(); music(-1); subs.forEach(u => { try { u() } catch { } }); clearInterval(hb); live({ hold: 0, at: 0 }); ro.disconnect(); V.remove(); css.remove(); if (!document.getElementById('lrCos')) document.body.classList.remove('lrOn'); sw.classList.add('out'); setTimeout(() => sw.remove(), 800); X.onClose && X.onClose() }, 700) }
