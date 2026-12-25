@@ -725,7 +725,7 @@ export async function openLove(X) {
     open(`<h3>🃏 情趣撲克牌</h3><small>做愛前抽一張，照牌上的姿勢來。${onlyFav ? `只抽最愛（${pool.length} 張）` : `這副牌還剩 <b>${pool.length}</b>／52 張`}</small>
       <div class="pkDeck" id="pkD">${[0, 1, 2].map(n => `<i style="background:${pkBack()};transform:translate(${n * 3}px,${-n * 3}px) rotate(${(n - 1) * 3}deg)"></i>`).join('')}</div>
       <div class="row" style="justify-content:center"><button class="go" type="button" id="pk1">🃏 抽一張</button><button type="button" id="pk3">🎴 抽三張選一</button></div>
-      <div class="row" style="justify-content:center"><button type="button" id="pkF" class="${onlyFav ? 'on' : ''}">❤️ 只抽最愛 ${Object.keys(fav).length}</button><button type="button" id="pkR">🔄 重新洗牌</button><button type="button" id="pkX">📖 圖鑑 ${Object.keys(pkDone()).length}/52</button></div><div id="pkOut"></div>`, p => {
+      <div class="row" style="justify-content:center"><button type="button" id="pkF" class="${onlyFav ? 'on' : ''}">❤️ 只抽最愛 ${Object.keys(fav).length}</button><button type="button" id="pkR">🔄 重新洗牌</button><button type="button" id="pkX">📖 圖鑑 ${Object.keys(pkDone()).length}/52</button></div><div class="row" style="justify-content:center"><button type="button" id="pkImp" style="font-size:12px;padding:6px 10px">📦 更新內容包（v${PACK.v || 1}）</button></div><div id="pkOut"></div>`, p => {
       const deck = q('#pkD');
       const shuffle = cb => { deck.classList.remove('sh'); void deck.offsetWidth; deck.classList.add('sh'); for (let n = 0; n < 6; n++) setTimeout(() => beep(300 + Math.random() * 200, .04, 'square', .02), n * 90); setTimeout(cb, 650) };
       const reveal = i => { const c0 = P2[i]; q('#pkOut').innerHTML = `<div class="lrFlip pkFlip"><div class="in"><div class="bk" style="background:${pkBack()}"></div><div class="fc" style="background:#fff;padding:0">${pkFace(c0, i)}</div></div></div>${rateRow(i)}<div class="row" style="justify-content:center"><button type="button" id="pkLike">${pkFav()[i] ? '💔 取消最愛' : '❤️ 加到最愛'}</button><button class="go" type="button" id="pkAg">🃏 再抽一張</button></div>`; beep(520, .1); setTimeout(() => { q('.pkFlip')?.classList.add('on'); beep(784, .15); burst(['💋', RED(c0.s) ? '❤️' : '🖤'], 8) }, 120); if (!onlyFav) saveMe({ pkUsed: [...(U.me.pkUsed || []).filter(x => x !== i), i].slice(-52) }); act({}, `🃏 抽到 ${c0.s}${c0.r}「${c0.n}」`); live({ pk: { i, ts: Date.now() } }); X.track && X.track('情色小窩｜撲克牌');
@@ -733,7 +733,7 @@ export async function openLove(X) {
       q('#pk1').onclick = () => { if (!pool.length) return X.toast(onlyFav ? '還沒有最愛的牌，抽到喜歡的按 ❤️' : '這副牌抽完了，按「重新洗牌」'); shuffle(() => reveal(pick(pool))) };
       q('#pk3').onclick = () => { if (pool.length < 3) return X.toast('剩下的牌不到 3 張，按「重新洗牌」'); const three = [...pool].sort(() => Math.random() - .5).slice(0, 3); shuffle(() => { q('#pkOut').innerHTML = `<small style="text-align:center">憑直覺選一張 👇</small><div class="pk3">${three.map(i => `<button type="button" data-pi="${i}" style="background:${pkBack()}"></button>`).join('')}</div>`; qa('[data-pi]').forEach(b => b.onclick = () => reveal(+b.dataset.pi)) }) };
       q('#pkF').onclick = () => gPoker(onlyFav ? '' : 'fav');
-      q('#pkX').onclick = () => gDex();
+      q('#pkX').onclick = () => gDex(); bindImp(() => gPoker());
       q('#pkR').onclick = () => { saveMe({ pkUsed: [] }).then(() => { X.toast('🔄 52 張重新洗好了'); gPoker() }) };
     }, true);
   }
