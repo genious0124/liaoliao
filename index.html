@@ -600,7 +600,7 @@ body.ledOn .ov{z-index:31}.viewer:not(.hide)~.ov,.ov.in{z-index:31}
 .toast{position:fixed;left:50%;top:calc(var(--sat) + 10px);transform:translateX(-50%);z-index:40;background:var(--card);color:var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.2);padding:10px 18px;border-radius:99px;font-size:15px;max-width:90vw;text-align:center}
 </style>
 <style>
-#sLock{z-index:10050;background:var(--bg)}.lkpw{border:0;background:none;color:var(--mute);font-size:14px;padding:8px 14px;margin-top:-6px}
+#sLock{z-index:10050;background:var(--bg)}#sKey,#sSetup,#sLoad{z-index:20}.lkpw{border:0;background:none;color:var(--mute);font-size:14px;padding:8px 14px;margin-top:-6px}
 .lk{position:absolute;inset:0;overflow:hidden}
 #lkIn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.3vh,14px);padding:0 24px}
 .lk>img{width:clamp(48px,8dvh,72px)!important;height:clamp(48px,8dvh,72px)!important}
@@ -5919,8 +5919,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.25b';
+const APP_VER='2026.12.25c';
 const CHANGES=[
+  ['2026.12.25c',['💻 修正電腦網頁版第一次打開時，輸入配對碼的畫面被擋住、只看到空白']],
   ['2026.12.25b',['📦 撲克牌畫面多了「更新內容包」按鈕，可以匯入新版內容包']],
   ['2026.12.25a',['🍽️ 今晚菜單：一鍵排 3 個姿勢＋1 個玩具＋燈光音樂，傳給對方，對方可以否決一項；快見面會提醒排見面夜菜單','📖 姿勢圖鑑：做過打勾、評分，收集 52 張，自動排出最愛排行','🎲 命令骰：骰子和轉盤合併，分溫柔／火辣，三顆骰子擲完直接倒數','🛁 搓開驚喜：每次底下都不一樣，也可以從淫水成河挑照片藏給對方','💃 走秀：3 種舞台隨機出現，看完幫對方舉牌打分、丟愛心，記錄每套最高分','👆 戳戳人偶多了害羞值，爆表會觸發特別動作','💘 默契清單每月新題目（重新匯入新版內容包），配對成功可以按「我們做到了」']],
   ['2026.12.24k',['🛠️ 修正 iPhone 匯入去背圖（飛鏢盤、邱比特、黑洞…）顯示「圖片太大」：現在會自動縮小到放得進去']],
