@@ -4770,7 +4770,9 @@ async function artScan(force){if(AH.scanT&&!force)return;AH.scanT=1;const n=S.nx
   await artMan(F._raw,fs);const ids=['__lr_cupidbow','__lr_dboard','__lr_dart','__lr_pkf','__lr_pkb','__lr_cupid_s','__lr_cupid_g','__lr_sky','__lr_wwk','__lr_hwk','__lr_cosmos','__lr_ww','__lr_wh','__lr_card','__lr_hole','__lr_pose','__lr_toy',...['rose','neon','onsen','island','space','honey'].flatMap(k=>['__lr_bg_'+k,'__lr_ph_'+k]),'__mworld','__mres','__nfood','__treeimg','__stk','__chr','__ui1','__ui2','__moodst',...ZSH.map((g,si)=>'__zsp_'+String(si+1).padStart(2,'0'))];
   for(let e=0;e<=mx;e++){const nk=nk2(e);ids.push('__nimg_'+nk+'_0','__nimg_'+nk+'_1','__nimg_'+nk+'_2','__nimg_'+nk+'_3','__nimg_'+nk,'__nbg_'+nk,'__nwk_'+nk,'__nfs_'+nk,'__nsl_'+nk,'__nst_'+nk,'__nsit_'+nk,'__mob_'+nk,'__mph_'+nk,...MART.map(m=>'__mbg_'+nk+'_'+m))}
   const todo=ids.filter(id=>!ART.man?.[id]&&!miss[id]);let k=0;
-  for(const id of todo){AH.scan=`${++k}/${todo.length}`;if(k%3===1)artHubRender();try{const d=await F.getDoc(F.doc(fs,'users',id));if(!d.exists())miss[id]=1}catch{}}
+  const add={};for(const id of todo){AH.scan=`${++k}/${todo.length}`;if(k%3===1)artHubRender();try{const d=await F.getDoc(F.doc(fs,'users',id));if(!d.exists())miss[id]=1;else{const x=d.data()||{};add[id]=`${x.ts||Date.now()}~v${x.v||1}~p${x.pv||1}`;ART.man={...(ART.man||{}),[id]:add[id]}}}catch{}}
+  /* 找到以前上傳、但清單裡沒有記錄的圖：補進共用清單，其他裝置（電腦版）也看得到 */
+  if(Object.keys(add).length){try{await F._raw.setDoc(F._raw.doc(fs,'users','__art'),{m:add},{merge:true})}catch(e){console.warn('art man',e)}}
   try{localStorage.setItem('art-scan',JSON.stringify(miss))}catch{}AH.scan=0;AH.scanT=0;artHubRender()}
 function mpArtGlobal(){if(S.uid!==treePair()[0])return '';const w=mpDoc1(MP,'world','__mworld'),r=mpSet16(MP,'res','__mres');return `<div class="nxBox"><b>☁️ 天空之城與居民（全部時代共用，只要做一次）</b><small>天空之城地圖 ${w?.s?'✅':'⬜'}・居民圖 ${r?.s?'✅':'⬜'}</small><div class="qbtns"><button type="button" id="mwP">📋 天空之城提示詞</button><button type="button" id="mwI">📥 匯入天空之城</button></div><div class="qbtns"><button type="button" id="mrP">📋 居民圖提示詞</button><button type="button" id="mrI">📥 匯入居民圖</button></div><small style="color:var(--mute)">這兩張不用上傳照片，直接貼提示詞就可以。</small></div>`}
 function mpArtEra(e){const st=m=>{const o=mpDoc1(MP.mbg,e+'_'+m,'__mbg_'+nk2(e)+'_'+m);return !o?.s?'⬜':m==='in'||(o.v||1)>=3?'✅':'🔄 建議重畫（含天空）'},ob=mpSet16(MP.mob,e,'__mob_'+nk2(e)),ph=mpPhoto(e);
@@ -5919,8 +5921,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.25c';
+const APP_VER='2026.12.25d';
 const CHANGES=[
+  ['2026.12.25d',['🎨 修正上傳中心在新裝置（電腦版）把以前上傳過的圖顯示成「未上傳」：打開時會自動檢查並補上紀錄']],
   ['2026.12.25c',['💻 修正電腦網頁版第一次打開時，輸入配對碼的畫面被擋住、只看到空白']],
   ['2026.12.25b',['📦 撲克牌畫面多了「更新內容包」按鈕，可以匯入新版內容包']],
   ['2026.12.25a',['🍽️ 今晚菜單：一鍵排 3 個姿勢＋1 個玩具＋燈光音樂，傳給對方，對方可以否決一項；快見面會提醒排見面夜菜單','📖 姿勢圖鑑：做過打勾、評分，收集 52 張，自動排出最愛排行','🎲 命令骰：骰子和轉盤合併，分溫柔／火辣，三顆骰子擲完直接倒數','🛁 搓開驚喜：每次底下都不一樣，也可以從淫水成河挑照片藏給對方','💃 走秀：3 種舞台隨機出現，看完幫對方舉牌打分、丟愛心，記錄每套最高分','👆 戳戳人偶多了害羞值，爆表會觸發特別動作','💘 默契清單每月新題目（重新匯入新版內容包），配對成功可以按「我們做到了」']],
