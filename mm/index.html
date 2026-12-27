@@ -46,6 +46,7 @@ main{flex:1;padding:12px}
 .pasteB{display:block;width:100%;margin:0 0 12px;padding:12px;border-radius:14px;border:1.5px dashed var(--red,#d9381e);color:var(--red,#d9381e);background:#fff;font-weight:700;font-size:15px}
 .pv{display:flex;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid #f0e6dc;font-size:14px}.pv.off{opacity:.35;text-decoration:line-through}.pv .nm{flex:1;min-width:0}.pv .nm small{display:block;color:var(--mute);font-size:12px}.pv .r{text-align:right;white-space:nowrap}.pv input[type=checkbox]{width:20px;height:20px;flex:none}
 .pvbad{color:#b45309;background:#fff7e6;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0}
+.updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));z-index:30;background:#1d6f42;color:#fff;border:0;border-radius:99px;padding:12px 20px;font-weight:800;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap}
 .fab{position:fixed;right:max(16px,calc(50% - 344px));bottom:calc(86px + env(safe-area-inset-bottom));z-index:6;background:linear-gradient(135deg,#ffcf3a,var(--gold));color:#5a2a00;border-radius:99px;padding:14px 20px;font-weight:800;box-shadow:0 6px 16px rgba(160,90,0,.35);font-size:16px}
 table.mt{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 table.mt th{background:#0070c0;color:#fff;font-weight:600;padding:8px 4px}table.mt td{padding:8px 4px;text-align:center;border-top:1px solid var(--line)}
@@ -98,7 +99,7 @@ nav.tabs div{display:flex;width:100%;max-width:720px}nav.tabs button{flex:1;padd
   <button type="button" data-t="set"><span>⚙️</span>設定</button>
 </div></nav>
 <script type="module">
-const APP_VER = '2026.12.27f';
+const APP_VER = '2026.12.27g';
 /* Firebase 設定：連上雲端後填入（null = 示範模式，只存在這支手機） */
 const FB_CONFIG = {
   apiKey: "AIzaSyAZJlBo3rbIGJrhgaD9GENgH1Pz98INCLo",
@@ -239,7 +240,7 @@ function rSet() {
   $('#main').innerHTML = `<div class="card"><h3>👤 我</h3><button class="cell" type="button" id="sName"><span>我的 ID</span><small>${esc(ST.name)}</small>›</button></div>
     <div class="card"><h3>🏪 店鋪</h3>${ST.stores.map(s => `<button class="cell" type="button" data-st="${s.id}"><span>${esc(s.name)}</span><small>改名／刪除</small>›</button>`).join('')}<button class="cell" type="button" id="sAdd"><span>＋ 新增店鋪</span></button></div>
     <div class="card"><h3>☁️ 帳本</h3><div class="cell"><span>同步方式</span><small>${DB && DB.mode === 'cloud' ? '☁️ 雲端同步' : '📱 示範模式（只在這支手機）'}</small></div><button class="cell" type="button" id="sLeave"><span>換一個 ID 登入</span>›</button></div>
-    <p style="text-align:center;color:var(--mute);font-size:12px">夢夢賺大錢・版本 ${APP_VER}</p>`;
+    <p style="text-align:center;color:var(--mute);font-size:12px">夢夢賺大錢・版本 ${APP_VER}　<button type="button" id="sUpd" style="color:var(--red,#d9381e);font-size:12px;text-decoration:underline">檢查更新</button></p>`;
   $('#sName').onclick = () => { const n = prompt('你的 ID', ST.name); if (n && n.trim()) { ST.name = n.trim().slice(0, 12); localStorage.setItem('mm-name', ST.name); $('#who').textContent = ST.name; rSet() } };
   $$('[data-st]').forEach(b => b.onclick = () => storeSheet(ST.stores.find(s => s.id === b.dataset.st)));
   $('#sAdd').onclick = () => storeSheet();
@@ -438,9 +439,23 @@ $('#gGo').onclick = () => {
   ST.name = n.slice(0, 12); localStorage.setItem('mm-name', ST.name); start();
 };
 $('#gName').onkeydown = e => { if (e.key === 'Enter') $('#gGo').click() };
+/* ===== 新版本提示 ===== */
+async function checkUpd(manual) {
+  try {
+    const t = await (await fetch('index.html?v=' + Date.now(), { cache: 'no-store' })).text();
+    const v = (t.match(/const APP_VER = '([^']+)'/) || [])[1];
+    if (v && v !== APP_VER) { $('#updBar').classList.remove('hide'); if (manual) toast('有新版本 ' + v) }
+    else if (manual) toast('已經是最新版');
+  } catch { if (manual) toast('沒有網路，等一下再試') }
+}
+$('#updBar').onclick = () => location.replace(location.pathname + '?u=' + Date.now());
+document.addEventListener('click', e => { if (e.target && e.target.id === 'sUpd') checkUpd(true) });
+setTimeout(checkUpd, 4000); setInterval(checkUpd, 5 * 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpd() });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 window.__mm = { ST, get DB() { return DB }, exportXlsx, dayTxt };
 start();
 </script>
+<button type="button" class="updbar hide" id="updBar">🆕 有新版本，點這裡更新</button>
 </body>
 </html>
