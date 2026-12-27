@@ -4539,7 +4539,7 @@ async function lrSaveVault(src){const img=await loadImg(src);let k=Math.min(1,12
 function lrSprites(){return treePair().map((u,i)=>{if(!u)return null;const e0=S.nxc?.e||0,sd=i?'w':'h',a=S.nwk[wearE(u,e0)]?.[sd]?.[0],b=S.nwk[e0]?.[sd]?.[0];return imOk(a)?a:imOk(b)?b:nestFallback(u)})}
 async function lrGo(){const sw=document.createElement('div');sw.style.cssText='position:fixed;inset:0;z-index:9300;pointer-events:none;background:radial-gradient(circle,#000 0,#2a0040 35%,rgba(255,60,170,.35) 60%,transparent 75%);transform:scale(.05) rotate(0);transition:transform .9s ease-in,opacity .3s';document.body.appendChild(sw);requestAnimationFrame(()=>sw.style.transform='scale(3.2) rotate(600deg)');
   try{const m=await import('./loveroom.js?v='+APP_VER);await wait(700);const room=S.rooms[0]?.id;
-    await m.openLove({F,fs,uid:S.uid,partner:partnerId()||treePair().find(u=>u!==S.uid),name:u=>uName(u)||'對方',toast,pair:treePair(),vault:()=>vtOpen(),doc1:(k,id)=>mpDoc1(MP,k,id),sheet16:(k,id)=>mpSet16(MP,k,id),sprites:lrSprites,push:()=>{if(room)pushOthers(room,'💌 你有一則秘密訊息',false,'vault')},saveVault:lrSaveVault,unlocked:()=>vtUnlocked(),touch:()=>{VT.at=Date.now()},ai:aiUrl()?async t=>{const r=await fetch(aiUrl(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'ask',text:t,history:''})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.text)throw new Error(j.error||'AI 失敗');return j.text}:null,media:{on:()=>mediaOn(),put:b=>mPut(b,null,true),get:(u,k,mime)=>mBlob(u,k,mime)},onClose:()=>{LRP.t=0},track:useHit,seen:useSeen})}
+    await m.openLove({F,fs,uid:S.uid,partner:partnerId()||treePair().find(u=>u!==S.uid),name:u=>uName(u)||'對方',toast,pair:treePair(),vault:()=>vtOpen(),doc1:(k,id)=>mpDoc1(MP,k,id),sheet16:(k,id)=>mpSet16(MP,k,id),sprites:lrSprites,push:()=>{if(room)pushOthers(room,'💌 你有一則秘密訊息',false,'vault')},saveVault:lrSaveVault,unlocked:()=>vtUnlocked(),touch:()=>{VT.at=Date.now()},ai:aiUrl()?async t=>{/* 情色小窩用專屬的 lr：只走 Cloudflare，不送 Gemini；舊版中繼站不認得 lr 時退回 ask */const go=async task=>{const r=await fetch(aiUrl(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,text:t,history:''})});const j=await r.json().catch(()=>({}));return {r,j}};let {r,j}=await go('lr');if(r.status===400&&/bad task/.test(j.error||''))({r,j}=await go('ask'));if(!r.ok||!j.text)throw new Error(j.error||'AI 失敗');return j.text}:null,media:{on:()=>mediaOn(),put:b=>mPut(b,null,true),get:(u,k,mime)=>mBlob(u,k,mime)},onClose:()=>{LRP.t=0},track:useHit,seen:useSeen})}
   catch(e){console.warn(e);toast('情色小窩載入失敗，請確認網路')}finally{sw.style.opacity='0';setTimeout(()=>sw.remove(),400)}}
 function mpBed(W,H,i){const G=MP.slpG;if(G)return {x:G.hx+G.dx*i,y:G.hy+G.dy*i,bs:G.L,a:G.a};return {x:W*(0.13+i*0.1),y:H*0.78}}
 function mpStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy){let o=NWS[u];const m=MP.cur;
@@ -5895,8 +5895,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.27h';
+const APP_VER='2026.12.27i';
 const CHANGES=[
+  ['2026.12.27i',['🤖 情色小窩的 AI 改走專屬通道，只用 Cloudflare、不會送到 Gemini（配合新版 AI 中繼站）']],
   ['2026.12.27h',['🔍 全站搜尋：首頁右上角的放大鏡，聊天、記事本、記帳、行程一次找','⚡ 打開更快、更省流量：App 沒更新時不再重新下載整個檔案；檢查新版本也改成只問有沒有變','🔌 減少一開 App 就連的雲端連線（時光軸、私密相簿改成用到才連）']],
   ['2026.12.27g',['⚡ App 瘦身：移除已刪功能的程式碼和背景連線，打開更快、更省電','🧹 自動清掉雲端裡用不到的舊圖，釋放空間','🗺️ 小窩左右箭頭直接寫目的地：「⛰️ 去看愛情樹」「🏠 回小窩」']],
   ['2026.12.27f',['🧹 清掉刪除功能後的殘留：上傳中心、功能說明、居民委託','🏠 小窩升級：打卡的 20 分改成澆水、傳訊息各多 10 分（12/28 起）','📍「我的位置」和「即時位置」合併成「位置」','⭐ 貼圖解鎖：連續打卡改成一起澆水次數','⚙️「我的」頁面整理：照片畫質移到外觀']],
