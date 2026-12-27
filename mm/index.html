@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="夢夢賺大錢">
+<meta name="theme-color" content="#d9381e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>夢夢賺大錢</title>
+<style>
+:root{--red:#d9381e;--red2:#b52a14;--gold:#f2b705;--gold2:#ffe7a0;--bg:#fff8ee;--card:#fff;--ink:#2b1d14;--mute:#8a7766;--line:#f0e2cf;--green:#1f9d55;--warn:#e85d04}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:16px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select{font:inherit;color:inherit}
+.hide{display:none!important}
+#app{max-width:720px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;box-shadow:0 2px 10px rgba(120,20,0,.25)}
+header h1{margin:0;font-size:19px;display:flex;align-items:center;gap:8px}header h1 img{width:28px;height:28px;border-radius:8px}
+header h1 small{margin-left:auto;font-size:12px;font-weight:400;opacity:.85}
+.stores{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none}.stores::-webkit-scrollbar{display:none}
+.stores button{flex:none;background:rgba(255,255,255,.18);color:#fff;border-radius:99px;padding:7px 14px;font-size:14px;white-space:nowrap}
+.stores button.on{background:var(--gold);color:#5a2a00;font-weight:800}
+main{flex:1;padding:12px}
+.bar{display:flex;align-items:center;gap:8px;margin-bottom:10px}.bar b{flex:1;text-align:center;font-size:18px}.bar button.ar{width:42px;height:42px;border-radius:12px;background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.08);font-size:20px}
+.bar input[type=date],.bar input[type=month]{position:absolute;opacity:0;pointer-events:none;width:0}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.sum div{background:var(--card);border-radius:14px;padding:10px 8px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.sum small{display:block;color:var(--mute);font-size:12px}.sum b{font-size:18px}.sum .pf b{color:var(--green)}.sum .neg b{color:var(--red)}
+.warn{background:#fff1e0;border:1px solid #ffc48a;color:#8a3d00;border-radius:12px;padding:9px 12px;font-size:14px;margin-bottom:10px;display:flex;align-items:center;gap:8px}.warn button{margin-left:auto;background:var(--warn);color:#fff;border-radius:9px;padding:5px 10px;font-size:13px}
+.list{display:flex;flex-direction:column;gap:6px}
+.it{background:var(--card);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 1px 3px rgba(0,0,0,.05);text-align:left;width:100%}
+.it .no{width:24px;height:24px;border-radius:8px;background:var(--gold2);color:#7a4a00;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.it .nm{flex:1;min-width:0}.it .nm b{display:block;font-size:15px;line-height:1.35;word-break:break-all}.it .nm small{color:var(--mute);font-size:12.5px}
+.it .am{text-align:right;flex:none}.it .am b{display:block;font-size:15px}.it .am small{color:var(--green);font-size:12px}
+.tag{display:inline-block;background:var(--warn);color:#fff;border-radius:6px;font-size:11px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}.empty b{font-size:40px;display:block;margin-bottom:6px}
+.acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.acts button{flex:1;min-width:140px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:15px}
+.btn{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;border-radius:12px;padding:12px 16px;font-weight:700;font-size:16px;width:100%}
+.btn.gold{background:linear-gradient(135deg,#ffcf3a,var(--gold));color:#5a2a00}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.fab{position:fixed;right:max(16px,calc(50% - 344px));bottom:calc(86px + env(safe-area-inset-bottom));z-index:6;background:linear-gradient(135deg,#ffcf3a,var(--gold));color:#5a2a00;border-radius:99px;padding:14px 20px;font-weight:800;box-shadow:0 6px 16px rgba(160,90,0,.35);font-size:16px}
+table.mt{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+table.mt th{background:#0070c0;color:#fff;font-weight:600;padding:8px 4px}table.mt td{padding:8px 4px;text-align:center;border-top:1px solid var(--line)}
+table.mt tr.nd td{color:#c9b8a6}table.mt tr.has{cursor:pointer}table.mt tr.has:active td{background:#fff5d6}
+table.mt tfoot td{background:#ffff00;font-weight:800;color:#000}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:7;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs div{display:flex;width:100%;max-width:720px}nav.tabs button{flex:1;padding:8px 0 9px;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px}nav.tabs button span{font-size:22px}nav.tabs button.on{color:var(--red);font-weight:700}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(40,20,0,.4);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));animation:up .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h2{margin:0 0 12px;font-size:18px;display:flex;align-items:center}.sheet h2 button{margin-left:auto;font-size:15px;color:var(--mute);font-weight:400}
+.fld{margin-bottom:12px}.fld label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.fld input{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;font-size:17px}
+.fld input:focus{outline:2px solid var(--gold)}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}.step button{width:40px;height:48px;font-size:22px;background:#fff8e6}.step input{border:0;text-align:center;padding:12px 0;width:100%;min-width:0;border-radius:0}
+.sug{background:#fff;border:1px solid var(--line);border-radius:12px;margin-top:4px;max-height:190px;overflow-y:auto}.sug button{display:flex;width:100%;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14.5px;gap:8px}.sug button span{flex:1}.sug button small{color:var(--mute)}
+.calc{background:#fff;border-radius:12px;padding:10px 12px;font-size:14px;color:var(--mute);margin-bottom:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}.calc b{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(40,25,10,.92);color:#fff;border-radius:99px;padding:10px 18px;font-size:14px;z-index:50;animation:up .25s;max-width:90%;text-align:center}
+.card{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.06)}.card h3{margin:0 0 8px;font-size:16px}
+.cell{display:flex;align-items:center;width:100%;padding:12px 2px;border-top:1px solid var(--line);text-align:left;gap:8px}.cell:first-of-type{border-top:0}.cell span{flex:1}.cell small{color:var(--mute)}
+.srch{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;margin-bottom:10px;background:#fff}
+.demo{background:#fff3c4;color:#6b4b00;font-size:12.5px;text-align:center;padding:6px 10px}
+.gate{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 24px;text-align:center}.gate img{width:96px;height:96px;border-radius:24px;box-shadow:0 8px 24px rgba(180,40,0,.3)}.gate h1{margin:16px 0 4px;color:var(--red)}.gate p{color:var(--mute);line-height:1.6;margin:0 0 18px}.gate .fld{width:100%;max-width:360px;text-align:left}.gate .btn{max-width:360px}
+@media (min-width:900px){body{font-size:16px}main{padding:18px}}
+</style>
+</head>
+<body>
+<div id="gate" class="gate hide">
+  <img src="icon-192.png" alt="">
+  <h1>夢夢賺大錢</h1>
+  <p>輸入團隊密碼加入，同一組密碼的人會看到同一份帳。<br>第一次使用就自己設一組密碼，再告訴夥伴。</p>
+  <div class="fld"><label>你的名字</label><input id="gName" maxlength="12" placeholder="例如：彥安"></div>
+  <div class="fld"><label>團隊密碼</label><input id="gPw" type="password" maxlength="40" placeholder="至少 6 個字" autocomplete="off"></div>
+  <button class="btn" id="gGo" type="button">加入 / 建立團隊</button>
+  <p id="gMsg" style="margin-top:12px;min-height:20px"></p>
+</div>
+<div id="app" class="hide">
+  <div class="demo hide" id="demo">示範模式：資料只存在這支手機，還沒連上雲端同步</div>
+  <header>
+    <h1><img src="icon-192.png" alt="">夢夢賺大錢<small id="who"></small></h1>
+    <div class="stores" id="stores"></div>
+  </header>
+  <main id="main"></main>
+</div>
+<button class="fab hide" id="fab" type="button">＋ 新增品項</button>
+<nav class="tabs hide" id="tabs"><div>
+  <button type="button" data-t="day" class="on"><span>📝</span>每日記帳</button>
+  <button type="button" data-t="month"><span>📊</span>月結算</button>
+  <button type="button" data-t="prod"><span>🏷️</span>商品</button>
+  <button type="button" data-t="set"><span>⚙️</span>設定</button>
+</div></nav>
+<script type="module">
+const APP_VER = '2026.12.27a';
+/* Firebase 設定：連上雲端後填入（null = 示範模式，只存在這支手機） */
+const FB_CONFIG = null;
+const FBV = '10.12.2';
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => (Math.round((+n || 0) * 100) / 100).toLocaleString('zh-TW');
+const pad = n => String(n).padStart(2, '0');
+const ymdOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const WK = ['日', '一', '二', '三', '四', '五', '六'];
+const CM = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+const uid6 = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const normName = s => String(s || '').replace(/\s+/g, ' ').trim();
+const pkey = s => { let h = 2166136261; const t = normName(s); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) } return 'p' + (h >>> 0).toString(36) + t.length };
+function toast(t) { document.querySelectorAll('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400) }
+async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('') }
+
+/* ---------- 資料層：雲端（Firestore）或示範（本機） ---------- */
+let DB = null;
+function localDB(team) {
+  const KEY = 'mm-local-' + team, load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch { return {} } };
+  let S = { stores: {}, items: {}, prods: {}, ...load() }; const L = new Set();
+  const fire = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch { } L.forEach(f => f()) };
+  const sub = (fn) => { const f = () => fn(); L.add(f); setTimeout(f); return () => L.delete(f) };
+  return {
+    mode: 'local',
+    subStores: cb => sub(() => cb(Object.entries(S.stores).map(([id, v]) => ({ id, ...v })))),
+    subItems: (store, ym, cb) => sub(() => cb(Object.entries(S.items).filter(([, v]) => v.sm === store + '|' + ym).map(([id, v]) => ({ id, ...v })))),
+    subProds: cb => sub(() => cb(Object.entries(S.prods).map(([id, v]) => ({ id, ...v })))),
+    put: async (col, id, d, merge) => { S[col][id] = merge ? { ...(S[col][id] || {}), ...d } : d; fire() },
+    del: async (col, id) => { delete S[col][id]; fire() },
+    byName: async name => Object.entries(S.items).filter(([, v]) => v.name === name).map(([id, v]) => ({ id, ...v })),
+    byStore: async store => Object.entries(S.items).filter(([, v]) => v.store === store).map(([id, v]) => ({ id, ...v })),
+  };
+}
+async function cloudDB(team) {
+  const [A, AU, FS] = await Promise.all([import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-app.js`), import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-auth.js`), import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-firestore.js`)]);
+  const app = A.initializeApp(FB_CONFIG), auth = AU.getAuth(app);
+  let fs; try { fs = FS.initializeFirestore(app, { localCache: FS.persistentLocalCache() }) } catch { fs = FS.getFirestore(app) }
+  await new Promise((ok, no) => { AU.onAuthStateChanged(auth, u => { if (u) ok(u) }); AU.signInAnonymously(auth).catch(no) });
+  const C = col => FS.collection(fs, 'mm', team, col), D = (col, id) => FS.doc(fs, 'mm', team, col, id);
+  const list = s => s.docs.map(d => ({ id: d.id, ...d.data() }));
+  return {
+    mode: 'cloud',
+    subStores: cb => FS.onSnapshot(C('stores'), s => cb(list(s)), e => toast('同步失敗：' + e.code)),
+    subItems: (store, ym, cb) => FS.onSnapshot(FS.query(C('items'), FS.where('sm', '==', store + '|' + ym)), s => cb(list(s)), e => toast('同步失敗：' + e.code)),
+    subProds: cb => FS.onSnapshot(C('prods'), s => cb(list(s)), () => { }),
+    put: (col, id, d, merge) => FS.setDoc(D(col, id), d, merge ? { merge: true } : undefined),
+    del: (col, id) => FS.deleteDoc(D(col, id)),
+    byName: async name => list(await FS.getDocs(FS.query(C('items'), FS.where('name', '==', name)))),
+    byStore: async store => list(await FS.getDocs(FS.query(C('items'), FS.where('store', '==', store)))),
+  };
+}
+
+/* ---------- 狀態 ---------- */
+const ST = { team: localStorage.getItem('mm-team'), name: localStorage.getItem('mm-name') || '', stores: [], store: localStorage.getItem('mm-store'), date: ymdOf(new Date()), ym: ymdOf(new Date()).slice(0, 7), items: [], prods: [], tab: 'day', unsubI: null };
+const prodMap = () => { const m = {}; ST.prods.forEach(p => m[normName(p.name)] = p); return m };
+const isPend = it => !(+it.price) || !(+it.cost);
+const storeName = id => (ST.stores.find(s => s.id === id) || {}).name || '';
+const sortItems = a => a.slice().sort((x, y) => (x.ts || 0) - (y.ts || 0));
+const dayItems = (d = ST.date) => sortItems(ST.items.filter(it => it.date === d));
+const totals = a => a.reduce((t, it) => { const p = +it.price || 0, c = +it.cost || 0, q = +it.qty || 0; t.qty += q; t.sale += p * q; t.cost += c * q; t.profit += (p - c) * q; t.price += p; t.costU += c; t.unit += p - c; return t }, { qty: 0, sale: 0, cost: 0, profit: 0, price: 0, costU: 0, unit: 0, n: a.length });
+
+/* ---------- 開始 ---------- */
+async function start() {
+  if (!ST.team || !ST.name) { $('#gate').classList.remove('hide'); $('#gName').value = ST.name; return }
+  $('#gate').classList.add('hide'); $('#app').classList.remove('hide'); $('#tabs').classList.remove('hide');
+  try { DB = FB_CONFIG ? await cloudDB(ST.team) : localDB(ST.team) } catch (e) { console.warn(e); toast('連不上雲端，先用示範模式'); DB = localDB(ST.team) }
+  $('#demo').classList.toggle('hide', DB.mode !== 'local');
+  $('#who').textContent = ST.name;
+  DB.subStores(list => { ST.stores = list.sort((a, b) => (a.order || 0) - (b.order || 0) || (a.ts || 0) - (b.ts || 0)); if (!ST.stores.length) { firstStore(); return } if (!ST.stores.find(s => s.id === ST.store)) ST.store = ST.stores[0].id; renderStores(); subItems() });
+  DB.subProds(list => { ST.prods = list; if (ST.tab === 'prod') render() });
+}
+let firstAsked = false;
+function firstStore() { if (firstAsked) return; firstAsked = true; storeSheet(null, true) }
+function subItems() { const key = ST.store + '|' + ST.ym; if (ST.subKey === key) { render(); return } ST.subKey = key; ST.unsubI && ST.unsubI(); ST.items = []; render(); ST.unsubI = DB.subItems(ST.store, ST.ym, list => { ST.items = list; render() }) }
+function renderStores() { localStorage.setItem('mm-store', ST.store); $('#stores').innerHTML = ST.stores.map(s => `<button type="button" data-s="${s.id}" class="${s.id === ST.store ? 'on' : ''}">🏪 ${esc(s.name)}</button>`).join('') + '<button type="button" id="addStore">＋ 新增店</button>'; $$('#stores [data-s]').forEach(b => b.onclick = () => { ST.store = b.dataset.s; renderStores(); subItems() }); $('#addStore').onclick = () => storeSheet() }
+
+/* ---------- 畫面 ---------- */
+function render() {
+  $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === ST.tab));
+  $('#fab').classList.toggle('hide', ST.tab !== 'day' || !ST.store);
+  ({ day: rDay, month: rMonth, prod: rProd, set: rSet })[ST.tab]();
+}
+function dLabel(d) { const x = new Date(d + 'T00:00'); return `${x.getMonth() + 1}/${x.getDate()}（${WK[x.getDay()]}）` }
+function shiftDate(n) { const x = new Date(ST.date + 'T00:00'); x.setDate(x.getDate() + n); setDate(ymdOf(x)) }
+function setDate(d) { ST.date = d; const ym = d.slice(0, 7); if (ym !== ST.ym) { ST.ym = ym; subItems() } else render() }
+function rDay() {
+  const a = dayItems(), t = totals(a), pend = a.filter(isPend).length;
+  $('#main').innerHTML = `<div class="bar"><button class="ar" type="button" id="dPrev">‹</button><b id="dLbl">${dLabel(ST.date)}${ST.date === ymdOf(new Date()) ? ' 今天' : ''}</b><input type="date" id="dPick" value="${ST.date}"><button class="ar" type="button" id="dNext">›</button></div>
+    <div class="sum"><div><small>售價總價</small><b>${money(t.sale)}</b></div><div><small>成本總價</small><b>${money(t.cost)}</b></div><div class="${t.profit < 0 ? 'neg' : 'pf'}"><small>利潤總額</small><b>${money(t.profit)}</b></div></div>
+    ${pend ? `<div class="warn">⚠️ 有 ${pend} 筆還沒填售價或成本</div>` : ''}
+    <div class="list">${a.length ? a.map((it, i) => `<button class="it" type="button" data-i="${it.id}"><span class="no">${i + 1}</span><span class="nm"><b>${esc(it.name)}${isPend(it) ? '<span class="tag">待填</span>' : ''}</b><small>${money(it.price)} × ${it.qty}・成本 ${money(it.cost)}${it.by ? '・' + esc(it.by) : ''}</small></span><span class="am"><b>${money((+it.price || 0) * (+it.qty || 0))}</b><small>利潤 ${money(((+it.price || 0) - (+it.cost || 0)) * (+it.qty || 0))}</small></span></button>`).join('') : '<div class="empty"><b>🧾</b>這天還沒有記帳<br>按右下角「＋ 新增品項」</div>'}</div>
+    ${a.length ? `<div class="acts"><button type="button" id="txtDl">📄 匯出 TXT</button><button type="button" id="txtCp">📋 複製文字</button></div><p style="text-align:center;color:var(--mute);font-size:13px">共 ${t.n} 項・${t.qty} 件</p>` : ''}`;
+  $('#dPrev').onclick = () => shiftDate(-1); $('#dNext').onclick = () => shiftDate(1);
+  $('#dLbl').onclick = () => { const p = $('#dPick'); try { p.showPicker() } catch { p.click() } }; $('#dPick').onchange = e => e.target.value && setDate(e.target.value);
+  $$('[data-i]').forEach(b => b.onclick = () => itemSheet(ST.items.find(x => x.id === b.dataset.i)));
+  $('#txtDl')?.addEventListener('click', () => exportTxt(ST.date)); $('#txtCp')?.addEventListener('click', async () => { try { await navigator.clipboard.writeText(dayTxt(ST.date)); toast('已複製，可以貼到 LINE') } catch { toast('複製失敗，改用匯出 TXT') } });
+}
+function rMonth() {
+  const [y, m] = ST.ym.split('-').map(Number), last = new Date(y, m, 0).getDate(), all = totals(ST.items), pend = ST.items.filter(isPend);
+  let rows = ''; for (let d = 1; d <= last; d++) { const ds = `${ST.ym}-${pad(d)}`, a = ST.items.filter(it => it.date === ds), t = totals(a); rows += `<tr class="${a.length ? 'has' : 'nd'}" data-d="${ds}"><td>${m}/${d}</td><td>${a.length ? money(t.sale) : '－'}</td><td>${a.length ? money(t.cost) : '－'}</td><td>${a.length ? money(t.profit) : '－'}</td></tr>` }
+  $('#main').innerHTML = `<div class="bar"><button class="ar" type="button" id="mPrev">‹</button><b>${y} 年 ${m} 月・${esc(storeName(ST.store))}</b><button class="ar" type="button" id="mNext">›</button></div>
+    <div class="sum"><div><small>售價總價</small><b>${money(all.sale)}</b></div><div><small>成本總價</small><b>${money(all.cost)}</b></div><div class="${all.profit < 0 ? 'neg' : 'pf'}"><small>利潤總額</small><b>${money(all.profit)}</b></div></div>
+    ${pend.length ? `<div class="warn">⚠️ 本月有 ${pend.length} 筆還沒填價格<button type="button" id="goPend">去補價格</button></div>` : ''}
+    <table class="mt"><thead><tr><th>日期</th><th>售價總價</th><th>成本總價</th><th>利潤總額</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>總金額</td><td>${money(all.sale)}</td><td>${money(all.cost)}</td><td>${money(all.profit)}</td></tr></tfoot></table>
+    <div class="acts"><button type="button" id="xlsx" style="background:#1d6f42;color:#fff;border:0">📊 匯出本月 Excel</button></div><p style="text-align:center;color:var(--mute);font-size:13px">點某一天可以看明細・共 ${all.qty} 件</p>`;
+  const sh = n => { const x = new Date(y, m - 1 + n, 1); ST.ym = `${x.getFullYear()}-${pad(x.getMonth() + 1)}`; ST.date = ST.ym + '-01'; subItems() };
+  $('#mPrev').onclick = () => sh(-1); $('#mNext').onclick = () => sh(1);
+  $$('tr.has').forEach(r => r.onclick = () => { ST.date = r.dataset.d; ST.tab = 'day'; render() });
+  $('#goPend')?.addEventListener('click', () => { ST.tab = 'prod'; render() });
+  $('#xlsx').onclick = exportXlsx;
+}
+function rProd() {
+  const pm = prodMap(), pendNames = {}; ST.items.filter(isPend).forEach(it => { const k = normName(it.name); pendNames[k] = (pendNames[k] || 0) + 1 });
+  const q = (ST.pq || '').trim(), list = ST.prods.filter(p => !q || p.name.includes(q)).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  $('#main').innerHTML = `${Object.keys(pendNames).length ? `<div class="card"><h3>⚠️ 需要補價格（本月・${esc(storeName(ST.store))}）</h3>${Object.entries(pendNames).map(([n, c]) => `<button class="cell" type="button" data-pn="${esc(n)}"><span>${esc(n)}</span><small>${c} 筆待填</small>›</button>`).join('')}</div>` : ''}
+    <input class="srch" id="pq" placeholder="🔍 搜尋商品" value="${esc(q)}">
+    <div class="card"><h3>🏷️ 記住的商品（${ST.prods.length}）</h3>${list.length ? list.slice(0, 300).map(p => `<button class="cell" type="button" data-p="${p.id}"><span>${esc(p.name)}</span><small>售 ${money(p.price)}・本 ${money(p.cost)}</small>›</button>`).join('') : '<p style="color:var(--mute);font-size:14px;margin:4px 0">記帳時輸入的商品和價格會自動記在這裡，下次打幾個字就會跳出來。</p>'}</div>`;
+  const inp = $('#pq'); inp.oninput = () => { ST.pq = inp.value; const pos = inp.selectionStart; rProd(); const n = $('#pq'); n.focus(); n.setSelectionRange(pos, pos) };
+  $$('[data-pn]').forEach(b => b.onclick = () => prodSheet(pm[b.dataset.pn] || { name: b.dataset.pn, price: 0, cost: 0 }));
+  $$('[data-p]').forEach(b => b.onclick = () => prodSheet(ST.prods.find(p => p.id === b.dataset.p)));
+}
+function rSet() {
+  $('#main').innerHTML = `<div class="card"><h3>👤 我</h3><button class="cell" type="button" id="sName"><span>名字</span><small>${esc(ST.name)}</small>›</button></div>
+    <div class="card"><h3>🏪 店鋪</h3>${ST.stores.map(s => `<button class="cell" type="button" data-st="${s.id}"><span>${esc(s.name)}</span><small>改名／刪除</small>›</button>`).join('')}<button class="cell" type="button" id="sAdd"><span>＋ 新增店鋪</span></button></div>
+    <div class="card"><h3>👥 團隊</h3><div class="cell"><span>同步方式</span><small>${DB && DB.mode === 'cloud' ? '☁️ 雲端同步' : '📱 示範模式（只在這支手機）'}</small></div><button class="cell" type="button" id="sLeave"><span>登出／換團隊</span>›</button></div>
+    <p style="text-align:center;color:var(--mute);font-size:12px">夢夢賺大錢・版本 ${APP_VER}</p>`;
+  $('#sName').onclick = () => { const n = prompt('你的名字', ST.name); if (n && n.trim()) { ST.name = n.trim().slice(0, 12); localStorage.setItem('mm-name', ST.name); $('#who').textContent = ST.name; rSet() } };
+  $$('[data-st]').forEach(b => b.onclick = () => storeSheet(ST.stores.find(s => s.id === b.dataset.st)));
+  $('#sAdd').onclick = () => storeSheet();
+  $('#sLeave').onclick = () => { if (!confirm('登出後要重新輸入團隊密碼，確定嗎？')) return; localStorage.removeItem('mm-team'); location.reload() };
+}
+
+/* ---------- 視窗 ---------- */
+function sheet(html, bind) { closeSheet(); const ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'ov'; ov.innerHTML = `<div class="sheet">${html}</div>`; ov.onclick = e => { if (e.target === ov) closeSheet() }; document.body.appendChild(ov); bind && bind(ov); return ov }
+function closeSheet() { $('#ov')?.remove() }
+function storeSheet(s, first) {
+  sheet(`<h2>${first ? '🏪 先建立第一家店' : s ? '🏪 編輯店鋪' : '🏪 新增店鋪'}${first ? '' : '<button type="button" id="x">取消</button>'}</h2><div class="fld"><label>店名</label><input id="sn" maxlength="20" value="${esc(s ? s.name : first ? '後龍店' : '')}" placeholder="例如：後龍店"></div><button class="btn" type="button" id="ok">儲存</button>${s ? '<button class="btn ghost" type="button" id="del" style="margin-top:10px">🗑️ 刪除這家店</button>' : ''}`, ov => {
+    ov.querySelector('#x')?.addEventListener('click', closeSheet); setTimeout(() => ov.querySelector('#sn').focus(), 100);
+    ov.querySelector('#ok').onclick = async () => { const n = ov.querySelector('#sn').value.trim(); if (!n) return; const id = s ? s.id : 's' + uid6(); if (!s) ST.store = id; await DB.put('stores', id, { name: n, ts: s ? s.ts || Date.now() : Date.now(), order: s ? s.order || 0 : ST.stores.length }, true); closeSheet(); if (ST.stores.find(x => x.id === ST.store)) { renderStores(); subItems() } toast('已儲存') };
+    ov.querySelector('#del')?.addEventListener('click', async () => { const a = await DB.byStore(s.id); if (!confirm(a.length ? `「${s.name}」還有 ${a.length} 筆帳，刪除店鋪會連帳一起刪掉，確定嗎？` : `確定刪除「${s.name}」？`)) return; for (const it of a) await DB.del('items', it.id); await DB.del('stores', s.id); closeSheet(); toast('已刪除') });
+  });
+}
+function itemSheet(it) {
+  const pm = prodMap(), isNew = !it, d = it || { name: '', price: '', cost: '', qty: 1 };
+  sheet(`<h2>${isNew ? '＋ 新增品項' : '✏️ 編輯品項'}<button type="button" id="x">取消</button></h2>
+    <div class="fld"><label>品項</label><input id="fn" value="${esc(d.name)}" placeholder="輸入幾個字會跳出記住的商品" autocomplete="off"><div class="sug hide" id="sug"></div></div>
+    <div class="row3"><div class="fld"><label>售價</label><input id="fp" type="number" inputmode="decimal" value="${+d.price || ''}" placeholder="0"></div><div class="fld"><label>成本價</label><input id="fc" type="number" inputmode="decimal" value="${+d.cost || ''}" placeholder="0"></div><div class="fld"><label>數量</label><div class="step"><button type="button" id="qm">－</button><input id="fq" type="number" inputmode="numeric" value="${d.qty || 1}"><button type="button" id="qp">＋</button></div></div></div>
+    <div class="calc" id="calc"></div>
+    <small style="display:block;color:var(--mute);margin:-4px 0 12px">售價或成本不知道可以先空著，會標成「待填」，之後再補。</small>
+    ${isNew ? '<button class="btn" type="button" id="ok2">儲存，繼續新增下一筆</button><button class="btn ghost" type="button" id="ok" style="margin-top:8px">儲存</button>' : '<button class="btn" type="button" id="ok">儲存</button><button class="btn ghost" type="button" id="del" style="margin-top:8px">🗑️ 刪除這一筆</button>'}`, ov => {
+    const fn = ov.querySelector('#fn'), fp = ov.querySelector('#fp'), fc = ov.querySelector('#fc'), fq = ov.querySelector('#fq'), sug = ov.querySelector('#sug');
+    const calc = () => { const p = +fp.value || 0, c = +fc.value || 0, q = +fq.value || 0; ov.querySelector('#calc').innerHTML = `<span>售價總價 <b>${money(p * q)}</b></span><span>成本總價 <b>${money(c * q)}</b></span><span>利潤總額 <b style="color:var(--green)">${money((p - c) * q)}</b></span>` }; calc();
+    [fp, fc, fq].forEach(x => x.oninput = calc);
+    ov.querySelector('#qm').onclick = () => { fq.value = Math.max(1, (+fq.value || 1) - 1); calc() }; ov.querySelector('#qp').onclick = () => { fq.value = (+fq.value || 0) + 1; calc() };
+    const fill = p => { fn.value = p.name; if (+p.price) fp.value = p.price; if (+p.cost) fc.value = p.cost; sug.classList.add('hide'); calc(); fq.focus(); fq.select() };
+    fn.oninput = () => { const v = fn.value.trim(); if (!v) { sug.classList.add('hide'); return } const m = ST.prods.filter(p => p.name.includes(v)).slice(0, 8); sug.innerHTML = m.map(p => `<button type="button" data-n="${esc(p.id)}"><span>${esc(p.name)}</span><small>${money(p.price)}／${money(p.cost)}</small></button>`).join(''); sug.classList.toggle('hide', !m.length); sug.querySelectorAll('button').forEach(b => b.onclick = () => fill(ST.prods.find(p => p.id === b.dataset.n))) };
+    fn.onblur = () => setTimeout(() => { sug.classList.add('hide'); const p = pm[normName(fn.value)]; if (p && !fp.value && !fc.value) fill(p) }, 200);
+    if (isNew) setTimeout(() => fn.focus(), 150);
+    ov.querySelector('#x').onclick = closeSheet;
+    const save = async again => {
+      const name = normName(fn.value); if (!name) { toast('請輸入品項'); fn.focus(); return }
+      const price = +fp.value || 0, cost = +fc.value || 0, qty = Math.max(0, +fq.value || 0); if (!qty) { toast('數量要大於 0'); return }
+      const id = it ? it.id : 'i' + uid6(), now = Date.now();
+      await DB.put('items', id, { store: ST.store, sm: ST.store + '|' + ST.date.slice(0, 7), date: ST.date, name, price, cost, qty, by: it ? it.by || ST.name : ST.name, ts: it ? it.ts : now, uts: now, uby: ST.name });
+      if (price || cost) { const old = pm[name] || {}; await DB.put('prods', pkey(name), { name, price: price || old.price || 0, cost: cost || old.cost || 0, ts: now, by: ST.name }) }
+      else if (!pm[name]) await DB.put('prods', pkey(name), { name, price: 0, cost: 0, ts: now, by: ST.name });
+      if (again) { toast(`✅ 已記下「${name}」`); itemSheet() } else { closeSheet(); toast('✅ 已儲存') }
+    };
+    ov.querySelector('#ok').onclick = () => save(false); ov.querySelector('#ok2')?.addEventListener('click', () => save(true));
+    ov.querySelector('#del')?.addEventListener('click', async () => { if (!confirm(`刪除「${it.name}」？`)) return; await DB.del('items', it.id); closeSheet(); toast('已刪除') });
+  });
+}
+function prodSheet(p) {
+  sheet(`<h2>🏷️ ${esc(p.name)}<button type="button" id="x">取消</button></h2><div class="row3" style="grid-template-columns:1fr 1fr"><div class="fld"><label>售價</label><input id="pp" type="number" inputmode="decimal" value="${+p.price || ''}"></div><div class="fld"><label>成本價</label><input id="pc" type="number" inputmode="decimal" value="${+p.cost || ''}"></div></div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:14px"><input type="checkbox" id="pa" checked style="width:20px;height:20px">同時補上所有店、所有日期裡這個商品「待填」的價格</label>
+    <button class="btn" type="button" id="ok">儲存</button>${p.id ? '<button class="btn ghost" type="button" id="del" style="margin-top:8px">🗑️ 從記住的商品移除</button>' : ''}`, ov => {
+    ov.querySelector('#x').onclick = closeSheet;
+    ov.querySelector('#ok').onclick = async () => {
+      const price = +ov.querySelector('#pp').value || 0, cost = +ov.querySelector('#pc').value || 0, name = normName(p.name);
+      await DB.put('prods', pkey(name), { name, price, cost, ts: Date.now(), by: ST.name });
+      let n = 0; if (ov.querySelector('#pa').checked) { const a = await DB.byName(name); for (const it of a) { const up = {}; if (!(+it.price) && price) up.price = price; if (!(+it.cost) && cost) up.cost = cost; if (Object.keys(up).length) { await DB.put('items', it.id, { ...up, uts: Date.now(), uby: ST.name }, true); n++ } } }
+      closeSheet(); toast(n ? `✅ 已儲存，補上 ${n} 筆待填` : '✅ 已儲存');
+    };
+    ov.querySelector('#del')?.addEventListener('click', async () => { await DB.del('prods', p.id); closeSheet(); toast('已移除') });
+  });
+}
+
+/* ---------- 匯出 ---------- */
+async function share(blob, name) {
+  const f = new File([blob], name, { type: blob.type });
+  if (navigator.canShare && navigator.canShare({ files: [f] }) && /iPhone|iPad|Android/i.test(navigator.userAgent)) { try { await navigator.share({ files: [f], title: name }); return } catch (e) { if (e.name === 'AbortError') return } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 3000);
+}
+function dayTxt(d) {
+  const a = dayItems(d), t = totals(a), x = new Date(d + 'T00:00');
+  const lines = a.map((it, i) => { const p = +it.price || 0, c = +it.cost || 0, q = +it.qty || 0; return `${i + 1}. ${it.name}　${money(p)}×${q}＝${money(p * q)}（成本 ${money(c * q)}，利潤 ${money((p - c) * q)}）${isPend(it) ? '【待填】' : ''}` });
+  return `【${storeName(ST.store)}】${x.getMonth() + 1}/${x.getDate()}（${WK[x.getDay()]}）結算\n${lines.join('\n')}\n────────────\n品項：${t.n} 項　數量：${t.qty} 件\n售價總價：${money(t.sale)}\n成本總價：${money(t.cost)}\n利潤總額：${money(t.profit)}${a.some(isPend) ? `\n※ 有 ${a.filter(isPend).length} 筆還沒填價格` : ''}\n`;
+}
+function exportTxt(d) { const x = new Date(d + 'T00:00'); share(new Blob(['\ufeff' + dayTxt(d).replace(/\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' }), `${storeName(ST.store)}_${pad(x.getMonth() + 1)}${pad(x.getDate())}結算.txt`) }
+let EJ = null;
+async function loadExcelJS() { if (window.ExcelJS) return window.ExcelJS; if (!EJ) EJ = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js'; s.onload = () => ok(window.ExcelJS); s.onerror = () => no(new Error('Excel 元件載入失敗')); document.head.appendChild(s) }); return EJ }
+async function exportXlsx() {
+  if (!ST.items.length) { toast('這個月還沒有資料'); return }
+  toast('📊 產生 Excel 中…'); let ExcelJS; try { ExcelJS = await loadExcelJS() } catch (e) { toast('Excel 元件載入失敗，請確認網路'); return }
+  const [y, m] = ST.ym.split('-').map(Number), last = new Date(y, m, 0).getDate(), wb = new ExcelJS.Workbook();
+  const FONT = { name: '標楷體', size: 12 }, BORDER = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } }, AL = { horizontal: 'center', vertical: 'middle' };
+  const BLUE = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0070C0' } }, YEL = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFF00' } };
+  const sty = (c, fill, white) => { c.font = white ? { ...FONT, color: { argb: 'FFFFFFFF' } } : FONT; c.border = BORDER; c.alignment = AL; if (fill) c.fill = fill };
+  const H = ['編號', '品項', '售價', '成本價', '商品數量', '售價總價', '成本總價', '利潤', '利潤總額'], tot = {};
+  for (let d = 1; d <= last; d++) {
+    const ds = `${ST.ym}-${pad(d)}`, a = sortItems(ST.items.filter(it => it.date === ds)); if (!a.length) continue;
+    const nm = `${pad(m)}${pad(d)}`, ws = wb.addWorksheet(nm);
+    [10.4, 56.8, 10.4, 12.7, 14.9, 14.9, 14.9, 10.4, 14.9].forEach((w, i) => ws.getColumn(i + 1).width = w);
+    const hr = ws.getRow(1); H.forEach((h, i) => { const c = hr.getCell(i + 1); c.value = h; sty(c, BLUE, true) }); hr.height = 16.2;
+    a.forEach((it, k) => { const r = k + 2, row = ws.getRow(r), p = +it.price || 0, c = +it.cost || 0, q = +it.qty || 0; row.height = 16.2;
+      const v = [{ formula: 'ROW()-1', result: k + 1 }, it.name, p, c, q, { formula: `E${r}*C${r}`, result: p * q }, { formula: `D${r}*E${r}`, result: c * q }, { formula: `C${r}-D${r}`, result: p - c }, { formula: `E${r}*H${r}`, result: (p - c) * q }];
+      v.forEach((x, i) => { const cl = row.getCell(i + 1); cl.value = x; sty(cl) }) });
+    const tr = a.length + 2, t = totals(a); ws.mergeCells(`A${tr}:B${tr + 1}`); const ac = ws.getCell(`A${tr}`); ac.value = '總金額'; sty(ac, YEL); sty(ws.getCell(`B${tr}`), YEL); sty(ws.getCell(`A${tr + 1}`), YEL); sty(ws.getCell(`B${tr + 1}`), YEL);
+    const sums = [t.price, t.costU, t.qty, t.sale, t.cost, t.unit, t.profit];
+    'CDEFGHI'.split('').forEach((col, i) => { const c = ws.getCell(`${col}${tr}`); c.value = { formula: `SUM(${col}2:${col}${tr - 1})`, result: sums[i] }; sty(c, YEL); const l = ws.getCell(`${col}${tr + 1}`); l.value = H[i + 2]; sty(l, BLUE, true) });
+    tot[d] = { nm, tr, sums };
+  }
+  const ws = wb.addWorksheet(`${CM[m]}月份結算金額`), H2 = ['編號', '售價', '成本價', '商品數量', '售價總價', '成本總價', '利潤', '利潤總額'];
+  [12, 10.4, 10.4, 12.7, 12.7, 12.7, 10.4, 12.7].forEach((w, i) => ws.getColumn(i + 1).width = w);
+  H2.forEach((h, i) => { const c = ws.getRow(1).getCell(i + 1); c.value = h; sty(c, BLUE, true) });
+  const gs = [0, 0, 0, 0, 0, 0, 0];
+  for (let d = 1; d <= last; d++) { const r = d + 1, dc = ws.getCell(`A${r}`); dc.value = new Date(Date.UTC(y, m - 1, d)); dc.numFmt = 'm"月"d"日"'; sty(dc); const T = tot[d];
+    'BCDEFGH'.split('').forEach((col, i) => { const c = ws.getCell(`${col}${r}`); if (T) { c.value = { formula: `'${T.nm}'!${'CDEFGHI'[i]}${T.tr}`, result: T.sums[i] }; gs[i] += T.sums[i] } sty(c) }) }
+  const sr = last + 2; ws.mergeCells(`A${sr}:A${sr + 1}`); const sc = ws.getCell(`A${sr}`); sc.value = '總金額'; sty(sc, YEL); sty(ws.getCell(`A${sr + 1}`), YEL);
+  'BCDEFGH'.split('').forEach((col, i) => { const c = ws.getCell(`${col}${sr}`); c.value = { formula: `SUM(${col}2:${col}${sr - 1})`, result: gs[i] }; sty(c, YEL); const l = ws.getCell(`${col}${sr + 1}`); l.value = H2[i + 1]; sty(l, BLUE, true) });
+  const buf = await wb.xlsx.writeBuffer();
+  share(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `${storeName(ST.store)}${m}月份結算.xlsx`);
+}
+
+/* ---------- 綁定 ---------- */
+$$('nav.tabs button').forEach(b => b.onclick = () => { ST.tab = b.dataset.t; render(); scrollTo(0, 0) });
+$('#fab').onclick = () => itemSheet();
+$('#gGo').onclick = async () => {
+  const n = $('#gName').value.trim(), pw = $('#gPw').value; if (!n) return $('#gMsg').textContent = '請輸入你的名字'; if (pw.length < 6) return $('#gMsg').textContent = '團隊密碼至少 6 個字';
+  ST.name = n.slice(0, 12); ST.team = (await sha('mm-team:' + pw)).slice(0, 24); localStorage.setItem('mm-name', ST.name); localStorage.setItem('mm-team', ST.team); start();
+};
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+window.__mm = { ST, get DB() { return DB }, exportXlsx, dayTxt };
+start();
+</script>
+</body>
+</html>
