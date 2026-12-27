@@ -74,10 +74,9 @@ nav.tabs div{display:flex;width:100%;max-width:720px}nav.tabs button{flex:1;padd
 <div id="gate" class="gate hide">
   <img src="icon-192.png" alt="">
   <h1>夢夢賺大錢</h1>
-  <p>輸入團隊密碼加入，同一組密碼的人會看到同一份帳。<br>第一次使用就自己設一組密碼，再告訴夥伴。</p>
-  <div class="fld"><label>你的名字</label><input id="gName" maxlength="12" placeholder="例如：彥安"></div>
-  <div class="fld"><label>團隊密碼</label><input id="gPw" type="password" maxlength="40" placeholder="至少 6 個字" autocomplete="off"></div>
-  <button class="btn" id="gGo" type="button">加入 / 建立團隊</button>
+  <p>輸入你的 ID 就可以開始記帳。<br>每一筆帳會記下是誰記的。</p>
+  <div class="fld"><label>你的 ID</label><input id="gName" maxlength="12" placeholder="例如：彥安" autocomplete="nickname"></div>
+  <button class="btn" id="gGo" type="button">開始使用</button>
   <p id="gMsg" style="margin-top:12px;min-height:20px"></p>
 </div>
 <div id="app" class="hide">
@@ -96,7 +95,7 @@ nav.tabs div{display:flex;width:100%;max-width:720px}nav.tabs button{flex:1;padd
   <button type="button" data-t="set"><span>⚙️</span>設定</button>
 </div></nav>
 <script type="module">
-const APP_VER = '2026.12.27a';
+const APP_VER = '2026.12.27b';
 /* Firebase 設定：連上雲端後填入（null = 示範模式，只存在這支手機） */
 const FB_CONFIG = null;
 const FBV = '10.12.2';
@@ -152,7 +151,10 @@ async function cloudDB(team) {
 }
 
 /* ---------- 狀態 ---------- */
-const ST = { team: localStorage.getItem('mm-team'), name: localStorage.getItem('mm-name') || '', stores: [], store: localStorage.getItem('mm-store'), date: ymdOf(new Date()), ym: ymdOf(new Date()).slice(0, 7), items: [], prods: [], tab: 'day', unsubI: null };
+const TEAM = 'main';
+/* 舊版（有團隊密碼）的示範資料搬到共用帳本 */
+try { if (!localStorage.getItem('mm-local-' + TEAM)) { const k = Object.keys(localStorage).find(k => k.startsWith('mm-local-') && k !== 'mm-local-' + TEAM); if (k) localStorage.setItem('mm-local-' + TEAM, localStorage.getItem(k)) } } catch { }
+const ST = { team: TEAM, name: localStorage.getItem('mm-name') || '', stores: [], store: localStorage.getItem('mm-store'), date: ymdOf(new Date()), ym: ymdOf(new Date()).slice(0, 7), items: [], prods: [], tab: 'day', unsubI: null };
 const prodMap = () => { const m = {}; ST.prods.forEach(p => m[normName(p.name)] = p); return m };
 const isPend = it => !(+it.price) || !(+it.cost);
 const storeName = id => (ST.stores.find(s => s.id === id) || {}).name || '';
@@ -162,7 +164,7 @@ const totals = a => a.reduce((t, it) => { const p = +it.price || 0, c = +it.cost
 
 /* ---------- 開始 ---------- */
 async function start() {
-  if (!ST.team || !ST.name) { $('#gate').classList.remove('hide'); $('#gName').value = ST.name; return }
+  if (!ST.name) { $('#gate').classList.remove('hide'); $('#gName').value = ST.name; return }
   $('#gate').classList.add('hide'); $('#app').classList.remove('hide'); $('#tabs').classList.remove('hide');
   try { DB = FB_CONFIG ? await cloudDB(ST.team) : localDB(ST.team) } catch (e) { console.warn(e); toast('連不上雲端，先用示範模式'); DB = localDB(ST.team) }
   $('#demo').classList.toggle('hide', DB.mode !== 'local');
@@ -221,14 +223,14 @@ function rProd() {
   $$('[data-p]').forEach(b => b.onclick = () => prodSheet(ST.prods.find(p => p.id === b.dataset.p)));
 }
 function rSet() {
-  $('#main').innerHTML = `<div class="card"><h3>👤 我</h3><button class="cell" type="button" id="sName"><span>名字</span><small>${esc(ST.name)}</small>›</button></div>
+  $('#main').innerHTML = `<div class="card"><h3>👤 我</h3><button class="cell" type="button" id="sName"><span>我的 ID</span><small>${esc(ST.name)}</small>›</button></div>
     <div class="card"><h3>🏪 店鋪</h3>${ST.stores.map(s => `<button class="cell" type="button" data-st="${s.id}"><span>${esc(s.name)}</span><small>改名／刪除</small>›</button>`).join('')}<button class="cell" type="button" id="sAdd"><span>＋ 新增店鋪</span></button></div>
-    <div class="card"><h3>👥 團隊</h3><div class="cell"><span>同步方式</span><small>${DB && DB.mode === 'cloud' ? '☁️ 雲端同步' : '📱 示範模式（只在這支手機）'}</small></div><button class="cell" type="button" id="sLeave"><span>登出／換團隊</span>›</button></div>
+    <div class="card"><h3>☁️ 帳本</h3><div class="cell"><span>同步方式</span><small>${DB && DB.mode === 'cloud' ? '☁️ 雲端同步' : '📱 示範模式（只在這支手機）'}</small></div><button class="cell" type="button" id="sLeave"><span>換一個 ID 登入</span>›</button></div>
     <p style="text-align:center;color:var(--mute);font-size:12px">夢夢賺大錢・版本 ${APP_VER}</p>`;
-  $('#sName').onclick = () => { const n = prompt('你的名字', ST.name); if (n && n.trim()) { ST.name = n.trim().slice(0, 12); localStorage.setItem('mm-name', ST.name); $('#who').textContent = ST.name; rSet() } };
+  $('#sName').onclick = () => { const n = prompt('你的 ID', ST.name); if (n && n.trim()) { ST.name = n.trim().slice(0, 12); localStorage.setItem('mm-name', ST.name); $('#who').textContent = ST.name; rSet() } };
   $$('[data-st]').forEach(b => b.onclick = () => storeSheet(ST.stores.find(s => s.id === b.dataset.st)));
   $('#sAdd').onclick = () => storeSheet();
-  $('#sLeave').onclick = () => { if (!confirm('登出後要重新輸入團隊密碼，確定嗎？')) return; localStorage.removeItem('mm-team'); location.reload() };
+  $('#sLeave').onclick = () => { if (!confirm('要換一個 ID 登入嗎？已經記的帳不會不見。')) return; localStorage.removeItem('mm-name'); location.reload() };
 }
 
 /* ---------- 視窗 ---------- */
@@ -336,10 +338,11 @@ async function exportXlsx() {
 /* ---------- 綁定 ---------- */
 $$('nav.tabs button').forEach(b => b.onclick = () => { ST.tab = b.dataset.t; render(); scrollTo(0, 0) });
 $('#fab').onclick = () => itemSheet();
-$('#gGo').onclick = async () => {
-  const n = $('#gName').value.trim(), pw = $('#gPw').value; if (!n) return $('#gMsg').textContent = '請輸入你的名字'; if (pw.length < 6) return $('#gMsg').textContent = '團隊密碼至少 6 個字';
-  ST.name = n.slice(0, 12); ST.team = (await sha('mm-team:' + pw)).slice(0, 24); localStorage.setItem('mm-name', ST.name); localStorage.setItem('mm-team', ST.team); start();
+$('#gGo').onclick = () => {
+  const n = $('#gName').value.trim(); if (!n) return $('#gMsg').textContent = '請輸入你的 ID';
+  ST.name = n.slice(0, 12); localStorage.setItem('mm-name', ST.name); start();
 };
+$('#gName').onkeydown = e => { if (e.key === 'Enter') $('#gGo').click() };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 window.__mm = { ST, get DB() { return DB }, exportXlsx, dayTxt };
 start();
