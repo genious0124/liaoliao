@@ -118,7 +118,7 @@ body.lrOn .ov{z-index:9000!important}body.lrOn .viewer{z-index:9100!important}bo
 .emptyst{padding:40px 24px;text-align:center;color:var(--mute)}
 .emptyst svg{width:120px;height:120px}
 .emptyst .btn{margin-top:14px}
-#tdCi,#tdTc,#callA,#callV,#callQ,#ftCell,#rmCalls,#rmFt,#bdCell,#bdCard,#tvMh,#nxWish{display:none!important}
+#tdCi,#tdTc,#tdWk,#callA,#callV,#callQ,#ftCell,#rmCalls,#rmFt,#bdCell,#bdCard,#tvMh,#nxWish{display:none!important}
 </style>
 <section class="screen hide" id="sToday">
   <div class="scroll" id="todayScroll">
@@ -576,7 +576,7 @@ body.ledOn .ov{z-index:31}.viewer:not(.hide)~.ov,.ov.in{z-index:31}
     </form>
     <div class="stkw hide" id="stks"><div class="stool" id="stool"></div><div class="stabs" id="stabs"><button data-set="r" aria-label="最近使用">🕘</button><button data-set="y" class="on" aria-label="圓圓小人">●</button><button data-set="m" aria-label="小丸">♥</button><button data-set="c" aria-label="我的貼圖">★</button></div><div class="stks" id="stkGrid"></div></div>
   </div>
-  <div class="pane hide" id="pNotes"><div class="bar2"><p>聚會時間、地址、待辦都記在這</p><button class="pillb" id="newNote">＋ 新增</button></div><div class="notes" id="notes"></div></div>
+  <div class="pane hide" id="pNotes"><div class="bar2"><p>聚會時間、地址、待辦都記在這</p><button class="pillb" id="ntXls" style="background:#1d6f42">📊 Excel</button><button class="pillb" id="newNote">＋ 新增</button><input type="file" id="ntXIn" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hide"></div><div class="notes" id="notes"></div></div>
   <div class="pane hide" id="pAlbum"><div class="bar2"><p id="phTip">照片和影片保留 5 天，按 ❤️ 收藏的不會刪</p><button class="pillb" id="addPhoto">＋ 上傳</button><input type="file" id="albumIn" accept="image/*" multiple class="hide"></div><div class="album" id="album"></div></div>
 </section>
 
@@ -1462,6 +1462,39 @@ function renderNotes(){
 }
 $('#notes').addEventListener('click',e=>{const t=e.target;let b;if((b=t.closest('[data-nfed]'))){nfEdit(nfList().find(f=>f.id===b.dataset.nfed));return}if(t.closest('[data-nfadd]')){nfEdit(null);return}if(t.closest('[data-nfback]')){S.nfCur=null;renderNotes();return}if((b=t.closest('[data-nf]'))){nfOpen(b.dataset.nf);return}b=t.closest('[data-n]');if(b)noteSheet(S.notes.find(n=>n.id===b.dataset.n))});
 $('#newNote').onclick=()=>noteSheet(null);
+/* ---------- 📊 記事本 Excel 匯出／匯入（欄位：資料夾、標題、內容、最後修改、修改的人） ---------- */
+let _xlsLib=null;
+function xlsLib(){return _xlsLib||(_xlsLib=new Promise((ok,no)=>{if(window.ExcelJS)return ok(window.ExcelJS);const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';sc.onload=()=>window.ExcelJS?ok(window.ExcelJS):no(new Error('Excel 元件載入失敗'));sc.onerror=()=>{_xlsLib=null;no(new Error('Excel 元件載入失敗，請確認網路'))};document.head.appendChild(sc)}))}
+const ntLocked=()=>new Set(nfList().filter(f=>f.lk&&!NF_OPEN.has(f.id)).map(f=>f.id));
+function ntXlsSheet(){const lk=ntLocked(),n=S.notes.filter(x=>!(x.fd&&lk.has(x.fd))).length,hid=S.notes.length-n;
+  openSheet({title:'📊 記事本 Excel',left:'關閉',body:`<button class="btn" type="button" id="ntXo" style="background:#1d6f42">📤 匯出全部記事（${n} 則）</button>${hid?`<small style="color:var(--mute);display:block;margin:6px 0">🔒 上鎖、還沒打開的資料夾（${hid} 則）不會匯出，要匯出先打開那個資料夾。</small>`:''}<button class="btn ghost" type="button" id="ntXi" style="margin-top:10px">📥 從 Excel 匯入記事</button><small style="color:var(--mute);display:block;margin-top:8px;line-height:1.6">匯入格式：第一列是標題列，欄位有「資料夾、標題、內容」（可以直接拿匯出的檔案改）。<br>・資料夾名稱找不到會自動新建<br>・和現有記事一模一樣的會跳過，不會重複</small>`});
+  $('#ntXo').onclick=()=>{closeSheet();ntExport()};$('#ntXi').onclick=()=>{closeSheet();setTimeout(()=>$('#ntXIn').click(),300)}}
+async function ntExport(){let X;try{X=await xlsLib()}catch(e){toast(e.message);return}
+  const lk=ntLocked(),fl=nfList(),fn=id=>{const f=fl.find(x=>x.id===id);return f?f.n:'未分類'};
+  const L=S.notes.filter(x=>!(x.fd&&lk.has(x.fd))).slice().sort((a,b)=>fn(a.fd).localeCompare(fn(b.fd),'zh-TW')||(b.ts||0)-(a.ts||0));
+  const wb=new X.Workbook(),ws=wb.addWorksheet('記事本');ws.columns=[{header:'資料夾',width:14},{header:'標題',width:28},{header:'內容',width:70},{header:'最後修改',width:18},{header:'修改的人',width:10}];
+  L.forEach(n=>ws.addRow([fn(n.fd),n.title||'',n.body||'',n.ts?new Date(n.ts-new Date(n.ts).getTimezoneOffset()*60000):'',uName(n.editBy||n.uid)||'']));
+  ws.getRow(1).eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE8706A'}};c.alignment={vertical:'middle',horizontal:'center'}});
+  ws.getColumn(3).alignment={wrapText:true,vertical:'top'};ws.getColumn(2).alignment={wrapText:true,vertical:'top'};ws.getColumn(1).alignment={vertical:'top'};ws.getColumn(4).numFmt='yyyy/mm/dd hh:mm';ws.getColumn(4).alignment={vertical:'top'};ws.views=[{state:'frozen',ySplit:1}];
+  const blob=new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),d=new Date(),name=`記事本_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.xlsx`;
+  try{const file=new File([blob],name,{type:blob.type});if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e?.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);toast('已匯出 '+name)}
+function ntCell(v){if(v==null)return '';if(v instanceof Date)return v.toLocaleString('zh-TW');if(typeof v==='object'){if(Array.isArray(v.richText))return v.richText.map(r=>r.text).join('');if(v.text!=null)return String(v.text);if(v.result!=null)return String(v.result);return ''}return String(v)}
+async function ntImport(file){if(!file)return;let X;try{X=await xlsLib()}catch(e){toast(e.message);return}
+  let rows=[];try{const wb=new X.Workbook();await wb.xlsx.load(await file.arrayBuffer());const ws=wb.worksheets[0];if(!ws)throw 0;
+    const hd=[];ws.getRow(1).eachCell({includeEmpty:true},(c,i)=>hd[i]=ntCell(c.value).trim());
+    const col=re=>hd.findIndex(h=>h&&re.test(h));let cF=col(/資料夾|分類|folder/i),cT=col(/標題|title/i),cB=col(/內容|內文|body|content/i);
+    let start=2;if(cT<0&&cB<0){cF=-1;cT=1;cB=2;start=1}
+    for(let r=start;r<=ws.rowCount;r++){const row=ws.getRow(r),g=i=>i>0?ntCell(row.getCell(i).value):'';const t=g(cT).trim().slice(0,80),b=g(cB).replace(/\r\n/g,'\n').slice(0,20000),fd=g(cF).trim();if(!t&&!b.trim())continue;rows.push({t,b,fd})}
+  }catch(e){toast('讀不懂這個 Excel 檔，請確認是 .xlsx');return}
+  if(!rows.length){toast('檔案裡沒有找到記事');return}
+  const fl=nfList().slice(),fid=name=>{if(!name||name==='未分類')return '';let f=fl.find(x=>x.n===name);if(!f){f={id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:name.slice(0,20),ic:'📁'};fl.push(f)}return f.id};
+  const seen=new Set(S.notes.map(n=>(n.fd||'')+'|'+(n.title||'')+'|'+(n.body||''))),todo=[];let dup=0;
+  for(const r of rows){const fd=fid(r.fd),k=fd+'|'+r.t+'|'+r.b;if(seen.has(k)){dup++;continue}seen.add(k);todo.push({...r,fd})}
+  openSheet({title:'📥 匯入記事',left:'取消',right:todo.length?`匯入 ${todo.length} 則`:'',body:`<p style="margin:0">找到 ${rows.length} 則記事${dup?`，其中 ${dup} 則和現有的一樣，會跳過`:''}。</p>${fl.length>nfList().length?`<p style="margin:6px 0 0;color:var(--mute);font-size:13px">會新建資料夾：${fl.slice(nfList().length).map(f=>esc(f.n)).join('、')}</p>`:''}<div style="max-height:40vh;overflow:auto;margin-top:8px">${todo.slice(0,50).map(r=>`<div class="evrow"><em>${esc((fl.find(f=>f.id===r.fd)||{n:'未分類'}).n)}</em><b>${esc(r.t||'（無標題）')}</b></div>`).join('')}${todo.length>50?`<small style="color:var(--mute)">…還有 ${todo.length-50} 則</small>`:''}</div>`,
+    onRight:async()=>{if(!todo.length)return;try{if(fl.length>nfList().length)await nfSave(fl);let ts=Date.now();for(const r of todo){await F.addDoc(F.collection(fs,'rooms',S.room,'notes'),{uid:S.uid,title:r.t,body:r.b,ts:ts++,fd:r.fd})}touchRoom(`匯入了 ${todo.length} 則記事`,Date.now());toast(`📥 已匯入 ${todo.length} 則記事`)}catch(e){fail(e);return false}}})}
+$('#ntXls').onclick=ntXlsSheet;$('#ntXIn').onchange=e=>{const f=e.target.files[0];e.target.value='';ntImport(f)};
+
 function noteSheet(n){
   const fl0=nfList(),fd0=n?(n.fd&&fl0.some(f=>f.id===n.fd)?n.fd:''):(S.nfCur&&S.nfCur!=='_u'?S.nfCur:'');
   openSheet({title:n?'記事':'新增記事',right:'完成',body:`<input id="nt" maxlength="80" placeholder="標題"><textarea id="nb" maxlength="20000" placeholder="寫點什麼…"></textarea><select id="nfd"><option value="">🗂️ 未分類</option>${fl0.map(f=>`<option value="${esc(f.id)}" ${f.id===fd0?'selected':''}>${esc(f.ic||'📁')} ${esc(f.n)}</option>`).join('')}</select>${n&&n.uid===S.uid?'<button class="del" id="ndel" type="button">刪除這則記事</button>':''}`,onRight:async()=>{
@@ -3155,7 +3188,7 @@ async function wkMake(a,manual){const room=ledCfg().room||S.rooms[0]?.id;if(!roo
   try{await F.setDoc(F.doc(fs,'rooms',room,'notes',id),doc)}catch(e){if(manual)fail(e);return}
   S.wk={id,room,range,txt,stat,a};try{localStorage.setItem('wk-done',id);localStorage.setItem('wk-new',id)}catch{}renderToday();
   if(manual)wkShow();else pushOthers(room,`📰 ${range} 的小窩週報出爐了，快打開看看！`,false,'wk')}
-async function wkAuto(){const a=wkTarget(),id=`wk-${ymd(a)}`,room=ledCfg().room||S.rooms[0]?.id;if(!room)return;
+async function wkAuto(){return;const a=wkTarget(),id=`wk-${ymd(a)}`,room=ledCfg().room||S.rooms[0]?.id;if(!room)return;
   try{const n=await F.getDoc(F.doc(fs,'rooms',room,'notes',id));if(n.exists()){const v=n.data();const [txt,stat]=String(v.body||'').split('\n\n——\n');S.wk={id,room,range:String(v.title||'').replace('📰 小窩週報 ',''),txt,stat:stat||'',a};renderToday();return}}catch{return}
   let done='';try{done=localStorage.getItem('wk-done')||''}catch{}if(done===id||!aiUrl())return;try{localStorage.setItem('wk-done',id)}catch{}
   const msgs=S.rooms.reduce((x,r)=>x+(r.lastTs>a?1:0),0);if(!msgs)return;await wkMake(a,false)}
@@ -5922,8 +5955,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.27a';
+const APP_VER='2026.12.27b';
 const CHANGES=[
+  ['2026.12.27b',['📊 記事本可以用 Excel 匯出、匯入（聊天室 → 記事本 → 📊 Excel）','🧹 拿掉小窩週報']],
   ['2026.12.27a',['🧹 小窩精簡：拿掉時光膠囊、成就、電話與視訊、打卡、漫畫、敲一敲、送禮、釣魚、做飯、夜空寫字、願望','🗺️ 地圖只留小窩、星空山丘、室內（菜園、沙灘、遊樂園、愛情樹庭院拿掉）','🌳 愛情樹搬到星空山丘，可以用「🛠️ 擺放」調整位置','🌅 早安圖移到首頁最下面']],
   ['2026.12.25d',['🎨 修正上傳中心在新裝置（電腦版）把以前上傳過的圖顯示成「未上傳」：打開時會自動檢查並補上紀錄']],
   ['2026.12.25c',['💻 修正電腦網頁版第一次打開時，輸入配對碼的畫面被擋住、只看到空白']],
@@ -6388,7 +6422,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.bub.stk[class*=
 
 
 /* ---------- 🔔 第五次會議：通知中心（聊天即時，其餘合併成晚上一則）＋ 👵 簡易模式 ---------- */
-const NTC=[['tree','💧','愛情樹澆水'],['mood','😊','心情'],['dq','💬','每日一問'],['wheel','🧸','夾娃娃機'],['ev','📆','新增行程'],['led','💰','記帳提醒'],['wk','📰','AI 週報'],['nest','🏠','小窩升級與遊戲'],['dy','📝','抒發心情'],['cal','⏰','年曆行程提醒'],['pd','🩸','生理期小幫手'],['vault','🔒','私密內容'],['ph','📷','照片到期提醒']];
+const NTC=[['tree','💧','愛情樹澆水'],['mood','😊','心情'],['dq','💬','每日一問'],['wheel','🧸','夾娃娃機'],['ev','📆','新增行程'],['led','💰','記帳提醒'],['nest','🏠','小窩升級與遊戲'],['dy','📝','抒發心情'],['cal','⏰','年曆行程提醒'],['pd','🩸','生理期小幫手'],['vault','🔒','私密內容'],['ph','📷','照片到期提醒']];
 const NTC_DEF=Object.fromEntries(NTC.map(([k])=>[k,k==='cal'||k==='nest'||k==='ph'?'now':'night']));
 function subsCat(cat,self=true){const out=[],seen=new Set();for(const [id,u] of [[S.uid,S.me],...Object.entries(S.users||{}).filter(([id])=>id!==S.uid)]){if(!u?.push?.endpoint||seen.has(u.push.endpoint)||(!self&&id===S.uid))continue;seen.add(u.push.endpoint);if(ntcMode(u,cat)==='off')continue;out.push(subOf(u))}return out}
 const ntcMode=(u,cat)=>{const v=u?.ntc?.[cat];return v==='now'||v==='night'||v==='off'?v:NTC_DEF[cat]||'now'};
@@ -6420,7 +6454,7 @@ const simpleOn=()=>{const v=S.me?.simple;if(v===true||v===false)return v;return 
 const HM_DEF=['chat','tree','nest','cal','dy','led'],hmList=()=>{const v=S.me?.hm;const ok=Array.isArray(v)?v.filter(k=>FMAP.some(f=>f[3]===k)):[];return ok.length>=4?ok.slice(0,6):HM_DEF};
 const FMAP=[['💬','聊天','和另一半傳訊息、照片、語音、貼圖','chat'],['🌳','愛情樹','每天幫愛情樹澆一次水，看它長大','tree'],['🏠','小窩','我們一起蓋的小窩，越常互動越豪華','nest'],['🧠','默契大考驗','每天 5 題，看看兩個人有多默契','mq'],['💰','記帳本','記錄花費和收入，月底自動整理','led'],
   ['💗','想你','一鍵告訴對方「我想你了」','miss'],['😊','心情','設定我現在的心情','mood'],['🧸','夾娃娃機','夾出今天的獎品決定吃什麼','wheel'],['🔮','星座運勢','今天的運勢和兩人契合度','hs'],
-  ['📆','年曆','待辦、行程、國定假日一次看','cal'],['📝','抒發心情','每天一篇小日記，兩個人都看得到','dy'],['🩸','生理期小幫手','記錄生理期、預測下次、試算表','pd'],['📰','AI 週報','這一週小窩發生的趣事','wk'],['🔔','推播管理','每種通知分開開關、設定勿擾時段','ntc'],['💾','備份資料','把全部資料打包存到手機','bk'],['🕰️','時光軸','我們一起走過的日子','tl']];
+  ['📆','年曆','待辦、行程、國定假日一次看','cal'],['📝','抒發心情','每天一篇小日記，兩個人都看得到','dy'],['🩸','生理期小幫手','記錄生理期、預測下次、試算表','pd'],['🔔','推播管理','每種通知分開開關、設定勿擾時段','ntc'],['💾','備份資料','把全部資料打包存到手機','bk'],['🕰️','時光軸','我們一起走過的日子','tl']];
 function tdDo(a){S.cyKeep=false;if(a==='mh'){mhSheet();return}if(a==='ntc'){show('sMe');setTimeout(()=>$('#ntCell').click(),200);return}if(a==='bk'){show('sMe');setTimeout(()=>$('#bkCell').click(),200);return}const b=document.createElement('button');b.type='button';b.dataset.td=a;b.hidden=true;$('#sToday').appendChild(b);b.click();b.remove()}
 function fmapSheet(){openSheet({title:'📋 全部功能',left:'關閉',body:`<div class="fmap">${FMAP.map(([e,n,d,a])=>`<button type="button" data-fm="${a}"><span>${e}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div><p style="margin:0;color:var(--mute);font-size:13px">更多說明：我的 → 功能使用說明</p>`});
   $('#sheet .body').addEventListener('click',e=>{const b=e.target.closest('[data-fm]');if(!b)return;closeSheet();setTimeout(()=>tdDo(b.dataset.fm),250)})}
