@@ -4580,7 +4580,7 @@ function mpResDraw(c,W,H,t,night){const r=MRES[MP.cur];if(!r)return;const RP=LP(
   c.fillStyle='rgba(30,25,15,.2)';c.beginPath();c.ellipse(x,y,s*0.3,s*0.07,0,0,Math.PI*2);c.fill();if(im)c.drawImage(night?darkImg(im):im,x-s/2,y-s-hop,s,s);else{c.save();c.font=`${Math.round(s*0.8)}px "Apple Color Emoji","Segoe UI Emoji",serif`;c.textAlign='center';c.textBaseline='bottom';c.fillText(r[1],x,y-hop);c.restore()}
   MP.resBox={x:x-s*0.5,y:y-s,w:s,h:s};if(mpRq(MP.cur)&&!mpRqDone(MP.cur)){c.save();c.font='bold 14px system-ui';c.textAlign='center';c.fillStyle='#ff7043';c.fillText('❗',x+s*0.35,y-s-2+Math.sin(t/300)*2);c.restore()}
   if(talk){c.save();c.font='bold 12px system-ui,sans-serif';const L=nkWrap(c,MP.say.txt,Math.min(190,W*0.5)),w=Math.max(...L.map(l=>c.measureText(l).width))+18,h=L.length*16+10,bx=Math.max(4,Math.min(W-w-4,x-w/2)),by=y-s-h-10;c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.roundRect(bx,by,w,h,10);c.fill();c.fillStyle='#4a3b35';c.textAlign='left';c.textBaseline='top';L.forEach((l,i)=>c.fillText(l,bx+9,by+6+i*16));c.restore()}}
-function mpSurps(){const out=[];for(let d=0;d<7;d++){const dk=ciKey(Date.now()-d*864e5),m=Object.keys(MAPS)[Math.floor(mpHash('sp'+dk)*Object.keys(MAPS).length)];out.push({dk,m,k:SURPM[m],fx:0.2+0.6*mpHash('x'+dk),fy:0.25+0.6*mpHash('y'+dk)})}return out}
+function mpSurps(){return [];const out=[];for(let d=0;d<7;d++){const dk=ciKey(Date.now()-d*864e5),m=Object.keys(MAPS)[Math.floor(mpHash('sp'+dk)*Object.keys(MAPS).length)];out.push({dk,m,k:SURPM[m],fx:0.2+0.6*mpHash('x'+dk),fy:0.25+0.6*mpHash('y'+dk)})}return out}
 function mpSurpDraw(c,W,H,t){const x0=nxMe(),got=x0.sp||{};MP.surp=[];for(const s of mpSurps()){if(s.m!==MP.cur||got[s.dk])continue;const wr=MP.wr||{x0:W*0.1,x1:W*0.9,y0:H*0.82,y1:H*0.95},x=wr.x0+(wr.x1-wr.x0)*s.fx,y=wr.y0+(wr.y1-wr.y0)*s.fy,im=mres(14),b=Math.sin(t/400+s.fx*9)*2;if(im)c.drawImage(im,x-13,y-26+b,26,26);else{c.save();c.font='20px serif';c.textAlign='center';c.textBaseline='bottom';c.fillText('🎁',x,y+b);c.restore()}c.globalAlpha=0.5+0.5*Math.sin(t/250+s.fx*7);c.font='11px serif';c.fillText('✨',x+10,y-22);c.globalAlpha=1;MP.surp.push({...s,x,y})}}
 function mpRq(m){const dk=ciKey(Date.now());if(mpHash('rq'+dk+m)>0.55)return null;if(m==='beach')return 'fish';const sea=season(),ok=CROPS.filter(c=>cropOk(c[0],sea));return (ok[Math.floor(mpHash('rk'+dk+m)*ok.length)]||CROPS[0])[0]}
 const mpRqDone=m=>!!(nxMe().rq||{})[ciKey(Date.now())+m];
@@ -4618,7 +4618,7 @@ function mpHud(c,W,H,t){const now=performance.now(),f=MP.fx;MP.cvW=W;try{mpLight
   MP.hit=[];const pill=(x,y,txt,fn,al)=>{c.save();c.font='bold 12px system-ui,sans-serif';const w=c.measureText(txt).width+18,h=24,bx=al==='r'?x-w:al==='c'?x-w/2:x;c.fillStyle='rgba(255,255,255,.86)';c.beginPath();c.roundRect(bx,y-h/2,w,h,12);c.fill();c.fillStyle='#5d4037';c.textAlign='left';c.textBaseline='middle';c.fillText(txt,bx+9,y+1);c.restore();MP.hit.push({x:bx-4,y:y-h/2-6,w:w+8,h:h+12,fn})};
   if(MP.edit){mpEdDraw(c,W,H,t);return}
   if(!f){const i=MROW.indexOf(MP.cur);if(MP.cur==='in')pill(W/2,H-16,'🚪 出門',()=>mpGo('home'),'c');else{if(i>0){const m=MROW[i-1];pill(4,H*0.5,`‹ ${MAPS[m][0]}`,()=>mpGo(m,{dir:-1}))}if(i<MROW.length-1){const m=MROW[i+1];pill(W-4,H*0.5,`${MAPS[m][0]} ›`,()=>mpGo(m,{dir:1}),'r')}}
-    pill(6,H-16,`📍 ${MAPS[MP.cur][1]}`,mpWorld);const p=partnerId();if(p&&lvOn(p)&&mpOf(p)!==MP.cur&&MP.cur!=='in'){const pm=mpOf(p);pill(W-6,H-16,`💗 ${uName(p)}在${MAPS[pm][0]} ›`,()=>mpGo(pm),'r')}
+    pill(6,H-16,`📍 ${MAPS[MP.cur][1]}`,()=>{});const p=partnerId();if(p&&lvOn(p)&&mpOf(p)!==MP.cur&&MP.cur!=='in'){const pm=mpOf(p);pill(W-6,H-16,`💗 ${uName(p)}在${MAPS[pm][0]} ›`,()=>mpGo(pm),'r')}
     if(MP.cur==='home'&&LV.mbox&&mpGifts().length){c.save();c.font='16px serif';c.textAlign='center';c.fillText('🎁',LV.mbox.x+12,LV.mbox.y-40+Math.sin(t/300)*3);c.restore()}}
   if(f){const k=(now-f.t0)/800;if(k>=0.5&&!f.sw){f.sw=true;mpSwitch(f,W,H)}const a=Math.max(0,1-Math.abs(k*2-1));c.save();c.globalAlpha=a;const g=c.createRadialGradient(W/2,H/2,10,W/2,H/2,Math.max(W,H)*0.8);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#ffe4ef');c.fillStyle=g;c.fillRect(0,0,W,H);c.font='34px serif';c.textAlign='center';c.textBaseline='middle';c.fillText(MAPS[k<0.5?f.from:f.to][0],W/2,H/2-10);c.fillStyle='#8d6e63';c.font='bold 13px system-ui,sans-serif';c.fillText(k<0.5?'出發囉…':MAPS[f.to][1],W/2,H/2+22);c.restore();if(k>=1){MP.fx=null;const th=f.then;if(th)setTimeout(th,60)}}}
 /* ---- 點擊 ---- */
@@ -4664,10 +4664,10 @@ function fishTag(i){const h=Math.floor(mpHash('f'+i)*10);return h<2?'night':h<3?
 function fishOk(i){const g=fishTag(i),s=season();if(g==='night')return isNight();if(g==='rain')return (LV.wx||[]).some(x=>['rain','storm','typhoon'].includes(x));if(g==='warm')return s==='sp'||s==='su';if(g==='cold')return s==='au'||s==='wi';return true}
 const FTAG={night:'🌙 夜晚限定',rain:'☔ 雨天限定',warm:'🌸 春夏限定',cold:'🍂 秋冬限定'};
 /* ---- 工具列：世界地圖、每張地圖專屬的按鈕，功能會自動走過去 ---- */
-function mpTools(el){const m=MP.cur,ctx={beach:[['mtCs','🏰 堆沙堡','點沙堡一起蓋'],['mtBt','🍾 瓶中信','寫給對方']],park:[['mtFw','🎡 摩天輪','一起坐一圈'],['mtCr','🎠 旋轉木馬','轉呀轉'],['mtCm','🧸 夾娃娃機','對準就夾得到']],in:[['mtWd','👗 衣櫃','換時代裝'],['mtOut','🚪 出門','回到門口']],home:[['mtIn','🛋️ 進屋','看合照牆']],hill:[['mtSt','🔭 看星星','晚上最漂亮']]}[m]||[];
+function mpTools(el){const m=MP.cur,ctx={beach:[['mtCs','🏰 堆沙堡','點沙堡一起蓋'],['mtBt','🍾 瓶中信','寫給對方']],park:[['mtFw','🎡 摩天輪','一起坐一圈'],['mtCr','🎠 旋轉木馬','轉呀轉'],['mtCm','🧸 夾娃娃機','對準就夾得到']],in:[['mtWd','👗 衣櫃','換時代裝'],['mtOut','🚪 出門','回到門口']],home:[['mtIn','🛋️ 進屋','看合照牆']]}[m]||[];
   const bagN=Object.values(nxMe().bag||{}).reduce((a,b)=>a+(b>0?b:0),0);
-  el.insertAdjacentHTML('afterbegin',`<button type="button" id="mtMap">🗺️ 天空之城<small>現在在${MAPS[m][1]}</small></button><button type="button" id="mtEd">🛠️ 擺放<small>調整物品位置</small></button>`+ctx.map(([id,a,b])=>`<button type="button" id="${id}">${a}<small>${b}</small></button>`).join(''));
-  $('#mtMap').onclick=mpWorld;$('#mtEd').onclick=mpEdit;
+  el.insertAdjacentHTML('afterbegin',`<button type="button" id="mtEd">🛠️ 擺放<small>調整物品位置</small></button>`+ctx.map(([id,a,b])=>`<button type="button" id="${id}">${a}<small>${b}</small></button>`).join(''));
+  $('#mtEd').onclick=mpEdit;
   const on=(id,fn)=>{const b=$('#'+id);if(b)b.onclick=fn};
   on('mtCs',()=>{MP.walk=null;castleTap()});on('mtBt',bottleSheet);on('mtFw',()=>rideStart('fw'));on('mtCr',()=>rideStart('cr'));on('mtCm',whStart);on('mtWd',wardSheet);on('mtOut',()=>mpGo('home'));on('mtIn',()=>mpGo('in'));on('mtSt',()=>{if(!MP.seat)seatToggle();toast(isNight()?'✨ 一起看星星':'☀️ 晚上再來，星星會更漂亮')});
   on('ntFm',()=>mpGo('farm',{then:()=>farmSheet()}));on('ntCk',()=>mpGo('farm',{then:()=>farmSheet('cook')}));on('ntSk',()=>mpGo('hill',{then:skyStart}));on('ntW',()=>mpGo('hill',{then:wishSheet}));on('ntSt',()=>mpGo('home',{then:stSheet}))}
@@ -5955,8 +5955,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.27b';
+const APP_VER='2026.12.27c';
 const CHANGES=[
+  ['2026.12.27c',['🧹 拿掉天空之城地圖、看星星、地上的每日驚喜禮物']],
   ['2026.12.27b',['📊 記事本可以用 Excel 匯出、匯入（聊天室 → 記事本 → 📊 Excel）','🧹 拿掉小窩週報']],
   ['2026.12.27a',['🧹 小窩精簡：拿掉時光膠囊、成就、電話與視訊、打卡、漫畫、敲一敲、送禮、釣魚、做飯、夜空寫字、願望','🗺️ 地圖只留小窩、星空山丘、室內（菜園、沙灘、遊樂園、愛情樹庭院拿掉）','🌳 愛情樹搬到星空山丘，可以用「🛠️ 擺放」調整位置','🌅 早安圖移到首頁最下面']],
   ['2026.12.25d',['🎨 修正上傳中心在新裝置（電腦版）把以前上傳過的圖顯示成「未上傳」：打開時會自動檢查並補上紀錄']],
