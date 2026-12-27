@@ -118,7 +118,7 @@ body.lrOn .ov{z-index:9000!important}body.lrOn .viewer{z-index:9100!important}bo
 .emptyst{padding:40px 24px;text-align:center;color:var(--mute)}
 .emptyst svg{width:120px;height:120px}
 .emptyst .btn{margin-top:14px}
-#tdCi,#tdTc,#tdWk,#callA,#callV,#callQ,#ftCell,#rmCalls,#rmFt,#bdCell,#bdCard,#tvMh,#nxWish{display:none!important}
+#tdCi,#tdTc,#tdWk,#moodCell,#callA,#callV,#callQ,#ftCell,#rmCalls,#rmFt,#bdCell,#bdCard,#tvMh,#nxWish{display:none!important}
 </style>
 <section class="screen hide" id="sToday">
   <div class="scroll" id="todayScroll">
@@ -190,16 +190,15 @@ body.lrOn .ov{z-index:9000!important}body.lrOn .viewer{z-index:9100!important}bo
       <button class="cell" id="cloudCell"><span class="t">☁️ 雲端空間</span><span class="v" id="cloudState"></span><span class="chev">›</span></button>
       <button class="cell" id="bugCell"><span class="t">🐞 回報問題給老公</span><span class="v"></span><span class="chev">›</span></button>
       <button class="cell" id="fxCell"><span class="t">✨ 全螢幕特效</span><span class="v" id="fxState"></span><span class="chev">›</span></button>
+      <button class="cell" id="phCell"><span class="t">🖼️ 照片畫質</span><span class="v" id="phState">一般</span><span class="chev">›</span></button>
     </div>
     <div class="ghead">AI</div>
     <div class="group">
       <button class="cell" id="aiCell"><span class="t">🤖 AI 小幫手（翻譯、語氣提醒…）</span><span class="v" id="aiState">未開啟</span><span class="chev">›</span></button>
     </div>
-    <div class="ghead">通話與照片</div>
-    <div class="group">
+    <div class="group hide">
       <button class="cell" id="callQ"><span class="t">📶 通話品質（4G 加強）</span><span class="v" id="callQState"></span><span class="chev">›</span></button>
       <button class="cell" id="ftCell"><span class="t">📱 FaceTime 帳號（通話備用）</span><span class="v" id="ftState"></span><span class="chev">›</span></button>
-      <button class="cell" id="phCell"><span class="t">🖼️ 照片畫質</span><span class="v" id="phState">一般</span><span class="chev">›</span></button>
     </div>
     <div class="ghead">分享</div>
     <div class="group">
@@ -1284,8 +1283,8 @@ $('#micB').addEventListener('pointermove',e=>{if(!rec)return;const c=micY-e.clie
 $('#micB').addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ＋選單：位置、預約訊息 */
-const MORE=[['cam','📸','拍照'],['pic','📷','照片／影片'],['miss','💗','傳送想你'],['loc','📍','我的位置'],['sch','⏰','預約訊息'],['cal','📆','年曆'],['dy','📝','抒發心情'],['led','💰','記帳本'],['q','💬','每日一問'],['find','🔎','搜尋對話'],['ai','🤖','問小窩 AI'],['live','🧭','即時位置'],['draw','🖌️','塗鴉照片']];
-const MORE_G=[['傳送',['cam','pic','miss','loc','draw','sch']],['生活',['cal','dy','led','tc','live']],['好玩',['q']],['AI 與工具',['ai','find']]];
+const MORE=[['cam','📸','拍照'],['pic','📷','照片／影片'],['miss','💗','傳送想你'],['loc','📍','位置'],['sch','⏰','預約訊息'],['cal','📆','年曆'],['dy','📝','抒發心情'],['led','💰','記帳本'],['q','💬','每日一問'],['find','🔎','搜尋對話'],['ai','🤖','問小窩 AI'],['draw','🖌️','塗鴉照片']];
+const MORE_G=[['傳送',['cam','pic','miss','loc','draw','sch']],['生活',['cal','dy','led']],['好玩',['q']],['AI 與工具',['ai','find']]];
 function moCnt(){try{return JSON.parse(localStorage.getItem('mo-cnt')||'{}')}catch{return {}}}
 $('#moreBtn').onclick=()=>{txt.blur();const cnt=moCnt(),M=Object.fromEntries(MORE.map(x=>[x[0],x])),btn=k=>{const [,i,l]=M[k]||[];return M[k]?`<button type="button" data-mo="${k}"><span>${i}</span>${l}</button>`:''};
   const top=Object.entries(cnt).filter(([k,v])=>M[k]&&v>0).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);
@@ -1294,7 +1293,7 @@ $('#moreBtn').onclick=()=>{txt.blur();const cnt=moCnt(),M=Object.fromEntries(MOR
     if(k==='pic'){$('#picBtn').click()}
     else if(k==='cam'){const i=document.createElement('input');i.type='file';i.accept='image/*';i.capture='environment';i.className='hide';document.body.appendChild(i);i.onchange=()=>{upload(i.files,true);setTimeout(()=>i.remove(),1000)};i.click()}
     else if(k==='miss')sendMiss();
-    else if(k==='loc')sendLoc();
+    else if(k==='loc')setTimeout(liveSheet,330);
     else if(k==='sch')setTimeout(schedSheet,330);
     else if(k==='ai'){if(!aiOn())return toast('要先開啟 AI（我的 → AI 設定）');txt.value='@AI ';grow();setTimeout(()=>txt.focus(),350)}
     else if(k==='find')$('#roomSearch').click();
@@ -2657,8 +2656,8 @@ async function selDelete(){const list=selMsgs(),mine=list.filter(m=>m.uid===S.ui
 /* ---------- 第 4 項：即時位置、照片塗鴉、貼圖最近使用、通話紀錄、切換鏡頭、匯出備份 ---------- */
 /* 即時位置分享 */
 let liveWatch=null,liveLast=0,liveTimer=null;
-function liveSheet(){openSheet({title:'🧭 即時位置分享',left:'取消',body:`<p style="margin:0">對方可以在聊天室看到你目前在哪裡，地圖會跟著你移動。</p>`+[[15,'15 分鐘'],[30,'30 分鐘'],[60,'1 小時']].map(([n,l])=>`<button class="del" style="color:var(--ink)" data-live="${n}" type="button">分享 ${l}</button>`).join('')+'<p style="color:var(--mute);font-size:13px">提醒：iPhone 只有在愛情小窩開著的時候才能更新位置；切到別的 App 或鎖螢幕時會暫停更新。</p>'});
-  $('#sheet .body').onclick=e=>{const b=e.target.closest('[data-live]');if(b){closeSheet();liveStart(+b.dataset.live)}}}
+function liveSheet(){openSheet({title:'📍 位置',left:'取消',body:`<button class="del" style="color:var(--ink)" data-loc1 type="button">📍 只傳一次目前位置</button><p style="margin:10px 0 0">🧭 即時分享：對方可以在聊天室看到你目前在哪裡，地圖會跟著你移動。</p>`+[[15,'15 分鐘'],[30,'30 分鐘'],[60,'1 小時']].map(([n,l])=>`<button class="del" style="color:var(--ink)" data-live="${n}" type="button">分享 ${l}</button>`).join('')+'<p style="color:var(--mute);font-size:13px">提醒：iPhone 只有在愛情小窩開著的時候才能更新位置；切到別的 App 或鎖螢幕時會暫停更新。</p>'});
+  $('#sheet .body').onclick=e=>{if(e.target.closest('[data-loc1]')){closeSheet();sendLoc();return}const b=e.target.closest('[data-live]');if(b){closeSheet();liveStart(+b.dataset.live)}}}
 async function liveStart(min){if(!navigator.geolocation)return toast('這台裝置不支援定位');const until=Date.now()+min*60000;
   navigator.geolocation.getCurrentPosition(async p=>{await liveSave(p,until);await send({type:'live',until},'🧭 即時位置');liveWatchOn(until);toast(`開始分享 ${min} 分鐘 🧭`)},
     er=>toast(er.code===1?'請允許 App 取得你的位置':'目前無法取得位置'),{enableHighAccuracy:true,timeout:15000})}
@@ -3723,8 +3722,8 @@ const NE=`地球初生|火山大地|熔岩洞穴,有火光的洞穴,有溫泉的
 星際|銀河|太空艙,星際站房間,環形太空城,銀河中心的宇宙愛情城|宇宙級靈魂伴侶|閃亮星空披風與小星星頭飾`.split('\n').map(l=>{const [n,p,s,t,c]=l.split('|');return {n,p,s:s.split(','),t,c}});
 const NG=[['默契大考驗','🧠',1],['你有多了解我','🔍',84],['遠距約會任務卡','💌',167],['情話接龍','💬',251],['心動挑戰','💓',334],['真心話轉盤','🎡',417],['我們的第一次','📸',501],['見面兌換券','🎟️',584],['密室情書','🔐',667],['今晚的小秘密','🌙',751],['AI 情境劇場','🎭',834],['愛情大富翁','🎲',917]];
 const NP=[['wave','揮手'],['love','比愛心'],['jump','開心跳'],['shy','害羞'],['sleep','打瞌睡'],['cut','剪綵'],['point','指著房子'],['kiss','飛吻']];
-const NWT=['一起拍今天的晚餐傳到聊天室','互相說一句「謝謝你」','視訊或通話聊 10 分鐘','分享一首最近在聽的歌','各傳一張今天的天空','說一個對方的優點','一起決定下次見面要吃什麼','互傳一張小時候的照片','一起看同一部影片或影集','寫一句情話給對方','互相推薦一支 YouTube 影片','睡前聊今天最開心的一件事','同一天吃同一種食物，拍照比一比','各傳一張做鬼臉的自拍','一起規劃一個小約會','問對方一個從來沒問過的問題','聊一個最近的小煩惱','三天都一起打卡','幫對方挑一件衣服（網購頁面也算）','一起聽同一首歌，說說感想','用貼圖聊 5 分鐘不打字','寫一段話說「我愛你」，越肉麻越好','回憶第一次約會的一個細節','兩個人都幫愛情樹澆水'];
-const NXP={ci:20,tree:10,msg:10,mood:10,led:10,dy:10,game:10,trip:5},NXP_LAB={ci:'打卡',tree:'澆水',msg:'傳訊息',mood:'心情',led:'記帳',dy:'抒發心情',game:'本期遊戲',trip:'一起出遊'};
+const NWT=['一起拍今天的晚餐傳到聊天室','互相說一句「謝謝你」','傳一張自拍說晚安','分享一首最近在聽的歌','各傳一張今天的天空','說一個對方的優點','一起決定下次見面要吃什麼','互傳一張小時候的照片','一起看同一部影片或影集','寫一句情話給對方','互相推薦一支 YouTube 影片','睡前聊今天最開心的一件事','同一天吃同一種食物，拍照比一比','各傳一張做鬼臉的自拍','一起規劃一個小約會','問對方一個從來沒問過的問題','聊一個最近的小煩惱','三天都一起幫愛情樹澆水','幫對方挑一件衣服（網購頁面也算）','一起聽同一首歌，說說感想','用貼圖聊 5 分鐘不打字','寫一段話說「我愛你」，越肉麻越好','回憶第一次約會的一個細節','兩個人都幫愛情樹澆水'];
+const NXP_OLD={ci:20,tree:10,msg:10,mood:10,led:10,dy:10,game:10,trip:5},NXP={tree:20,msg:20,mood:10,led:10,dy:10,game:10,trip:5},NXP_LAB={ci:'打卡',tree:'澆水',msg:'傳訊息',mood:'心情',led:'記帳',dy:'抒發心情',game:'本期遊戲',trip:'一起出遊'};
 const NEST_ID='__nest',nk2=e=>String(e+1).padStart(2,'0');
 S.nx={};S.nest={born:0,xl:{}};S.nxL={};S.nxQ=[];S.nimg={};S.nxc=null;const nxUnsub={};let nestUnsub=null;
 const NX_NEED=n=>30+Math.round(90*(n-1)/999);
@@ -3740,7 +3739,7 @@ function nxMark(kind){try{if(!S.uid)return;if(!S.nxL['nx_'+S.uid]){if(!S.nxQ.inc
 function nxSpecial(k){const m=+k.slice(5,7),d=+k.slice(7,9),hit=t=>{if(!isFinite(t))return false;const x=new Date(t);return x.getMonth()+1===m&&x.getDate()===d};
   try{if(hit(parseDate(S.couple?.start)))return true;for(const e of S.couple?.events||[])if(/生日|紀念/.test(e.name||'')&&hit(parseDate(e.date)))return true}catch{}return false}
 function nxHas(u,k){const o=(S.nx[u]?.d||{})[k]||{};return {ci:!!(S.ci[k]||{})[u],tree:!!(S.tree.w[k]||{})[u],msg:!!o.msg,mood:!!o.mood,led:!!o.led,dy:!!o.dy||!!(S.dy?.[u+'|'+k.slice(1,7)]||{})[k],game:!!o.game,trip:!!o.trip}}
-function nxDay(k,ids){let p=0,any=false;for(const u of ids){const h=nxHas(u,k);for(const a in NXP)if(h[a]){p+=NXP[a];any=true}}p=Math.min(200,p);let bonus=0;
+function nxDay(k,ids){let p=0,any=false;const P=String(k)<'d20261228'?NXP_OLD:NXP;for(const u of ids){const h=nxHas(u,k);for(const a in P)if(h[a]){p+=P[a];any=true}}p=Math.min(200,p);let bonus=0;
   if(ids.some(u=>(S.nx[u]?.d||{})[k]?.meet)){bonus+=100;any=true}if(any&&nxSpecial(k))bonus+=200;return {p,bonus,any}}
 const nxWk=()=>ymd(wkMon(Date.now()));
 function nxWkDone(w,ids){const s=new Set();for(const u of ids)for(const i in ((S.nx[u]?.wk||{})[w]||{}))s.add(i);return s}
@@ -4585,21 +4584,21 @@ function mpResDraw(c,W,H,t,night){const r=MRES[MP.cur];if(!r)return;const RP=LP(
   if(talk){c.save();c.font='bold 12px system-ui,sans-serif';const L=nkWrap(c,MP.say.txt,Math.min(190,W*0.5)),w=Math.max(...L.map(l=>c.measureText(l).width))+18,h=L.length*16+10,bx=Math.max(4,Math.min(W-w-4,x-w/2)),by=y-s-h-10;c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.roundRect(bx,by,w,h,10);c.fill();c.fillStyle='#4a3b35';c.textAlign='left';c.textBaseline='top';L.forEach((l,i)=>c.fillText(l,bx+9,by+6+i*16));c.restore()}}
 function mpSurps(){return [];const out=[];for(let d=0;d<7;d++){const dk=ciKey(Date.now()-d*864e5),m=Object.keys(MAPS)[Math.floor(mpHash('sp'+dk)*Object.keys(MAPS).length)];out.push({dk,m,k:SURPM[m],fx:0.2+0.6*mpHash('x'+dk),fy:0.25+0.6*mpHash('y'+dk)})}return out}
 function mpSurpDraw(c,W,H,t){const x0=nxMe(),got=x0.sp||{};MP.surp=[];for(const s of mpSurps()){if(s.m!==MP.cur||got[s.dk])continue;const wr=MP.wr||{x0:W*0.1,x1:W*0.9,y0:H*0.82,y1:H*0.95},x=wr.x0+(wr.x1-wr.x0)*s.fx,y=wr.y0+(wr.y1-wr.y0)*s.fy,im=mres(14),b=Math.sin(t/400+s.fx*9)*2;if(im)c.drawImage(im,x-13,y-26+b,26,26);else{c.save();c.font='20px serif';c.textAlign='center';c.textBaseline='bottom';c.fillText('🎁',x,y+b);c.restore()}c.globalAlpha=0.5+0.5*Math.sin(t/250+s.fx*7);c.font='11px serif';c.fillText('✨',x+10,y-22);c.globalAlpha=1;MP.surp.push({...s,x,y})}}
-function mpRq(m){const dk=ciKey(Date.now());if(mpHash('rq'+dk+m)>0.55)return null;if(m==='beach')return 'fish';const sea=season(),ok=CROPS.filter(c=>cropOk(c[0],sea));return (ok[Math.floor(mpHash('rk'+dk+m)*ok.length)]||CROPS[0])[0]}
+function mpRq(m){return null;const dk=ciKey(Date.now());if(mpHash('rq'+dk+m)>0.55)return null;if(m==='beach')return 'fish';const sea=season(),ok=CROPS.filter(c=>cropOk(c[0],sea));return (ok[Math.floor(mpHash('rk'+dk+m)*ok.length)]||CROPS[0])[0]}
 const mpRqDone=m=>!!(nxMe().rq||{})[ciKey(Date.now())+m];
 function mpLines(m){const E=NE[mpE()],[h,w]=treePair(),A=uName(h)||'老公',B=uName(w)||'老婆',hr=new Date().getHours(),wx=(LV.wx||[]).some(x=>['rain','storm'].includes(x)),L={
   home:[`咕咕～${E.p}今天也有好多信要送！`,`聽說${E.n}的情侶，都會在門口一起看日落 🌅`,`${A}和${B}的信箱，是全${E.p}最甜的信箱 💌`],
   tree:[`這棵愛情樹，在${E.n}也長得好好的 🌳`,`我把橡果藏在樹下，不要告訴別人喔 🌰`,`你們每澆一次水，樹就會偷偷開心一下`],
   farm:[`在${E.n}種菜，要先跟太陽打聲招呼 ☀️`,`這個季節最適合種：${CROPS.filter(c=>cropOk(c[0],season())).map(c=>c[2]).join('')}`,`我站在這裡幫你們顧菜，烏鴉都不敢來！`],
   beach:[`今天的海浪說，${E.p}的魚特別多 🐟`,`有些魚只有晚上才會出來喔 🌙`,`下雨天也有特別的魚，帶傘來釣吧 ☔`],
-  hill:[`在${E.n}，星星也一樣亮 ✨`,`晚上來這裡，可以在天空寫字給對方看`,`流星出現的時候，記得一起許願 🌠`],
+  hill:[`在${E.n}，星星也一樣亮 ✨`,`你們的愛情樹又長大了一點喔 🌳`,`記得每天都要來幫樹澆水 💧`],
   park:[`歡迎光臨${E.n}遊樂園！今天全部免費 🎟️`,`摩天輪轉到最高點的時候，很適合偷親一下 💕`,`旋轉木馬兩個人一起坐最好玩！`],
   in:[`喵～（${A}和${B}的家最溫暖了）`,`喵喵！（牆上的合照好好看）`,`呼嚕呼嚕…（今天也要早點睡喔）`]}[m]||['你好！'];
   if(hr>=22||hr<6)L.push('這麼晚了還沒睡呀？晚安 🌙');else if(hr<10)L.push('早安！今天也要一起加油 ☀️');if(wx)L.push('下雨了，記得帶傘 ☔');return L}
 function mpTalk(m){const r=MRES[m],rq=mpRq(m),done=mpRqDone(m),pan=S.farm?.pantry||{};MP.say={m,t0:performance.now(),txt:''};
   if(rq&&!done){const nm=ingName(rq),em=ingEmo(rq);MP.say.txt=`可以給我 1 個${em}${nm}嗎？`;openSheet({title:`${r[1]} ${r[2]}`,left:'下次吧',body:`<p style="margin:0">「可以給我 1 個 ${em} ${esc(nm)} 嗎？我會送你一個小禮物喔！」</p><p style="color:var(--mute);font-size:13px;margin:6px 0">食材櫃裡有 ${pan[rq]||0} 個${esc(nm)}</p>${(pan[rq]||0)>0?`<button type="button" class="btn" id="rqGo">🎁 給${esc(r[2])}</button>`:`<small style="color:var(--mute)">還沒有，${rq==='fish'?'去沙灘釣魚':'去菜園種'}再來吧</small>`}`});
     $('#rqGo')?.addEventListener('click',async()=>{try{await farmAdd(rq,-1);const x=nxMe();x.rq={...(x.rq||{}),[ciKey(Date.now())+m]:1};bagAdd(r[5],1);closeSheet();MP.say={m,t0:performance.now(),txt:`謝謝你！這個${SOUV[r[5]][0]}${SOUV[r[5]][1]}送你 💕`};toast(`🎁 ${r[2]}送你 ${SOUV[r[5]][0]} ${SOUV[r[5]][1]}，放進包包了`)}catch(e){fail(e)}});return}
-  const L=mpLines(m);MP.say.txt=L[Math.floor(Math.random()*L.length)];if(done&&Math.random()<0.4)MP.say.txt='剛剛謝謝你的禮物，好開心！'}
+  const L=mpLines(m);MP.say.txt=L[Math.floor(Math.random()*L.length)];}
 function bagAdd(k,n){const x=nxMe();x.bag={...(x.bag||{})};x.bag[k]=Math.max(0,(x.bag[k]||0)+n);nxSave()}
 /* ---- 一起出遊、22:00 回家、HUD（箭頭、位置、轉場） ---- */
 
@@ -4727,7 +4726,6 @@ function artEraItems(e){const nk=nk2(e),H=id=>artHas(id),cnt16=nqSheet(e).items.
     {ic:'👗',n:'時代裝貼圖',d:'兩人各 8 張 Q 版貼圖',st:cnt16>=16?'ok':cnt16?'part':'no',no:cnt16+'/16',p:`data-nq="${e}"`,i:`data-nqi="${e}"`},
     {ic:'🌄',n:'遠景',d:'小窩後面的風景',st:one('__nbg_'+nk,S.nbg[e]?.s),p:`data-nbp="${e}"`,i:`data-nbi="${e}"`},
     {ic:'🚶',n:'走路動作',d:'兩人走路的連續動作',st:one('__nwk_'+nk,S.nwk[e]?.hs),p:`data-nwp="${e}"`,i:`data-nwi="${e}"`},
-    {ic:'🎣',n:'釣魚動作',d:'沙灘海釣',st:one('__nfs_'+nk,S.nfs[e]?.h?.length),p:`data-nfp="${e}"`,i:`data-nfi="${e}"`},
     {ic:'🌙',n:'睡衣動作',d:'晚上回家穿睡衣',st:one('__nsl_'+nk,S.nsl[e]?.h?.length),p:`data-nsp="${e}"`,i:`data-nsi="${e}"`},
     {ic:'📍',n:'生活狀態',d:'上班、洗澡、吃飯、運動…',st:one('__nst_'+nk,S.nst[e]?.h?.length),p:`data-ntp="${e}"`,i:`data-nti="${e}"`},
     ...MART.map(m=>{const h=H('__mbg_'+nk+'_'+m),c=MP.mbg[e+'_'+m],v=h?h.v:(c?.s?c.v||1:0),pv=h?h.pv:1,oldV=!(m==='in'||v>=3);return {ic:MAPS[m][0],n:MAPS[m][1]+'背景',d:m==='in'?'室內牆面與地板':'整張鋪滿畫面（含天空）',st:!v?'no':(!oldV&&pv>=ART_PV.mbg)?'ok':'upd',why:oldV?'舊版沒有天空，建議重畫':'新版美術規格（固定視角與比例），建議重畫',p:`data-mbp="${e}:${m}"`,i:`data-mbi="${e}:${m}"`}}),
@@ -4735,12 +4733,10 @@ function artEraItems(e){const nk=nk2(e),H=id=>artHas(id),cnt16=nqSheet(e).items.
     {ic:'💺',n:'座位動作圖',d:'坐、靠肩、鞦韆、躺床…',st:pvSt('__nsit_'+nk,S.nsit[e]?.h?.length,ART_PV.nsit),why:'新版美術規格（固定視角與比例），建議重畫',p:`data-nzp="${e}"`,i:`data-nzi="${e}"`},
     {ic:'📸',n:'時代合照',d:'室內合照牆',st:one('__mph_'+nk,MP.mph[e]?.s),p:`data-mhp="${e}"`,i:`data-mhi="${e}"`}]}
 function artGlobalItems(){const H=id=>artHas(id);return [
-    {ic:'☁️',n:'天空之城',d:'世界地圖（全部時代共用）',st:H('__mworld')||MP.world?.s?'ok':'no',pid:'mwP',iid:'mwI'},
     {ic:'🐦',n:'居民圖',d:'鴿子、松鼠、貓頭鷹…',st:H('__mres')||MP.res?.s?'ok':'no',pid:'mrP',iid:'mrI'},
-    {ic:'🥕',n:'菜園與料理',d:'菜園作物和料理',st:H('__nfood')||S.nfood?.s?.length?'ok':'no',pid:'fdP',iid:'fdI'},
     {ic:'🌳',n:'愛情樹成長圖',d:'4×4：16 個成長階段',st:H('__treeimg')||S.tg?.s?'ok':'no',pid:'tgP',iid:'tgI'},
     {ic:'🧑‍🤝‍🧑',n:'人物設定圖',d:'老公、老婆的正面、側面、表情（之後生圖都附上它）',st:H('__chr')||MP.chr?.s?'ok':'no',pid:'chP',iid:'chI',dl:1},
-    {ic:'🧸',n:'介面圖示 第 1 張',d:'首頁大按鈕：聊天、打卡、愛情樹、小窩…',st:H('__ui1')||MP.ui1?.s?'ok':'no',pid:'u1P',iid:'u1I'},
+    {ic:'🧸',n:'介面圖示 第 1 張',d:'首頁大按鈕：聊天、愛情樹、小窩…',st:H('__ui1')||MP.ui1?.s?'ok':'no',pid:'u1P',iid:'u1I'},
     {ic:'🧸',n:'介面圖示 第 2 張',d:'其他按鈕：漫畫、通知、備份、相機…',st:H('__ui2')||MP.ui2?.s?'ok':'no',pid:'u2P',iid:'u2I'},
     {ic:'🥰',n:'兩人專屬心情貼圖',d:'8 種心情 × 兩個人，取代表情符號',st:H('__moodst')||MP.mst?.s?'ok':'no',pid:'msP',iid:'msI'},
     {ic:'💝',n:'早安圖貼紙',d:'4×4：16 張排版用貼紙',st:H('__stk')||MP.stk?.s?'ok':'no',pid:'skP',iid:'skI'},
@@ -4811,7 +4807,7 @@ async function artScan(force){if(AH.scanT&&!force)return;AH.scanT=1;const n=S.nx
   /* 找到以前上傳、但清單裡沒有記錄的圖：補進共用清單，其他裝置（電腦版）也看得到 */
   if(Object.keys(add).length){try{await F._raw.setDoc(F._raw.doc(fs,'users','__art'),{m:add},{merge:true})}catch(e){console.warn('art man',e)}}
   try{localStorage.setItem('art-scan',JSON.stringify(miss))}catch{}AH.scan=0;AH.scanT=0;artHubRender()}
-function mpArtGlobal(){if(S.uid!==treePair()[0])return '';const w=mpDoc1(MP,'world','__mworld'),r=mpSet16(MP,'res','__mres');return `<div class="nxBox"><b>☁️ 天空之城與居民（全部時代共用，只要做一次）</b><small>天空之城地圖 ${w?.s?'✅':'⬜'}・居民圖 ${r?.s?'✅':'⬜'}</small><div class="qbtns"><button type="button" id="mwP">📋 天空之城提示詞</button><button type="button" id="mwI">📥 匯入天空之城</button></div><div class="qbtns"><button type="button" id="mrP">📋 居民圖提示詞</button><button type="button" id="mrI">📥 匯入居民圖</button></div><small style="color:var(--mute)">這兩張不用上傳照片，直接貼提示詞就可以。</small></div>`}
+function mpArtGlobal(){if(S.uid!==treePair()[0])return '';const w=mpDoc1(MP,'world','__mworld'),r=mpSet16(MP,'res','__mres');return `<div class="nxBox"><b>🐦 居民（全部時代共用，只要做一次）</b><small>居民圖 ${r?.s?'✅':'⬜'}</small><div class="qbtns"><button type="button" id="mrP">📋 居民圖提示詞</button><button type="button" id="mrI">📥 匯入居民圖</button></div><small style="color:var(--mute)">這兩張不用上傳照片，直接貼提示詞就可以。</small></div>`}
 function mpArtEra(e){const st=m=>{const o=mpDoc1(MP.mbg,e+'_'+m,'__mbg_'+nk2(e)+'_'+m);return !o?.s?'⬜':m==='in'||(o.v||1)>=3?'✅':'🔄 建議重畫（含天空）'},ob=mpSet16(MP.mob,e,'__mob_'+nk2(e)),ph=mpPhoto(e);
   return `<div class="mpArt"><b>🗺️ 地圖背景（每個時代各一張）</b><small>${MART.map(m=>`${MAPS[m][0]}${MAPS[m][1]} ${st(m)}`).join('・')}</small>${MART.map(m=>`<div class="qbtns"><button type="button" data-mbp="${e}:${m}">📋 ${MAPS[m][0]} ${MAPS[m][1]}提示詞</button><button type="button" data-mbi="${e}:${m}">📥 匯入</button></div>`).join('')}
     <b>🪑 時代物件圖 ${ob?.s?'✅':'⬜'}</b><small>釣魚台、各地圖的雙人座位、室內家具，一張 4×4 就好。</small><div class="qbtns"><button type="button" data-mop="${e}">📋 物件圖提示詞</button><button type="button" data-moi="${e}">📥 匯入物件圖</button></div>
@@ -5958,8 +5954,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.27e';
+const APP_VER='2026.12.27f';
 const CHANGES=[
+  ['2026.12.27f',['🧹 清掉刪除功能後的殘留：上傳中心、功能說明、居民委託','🏠 小窩升級：打卡的 20 分改成澆水、傳訊息各多 10 分（12/28 起）','📍「我的位置」和「即時位置」合併成「位置」','⭐ 貼圖解鎖：連續打卡改成一起澆水次數','⚙️「我的」頁面整理：照片畫質移到外觀']],
   ['2026.12.27e',['🖼️ 室內合照牆只掛現在這個時代的一張','🐈 室內的貓咪可以用「🛠️ 擺放」調整位置和大小']],
   ['2026.12.27d',['🗑️ 記事本：資料夾可以連同裡面的記事一起刪除；「未分類」右上 ⋯ 可以一次刪除全部未分類記事']],
   ['2026.12.27c',['🧹 拿掉天空之城地圖、看星星、地上的每日驚喜禮物']],
@@ -6294,8 +6291,8 @@ async function holEnsure(){const hs=holToday(),day=ymd(Date.now());if(!hs.length
 const dexN=()=>Object.keys(S.tree?.dex||{}).length;
 const UNL=[['t2','🌱','愛情樹 Lv.2',()=>treeLv(treeN())>=2,'watering a small heart-shaped sapling together'],['t5','🌳','愛情樹 Lv.5',()=>treeLv(treeN())>=5,'hugging a big pink heart-shaped tree'],
   ['t10','🌸','愛情樹 Lv.10',()=>treeLv(treeN())>=10,'under a blooming pink heart tree with falling petals'],['t20','🏆','愛情樹 Lv.20',()=>treeLv(treeN())>=20,'holding a golden trophy in front of a giant heart tree'],
-  ['s3','🔥','連續打卡 3 天',()=>ciStreak()>=3,'giving each other a high five'],['s7','📅','連續打卡 7 天',()=>ciStreak()>=7,'holding a calendar full of stars'],['s14','💪','連續打卡 14 天',()=>ciStreak()>=14,'flexing muscles proudly'],
-  ['s30','👑','連續打卡 30 天',()=>ciStreak()>=30,'wearing golden crowns'],['s100','💯','連續打卡 100 天',()=>ciStreak()>=100,'celebrating with confetti and a big cake'],
+  ['s3','🔥','一起澆水 3 次',()=>treeN()>=3,'giving each other a high five'],['s7','📅','一起澆水 7 次',()=>treeN()>=7,'holding a calendar full of stars'],['s14','💪','一起澆水 14 次',()=>treeN()>=14,'flexing muscles proudly'],
+  ['s30','👑','一起澆水 30 次',()=>treeN()>=30,'wearing golden crowns'],['s100','💯','一起澆水 100 次',()=>treeN()>=100,'celebrating with confetti and a big cake'],
   ['d5','🔍','圖鑑收集 5 種',()=>dexN()>=5,'exploring with a magnifying glass'],['d15','🦋','圖鑑收集 15 種',()=>dexN()>=15,'playing with butterflies and little birds'],
   ['d30','🦄','圖鑑收集 30 種',()=>dexN()>=30,'riding a cute unicorn'],['d59','🐉','圖鑑全收集',()=>dexN()>=ZOO.length,'riding a friendly dragon in the sky']];
 let qTickAt=0;
@@ -6459,7 +6456,7 @@ function ntcSplit(cat){const G={now:[],night:[]},seen=new Set();const all=[[S.ui
 const simpleOn=()=>{const v=S.me?.simple;if(v===true||v===false)return v;return !!S.uid};
 const HM_DEF=['chat','tree','nest','cal','dy','led'],hmList=()=>{const v=S.me?.hm;const ok=Array.isArray(v)?v.filter(k=>FMAP.some(f=>f[3]===k)):[];return ok.length>=4?ok.slice(0,6):HM_DEF};
 const FMAP=[['💬','聊天','和另一半傳訊息、照片、語音、貼圖','chat'],['🌳','愛情樹','每天幫愛情樹澆一次水，看它長大','tree'],['🏠','小窩','我們一起蓋的小窩，越常互動越豪華','nest'],['🧠','默契大考驗','每天 5 題，看看兩個人有多默契','mq'],['💰','記帳本','記錄花費和收入，月底自動整理','led'],
-  ['💗','想你','一鍵告訴對方「我想你了」','miss'],['😊','心情','設定我現在的心情','mood'],['🧸','夾娃娃機','夾出今天的獎品決定吃什麼','wheel'],['🔮','星座運勢','今天的運勢和兩人契合度','hs'],
+  ['💗','想你','一鍵告訴對方「我想你了」','miss'],['🧸','夾娃娃機','夾出今天的獎品決定吃什麼','wheel'],['🔮','星座運勢','今天的運勢和兩人契合度','hs'],
   ['📆','年曆','待辦、行程、國定假日一次看','cal'],['📝','抒發心情','每天一篇小日記，兩個人都看得到','dy'],['🩸','生理期小幫手','記錄生理期、預測下次、試算表','pd'],['🔔','推播管理','每種通知分開開關、設定勿擾時段','ntc'],['💾','備份資料','把全部資料打包存到手機','bk'],['🕰️','時光軸','我們一起走過的日子','tl']];
 function tdDo(a){S.cyKeep=false;if(a==='mh'){mhSheet();return}if(a==='ntc'){show('sMe');setTimeout(()=>$('#ntCell').click(),200);return}if(a==='bk'){show('sMe');setTimeout(()=>$('#bkCell').click(),200);return}const b=document.createElement('button');b.type='button';b.dataset.td=a;b.hidden=true;$('#sToday').appendChild(b);b.click();b.remove()}
 function fmapSheet(){openSheet({title:'📋 全部功能',left:'關閉',body:`<div class="fmap">${FMAP.map(([e,n,d,a])=>`<button type="button" data-fm="${a}"><span>${e}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div><p style="margin:0;color:var(--mute);font-size:13px">更多說明：我的 → 功能使用說明</p>`});
