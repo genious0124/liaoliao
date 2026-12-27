@@ -1,4 +1,4 @@
-// 愛情小窩：負責推播通知；打開 App 時一律向伺服器拿最新版（沒網路才用上次的備份）
+// 愛情小窩：負責推播通知；打開 App 時先問伺服器有沒有新版（沒變就用手機裡的，有新版才下載；沒網路用上次的備份）
 const SHELL = 'shell-v1';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
@@ -9,7 +9,8 @@ self.addEventListener('fetch', e => {
   if (u.origin !== location.origin) return;
   e.respondWith((async () => {
     try {
-      const res = await fetch(u.origin + u.pathname + (u.search ? u.search + '&' : '?') + 'nc=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' });
+      /* 條件式請求：App 沒更新時伺服器只回「沒變」（幾百 bytes），直接用手機裡的那份；有更新才下載新版 */
+      const res = await fetch(u.origin + u.pathname + u.search, { cache: 'no-cache', credentials: 'same-origin' });
       if (res.redirected) return fetch(r);
       if (res.ok) { const c = await caches.open(SHELL); c.put(u.origin + u.pathname, res.clone()).catch(() => {}); }
       return res;

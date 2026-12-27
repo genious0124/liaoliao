@@ -99,7 +99,7 @@ nav.tabs div{display:flex;width:100%;max-width:720px}nav.tabs button{flex:1;padd
   <button type="button" data-t="set"><span>⚙️</span>設定</button>
 </div></nav>
 <script type="module">
-const APP_VER = '2026.12.27h';
+const APP_VER = '2026.12.27i';
 /* Firebase 設定：連上雲端後填入（null = 示範模式，只存在這支手機） */
 const FB_CONFIG = {
   apiKey: "AIzaSyAZJlBo3rbIGJrhgaD9GENgH1Pz98INCLo",
@@ -442,7 +442,7 @@ $('#gName').onkeydown = e => { if (e.key === 'Enter') $('#gGo').click() };
 /* ===== 新版本提示 ===== */
 async function checkUpd(manual) {
   try {
-    const t = await (await fetch('index.html?v=' + Date.now(), { cache: 'no-store' })).text();
+    const t = await (await fetch('index.html', { cache: 'no-cache' })).text();
     const v = (t.match(/const APP_VER = '([^']+)'/) || [])[1];
     if (v && v !== APP_VER) { $('#updBar').classList.remove('hide'); if (manual) toast('有新版本 ' + v) }
     else if (manual) toast('已經是最新版');
