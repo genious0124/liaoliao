@@ -98,7 +98,7 @@ nav.tabs div{display:flex;width:100%;max-width:720px}nav.tabs button{flex:1;padd
   <button type="button" data-t="set"><span>⚙️</span>設定</button>
 </div></nav>
 <script type="module">
-const APP_VER = '2026.12.27d';
+const APP_VER = '2026.12.27e';
 /* Firebase 設定：連上雲端後填入（null = 示範模式，只存在這支手機） */
 const FB_CONFIG = null;
 const FBV = '10.12.2';
@@ -254,29 +254,37 @@ function storeSheet(s, first) {
    範本：售價#品項$成本+數量，下一行可以是「細項＋數量」（例：後黑胡椒+1、紫1、一組2+1、+2） */
 function parsePaste(txt) {
   const num = v => { const m = String(v || '').replace(/[,，]/g, '').match(/\d+(?:\.\d+)?/); return m ? +m[0] : 0 };
-  const out = [], bad = []; let cur = null;
-  const lines = String(txt || '').replace(/\r/g, '').replace(/[＃]/g, '#').replace(/[＄]/g, '$').replace(/[＋]/g, '+').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).split('\n');
-  for (let raw of lines) {
+  /* 店名簡稱：店名第一個字（例：後 → 後龍店），只認得出唯一一家的才用 */
+  const ab = {}; ST.stores.forEach(st => { const c = (st.name || '').trim()[0]; if (c) ab[c] = ab[c] === undefined ? st.id : null });
+  const groups = [], bad = []; let cur = null;
+  const lines = String(txt || '').replace(/\r/g, '').replace(/[＃]/g, '#').replace(/[＄]/g, '$').replace(/[＋]/g, '+').replace(/[／]/g, '/').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/[✅✔☑️]/g, '').split('\n');
+  for (const raw of lines) {
     const ln = raw.trim(); if (!ln) continue;
     const h = ln.indexOf('#');
     if (h >= 0) {
-      const pre = ln.slice(0, h), rest = ln.slice(h + 1).trim();
+      const pre = ln.slice(0, h).replace(/[$\s]/g, ''), rest = ln.slice(h + 1).trim();
       const m = rest.match(/^(.*?)\s*(?:\$\s*(\d+(?:\.\d+)?))?\s*(?:\+\s*(\d+))?\s*$/);
-      cur = { name: (m ? m[1] : rest).trim(), price: num(pre), cost: m && m[2] ? +m[2] : 0, qty: m && m[3] ? +m[3] : 0, det: [], raw: [ln] };
+      const pc = pre.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+      cur = { name: (m ? m[1] : rest).trim(), price: pc ? +pc[1] : num(pre), cost: m && m[2] ? +m[2] : pc ? +pc[2] : 0, qty: m && m[3] ? +m[3] : 0, store: ST.store, vars: [], n: 0 };
       if (!cur.name) { bad.push(ln); cur = null; continue }
-      out.push(cur);
+      groups.push(cur);
     } else if (cur) {
-      cur.raw.push(ln);
-      const m = ln.match(/^(.*?)\s*\+?\s*(\d+)\s*$/);
-      if (m) { const d = m[1].replace(/[+＋]\s*$/, '').trim(); if (d) cur.det.push(d); cur.qty += +m[2] }
-      else cur.det.push(ln);
+      let t = ln; cur.n++;
+      if (cur.n === 1 && ab[t[0]]) { cur.store = ab[t[0]]; t = t.slice(1).trim(); if (!t) continue }
+      let vp = null, vc = null; const pc = t.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*(.*)$/); if (pc) { vp = +pc[1]; vc = +pc[2]; t = pc[3].trim() }
+      const q = t.match(/^(.*?)\s*\+?\s*(\d+)\s*$/); let det = t, qty = 0; if (q) { det = q[1].replace(/\+\s*$/, '').trim(); qty = +q[2] }
+      if (det || pc) cur.vars.push({ det, price: vp, cost: vc, qty: qty || 1 });
+      else if (qty) cur.qty += qty;
     } else bad.push(ln);
   }
-  const pm = prodMap();
+  const pm = prodMap(), out = [];
+  groups.forEach(g => {
+    const mk = (det, price, cost, qty) => ({ name: normName(g.name + (det ? `（${det}）` : '')), price: price || 0, cost: cost || 0, qty, store: g.store });
+    if (g.vars.length) { if (g.qty) out.push(mk('', g.price, g.cost, g.qty)); g.vars.forEach(v => out.push(mk(v.det, v.price ?? g.price, v.cost ?? g.cost, v.qty))) }
+    else out.push(mk('', g.price, g.cost, g.qty || 1));
+  });
   out.forEach(it => {
-    it.qty = it.qty || 1;
-    it.name = normName(it.name + (it.det.length ? `（${it.det.join('、')}）` : ''));
-    const p = pm[normName(it.name)];
+    const p = pm[it.name] || pm[normName(it.name.replace(/（[^）]*）$/, ''))];
     if (p) { if (!it.price && +p.price) { it.price = +p.price; it.auto = 1 } if (!it.cost && +p.cost) { it.cost = +p.cost; it.auto = 1 } }
     it.on = true;
   });
@@ -285,7 +293,7 @@ function parsePaste(txt) {
 function pasteSheet() {
   let R = { items: [], bad: [] };
   sheet(`<h2>📋 貼上文字匯入<button type="button" id="x">取消</button></h2>
-    <small style="display:block;color:var(--mute);margin:-4px 0 8px">格式：<b>售價#品項$成本+數量</b>，下一行可寫細項和數量（例如「後黑胡椒+1」）。會加到 <b>${esc(storeName(ST.store))}・${dLabel(ST.date)}</b>。</small>
+    <small style="display:block;color:var(--mute);margin:-4px 0 8px">格式：<b>售價#品項$成本+數量</b> 或 <b>售價/成本#品項</b>；下一行可寫店名簡稱（後＝後龍店）、細項和數量。沒寫店的加到 <b>${esc(storeName(ST.store))}</b>，日期是 <b>${dLabel(ST.date)}</b>。</small>
     <textarea id="pt" rows="7" style="width:100%;font-size:15px;padding:10px;border-radius:12px;border:1px solid #e5d8cc;font-family:inherit" placeholder="220#史努比斜背包$190+3&#10;150#荷蘭經典薯條$130&#10;一組2+1"></textarea>
     <button class="btn ghost" type="button" id="pclip" style="margin:8px 0">📥 從剪貼簿貼上</button>
     <div id="pv"></div>
@@ -294,7 +302,7 @@ function pasteSheet() {
     const draw = () => {
       R = parsePaste(pt.value); const on = R.items.filter(i => i.on);
       const t = totals(on);
-      pv.innerHTML = (R.items.length ? `<div style="font-size:13px;color:var(--mute);margin:4px 0">辨識到 ${R.items.length} 筆（點一下可以取消勾選）</div>` + R.items.map((it, k) => `<label class="pv${it.on ? '' : ' off'}"><input type="checkbox" data-k="${k}" ${it.on ? 'checked' : ''}><span class="nm"><b>${esc(it.name)}</b>${isPend(it) ? '<span class="tag">待填</span>' : ''}<small>${money(it.price)} × ${it.qty}・成本 ${money(it.cost)}${it.auto ? '・價格從商品帶入' : ''}</small></span><span class="r"><b>${money(it.price * it.qty)}</b><br><small style="color:var(--green)">利潤 ${money((it.price - it.cost) * it.qty)}</small></span></label>`).join('')
+      pv.innerHTML = (R.items.length ? `<div style="font-size:13px;color:var(--mute);margin:4px 0">辨識到 ${R.items.length} 筆（點一下可以取消勾選）</div>` + R.items.map((it, k) => `<label class="pv${it.on ? '' : ' off'}"><input type="checkbox" data-k="${k}" ${it.on ? 'checked' : ''}><span class="nm"><b>${esc(it.name)}</b>${isPend(it) ? '<span class="tag">待填</span>' : ''}${it.store !== ST.store ? `<span class="tag" style="background:#e0f0ff;color:#0b5394">${esc(storeName(it.store))}</span>` : ''}<small>${money(it.price)} × ${it.qty}・成本 ${money(it.cost)}${it.auto ? '・價格從商品帶入' : ''}</small></span><span class="r"><b>${money(it.price * it.qty)}</b><br><small style="color:var(--green)">利潤 ${money((it.price - it.cost) * it.qty)}</small></span></label>`).join('')
         + `<div class="calc" style="margin-top:8px"><span>售價總價 <b>${money(t.sale)}</b></span><span>成本總價 <b>${money(t.cost)}</b></span><span>利潤總額 <b style="color:var(--green)">${money(t.profit)}</b></span></div>` : '')
         + (R.bad.length ? `<div class="pvbad">⚠️ 這幾行看不懂，沒有加入：<br>${R.bad.map(esc).join('<br>')}</div>` : '');
       ok.disabled = !on.length; ok.textContent = on.length ? `加入 ${on.length} 筆到 ${dLabel(ST.date)}` : '加入記帳';
@@ -314,11 +322,11 @@ function pasteSheet() {
       const pm = prodMap(); let now = Date.now();
       for (const it of on) {
         now++;
-        await DB.put('items', 'i' + uid6(), { store: ST.store, sm: ST.store + '|' + ST.date.slice(0, 7), date: ST.date, name: it.name, price: it.price, cost: it.cost, qty: it.qty, by: ST.name, ts: now, uts: now, uby: ST.name, src: 'paste' });
+        await DB.put('items', 'i' + uid6(), { store: it.store, sm: it.store + '|' + ST.date.slice(0, 7), date: ST.date, name: it.name, price: it.price, cost: it.cost, qty: it.qty, by: ST.name, ts: now, uts: now, uby: ST.name, src: 'paste' });
         const old = pm[it.name]; if (it.price || it.cost) { await DB.put('prods', pkey(it.name), { name: it.name, price: it.price || (old && old.price) || 0, cost: it.cost || (old && old.cost) || 0, ts: now, by: ST.name }); pm[it.name] = { name: it.name, price: it.price, cost: it.cost } }
         else if (!old) { await DB.put('prods', pkey(it.name), { name: it.name, price: 0, cost: 0, ts: now, by: ST.name }); pm[it.name] = { name: it.name, price: 0, cost: 0 } }
       }
-      closeSheet(); const p = on.filter(isPend).length; toast(`已加入 ${on.length} 筆${p ? `，${p} 筆待填價格` : ''}`);
+      closeSheet(); const p = on.filter(isPend).length, oth = [...new Set(on.filter(i => i.store !== ST.store).map(i => storeName(i.store)))]; toast(`已加入 ${on.length} 筆${oth.length ? `（含${oth.join('、')}）` : ''}${p ? `，${p} 筆待填價格` : ''}`);
     };
     setTimeout(() => pt.focus(), 150);
   });
