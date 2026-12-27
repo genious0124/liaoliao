@@ -43,6 +43,9 @@ main{flex:1;padding:12px}
 .btn{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;border-radius:12px;padding:12px 16px;font-weight:700;font-size:16px;width:100%}
 .btn.gold{background:linear-gradient(135deg,#ffcf3a,var(--gold));color:#5a2a00}
 .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.pasteB{display:block;width:100%;margin:0 0 12px;padding:12px;border-radius:14px;border:1.5px dashed var(--red,#d9381e);color:var(--red,#d9381e);background:#fff;font-weight:700;font-size:15px}
+.pv{display:flex;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid #f0e6dc;font-size:14px}.pv.off{opacity:.35;text-decoration:line-through}.pv .nm{flex:1;min-width:0}.pv .nm small{display:block;color:var(--mute);font-size:12px}.pv .r{text-align:right;white-space:nowrap}.pv input[type=checkbox]{width:20px;height:20px;flex:none}
+.pvbad{color:#b45309;background:#fff7e6;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0}
 .fab{position:fixed;right:max(16px,calc(50% - 344px));bottom:calc(86px + env(safe-area-inset-bottom));z-index:6;background:linear-gradient(135deg,#ffcf3a,var(--gold));color:#5a2a00;border-radius:99px;padding:14px 20px;font-weight:800;box-shadow:0 6px 16px rgba(160,90,0,.35);font-size:16px}
 table.mt{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 table.mt th{background:#0070c0;color:#fff;font-weight:600;padding:8px 4px}table.mt td{padding:8px 4px;text-align:center;border-top:1px solid var(--line)}
@@ -95,7 +98,7 @@ nav.tabs div{display:flex;width:100%;max-width:720px}nav.tabs button{flex:1;padd
   <button type="button" data-t="set"><span>⚙️</span>設定</button>
 </div></nav>
 <script type="module">
-const APP_VER = '2026.12.27c';
+const APP_VER = '2026.12.27d';
 /* Firebase 設定：連上雲端後填入（null = 示範模式，只存在這支手機） */
 const FB_CONFIG = null;
 const FBV = '10.12.2';
@@ -190,9 +193,11 @@ function rDay() {
   const a = dayItems(), t = totals(a), pend = a.filter(isPend).length;
   $('#main').innerHTML = `<div class="bar"><button class="ar" type="button" id="dPrev">‹</button><b id="dLbl">${dLabel(ST.date)}${ST.date === ymdOf(new Date()) ? ' 今天' : ''}</b><input type="date" id="dPick" value="${ST.date}"><button class="ar" type="button" id="dNext">›</button></div>
     <div class="sum"><div><small>售價總價</small><b>${money(t.sale)}</b></div><div><small>成本總價</small><b>${money(t.cost)}</b></div><div class="${t.profit < 0 ? 'neg' : 'pf'}"><small>利潤總額</small><b>${money(t.profit)}</b></div></div>
+    <button type="button" class="pasteB" id="pasteB">📋 貼上文字，自動轉成記帳</button>
     ${pend ? `<div class="warn">⚠️ 有 ${pend} 筆還沒填售價或成本</div>` : ''}
     <div class="list">${a.length ? a.map((it, i) => `<button class="it" type="button" data-i="${it.id}"><span class="no">${i + 1}</span><span class="nm"><b>${esc(it.name)}${isPend(it) ? '<span class="tag">待填</span>' : ''}</b><small>${money(it.price)} × ${it.qty}・成本 ${money(it.cost)}${it.by ? '・' + esc(it.by) : ''}</small></span><span class="am"><b>${money((+it.price || 0) * (+it.qty || 0))}</b><small>利潤 ${money(((+it.price || 0) - (+it.cost || 0)) * (+it.qty || 0))}</small></span></button>`).join('') : '<div class="empty"><b>🧾</b>這天還沒有記帳<br>按右下角「＋ 新增品項」</div>'}</div>
     ${a.length ? `<div class="acts"><button type="button" id="txtDl">📄 匯出 TXT</button><button type="button" id="txtCp">📋 複製文字</button></div><p style="text-align:center;color:var(--mute);font-size:13px">共 ${t.n} 項・${t.qty} 件</p>` : ''}`;
+  $('#pasteB').onclick = pasteSheet;
   $('#dPrev').onclick = () => shiftDate(-1); $('#dNext').onclick = () => shiftDate(1);
   $('#dLbl').onclick = () => { const p = $('#dPick'); try { p.showPicker() } catch { p.click() } }; $('#dPick').onchange = e => e.target.value && setDate(e.target.value);
   $$('[data-i]').forEach(b => b.onclick = () => itemSheet(ST.items.find(x => x.id === b.dataset.i)));
@@ -242,6 +247,80 @@ function storeSheet(s, first) {
     ov.querySelector('#x')?.addEventListener('click', closeSheet); setTimeout(() => ov.querySelector('#sn').focus(), 100);
     ov.querySelector('#ok').onclick = async () => { const n = ov.querySelector('#sn').value.trim(); if (!n) return; const id = s ? s.id : 's' + uid6(); if (!s) ST.store = id; await DB.put('stores', id, { name: n, ts: s ? s.ts || Date.now() : Date.now(), order: s ? s.order || 0 : ST.stores.length }, true); closeSheet(); if (ST.stores.find(x => x.id === ST.store)) { renderStores(); subItems() } toast('已儲存') };
     ov.querySelector('#del')?.addEventListener('click', async () => { const a = await DB.byStore(s.id); if (!confirm(a.length ? `「${s.name}」還有 ${a.length} 筆帳，刪除店鋪會連帳一起刪掉，確定嗎？` : `確定刪除「${s.name}」？`)) return; for (const it of a) await DB.del('items', it.id); await DB.del('stores', s.id); closeSheet(); toast('已刪除') });
+  });
+}
+
+/* ===== 貼上文字 → 記帳 =====
+   範本：售價#品項$成本+數量，下一行可以是「細項＋數量」（例：後黑胡椒+1、紫1、一組2+1、+2） */
+function parsePaste(txt) {
+  const num = v => { const m = String(v || '').replace(/[,，]/g, '').match(/\d+(?:\.\d+)?/); return m ? +m[0] : 0 };
+  const out = [], bad = []; let cur = null;
+  const lines = String(txt || '').replace(/\r/g, '').replace(/[＃]/g, '#').replace(/[＄]/g, '$').replace(/[＋]/g, '+').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).split('\n');
+  for (let raw of lines) {
+    const ln = raw.trim(); if (!ln) continue;
+    const h = ln.indexOf('#');
+    if (h >= 0) {
+      const pre = ln.slice(0, h), rest = ln.slice(h + 1).trim();
+      const m = rest.match(/^(.*?)\s*(?:\$\s*(\d+(?:\.\d+)?))?\s*(?:\+\s*(\d+))?\s*$/);
+      cur = { name: (m ? m[1] : rest).trim(), price: num(pre), cost: m && m[2] ? +m[2] : 0, qty: m && m[3] ? +m[3] : 0, det: [], raw: [ln] };
+      if (!cur.name) { bad.push(ln); cur = null; continue }
+      out.push(cur);
+    } else if (cur) {
+      cur.raw.push(ln);
+      const m = ln.match(/^(.*?)\s*\+?\s*(\d+)\s*$/);
+      if (m) { const d = m[1].replace(/[+＋]\s*$/, '').trim(); if (d) cur.det.push(d); cur.qty += +m[2] }
+      else cur.det.push(ln);
+    } else bad.push(ln);
+  }
+  const pm = prodMap();
+  out.forEach(it => {
+    it.qty = it.qty || 1;
+    it.name = normName(it.name + (it.det.length ? `（${it.det.join('、')}）` : ''));
+    const p = pm[normName(it.name)];
+    if (p) { if (!it.price && +p.price) { it.price = +p.price; it.auto = 1 } if (!it.cost && +p.cost) { it.cost = +p.cost; it.auto = 1 } }
+    it.on = true;
+  });
+  return { items: out, bad };
+}
+function pasteSheet() {
+  let R = { items: [], bad: [] };
+  sheet(`<h2>📋 貼上文字匯入<button type="button" id="x">取消</button></h2>
+    <small style="display:block;color:var(--mute);margin:-4px 0 8px">格式：<b>售價#品項$成本+數量</b>，下一行可寫細項和數量（例如「後黑胡椒+1」）。會加到 <b>${esc(storeName(ST.store))}・${dLabel(ST.date)}</b>。</small>
+    <textarea id="pt" rows="7" style="width:100%;font-size:15px;padding:10px;border-radius:12px;border:1px solid #e5d8cc;font-family:inherit" placeholder="220#史努比斜背包$190+3&#10;150#荷蘭經典薯條$130&#10;一組2+1"></textarea>
+    <button class="btn ghost" type="button" id="pclip" style="margin:8px 0">📥 從剪貼簿貼上</button>
+    <div id="pv"></div>
+    <button class="btn" type="button" id="pok" disabled>加入記帳</button>`, ov => {
+    const pt = ov.querySelector('#pt'), pv = ov.querySelector('#pv'), ok = ov.querySelector('#pok');
+    const draw = () => {
+      R = parsePaste(pt.value); const on = R.items.filter(i => i.on);
+      const t = totals(on);
+      pv.innerHTML = (R.items.length ? `<div style="font-size:13px;color:var(--mute);margin:4px 0">辨識到 ${R.items.length} 筆（點一下可以取消勾選）</div>` + R.items.map((it, k) => `<label class="pv${it.on ? '' : ' off'}"><input type="checkbox" data-k="${k}" ${it.on ? 'checked' : ''}><span class="nm"><b>${esc(it.name)}</b>${isPend(it) ? '<span class="tag">待填</span>' : ''}<small>${money(it.price)} × ${it.qty}・成本 ${money(it.cost)}${it.auto ? '・價格從商品帶入' : ''}</small></span><span class="r"><b>${money(it.price * it.qty)}</b><br><small style="color:var(--green)">利潤 ${money((it.price - it.cost) * it.qty)}</small></span></label>`).join('')
+        + `<div class="calc" style="margin-top:8px"><span>售價總價 <b>${money(t.sale)}</b></span><span>成本總價 <b>${money(t.cost)}</b></span><span>利潤總額 <b style="color:var(--green)">${money(t.profit)}</b></span></div>` : '')
+        + (R.bad.length ? `<div class="pvbad">⚠️ 這幾行看不懂，沒有加入：<br>${R.bad.map(esc).join('<br>')}</div>` : '');
+      ok.disabled = !on.length; ok.textContent = on.length ? `加入 ${on.length} 筆到 ${dLabel(ST.date)}` : '加入記帳';
+    };
+    const paint = () => { /* 只更新勾選外觀與按鈕 */
+      const on = R.items.filter(i => i.on), t = totals(on);
+      pv.querySelectorAll('.pv').forEach((el, k) => { el.classList.toggle('off', !R.items[k].on); el.querySelector('input').checked = R.items[k].on });
+      const c = pv.querySelector('.calc'); if (c) c.innerHTML = `<span>售價總價 <b>${money(t.sale)}</b></span><span>成本總價 <b>${money(t.cost)}</b></span><span>利潤總額 <b style="color:var(--green)">${money(t.profit)}</b></span>`;
+      ok.disabled = !on.length; ok.textContent = on.length ? `加入 ${on.length} 筆到 ${dLabel(ST.date)}` : '加入記帳';
+      pv.querySelectorAll('[data-k]').forEach(cb => cb.onchange = () => { R.items[+cb.dataset.k].on = cb.checked; paint() });
+    };
+    pt.oninput = () => { draw(); paint() };
+    ov.querySelector('#pclip').onclick = async () => { try { const t = await navigator.clipboard.readText(); if (t) { pt.value = t; draw(); paint() } else toast('剪貼簿是空的') } catch { toast('請長按輸入框，選「貼上」'); pt.focus() } };
+    ov.querySelector('#x').onclick = closeSheet;
+    ok.onclick = async () => {
+      const on = R.items.filter(i => i.on); if (!on.length) return; ok.disabled = true; ok.textContent = '儲存中…';
+      const pm = prodMap(); let now = Date.now();
+      for (const it of on) {
+        now++;
+        await DB.put('items', 'i' + uid6(), { store: ST.store, sm: ST.store + '|' + ST.date.slice(0, 7), date: ST.date, name: it.name, price: it.price, cost: it.cost, qty: it.qty, by: ST.name, ts: now, uts: now, uby: ST.name, src: 'paste' });
+        const old = pm[it.name]; if (it.price || it.cost) { await DB.put('prods', pkey(it.name), { name: it.name, price: it.price || (old && old.price) || 0, cost: it.cost || (old && old.cost) || 0, ts: now, by: ST.name }); pm[it.name] = { name: it.name, price: it.price, cost: it.cost } }
+        else if (!old) { await DB.put('prods', pkey(it.name), { name: it.name, price: 0, cost: 0, ts: now, by: ST.name }); pm[it.name] = { name: it.name, price: 0, cost: 0 } }
+      }
+      closeSheet(); const p = on.filter(isPend).length; toast(`已加入 ${on.length} 筆${p ? `，${p} 筆待填價格` : ''}`);
+    };
+    setTimeout(() => pt.focus(), 150);
   });
 }
 function itemSheet(it) {
