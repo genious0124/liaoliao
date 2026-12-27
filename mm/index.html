@@ -98,9 +98,16 @@ nav.tabs div{display:flex;width:100%;max-width:720px}nav.tabs button{flex:1;padd
   <button type="button" data-t="set"><span>⚙️</span>設定</button>
 </div></nav>
 <script type="module">
-const APP_VER = '2026.12.27e';
+const APP_VER = '2026.12.27f';
 /* Firebase 設定：連上雲端後填入（null = 示範模式，只存在這支手機） */
-const FB_CONFIG = null;
+const FB_CONFIG = {
+  apiKey: "AIzaSyAZJlBo3rbIGJrhgaD9GENgH1Pz98INCLo",
+  authDomain: "mengmeng-4bead.firebaseapp.com",
+  projectId: "mengmeng-4bead",
+  storageBucket: "mengmeng-4bead.firebasestorage.app",
+  messagingSenderId: "1014483831965",
+  appId: "1:1014483831965:web:6fb9616238e0a142a55874"
+};
 const FBV = '10.12.2';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -138,7 +145,7 @@ async function cloudDB(team) {
   const [A, AU, FS] = await Promise.all([import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-app.js`), import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-auth.js`), import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-firestore.js`)]);
   const app = A.initializeApp(FB_CONFIG), auth = AU.getAuth(app);
   let fs; try { fs = FS.initializeFirestore(app, { localCache: FS.persistentLocalCache() }) } catch { fs = FS.getFirestore(app) }
-  await new Promise((ok, no) => { AU.onAuthStateChanged(auth, u => { if (u) ok(u) }); AU.signInAnonymously(auth).catch(no) });
+  await new Promise((ok, no) => { const t = setTimeout(() => no(new Error('timeout')), 15000); AU.onAuthStateChanged(auth, u => { if (u) { clearTimeout(t); ok(u) } }); AU.signInAnonymously(auth).catch(e => { clearTimeout(t); no(e) }) });
   const C = col => FS.collection(fs, 'mm', team, col), D = (col, id) => FS.doc(fs, 'mm', team, col, id);
   const list = s => s.docs.map(d => ({ id: d.id, ...d.data() }));
   return {
@@ -169,7 +176,7 @@ const totals = a => a.reduce((t, it) => { const p = +it.price || 0, c = +it.cost
 async function start() {
   if (!ST.name) { $('#gate').classList.remove('hide'); $('#gName').value = ST.name; return }
   $('#gate').classList.add('hide'); $('#app').classList.remove('hide'); $('#tabs').classList.remove('hide');
-  try { DB = FB_CONFIG ? await cloudDB(ST.team) : localDB(ST.team) } catch (e) { console.warn(e); toast('連不上雲端，先用示範模式'); DB = localDB(ST.team) }
+  try { DB = FB_CONFIG ? await cloudDB(ST.team) : localDB(ST.team) } catch (e) { console.warn(e); toast('連不上雲端，先用示範模式（' + String(e && (e.code || e.message) || e).slice(0, 60) + '）'); DB = localDB(ST.team) }
   $('#demo').classList.toggle('hide', DB.mode !== 'local');
   $('#who').textContent = ST.name;
   DB.subStores(list => { ST.stores = list.sort((a, b) => (a.order || 0) - (b.order || 0) || (a.ts || 0) - (b.ts || 0)); if (!ST.stores.length) { firstStore(); return } if (!ST.stores.find(s => s.id === ST.store)) ST.store = ST.stores[0].id; renderStores(); subItems() });
