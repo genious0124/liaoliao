@@ -99,7 +99,7 @@ nav.tabs div{display:flex;width:100%;max-width:720px}nav.tabs button{flex:1;padd
   <button type="button" data-t="set"><span>⚙️</span>設定</button>
 </div></nav>
 <script type="module">
-const APP_VER = '2026.12.27g';
+const APP_VER = '2026.12.27h';
 /* Firebase 設定：連上雲端後填入（null = 示範模式，只存在這支手機） */
 const FB_CONFIG = {
   apiKey: "AIzaSyAZJlBo3rbIGJrhgaD9GENgH1Pz98INCLo",
@@ -216,15 +216,15 @@ function rMonth() {
   let rows = ''; for (let d = 1; d <= last; d++) { const ds = `${ST.ym}-${pad(d)}`, a = ST.items.filter(it => it.date === ds), t = totals(a); rows += `<tr class="${a.length ? 'has' : 'nd'}" data-d="${ds}"><td>${m}/${d}</td><td>${a.length ? money(t.sale) : '－'}</td><td>${a.length ? money(t.cost) : '－'}</td><td>${a.length ? money(t.profit) : '－'}</td></tr>` }
   $('#main').innerHTML = `<div class="bar"><button class="ar" type="button" id="mPrev">‹</button><b>${y} 年 ${m} 月・${esc(storeName(ST.store))}</b><button class="ar" type="button" id="mNext">›</button></div>
     <div class="sum"><div><small>售價總價</small><b>${money(all.sale)}</b></div><div><small>成本總價</small><b>${money(all.cost)}</b></div><div class="${all.profit < 0 ? 'neg' : 'pf'}"><small>利潤總額</small><b>${money(all.profit)}</b></div></div>
-    <div class="acts" style="margin-top:0"><button type="button" id="xlsxTop" style="background:#1d6f42;color:#fff;border:0">📊 匯出本月 Excel</button></div>
+    <div class="acts" style="margin-top:0"><button type="button" id="xlsx" style="background:#1d6f42;color:#fff;border:0">📊 匯出本月 Excel</button></div>
     ${pend.length ? `<div class="warn">⚠️ 本月有 ${pend.length} 筆還沒填價格<button type="button" id="goPend">去補價格</button></div>` : ''}
     <table class="mt"><thead><tr><th>日期</th><th>售價總價</th><th>成本總價</th><th>利潤總額</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>總金額</td><td>${money(all.sale)}</td><td>${money(all.cost)}</td><td>${money(all.profit)}</td></tr></tfoot></table>
-    <div class="acts"><button type="button" id="xlsx" style="background:#1d6f42;color:#fff;border:0">📊 匯出本月 Excel</button></div><p style="text-align:center;color:var(--mute);font-size:13px">點某一天可以看明細・共 ${all.qty} 件</p>`;
+    <p style="text-align:center;color:var(--mute);font-size:13px">點某一天可以看明細・共 ${all.qty} 件</p>`;
   const sh = n => { const x = new Date(y, m - 1 + n, 1); ST.ym = `${x.getFullYear()}-${pad(x.getMonth() + 1)}`; ST.date = ST.ym + '-01'; subItems() };
   $('#mPrev').onclick = () => sh(-1); $('#mNext').onclick = () => sh(1);
   $$('tr.has').forEach(r => r.onclick = () => { ST.date = r.dataset.d; ST.tab = 'day'; render() });
   $('#goPend')?.addEventListener('click', () => { ST.tab = 'prod'; render() });
-  $('#xlsx').onclick = exportXlsx; $('#xlsxTop').onclick = () => $('#xlsx').click();
+  $('#xlsx').onclick = exportXlsx;
 }
 function rProd() {
   const pm = prodMap(), pendNames = {}; ST.items.filter(isPend).forEach(it => { const k = normName(it.name); pendNames[k] = (pendNames[k] || 0) + 1 });
