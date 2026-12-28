@@ -3513,12 +3513,13 @@ function wxBtn(){const b=$('#wxPlay');if(b)b.textContent=WX7.play?'⏹️ 停止
 function wxCap(){const el=$('#wxCap');if(!el)return;const [h,w]=treePair(),ids=[h,w||h],i=WX7.play?WX7.day:0;
   el.innerHTML=ids.map(u=>{const c=cityOf(u),o=WX7.d[c[0]],d=o?.days?.[i];if(!d)return `<span>${esc(uName(u))}・${esc(c[0])}：天氣載入中…</span>`;const [e,l]=WXK[d.k]||WXK.cloudy;return `<span><b>${esc(uName(u))}・${esc(c[0])}</b> ${i?wxDay(d.d):'今天'} ${e}${l} 平均 ${d.tmean}°（${d.tmin}～${d.tmax}°）${d.pop?`・降雨 ${d.pop}%`:''}${wxWind(d)?'・風大':''}<br><small>${WXO[wxOut(d.tmean)]}${wxRain(d)?'・☂️ 撐傘':''}${wxSun(d)?'・🕶️ 墨鏡':''}${d.tmean<10?'・⛄ 雪人':''}</small></span>`}).join('')+(Object.values(WX7.d).some(o=>o?.src==='cwa')?'<em>資料：中央氣象署</em>':'<em>資料：Open-Meteo</em>')}
 /* 角色圖：有 Gemini 天氣動作圖就用；沒有就先用小窩現在的走路圖，衣服用小標籤表示 */
-function wxImg(u,o,f){const hus=u===treePair()[0],sh=wxSheet(hus?'wxh':'wxw');if(sh?.im?.length===16){const im=sh.im[o<3?o*4+f%4:12+(f==='fall'?2:f==='up'?3:f%2)];if(imOk(im))return {im,real:1}}
+function wxImg(u,o,f){const hus=u===treePair()[0],sh=wxSheet(hus?'wxh':'wxw');if(sh?.im?.length===16){const im=sh.im[o*4+f%4];if(imOk(im))return {im,real:1}}
   const e=wearE(u,S.nxc?.e||0);if(S.nwk[e]===undefined)nestAuxLoad(e);const L=S.nwk[e]?.[hus?'h':'w'];const im=L?.[typeof f==='number'?f%4:0];return imOk(im)?{im}:null}
 const wxProp=i=>{const p=wxSheet('wxp'),im=p?.im?.[i];return imOk(im)?im:null};
 function wxLoop(){if(WX7.raf)return;const step=()=>{WX7.raf=0;if(!WX7.vis||$('#sToday')?.classList.contains('hide'))return;wxDraw();WX7.raf=requestAnimationFrame(step)};WX7.raf=requestAnimationFrame(step)}
 function wxDraw(){const cv=$('#wxCv');if(!cv)return;const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth||320,H=Math.round(W*0.62);if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px'}
-  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const t=performance.now(),[h,w]=treePair(),ids=[h,w||h],DUR=3600;
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const t=performance.now(),[h,w]=treePair(),ids=[h,w||h],DUR=WX7.dur=Math.round(W*1.2/45*1000);
+  if(WX7.play&&WX7.fallNow&&WX7.lastT)WX7.t0+=t-WX7.lastT;WX7.fallNow=0;WX7.lastT=t;
   if(WX7.play){const k=Math.floor((t-WX7.t0)/DUR);if(k!==WX7.day){if(k>=7){WX7.play=false;WX7.day=0;wxBtn()}else{WX7.day=k;wxCap()}}}
   const lh=H/2;ids.forEach((u,li)=>{const c0=cityOf(u),o=WX7.d[c0[0]],d=o?.days?.[WX7.play?WX7.day:0];c.save();c.beginPath();c.rect(0,li*lh,W,lh);c.clip();c.translate(0,li*lh);wxLane(c,W,lh,t,u,c0,d,li);c.restore()});
   c.fillStyle='rgba(255,255,255,.9)';c.fillRect(0,lh-1,W,2);
@@ -3538,21 +3539,26 @@ function wxLane(c,W,H,t,u,city,d,li){const k=d?.k||'cloudy',sky={clear:['#8fd3ff
   if(k==='rain'||k==='storm'){c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1.4;for(let i=0;i<36;i++){const x=((i*53.7+t*0.35)%(W+20))-10,y=((i*31.3+t*0.5)%H);c.beginPath();c.moveTo(x,y);c.lineTo(x-3,y+9);c.stroke()}}
   if(k==='snow'||cold){c.fillStyle='#fff';for(let i=0;i<26;i++){const x=((i*47.3+Math.sin(t/900+i)*10)%W+W)%W,y=((i*29.1+t*0.04)%H);c.beginPath();c.arc(x,y,1.8+(i%3)*0.6,0,7);c.fill()}}
   const windy=wxWind(d);if(windy){c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=2;for(let i=0;i<5;i++){const x=((i*91+t*0.5)%(W+120))-60,y=H*(0.3+i*0.1);c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+30,y-6,x+60,y);c.stroke()}c.font='14px serif';for(let i=0;i<4;i++){const x=((i*77+t*0.3)%(W+40))-20,y=H*0.4+Math.sin(t/300+i)*20;c.fillText('🍃',x,y)}}
-  /* 角色：沒播放時在今天的路上來回走；播放時每天從左走到右 */
-  const o=d?wxOut(d.tmean):1,sp=40,DUR=3600;let x,dir=1;
-  if(WX7.play){const f=((t-WX7.t0)%DUR)/DUR;x=-W*0.1+f*W*1.2}else{const per=(W*0.8)/sp*1000,ph=(t/per+li*0.37)%2;dir=ph<1?1:-1;x=W*0.1+(ph<1?ph:2-ph)*W*0.8}
-  /* 風大：偶爾被吹倒，爬起來繼續走 */
-  let pose=Math.floor(t/170)%4;if(windy){const P=WX7.ph[u]||(WX7.ph[u]={next:t+2500+Math.random()*3000,at:0});if(!P.at&&t>P.next){P.at=t}if(P.at){const dt=t-P.at;if(dt<900)pose='fall';else if(dt<1500)pose='up';else{P.at=0;P.next=t+4500+Math.random()*4000}}if(pose==='fall'||pose==='up'){if(WX7.play){WX7.t0+=16}}}
-  const fr=wxImg(u,o,pose),ch=H*0.62,cw=ch,cx=x,top=gy-ch+2+(typeof pose==='number'&&pose%2?-2:0);
-  c.save();c.translate(cx,0);if(dir<0)c.scale(-1,1);
-  if(fr){if(pose==='fall'&&!fr.real){c.translate(0,gy);c.rotate(dir*1.2);c.drawImage(fr.im,-cw/2,-ch,cw,ch)}else c.drawImage(fr.im,-cw/2,top,cw,ch)}else{c.font=`${Math.round(ch*0.8)}px serif`;c.textAlign='center';c.scale(-1,1);c.fillText(u===treePair()[0]?'🚶‍♂️':'🚶‍♀️',0,gy-4)}
-  c.restore();
-  /* 道具：雨傘、墨鏡、汗、扇子；還沒有正式圖時，用小標籤表示穿著 */
+  /* 角色：沒播放時在今天的路上慢慢來回走；播放時每天從左走到右（腳步跟著移動距離換，才不會滑步） */
+  const o=d?wxOut(d.tmean):1,SP=20,DUR=WX7.dur||9000;let x,dir=1,dist;
+  if(WX7.play){const f=Math.min(1,Math.max(0,(t-WX7.t0)%DUR/DUR));x=-W*0.1+f*W*1.2;dist=f*W*1.2}else{const per=(W*0.8)/SP*1000,ph=(t/per+li*0.37)%2;dir=ph<1?1:-1;x=W*0.1+(ph<1?ph:2-ph)*W*0.8;dist=t/1000*SP}
+  /* 風大：偶爾被吹倒（同一張圖往前倒下、趴一下、再站起來），倒著的時候不前進 */
+  const P=WX7.ph[u]||(WX7.ph[u]={next:t+3000+Math.random()*4000,at:0,f:0});let ang=0,fall=false;
+  if(windy){if(!P.at&&t>P.next)P.at=t;if(P.at){const dt=t-P.at;fall=true;ang=dt<380?(dt/380)**2*1.45:dt<1100?1.45-Math.sin((dt-380)/720*Math.PI)*0.06:dt<1650?1.45*(1-(dt-1100)/550):0;if(dt>=1650){P.at=0;P.next=t+6000+Math.random()*6000;fall=false}}}else P.at=0;
+  if(fall){WX7.fallNow=1;x=P.x??x;dist=P.dist??dist}else{P.x=x;P.dist=dist}
+  if(!fall)P.fr=Math.floor(dist/9)%4;const pose=P.fr||0;
+  const fr=wxImg(u,o,pose),ch=H*0.62,cw=ch,cx=x,top=gy-ch+2+(!fall&&pose%2?-1.5:0);
   c.fillStyle='#4a3b36';c.globalAlpha=1;
-  if(pose!=='fall'){if(wxRain(d)){const im=wxProp(1),s=ch*0.75,ux=cx+dir*cw*0.12,uy=top-s*0.42;if(im)c.drawImage(im,ux-s/2,uy,s,s);else{c.font=`${Math.round(s*0.8)}px serif`;c.textAlign='center';c.fillText('☂️',ux,uy+s*0.75)}}
-    if(wxSun(d)&&!fr?.real){c.font=`${Math.round(ch*0.2)}px serif`;c.textAlign='center';c.fillText('🕶️',cx+dir*cw*0.06,top+ch*0.36)}
-    if(wxSun(d)&&fr?.real){const im=wxProp(2);if(im){const s=ch*0.3;c.save();c.translate(cx,0);if(dir<0)c.scale(-1,1);c.drawImage(im,cw*0.02-s/2,top+ch*0.22,s,s*0.6);c.restore()}}
-    if(d&&d.tmean>=25){const b=(t/400)%1;c.globalAlpha=1-b;c.font=`${Math.round(ch*0.14)}px serif`;c.fillText('💦',cx-dir*cw*0.22,top+ch*0.2-b*8);c.globalAlpha=1}
+  /* 雨傘畫在人後面：傘柄對準手的位置，傘面剛好在頭上 */
+  if(wxRain(d)&&!fall){const im=wxProp(1),sz=ch*1.15,hx=cx+dir*cw*0.13,hy=top+ch*0.62;c.save();c.translate(hx,hy);c.rotate(-dir*0.1);if(im)c.drawImage(im,-sz*0.5,-sz*0.97,sz,sz);else{c.font=`${Math.round(sz*0.78)}px serif`;c.textAlign='center';c.textBaseline='alphabetic';c.fillText('☂️',0,sz*0.05)}c.restore()}
+  c.save();c.translate(cx+dir*cw*0.18,gy);if(dir<0)c.scale(-1,1);c.rotate(ang);c.translate(-cw*0.18,-gy);
+  if(fr)c.drawImage(fr.im,-cw/2,top,cw,ch);else{c.font=`${Math.round(ch*0.8)}px serif`;c.textAlign='center';c.save();c.scale(-1,1);c.fillText(u===treePair()[0]?'🚶‍♂️':'🚶‍♀️',0,gy-4);c.restore()}
+  c.restore();
+  if(fall&&ang>1){c.font=`${Math.round(ch*0.22)}px serif`;c.textAlign='center';c.fillText('💫',cx+dir*cw*0.55,gy-ch*0.28)}
+  /* 道具：墨鏡、汗、扇子；還沒有正式圖時，用小標籤表示穿著 */
+  if(!fall){if(wxSun(d)&&!fr?.real){c.font=`${Math.round(ch*0.2)}px serif`;c.textAlign='center';c.fillText('🕶️',cx+dir*cw*0.06,top+ch*0.36)}
+    if(wxSun(d)&&fr?.real){const im=wxProp(2);if(im){const sz=ch*0.3;c.save();c.translate(cx,0);if(dir<0)c.scale(-1,1);c.drawImage(im,cw*0.02-sz/2,top+ch*0.22,sz,sz*0.6);c.restore()}}
+    if(d&&d.tmean>=25){const b=(t/700)%1;c.globalAlpha=1-b;c.font=`${Math.round(ch*0.14)}px serif`;c.fillText('💦',cx-dir*cw*0.22,top+ch*0.2-b*8);c.globalAlpha=1}
     if(!fr?.real){c.font=`${Math.round(ch*0.22)}px serif`;c.textAlign='center';c.fillText(WXO[o].slice(0,2),cx-dir*cw*0.32,top+ch*0.55)}}
   /* 城市＋溫度 */
   const lab=`${uName(u)}・${city[0]} ${d?(WXK[d.k]||WXK.cloudy)[0]+' '+d.tmean+'°':'…'}`;c.font='700 12.5px system-ui,sans-serif';c.textAlign='left';const tw=c.measureText(lab).width+14;c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.roundRect?c.roundRect(6,6,tw,22,11):c.rect(6,6,tw,22);c.fill();c.fillStyle='#4a3b36';c.fillText(lab,13,21)}
@@ -4756,14 +4762,15 @@ function wxPrompt(hus){const who=hus?'老公':'老婆',tee=hus?'短袖上衣＋�
 第 1 排（1–4 格）：穿毛茸茸的貂皮大衣＋圍巾＋毛帽，冷得縮著脖子，側面朝右走路 4 格
 第 2 排（5–8 格）：穿外套（夾克或大衣），側面朝右走路 4 格
 第 3 排（9–12 格）：穿${tee}，輕鬆側面朝右走路 4 格
-第 4 排（13–16 格）：第 13、14 格穿背心${hus?'＋短褲':'＋短裙'}、一手拿小扇子搧風、滿頭大汗，側面朝右走路 2 格；第 15 格穿外套被大風吹倒、趴在地上（頭髮和衣服被風吹亂）；第 16 格穿外套坐在地上、一手撐地準備爬起來
+第 4 排（13–16 格）：穿背心${hus?'＋短褲':'＋短裙'}、一手拿小扇子搧風、滿頭大汗，側面朝右走路 4 格
+・雙手自然垂在身體兩側（不要拿雨傘，雨傘會另外加上去）
 ${CHR_REF}`}
 function wxpPrompt(){return `請畫一張正方形的「4×4 圖示表」，共 16 格，3D 立體公仔風格（圓潤、柔和光影、溫暖顏色），純白色背景：
 ・每格一樣大、排列整齊，格子之間留白，不要格線、不要外框、不要任何文字或數字
 ・每格只有一個物品，在格子正中間，四周留 10% 空白
 16 格依序（由左到右、由上到下）：
 1 可愛的雪人（戴紅圍巾、紅蘿蔔鼻子）
-2 撐開的雨傘（側面斜斜的角度，傘柄朝下，粉紅色）
+2 撐開的粉紅色雨傘，正側面，傘柄垂直朝下，J 形把手在圖的最下方正中間
 3 黑色墨鏡（側面角度，像戴在朝右的臉上）
 4 笑臉大太陽（有光芒）
 5 白色蓬鬆的雲
@@ -4807,8 +4814,8 @@ function artGlobalItems(){const H=id=>artHas(id);return [
     {ic:'🧸',n:'介面圖示 第 2 張',d:'其他按鈕：漫畫、通知、備份、相機…',st:H('__ui2')||MP.ui2?.s?'ok':'no',pid:'u2P',iid:'u2I'},
     {ic:'🥰',n:'兩人專屬心情貼圖',d:'8 種心情 × 兩個人，取代表情符號',st:H('__moodst')||MP.mst?.s?'ok':'no',pid:'msP',iid:'msI'},
     {ic:'💝',n:'早安圖貼紙',d:'4×4：16 張排版用貼紙',st:H('__stk')||MP.stk?.s?'ok':'no',pid:'skP',iid:'skI'},
-    {ic:'🌦️',n:'天氣小劇場・老公',d:'4×4：貂皮大衣、外套、短袖、背心＋扇子走路和跌倒',st:H('__wxh')||MP.wxh?.s?'ok':'no',pid:'wxhP',iid:'wxhI'},
-    {ic:'🌦️',n:'天氣小劇場・老婆',d:'4×4：貂皮大衣、外套、短袖短裙、背心＋扇子走路和跌倒',st:H('__wxw')||MP.wxw?.s?'ok':'no',pid:'wxwP',iid:'wxwI'},
+    {ic:'🌦️',n:'天氣小劇場・老公',d:'4×4：貂皮大衣、外套、短袖、背心＋扇子各 4 格走路',st:H('__wxh')||MP.wxh?.s?'ok':'no',pid:'wxhP',iid:'wxhI'},
+    {ic:'🌦️',n:'天氣小劇場・老婆',d:'4×4：貂皮大衣、外套、短袖短裙、背心＋扇子各 4 格走路',st:H('__wxw')||MP.wxw?.s?'ok':'no',pid:'wxwP',iid:'wxwI'},
     {ic:'☂️',n:'天氣小劇場・道具',d:'4×4：雪人、雨傘、墨鏡、太陽、雲…',st:H('__wxp')||MP.wxp?.s?'ok':'no',pid:'wxpP',iid:'wxpI'},
 ]}
 const LR_TH=[['rose','浪漫玫瑰房'],['neon','夜店霓虹房'],['onsen','日式溫泉房'],['island','海島度假房'],['space','太空艙房'],['honey','見面之夜・星光蜜月房']];
@@ -4855,7 +4862,7 @@ function artHubRender(){const el=$('#ahS');if(!el)return;AH.pv=[];const bd=el.cl
   el.querySelectorAll('[data-pvi]').forEach(b=>b.onclick=()=>{const row=b.closest('.ahR'),nx=row.nextElementSibling;if(nx&&nx.classList.contains('ahPv')){nx.remove();b.textContent='👁️ 預覽';return}const box=document.createElement('div');box.className='ahPv';row.after(box);b.textContent='🙈 收起';ahPreview(AH.pv[+b.dataset.pvi],box)});
   el.querySelectorAll('[data-ago]').forEach(b=>b.onclick=()=>{const k=b.dataset.ago;AH.open[k]=1;if(/^\d+$/.test(k)&&+k<cur)AH.open.p=1;AH.f='all';artHubRender();setTimeout(()=>{const d=el.querySelector(`details[data-ae="${k}"]`);d&&d.scrollIntoView({behavior:'smooth',block:'start'})},60)});
   $('#skP')&&($('#skP').onclick=()=>nxCopy(stkPrompt()));$('#wxhP')&&($('#wxhP').onclick=()=>nxCopy(wxPrompt(true)));$('#wxwP')&&($('#wxwP').onclick=()=>nxCopy(wxPrompt(false)));$('#wxpP')&&($('#wxpP').onclick=()=>nxCopy(wxpPrompt()));
-  $('#wxhI')&&($('#wxhI').onclick=()=>ahPick(f=>mpImport16(f,{title:'匯入天氣小劇場・老公',id:'__wxh',note:'第 1～3 排是貂皮大衣、外套、短袖走路；第 4 排是背心＋扇子走路 2 格、被風吹倒、爬起來。',done:()=>{MP.wxh=undefined}})));$('#wxwI')&&($('#wxwI').onclick=()=>ahPick(f=>mpImport16(f,{title:'匯入天氣小劇場・老婆',id:'__wxw',note:'第 1～3 排是貂皮大衣、外套、短袖短裙走路；第 4 排是背心＋扇子走路 2 格、被風吹倒、爬起來。',done:()=>{MP.wxw=undefined}})));$('#wxpI')&&($('#wxpI').onclick=()=>ahPick(f=>mpImport16(f,{title:'匯入天氣小劇場・道具',id:'__wxp',note:'雪人、雨傘、墨鏡、太陽、雲…會出現在首頁的天氣小劇場。',done:()=>{MP.wxp=undefined}})));$('#chP')&&($('#chP').onclick=()=>nxCopy(chrPrompt()));$('#chI')&&($('#chI').onclick=()=>ahPick(f=>mpImport1(f,{title:'匯入人物設定圖',id:'__chr',cut:false,max:1400,note:'之後用 Gemini 畫其他圖時，把這張一起上傳當參考，臉和比例就會一致。',done:()=>{MP.chr=undefined}})));
+  $('#wxhI')&&($('#wxhI').onclick=()=>ahPick(f=>mpImport16(f,{title:'匯入天氣小劇場・老公',id:'__wxh',note:'4 排依序是貂皮大衣、外套、短袖、背心＋扇子，各 4 格側面走路。',done:()=>{MP.wxh=undefined}})));$('#wxwI')&&($('#wxwI').onclick=()=>ahPick(f=>mpImport16(f,{title:'匯入天氣小劇場・老婆',id:'__wxw',note:'4 排依序是貂皮大衣、外套、短袖短裙、背心＋扇子，各 4 格側面走路。',done:()=>{MP.wxw=undefined}})));$('#wxpI')&&($('#wxpI').onclick=()=>ahPick(f=>mpImport16(f,{title:'匯入天氣小劇場・道具',id:'__wxp',note:'雪人、雨傘、墨鏡、太陽、雲…會出現在首頁的天氣小劇場。',done:()=>{MP.wxp=undefined}})));$('#chP')&&($('#chP').onclick=()=>nxCopy(chrPrompt()));$('#chI')&&($('#chI').onclick=()=>ahPick(f=>mpImport1(f,{title:'匯入人物設定圖',id:'__chr',cut:false,max:1400,note:'之後用 Gemini 畫其他圖時，把這張一起上傳當參考，臉和比例就會一致。',done:()=>{MP.chr=undefined}})));
   $('#u1P')&&($('#u1P').onclick=()=>nxCopy(uiPrompt(1)));$('#u1I')&&($('#u1I').onclick=()=>ahPick(f=>mpImport16(f,{title:'匯入介面圖示 第 1 張',id:'__ui1',note:'匯入後首頁和全部功能的圖示會換成這套 3D 圖示。',done:()=>{MP.ui1=undefined;setTimeout(()=>{mpSet16(MP,'ui1','__ui1');setTimeout(uiUpgrade,1500)},300)}})));
   $('#u2P')&&($('#u2P').onclick=()=>nxCopy(uiPrompt(2)));$('#u2I')&&($('#u2I').onclick=()=>ahPick(f=>mpImport16(f,{title:'匯入介面圖示 第 2 張',id:'__ui2',note:'匯入後其他按鈕的圖示會換成這套 3D 圖示。',done:()=>{MP.ui2=undefined;setTimeout(()=>{mpSet16(MP,'ui2','__ui2');setTimeout(uiUpgrade,1500)},300)}})));
   $('#msP')&&($('#msP').onclick=()=>nxCopy(moodStkPrompt()));$('#msI')&&($('#msI').onclick=()=>ahPick(f=>mpImport16(f,{title:'匯入兩人專屬心情貼圖',id:'__moodst',note:'第 1、2 排是老公，第 3、4 排是老婆，順序：'+MOODS.map(m=>m[1]).join('、')+'。',done:()=>{MP.mst=undefined}})));
@@ -6013,8 +6020,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.28e';
+const APP_VER='2026.12.28f';
 const CHANGES=[
+  ['2026.12.28f',['🌦️ 天氣小劇場：走路變慢、腳步跟著走的距離換；雨傘改成拿在手上、傘面在頭上；被風吹倒改成同一個人往前倒再爬起來，不會換成別張圖']],
   ['2026.12.28e',['🌦️ 首頁新增「一週天氣小劇場」：老公、老婆各走在自己城市的路上，按 ▶️ 一天一天走，依平均溫度換裝（貂皮大衣、外套、短袖、背心＋扇子），下雨撐傘、大太陽戴墨鏡、風大會被吹倒、很冷有雪人','🎨 上傳中心新增天氣小劇場的 3 張 Gemini 圖（老公、老婆、道具）']],
   ['2026.12.28d',['🧩 兩張合併成一張貼圖：照片自動去背或用我的貼圖，拖曳、兩指縮放旋轉，加白邊和文字']],
   ['2026.12.28c',['🪄 貼圖萬用去背：人、寵物、物品、插圖都能自動去背（第一次要下載約 44MB 的去背模型）','✋ 去背後可以手動修邊：用手指擦掉多的、補回被誤刪的，可以復原']],
