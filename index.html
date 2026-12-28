@@ -1509,7 +1509,7 @@ body.fxwobble{animation:fwb 1.2s}
 .dots3{display:inline-block;animation:bl 1.2s infinite}</style>
 <button class="banner" id="banner" type="button"></button>
 <div class="ov hide" id="ov"><div class="sheet" id="sheet"></div></div>
-<div class="viewer hide" id="viewer"><div class="navrow"><button class="nb" id="vClose">完成</button><h2 id="vInfo" style="font-size:15px;font-weight:500"></h2><button class="nb" id="vDel" style="color:#ff453a">刪除</button></div><img id="vImg" alt=""><video id="vVid" class="hide" controls playsinline></video><div class="foot"><button class="nb" id="vPrev">‹ 上一張</button><span id="vCount"></span><button class="nb" id="vFav">🤍 收藏</button><button class="nb" id="vDraw">✏️ 塗鴉</button><button class="nb" id="vNext">下一張 ›</button></div></div>
+<div class="viewer hide" id="viewer"><div class="navrow"><button class="nb" id="vClose">完成</button><h2 id="vInfo" style="font-size:15px;font-weight:500"></h2><button class="nb" id="vDel" style="color:#ff453a">刪除</button></div><img id="vImg" alt=""><video id="vVid" class="hide" controls playsinline></video><div class="foot"><button class="nb" id="vPrev" aria-label="上一張">‹</button><span id="vCount"></span><button class="nb" id="vFav">🤍 收藏</button><button class="nb" id="vDl">⬇️ 下載</button><button class="nb" id="vDraw">✏️ 塗鴉</button><button class="nb" id="vNext" aria-label="下一張">›</button></div></div>
 <div class="toast hide" id="toast"></div>
 
 <script type="module">
@@ -2059,6 +2059,14 @@ function renderAlbum(){
 $('#album').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)openViewer(+b.dataset.i)});
 function openViewer(i){const p=S.photos[i];if(!p)return;S.vi=i;const vv=$('#vVid'),vd=isVid(p);vv.pause?.();$('#vImg').classList.toggle('hide',vd);vv.classList.toggle('hide',!vd);if(vd){if(p.vk){vv.removeAttribute('src');vv.poster=p.src||'';toast('影片載入中…');vidUrl(p).then(u=>{if(S.vi===i&&u){vv.src=u;vv.play().catch(()=>{})}}).catch(e=>toast(e?.message||'影片載入失敗'))}else{vv.removeAttribute('poster');vv.src=photoSrc(p)}$('#vImg').removeAttribute('src')}else{vv.removeAttribute('src');$('#vImg').src=p.m?photoUrl(p):photoSrc(p);if(p.big||p.m)photoFull(p).then(s=>{if(S.vi===i&&s)$('#vImg').src=s})}$('#vInfo').textContent=`${uName(p.uid)}・${dl(p.ts||0)}`;$('#vFav').textContent=p.fav?'❤️ 已收藏':'🤍 收藏';$('#vCount').textContent=`${S.photos.length-i} / ${S.photos.length}`;$('#vDel').style.visibility=p.uid===S.uid?'visible':'hidden';$('#viewer').classList.remove('hide')}
 $('#vFav').onclick=async()=>{const p=S.photos[S.vi];if(!p)return;const v=!p.fav;p.fav=v;$('#vFav').textContent=v?'❤️ 已收藏':'🤍 收藏';renderAlbum();toast(v?'❤️ 已收藏，這張不會被自動刪除':'已取消收藏，超過 5 天會自動刪除');if(v)mKeep(p);try{await F.updateDoc(F.doc(fs,'rooms',S.room,'photos',p.id),{fav:v})}catch(e){fail(e)}};
+/* ⬇️ 下載照片／影片：iPhone 會跳出分享選單，選「儲存影像／儲存影片」就會存進相簿；電腦直接下載 */
+$('#vDl').onclick=async()=>{const p=S.photos[S.vi];if(!p)return;const b=$('#vDl');b.disabled=true;const old=b.textContent;b.textContent='⏳ 準備中…';
+  try{const vd=isVid(p);let src=vd?(p.vk?await vidUrl(p):photoSrc(p)):((p.big||p.m)?(await photoFull(p))||photoSrc(p):photoSrc(p));if(!src)throw new Error('找不到檔案');
+    const blob=await (await fetch(src)).blob(),ext=(blob.type.split('/')[1]||(vd?'mp4':'jpg')).replace('jpeg','jpg').replace('quicktime','mov').split(';')[0],d=new Date(p.ts||Date.now()),pad=n=>String(n).padStart(2,'0'),name=`愛情小窩_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.${ext}`;
+    const file=new File([blob],name,{type:blob.type||(vd?'video/mp4':'image/jpeg')});
+    if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e?.name==='AbortError')return;if(e?.name==='NotAllowedError'){/* 準備太久，手機要求再按一次 */openSheet({title:'⬇️ 下載',left:'取消',body:`<p style="margin:0 0 12px">檔案準備好了，按下面的按鈕，再選「${vd?'儲存影片':'儲存影像'}」就會存進相簿。</p><button class="btn" type="button" id="vDl2">💾 儲存到手機</button>`});$('#vDl2').onclick=()=>{navigator.share({files:[file]}).then(closeSheet).catch(()=>{})};return}}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('⬇️ 已下載 '+name)}
+  catch(e){toast('下載失敗：'+(e?.message||'請稍後再試'))}finally{b.disabled=false;b.textContent=old}};
 $('#vDraw').onclick=()=>{const p=S.photos[S.vi];if(!p||isVid(p))return toast('影片不能塗鴉');$('#vClose').click();photoFull(p).then(s=>drawEditor(s))};
 $('#vClose').onclick=()=>{$('#vVid').pause?.();$('#viewer').classList.add('hide');S.vi=-1};
 $('#vPrev').onclick=()=>openViewer((S.vi+1)%S.photos.length);
@@ -6034,8 +6042,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.28o';
+const APP_VER='2026.12.28p';
 const CHANGES=[
+  ['2026.12.28p',['⬇️ 聊天和照片瀏覽裡的照片、影片可以下載：點開照片 → 下方「⬇️ 下載」，iPhone 選「儲存影像」就會存進相簿']],
   ['2026.12.28o',['▶️ 天氣小劇場：播放一週時一天走約 3.5 秒']],
   ['2026.12.28n',['▶️ 天氣小劇場：播放一週時一天走約 7 秒']],
   ['2026.12.28m',['▶️ 天氣小劇場：播放一週時一天走約 5 秒']],
