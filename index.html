@@ -3501,7 +3501,8 @@ async function wx7Get(c){const k=c[0],now=Date.now(),m=WX7.d[k];if(m&&now-m.at<3
   if(o&&o.days.length){WX7.d[k]=o;try{localStorage.setItem('wx7-'+k,JSON.stringify(o))}catch{}return o}return m||null}
 /* 依平均溫度決定穿著：<10 貂皮大衣、10–20 外套、20–25 短袖、25 以上背心＋扇子 */
 const wxOut=t=>t<10?0:t<20?1:t<25?2:3,WXO=['🧣 貂皮大衣','🧥 外套','👕 短袖','🎽 背心＋扇子'],WXK={clear:['☀️','晴'],partly:['⛅','晴時多雲'],cloudy:['☁️','陰'],fog:['🌫️','起霧'],rain:['🌧️','下雨'],storm:['⛈️','雷雨'],snow:['🌨️','下雪']};
-const wxRain=d=>d&&(d.k==='rain'||d.k==='storm'||d.pop>=60),wxSun=d=>d&&d.k==='clear'&&!wxRain(d),wxWind=d=>d&&d.wind>=40;
+/* 降雨機率 70% 以上才算下雨、撐傘；預報說會下雨但機率不到 70% 就當陰天 */
+const wxK=d=>!d?'cloudy':(d.k==='rain'||d.k==='storm')?(d.pop>=70?d.k:'cloudy'):d.pop>=70?'rain':d.k,wxRain=d=>!!d&&d.pop>=70,wxSun=d=>!!d&&wxK(d)==='clear',wxWind=d=>d&&d.wind>=40;
 const wxDay=d=>{const x=new Date(d+'T12:00:00');return `${x.getMonth()+1}/${x.getDate()}（${'日一二三四五六'[x.getDay()]}）`};
 function wxSheet(id){return mpSet16(MP,id,'__'+id)}
 function renderWx(){const el=$('#wxCard');if(!el)return;const [h,w]=treePair();if(!h)return;
@@ -3512,7 +3513,7 @@ function renderWx(){const el=$('#wxCard');if(!el)return;const [h,w]=treePair();i
   const cs=[cityOf(h),w?cityOf(w):cityOf(h)];Promise.all(cs.map(wx7Get)).then(()=>{wxCap();wxLoop()});wxCap();wxLoop()}
 function wxBtn(){const b=$('#wxPlay');if(b)b.textContent=WX7.play?'⏹️ 停止':'▶️ 播放一週';wxCap()}
 function wxCap(){const el=$('#wxCap');if(!el)return;const [h,w]=treePair(),ids=[h,w||h],i=WX7.play?WX7.day:0;
-  el.innerHTML=ids.map(u=>{const c=cityOf(u),o=WX7.d[c[0]],d=o?.days?.[i];if(!d)return `<span>${esc(uName(u))}・${esc(c[0])}：天氣載入中…</span>`;const [e,l]=WXK[d.k]||WXK.cloudy;return `<span><b>${esc(uName(u))}・${esc(c[0])}</b> ${i?wxDay(d.d):'今天'} ${e}${l} 平均 ${d.tmean}°（${d.tmin}～${d.tmax}°）${d.pop?`・降雨 ${d.pop}%`:''}${wxWind(d)?'・風大':''}<br><small>${WXO[wxOut(d.tmean)]}${wxRain(d)?'・☂️ 撐傘':''}${wxSun(d)?'・🕶️ 墨鏡':''}${d.tmean<10?'・⛄ 雪人':''}</small></span>`}).join('')+(Object.values(WX7.d).some(o=>o?.src==='cwa')?'<em>資料：中央氣象署</em>':'<em>資料：Open-Meteo</em>')}
+  el.innerHTML=ids.map(u=>{const c=cityOf(u),o=WX7.d[c[0]],d=o?.days?.[i];if(!d)return `<span>${esc(uName(u))}・${esc(c[0])}：天氣載入中…</span>`;const [e,l]=WXK[wxK(d)]||WXK.cloudy;return `<span><b>${esc(uName(u))}・${esc(c[0])}</b> ${i?wxDay(d.d):'今天'} ${e}${l} 平均 ${d.tmean}°（${d.tmin}～${d.tmax}°）${d.pop?`・降雨 ${d.pop}%`:''}${wxWind(d)?'・風大':''}<br><small>${WXO[wxOut(d.tmean)]}${wxRain(d)?'・☂️ 撐傘':''}${wxSun(d)?'・🕶️ 墨鏡':''}${d.tmean<10?'・⛄ 雪人':''}</small></span>`}).join('')+(Object.values(WX7.d).some(o=>o?.src==='cwa')?'<em>資料：中央氣象署</em>':'<em>資料：Open-Meteo</em>')}
 /* 角色圖：有 Gemini 天氣動作圖就用；沒有就先用小窩現在的走路圖，衣服用小標籤表示 */
 function wxImg(u,o,f){const hus=u===treePair()[0],sh=wxSheet(hus?'wxh':'wxw');if(sh?.im?.length===16){const im=sh.im[o*4+f%4];if(imOk(im))return {im,real:1}}
   const e=wearE(u,S.nxc?.e||0);if(S.nwk[e]===undefined)nestAuxLoad(e);const L=S.nwk[e]?.[hus?'h':'w'];const im=L?.[typeof f==='number'?f%4:0];return imOk(im)?{im}:null}
@@ -3533,7 +3534,7 @@ function wxDraw(){const cv=$('#wxCv');if(!cv)return;const dpr=Math.min(2,deviceP
   const lh=H/2;ids.forEach((u,li)=>{const c0=cityOf(u),o=WX7.d[c0[0]],d=o?.days?.[WX7.play?WX7.day:0];c.save();c.beginPath();c.rect(0,li*lh,W,lh);c.clip();c.translate(0,li*lh);wxLane(c,W,lh,t,u,c0,d,li);c.restore()});
   c.fillStyle='rgba(255,255,255,.9)';c.fillRect(0,lh-1,W,2);
   if(WX7.play){const d0=WX7.d[cityOf(ids[0])[0]]?.days?.[WX7.day];if(d0){const fade=Math.min(1,((t-WX7.t0)%DUR)/400);c.globalAlpha=1-Math.max(0,fade-.6)/.4*.0;c.font='800 15px system-ui,sans-serif';c.textAlign='center';const lab=`第 ${WX7.day+1} 天・${WX7.day?wxDay(d0.d):'今天'}`,tw=c.measureText(lab).width+20;c.fillStyle='rgba(232,112,106,.92)';c.beginPath();c.roundRect?c.roundRect(W/2-tw/2,lh-14,tw,28,14):c.rect(W/2-tw/2,lh-14,tw,28);c.fill();c.fillStyle='#fff';c.fillText(lab,W/2,lh+5);c.globalAlpha=1}}}
-function wxLane(c,W,H,t,u,city,d,li){const k=d?.k||'cloudy',sky={clear:['#8fd3ff','#dff3ff'],partly:['#9fd0f0','#e8f4fb'],cloudy:['#b9c3cc','#e6eaee'],fog:['#cfd6db','#eef1f3'],rain:['#8a97a6','#cdd5dd'],storm:['#5d6775','#a9b2bd'],snow:['#c9dbea','#f4f8fb']}[k]||['#b9c3cc','#e6eaee'];
+function wxLane(c,W,H,t,u,city,d,li){const k=wxK(d),sky={clear:['#8fd3ff','#dff3ff'],partly:['#9fd0f0','#e8f4fb'],cloudy:['#b9c3cc','#e6eaee'],fog:['#cfd6db','#eef1f3'],rain:['#8a97a6','#cdd5dd'],storm:['#5d6775','#a9b2bd'],snow:['#c9dbea','#f4f8fb']}[k]||['#b9c3cc','#e6eaee'];
   const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,sky[0]);g.addColorStop(1,sky[1]);c.fillStyle=g;c.fillRect(0,0,W,H);
   const gy=H*0.84,cold=d&&d.tmean<10;
   /* 太陽、雲 */
@@ -3572,7 +3573,7 @@ function wxLane(c,W,H,t,u,city,d,li){const k=d?.k||'cloudy',sky={clear:['#8fd3ff
     if(d&&d.tmean>=25){const b=(t/700)%1;c.globalAlpha=1-b;c.font=`${Math.round(ch*0.14)}px serif`;c.fillText('💦',cx-dir*cw*0.22,top+ch*0.2-b*8);c.globalAlpha=1}
     if(!fr?.real){c.font=`${Math.round(ch*0.22)}px serif`;c.textAlign='center';c.fillText(WXO[o].slice(0,2),cx-dir*cw*0.32,top+ch*0.55)}}
   /* 城市＋溫度 */
-  const lab=`${uName(u)}・${city[0]} ${d?(WXK[d.k]||WXK.cloudy)[0]+' '+d.tmean+'°':'…'}`;c.font='700 12.5px system-ui,sans-serif';c.textAlign='left';const tw=c.measureText(lab).width+14;c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.roundRect?c.roundRect(6,6,tw,22,11):c.rect(6,6,tw,22);c.fill();c.fillStyle='#4a3b36';c.fillText(lab,13,21)}
+  const lab=`${uName(u)}・${city[0]} ${d?(WXK[wxK(d)]||WXK.cloudy)[0]+' '+d.tmean+'°':'…'}`;c.font='700 12.5px system-ui,sans-serif';c.textAlign='left';const tw=c.measureText(lab).width+14;c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.roundRect?c.roundRect(6,6,tw,22,11):c.rect(6,6,tw,22);c.fill();c.fillStyle='#4a3b36';c.fillText(lab,13,21)}
 function renderToday(){const sc=$('#sToday');if(!sc)return;try{renderWx()}catch(e){console.warn('wx',e)}const now=new Date(),h=now.getHours();
   $('#tdDate').textContent=`${now.getMonth()+1}月${now.getDate()}日 星期${'日一二三四五六'[now.getDay()]}`;
   $('#tdHi').textContent=`${h<5?'夜深了':h<11?'早安':h<14?'午安':h<18?'下午好':'晚安'}${S.me?.name?'，'+S.me.name:''}`;
@@ -6031,8 +6032,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.28h';
+const APP_VER='2026.12.28i';
 const CHANGES=[
+  ['2026.12.28i',['☂️ 天氣小劇場：降雨機率 70% 以上才會下雨、撐傘']],
   ['2026.12.28h',['📍 天氣小劇場右上多了「城市」按鈕，可以手動選自己的城市（手動選了就會關閉自動定位判斷）']],
   ['2026.12.28g',['☂️ 天氣小劇場：雨傘會自動量出傘柄和人物的位置，傘柄對準手']],
   ['2026.12.28f',['🌦️ 天氣小劇場：走路變慢、腳步跟著走的距離換；雨傘改成拿在手上、傘面在頭上；被風吹倒改成同一個人往前倒再爬起來，不會換成別張圖']],
