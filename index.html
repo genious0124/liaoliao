@@ -133,12 +133,15 @@ body.lrOn .toast{z-index:9600!important}
 .stAdd{display:grid;grid-template-columns:64px 1fr auto;gap:8px;margin-top:10px}.stAdd input{border:1px solid var(--sep);border-radius:12px;padding:10px;font-size:16px;background:var(--card);text-align:center}.stAdd input#stN{text-align:left}.stAdd button{background:var(--brand);color:#fff;border-radius:12px;padding:0 14px;font-weight:700}
 .seBox{display:grid;place-items:center;background:repeating-conic-gradient(#e9e9e9 0 25%,#fff 0 50%) 0 0/18px 18px;border-radius:16px;padding:8px;margin-bottom:10px}.seBox canvas{max-width:100%;max-height:52vh;touch-action:none;display:block}.seBar{display:flex;gap:8px;margin:6px 0}.seBar button{flex:1;padding:10px 4px;border-radius:12px;background:var(--fill);font-weight:700;font-size:15px}.seBar button.on{background:var(--brand);color:#fff}
 .mgPick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mgPick button{aspect-ratio:1;background:var(--card);border-radius:12px;padding:4px}.mgPick img{width:100%;height:100%;object-fit:contain}.mgRow{display:flex;align-items:center;gap:10px;margin:4px 0}.mgRow span{width:36px;font-size:14px;font-weight:700;color:var(--mute)}.mgRow input{flex:1;accent-color:var(--brand)}
+.wxHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.wxHead b{font-size:16px}#wxPlay{background:var(--brand);color:#fff;border-radius:999px;padding:7px 14px;font-weight:800;font-size:14px;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+#wxCv{width:100%;display:block;border-radius:16px;background:#dfeefa}.wxCap{display:grid;gap:6px;margin-top:8px;font-size:13px;line-height:1.45;color:var(--ink)}.wxCap small{color:var(--mute);font-size:12.5px}.wxCap em{font-style:normal;color:var(--mute);font-size:12px;text-align:right}
 </style>
 <section class="screen hide" id="sToday">
   <div class="scroll" id="todayScroll">
     <div class="tdHead"><small id="tdDate"></small><h1 class="big" id="tdHi">今天</h1><button type="button" class="gsBtn" id="gsBtn" aria-label="全站搜尋">🔍</button></div>
     <div class="homex" id="tdSimple"></div>
     <div class="cpcard" id="coupleCard"></div>
+    <div class="homex" id="wxCard"></div>
     <div class="homex" id="tdHs"></div>
     <div class="homex" id="tdMood"></div>
     <div class="hstrip" id="hstrip"><div class="homex hcard" id="evCard"></div><div class="homex hcard" id="dqCard"></div><div class="homex hcard" id="memCard"></div></div>
@@ -370,11 +373,11 @@ body.lrOn .toast{z-index:9600!important}
 .clbar{height:12px;border-radius:99px;background:var(--fill);overflow:hidden}
 .clbar i{display:block;height:100%;border-radius:99px}
 .clrow{display:flex;justify-content:space-between;font-size:15px;padding:4px 0;border-bottom:.5px solid var(--sep)}
-body.simple #sToday .tdQuick,body.simple #sToday .homex:not(#tdSimple):not(#tdHs),body.simple #sToday .hstrip>.hcard:not(#morning){display:none!important}
+body.simple #sToday .tdQuick,body.simple #sToday .homex:not(#tdSimple):not(#tdHs):not(#wxCard),body.simple #sToday .hstrip>.hcard:not(#morning){display:none!important}
 body.simple #todayScroll{display:flex;flex-direction:column}
 body.simple #todayScroll>*{flex:none}
 body.simple .tdHead{order:0}
-body.simple #coupleCard{order:1}
+body.simple #coupleCard{order:1}body.simple #wxCard{order:1}
 body.simple #tdHs{order:2}
 body.simple .hstrip{order:3}
 body.simple #tdSimple{order:4}
@@ -3486,7 +3489,74 @@ function loadCi(){if(ciUnsub)return;ciUnsub=F.onSnapshot(F.doc(fs,'users',CI_ID)
 const moodList=()=>[...MOODS,...(Array.isArray(S.couple.moods)?S.couple.moods.filter(x=>Array.isArray(x)&&x[0]):[])];
 const moodLabel=id=>{const m=uObj(id)?.mood;if(!m||Date.now()-(m.ts||0)>=48*3600e3)return '';return m.t||(moodList().find(x=>x[0]===m.e)||[])[1]||''};
 /* 敲一敲 */
-function renderToday(){const sc=$('#sToday');if(!sc)return;const now=new Date(),h=now.getHours();
+/* ---------- 🌦️ 一週天氣小劇場：老公、老婆各走在自己城市的路上，按 ▶️ 一天一天走，依平均溫度換裝 ---------- */
+const WX7={d:{},play:false,day:0,t0:0,raf:0,vis:false,ph:{},msg:''};
+const WMO=c=>{c=+c||0;return c===0||c===1?'clear':c===2?'partly':c===3?'cloudy':c<=48?'fog':c>=95?'storm':(c>=71&&c<=77)||c===85||c===86?'snow':c>=51?'rain':'cloudy'};
+async function wx7Get(c){const k=c[0],now=Date.now(),m=WX7.d[k];if(m&&now-m.at<3600e3)return m;
+  try{const o=JSON.parse(localStorage.getItem('wx7-'+k)||'null');if(o&&now-o.at<3600e3){WX7.d[k]=o;return o}}catch{}
+  let o=null;const w=aiUrl();
+  if(w){try{const r=await fetch(w.replace(/\/$/,'')+'/wx?n='+encodeURIComponent(k));if(r.ok){const j=await r.json();if(Array.isArray(j.days)&&j.days.length)o={at:now,src:'cwa',days:j.days}}}catch{}}
+  if(!o){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c[1]}&longitude=${c[2]}&daily=weather_code,temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_probability_max,wind_speed_10m_max&timezone=Asia%2FTaipei&forecast_days=7`),j=await r.json(),D=j.daily||{};
+    o={at:now,src:'om',days:(D.time||[]).map((d,i)=>{const tx=D.temperature_2m_max?.[i],tn=D.temperature_2m_min?.[i],tm=D.temperature_2m_mean?.[i];return {d,tmax:Math.round(tx),tmin:Math.round(tn),tmean:Math.round(tm!=null?tm:(tx+tn)/2),pop:Math.round(D.precipitation_probability_max?.[i]||0),wind:Math.round(D.wind_speed_10m_max?.[i]||0),k:WMO(D.weather_code?.[i])}}).filter(x=>isFinite(x.tmean))}}catch(e){console.warn('wx7',e)}}
+  if(o&&o.days.length){WX7.d[k]=o;try{localStorage.setItem('wx7-'+k,JSON.stringify(o))}catch{}return o}return m||null}
+/* 依平均溫度決定穿著：<10 貂皮大衣、10–20 外套、20–25 短袖、25 以上背心＋扇子 */
+const wxOut=t=>t<10?0:t<20?1:t<25?2:3,WXO=['🧣 貂皮大衣','🧥 外套','👕 短袖','🎽 背心＋扇子'],WXK={clear:['☀️','晴'],partly:['⛅','晴時多雲'],cloudy:['☁️','陰'],fog:['🌫️','起霧'],rain:['🌧️','下雨'],storm:['⛈️','雷雨'],snow:['🌨️','下雪']};
+const wxRain=d=>d&&(d.k==='rain'||d.k==='storm'||d.pop>=60),wxSun=d=>d&&d.k==='clear'&&!wxRain(d),wxWind=d=>d&&d.wind>=40;
+const wxDay=d=>{const x=new Date(d+'T12:00:00');return `${x.getMonth()+1}/${x.getDate()}（${'日一二三四五六'[x.getDay()]}）`};
+function wxSheet(id){return mpSet16(MP,id,'__'+id)}
+function renderWx(){const el=$('#wxCard');if(!el)return;const [h,w]=treePair();if(!h)return;
+  if(!el.dataset.on){el.dataset.on='1';el.innerHTML=`<div class="wxHead"><b>🌦️ 一週天氣小劇場</b><button type="button" id="wxPlay" aria-label="播放一週天氣">▶️ 播放一週</button></div><canvas id="wxCv"></canvas><div class="wxCap" id="wxCap"></div>`;
+    $('#wxPlay').onclick=()=>{if(WX7.play){WX7.play=false;WX7.day=0}else{WX7.play=true;WX7.day=0;WX7.t0=performance.now();WX7.ph={}}wxBtn()};
+    try{new IntersectionObserver(es=>{WX7.vis=es.some(e=>e.isIntersecting);if(WX7.vis)wxLoop()}).observe(el)}catch{WX7.vis=true}}
+  const cs=[cityOf(h),w?cityOf(w):cityOf(h)];Promise.all(cs.map(wx7Get)).then(()=>{wxCap();wxLoop()});wxCap();wxLoop()}
+function wxBtn(){const b=$('#wxPlay');if(b)b.textContent=WX7.play?'⏹️ 停止':'▶️ 播放一週';wxCap()}
+function wxCap(){const el=$('#wxCap');if(!el)return;const [h,w]=treePair(),ids=[h,w||h],i=WX7.play?WX7.day:0;
+  el.innerHTML=ids.map(u=>{const c=cityOf(u),o=WX7.d[c[0]],d=o?.days?.[i];if(!d)return `<span>${esc(uName(u))}・${esc(c[0])}：天氣載入中…</span>`;const [e,l]=WXK[d.k]||WXK.cloudy;return `<span><b>${esc(uName(u))}・${esc(c[0])}</b> ${i?wxDay(d.d):'今天'} ${e}${l} 平均 ${d.tmean}°（${d.tmin}～${d.tmax}°）${d.pop?`・降雨 ${d.pop}%`:''}${wxWind(d)?'・風大':''}<br><small>${WXO[wxOut(d.tmean)]}${wxRain(d)?'・☂️ 撐傘':''}${wxSun(d)?'・🕶️ 墨鏡':''}${d.tmean<10?'・⛄ 雪人':''}</small></span>`}).join('')+(Object.values(WX7.d).some(o=>o?.src==='cwa')?'<em>資料：中央氣象署</em>':'<em>資料：Open-Meteo</em>')}
+/* 角色圖：有 Gemini 天氣動作圖就用；沒有就先用小窩現在的走路圖，衣服用小標籤表示 */
+function wxImg(u,o,f){const hus=u===treePair()[0],sh=wxSheet(hus?'wxh':'wxw');if(sh?.im?.length===16){const im=sh.im[o<3?o*4+f%4:12+(f==='fall'?2:f==='up'?3:f%2)];if(imOk(im))return {im,real:1}}
+  const e=wearE(u,S.nxc?.e||0);if(S.nwk[e]===undefined)nestAuxLoad(e);const L=S.nwk[e]?.[hus?'h':'w'];const im=L?.[typeof f==='number'?f%4:0];return imOk(im)?{im}:null}
+const wxProp=i=>{const p=wxSheet('wxp'),im=p?.im?.[i];return imOk(im)?im:null};
+function wxLoop(){if(WX7.raf)return;const step=()=>{WX7.raf=0;if(!WX7.vis||$('#sToday')?.classList.contains('hide'))return;wxDraw();WX7.raf=requestAnimationFrame(step)};WX7.raf=requestAnimationFrame(step)}
+function wxDraw(){const cv=$('#wxCv');if(!cv)return;const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth||320,H=Math.round(W*0.62);if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px'}
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const t=performance.now(),[h,w]=treePair(),ids=[h,w||h],DUR=3600;
+  if(WX7.play){const k=Math.floor((t-WX7.t0)/DUR);if(k!==WX7.day){if(k>=7){WX7.play=false;WX7.day=0;wxBtn()}else{WX7.day=k;wxCap()}}}
+  const lh=H/2;ids.forEach((u,li)=>{const c0=cityOf(u),o=WX7.d[c0[0]],d=o?.days?.[WX7.play?WX7.day:0];c.save();c.beginPath();c.rect(0,li*lh,W,lh);c.clip();c.translate(0,li*lh);wxLane(c,W,lh,t,u,c0,d,li);c.restore()});
+  c.fillStyle='rgba(255,255,255,.9)';c.fillRect(0,lh-1,W,2);
+  if(WX7.play){const d0=WX7.d[cityOf(ids[0])[0]]?.days?.[WX7.day];if(d0){const fade=Math.min(1,((t-WX7.t0)%DUR)/400);c.globalAlpha=1-Math.max(0,fade-.6)/.4*.0;c.font='800 15px system-ui,sans-serif';c.textAlign='center';const lab=`第 ${WX7.day+1} 天・${WX7.day?wxDay(d0.d):'今天'}`,tw=c.measureText(lab).width+20;c.fillStyle='rgba(232,112,106,.92)';c.beginPath();c.roundRect?c.roundRect(W/2-tw/2,lh-14,tw,28,14):c.rect(W/2-tw/2,lh-14,tw,28);c.fill();c.fillStyle='#fff';c.fillText(lab,W/2,lh+5);c.globalAlpha=1}}}
+function wxLane(c,W,H,t,u,city,d,li){const k=d?.k||'cloudy',sky={clear:['#8fd3ff','#dff3ff'],partly:['#9fd0f0','#e8f4fb'],cloudy:['#b9c3cc','#e6eaee'],fog:['#cfd6db','#eef1f3'],rain:['#8a97a6','#cdd5dd'],storm:['#5d6775','#a9b2bd'],snow:['#c9dbea','#f4f8fb']}[k]||['#b9c3cc','#e6eaee'];
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,sky[0]);g.addColorStop(1,sky[1]);c.fillStyle=g;c.fillRect(0,0,W,H);
+  const gy=H*0.84,cold=d&&d.tmean<10;
+  /* 太陽、雲 */
+  if(k==='clear'||k==='partly'){const im=wxProp(3),x=W*0.86,y=H*0.24,r=H*0.17;if(im)c.drawImage(im,x-r*1.3,y-r*1.3,r*2.6,r*2.6);else{c.fillStyle='#ffd23f';c.beginPath();c.arc(x,y,r*0.7,0,7);c.fill();c.strokeStyle='#ffd23f';c.lineWidth=3;for(let i=0;i<8;i++){const a=i/8*Math.PI*2+t/3000;c.beginPath();c.moveTo(x+Math.cos(a)*r*0.9,y+Math.sin(a)*r*0.9);c.lineTo(x+Math.cos(a)*r*1.2,y+Math.sin(a)*r*1.2);c.stroke()}}}
+  if(k!=='clear'){const dark=k==='rain'||k==='storm',im=wxProp(dark?5:4),n=k==='partly'?2:3;for(let i=0;i<n;i++){const x=((i*0.37+t/60000*(1+i*.3))%1.2-0.1)*W,y=H*(0.14+0.08*(i%2)),s=H*0.3;if(im)c.drawImage(im,x-s,y-s*0.5,s*2,s);else{c.fillStyle=dark?'#7b8794':'#fff';c.beginPath();c.arc(x,y,s*0.32,0,7);c.arc(x+s*0.35,y+4,s*0.26,0,7);c.arc(x-s*0.35,y+5,s*0.24,0,7);c.fill()}}}
+  if(k==='storm'&&(t%2400)<120){c.fillStyle='rgba(255,255,255,.55)';c.fillRect(0,0,W,H)}
+  /* 地面 */
+  c.fillStyle=cold?'#f3f7fb':k==='rain'||k==='storm'?'#8fb07a':'#9ccf7a';c.fillRect(0,gy,W,H-gy);c.fillStyle='rgba(0,0,0,.06)';c.fillRect(0,gy,W,2);
+  /* 雪人 */
+  if(cold){const im=wxProp(0),x=W*0.14,s=H*0.36;if(im)c.drawImage(im,x-s/2,gy-s*0.95,s,s);else{c.fillStyle='#4a3b36';c.font=`${Math.round(s*0.8)}px serif`;c.textAlign='center';c.fillText('⛄',x,gy-2)}}
+  /* 雨、雪、風 */
+  if(k==='rain'||k==='storm'){c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1.4;for(let i=0;i<36;i++){const x=((i*53.7+t*0.35)%(W+20))-10,y=((i*31.3+t*0.5)%H);c.beginPath();c.moveTo(x,y);c.lineTo(x-3,y+9);c.stroke()}}
+  if(k==='snow'||cold){c.fillStyle='#fff';for(let i=0;i<26;i++){const x=((i*47.3+Math.sin(t/900+i)*10)%W+W)%W,y=((i*29.1+t*0.04)%H);c.beginPath();c.arc(x,y,1.8+(i%3)*0.6,0,7);c.fill()}}
+  const windy=wxWind(d);if(windy){c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=2;for(let i=0;i<5;i++){const x=((i*91+t*0.5)%(W+120))-60,y=H*(0.3+i*0.1);c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+30,y-6,x+60,y);c.stroke()}c.font='14px serif';for(let i=0;i<4;i++){const x=((i*77+t*0.3)%(W+40))-20,y=H*0.4+Math.sin(t/300+i)*20;c.fillText('🍃',x,y)}}
+  /* 角色：沒播放時在今天的路上來回走；播放時每天從左走到右 */
+  const o=d?wxOut(d.tmean):1,sp=40,DUR=3600;let x,dir=1;
+  if(WX7.play){const f=((t-WX7.t0)%DUR)/DUR;x=-W*0.1+f*W*1.2}else{const per=(W*0.8)/sp*1000,ph=(t/per+li*0.37)%2;dir=ph<1?1:-1;x=W*0.1+(ph<1?ph:2-ph)*W*0.8}
+  /* 風大：偶爾被吹倒，爬起來繼續走 */
+  let pose=Math.floor(t/170)%4;if(windy){const P=WX7.ph[u]||(WX7.ph[u]={next:t+2500+Math.random()*3000,at:0});if(!P.at&&t>P.next){P.at=t}if(P.at){const dt=t-P.at;if(dt<900)pose='fall';else if(dt<1500)pose='up';else{P.at=0;P.next=t+4500+Math.random()*4000}}if(pose==='fall'||pose==='up'){if(WX7.play){WX7.t0+=16}}}
+  const fr=wxImg(u,o,pose),ch=H*0.62,cw=ch,cx=x,top=gy-ch+2+(typeof pose==='number'&&pose%2?-2:0);
+  c.save();c.translate(cx,0);if(dir<0)c.scale(-1,1);
+  if(fr){if(pose==='fall'&&!fr.real){c.translate(0,gy);c.rotate(dir*1.2);c.drawImage(fr.im,-cw/2,-ch,cw,ch)}else c.drawImage(fr.im,-cw/2,top,cw,ch)}else{c.font=`${Math.round(ch*0.8)}px serif`;c.textAlign='center';c.scale(-1,1);c.fillText(u===treePair()[0]?'🚶‍♂️':'🚶‍♀️',0,gy-4)}
+  c.restore();
+  /* 道具：雨傘、墨鏡、汗、扇子；還沒有正式圖時，用小標籤表示穿著 */
+  c.fillStyle='#4a3b36';c.globalAlpha=1;
+  if(pose!=='fall'){if(wxRain(d)){const im=wxProp(1),s=ch*0.75,ux=cx+dir*cw*0.12,uy=top-s*0.42;if(im)c.drawImage(im,ux-s/2,uy,s,s);else{c.font=`${Math.round(s*0.8)}px serif`;c.textAlign='center';c.fillText('☂️',ux,uy+s*0.75)}}
+    if(wxSun(d)&&!fr?.real){c.font=`${Math.round(ch*0.2)}px serif`;c.textAlign='center';c.fillText('🕶️',cx+dir*cw*0.06,top+ch*0.36)}
+    if(wxSun(d)&&fr?.real){const im=wxProp(2);if(im){const s=ch*0.3;c.save();c.translate(cx,0);if(dir<0)c.scale(-1,1);c.drawImage(im,cw*0.02-s/2,top+ch*0.22,s,s*0.6);c.restore()}}
+    if(d&&d.tmean>=25){const b=(t/400)%1;c.globalAlpha=1-b;c.font=`${Math.round(ch*0.14)}px serif`;c.fillText('💦',cx-dir*cw*0.22,top+ch*0.2-b*8);c.globalAlpha=1}
+    if(!fr?.real){c.font=`${Math.round(ch*0.22)}px serif`;c.textAlign='center';c.fillText(WXO[o].slice(0,2),cx-dir*cw*0.32,top+ch*0.55)}}
+  /* 城市＋溫度 */
+  const lab=`${uName(u)}・${city[0]} ${d?(WXK[d.k]||WXK.cloudy)[0]+' '+d.tmean+'°':'…'}`;c.font='700 12.5px system-ui,sans-serif';c.textAlign='left';const tw=c.measureText(lab).width+14;c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.roundRect?c.roundRect(6,6,tw,22,11):c.rect(6,6,tw,22);c.fill();c.fillStyle='#4a3b36';c.fillText(lab,13,21)}
+function renderToday(){const sc=$('#sToday');if(!sc)return;try{renderWx()}catch(e){console.warn('wx',e)}const now=new Date(),h=now.getHours();
   $('#tdDate').textContent=`${now.getMonth()+1}月${now.getDate()}日 星期${'日一二三四五六'[now.getDay()]}`;
   $('#tdHi').textContent=`${h<5?'夜深了':h<11?'早安':h<14?'午安':h<18?'下午好':'晚安'}${S.me?.name?'，'+S.me.name:''}`;
   const p=partnerId();
@@ -4676,6 +4746,38 @@ async function mpImport1(f,o){const u=URL.createObjectURL(f);openSheet({title:'�
     $('#m1G').innerHTML=`<img src="${out}" alt="" style="width:100%;display:block">`;$('#m1Msg').textContent=o.cut?(o.id.startsWith('__lr_')?'看一下白色背景有沒有去乾淨':'看一下天空有沒有變透明（白色會換成 App 的天空）'):'看一下圖片對不對';$('#m1Go').disabled=false}catch(er){$('#m1Msg').textContent='⚠️ '+friendly(er);return}finally{URL.revokeObjectURL(u)}
   $('#m1Go').onclick=async()=>{const b=$('#m1Go');b.disabled=true;b.textContent='儲存中…';try{await F.setDoc(F.doc(fs,'users',o.id),{s:out,v:o.v||2,pv:o.pv||1,ts:Date.now(),by:S.uid});o.done();toast('✅ 已更新');nestSheet()}catch(er){fail(er);b.disabled=false;b.textContent='✅ 存進小窩'}}}
 async function fitFrames(a,lim=880000){let sc=1,q=.8;for(let n=0;n<8&&a.reduce((t,x)=>t+x.length,0)>lim;n++){sc*=.85;q=Math.max(.5,q-.05);a=await Promise.all(a.map(async src=>{const im=await loadImg(src),cv=document.createElement('canvas');cv.width=Math.max(60,Math.round(im.naturalWidth*sc));cv.height=Math.max(60,Math.round(im.naturalHeight*sc));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);let o=cv.toDataURL('image/webp',q);if(!o.startsWith('data:image/webp'))o=cv.toDataURL('image/png');return o}))}return a}
+function wxPrompt(hus){const who=hus?'老公':'老婆',tee=hus?'短袖上衣＋短褲':'短袖上衣＋短裙';return `我上傳的圖：${who}的照片（和人物設定圖）。請把${who}畫成可愛的 Q 版角色，3D 立體公仔風格（像 3D 動畫電影或盲盒公仔）：大頭小身、圓潤立體、柔和光影、溫暖的顏色，純白色背景。
+畫成一張正方形的「4×4 動作表」，共 16 格：
+・每格一樣大、排列整齊，格子之間留白，不要格線、不要外框、不要任何文字或數字
+・每格只有${who}一個人，全身入鏡、在格子正中間，四周至少留 10% 空白，不要碰到格子邊緣
+・腳底在每一格的同一個高度，16 格角色大小一致
+・走路的格子都是「側面朝右走路」的 4 個連續動作：左腳在前、雙腳併攏、右腳在前、雙腳併攏（腿和手臂位置要明顯不同，連起來才像在走路）
+16 格依序（由左到右、由上到下）：
+第 1 排（1–4 格）：穿毛茸茸的貂皮大衣＋圍巾＋毛帽，冷得縮著脖子，側面朝右走路 4 格
+第 2 排（5–8 格）：穿外套（夾克或大衣），側面朝右走路 4 格
+第 3 排（9–12 格）：穿${tee}，輕鬆側面朝右走路 4 格
+第 4 排（13–16 格）：第 13、14 格穿背心${hus?'＋短褲':'＋短裙'}、一手拿小扇子搧風、滿頭大汗，側面朝右走路 2 格；第 15 格穿外套被大風吹倒、趴在地上（頭髮和衣服被風吹亂）；第 16 格穿外套坐在地上、一手撐地準備爬起來
+${CHR_REF}`}
+function wxpPrompt(){return `請畫一張正方形的「4×4 圖示表」，共 16 格，3D 立體公仔風格（圓潤、柔和光影、溫暖顏色），純白色背景：
+・每格一樣大、排列整齊，格子之間留白，不要格線、不要外框、不要任何文字或數字
+・每格只有一個物品，在格子正中間，四周留 10% 空白
+16 格依序（由左到右、由上到下）：
+1 可愛的雪人（戴紅圍巾、紅蘿蔔鼻子）
+2 撐開的雨傘（側面斜斜的角度，傘柄朝下，粉紅色）
+3 黑色墨鏡（側面角度，像戴在朝右的臉上）
+4 笑臉大太陽（有光芒）
+5 白色蓬鬆的雲
+6 深灰色的烏雲
+7 雨滴
+8 雪花
+9 汗滴
+10 隨風飄的落葉
+11 閃電
+12 彩虹
+13 小樹
+14 小房子
+15 路燈
+16 小花叢`}
 async function mpImport16(f,o){const u=URL.createObjectURL(f);openSheet({title:'📥 '+o.title,left:'取消',body:`<p class="qlk" id="m6Msg">✂️ 切圖中…</p><div class="nxPv" id="m6G"></div><button class="btn" type="button" id="m6Go" disabled>✅ 存進小窩</button><small style="color:var(--mute)">${o.note||''}</small>`});
   const out=[];try{const cells=await qSlice(u,4);for(let i=0;i<16;i++){out.push(await nestFrame(cells[i]));const g=$('#m6G');if(!g)return;g.insertAdjacentHTML('beforeend',`<img src="${out[i]}" alt="">`);$('#m6Msg').textContent=`✂️ 切圖中… ${i+1}/16`}$('#m6Msg').textContent='看一下有沒有切對，沒問題就存起來';$('#m6Go').disabled=false}catch(er){$('#m6Msg').textContent='⚠️ '+friendly(er);return}finally{URL.revokeObjectURL(u)}
   $('#m6Go').onclick=async()=>{const b=$('#m6Go');b.disabled=true;b.textContent='儲存中…';try{const P=[];for(let i=0;i<4;i++)P.push(await fitFrames(out.slice(i*4,i*4+4)));for(let i=3;i>0;i--)await F.setDoc(F.doc(fs,'users',o.id+'_'+(i+1)),{s:P[i],ts:Date.now()});await F.setDoc(F.doc(fs,'users',o.id),{s:P[0],q:4,pv:o.pv||1,ts:Date.now(),by:S.uid});o.done();toast('✅ 已更新');nestSheet()}catch(er){fail(er);b.disabled=false;b.textContent='✅ 存進小窩'}}}
@@ -4705,6 +4807,9 @@ function artGlobalItems(){const H=id=>artHas(id);return [
     {ic:'🧸',n:'介面圖示 第 2 張',d:'其他按鈕：漫畫、通知、備份、相機…',st:H('__ui2')||MP.ui2?.s?'ok':'no',pid:'u2P',iid:'u2I'},
     {ic:'🥰',n:'兩人專屬心情貼圖',d:'8 種心情 × 兩個人，取代表情符號',st:H('__moodst')||MP.mst?.s?'ok':'no',pid:'msP',iid:'msI'},
     {ic:'💝',n:'早安圖貼紙',d:'4×4：16 張排版用貼紙',st:H('__stk')||MP.stk?.s?'ok':'no',pid:'skP',iid:'skI'},
+    {ic:'🌦️',n:'天氣小劇場・老公',d:'4×4：貂皮大衣、外套、短袖、背心＋扇子走路和跌倒',st:H('__wxh')||MP.wxh?.s?'ok':'no',pid:'wxhP',iid:'wxhI'},
+    {ic:'🌦️',n:'天氣小劇場・老婆',d:'4×4：貂皮大衣、外套、短袖短裙、背心＋扇子走路和跌倒',st:H('__wxw')||MP.wxw?.s?'ok':'no',pid:'wxwP',iid:'wxwI'},
+    {ic:'☂️',n:'天氣小劇場・道具',d:'4×4：雪人、雨傘、墨鏡、太陽、雲…',st:H('__wxp')||MP.wxp?.s?'ok':'no',pid:'wxpP',iid:'wxpI'},
 ]}
 const LR_TH=[['rose','浪漫玫瑰房'],['neon','夜店霓虹房'],['onsen','日式溫泉房'],['island','海島度假房'],['space','太空艙房'],['honey','見面之夜・星光蜜月房']];
 function artLrItems(){const H=id=>artHas(id);return [{ic:'🗿',n:'邱比特石像',d:'星空山丘上，沒有提示時的樣子',st:H('__lr_cupid_s')?'ok':'no',p:'data-lrp="cups"',i:'data-lri="cups"'},{ic:'👼',n:'邱比特發金光',d:'有人留東西給你時的樣子（先匯入石像，再拿石像給 Gemini 改）',st:H('__lr_cupid_g')?'ok':'no',p:'data-lrp="cupg"',i:'data-lri="cupg"'},{ic:'🔭',n:'望遠鏡裡的宇宙',d:'橫式 2:1 全景背景（星雲、銀河），可以左右滑動',st:H('__lr_cosmos')?'ok':'no',p:'data-lrp="cos"',i:'data-lri="cos"'},{ic:'🪐',n:'宇宙天體',d:'4×4：太陽、月亮、行星、恆星、彗星、流星、銀河',st:H('__lr_sky')?'ok':'no',p:'data-lrp="sky"',i:'data-lri="sky"'},{ic:'🌀',n:'黑洞',d:'宇宙裡的漩渦傳送門（會旋轉）',st:H('__lr_hole')||MP.lrhole?.s?'ok':'no',p:'data-lrp="hole"',i:'data-lri="hole"'},{ic:'👗',n:'老婆的情趣衣櫃',d:'4×4：16 套服裝',st:H('__lr_ww')?'ok':'no',p:'data-lrp="ww"',i:'data-lri="ww"'},{ic:'👔',n:'老公的情趣衣櫃',d:'4×4：16 套服裝',st:H('__lr_wh')?'ok':'no',p:'data-lrp="wh"',i:'data-lri="wh"'},{ic:'🚶‍♀️',n:'老婆走路圖',d:'4×4：衣櫃 16 套的走路側面（拿衣櫃那張給 Gemini）',st:H('__lr_wwk')?'ok':'no',p:'data-lrp="wwk"',i:'data-lri="wwk"'},{ic:'🚶',n:'老公走路圖',d:'4×4：衣櫃 16 套的走路側面',st:H('__lr_hwk')?'ok':'no',p:'data-lrp="hwk"',i:'data-lri="hwk"'},{ic:'🃏',n:'卡牌插畫',d:'2×2：真心話、大冒險、遠距、卡背',st:H('__lr_card')?'ok':'no',p:'data-lrp="card"',i:'data-lri="card"'},
@@ -4715,7 +4820,7 @@ function artLrItems(){const H=id=>artHas(id);return [{ic:'🗿',n:'邱比特石�
 function artZooItems(){const H=id=>artHas(id);return [...ZSH.map((g,si)=>({ic:'🐾',n:`動物動作 第 ${si+1} 張`,d:g.map(i=>ZOO[i][0]).join('、'),st:H('__zsp_'+String(si+1).padStart(2,'0'))||g.every(i=>S.zsp[i])?'ok':'no',p:`data-zp="${si}"`,i:`data-zi="${si}"`}))]}
 /* 預覽：從匯入的那份資料找出圖片 */
 function ahIds(x){const a=x.pid?['',x.pid]:((x.p||'').match(/data-([a-z]+)="([^"]*)"/)||[]).slice(1),k=a[0],v=a[1]||'',e=+String(v).split(':')[0],nk=isFinite(e)?nk2(e):'';
-  const G={mrP:'__mres',tgP:'__treeimg',chP:'__chr',u1P:'__ui1',u2P:'__ui2',msP:'__moodst',skP:'__stk'};if(x.pid)return [G[x.pid]].filter(Boolean);
+  const G={wxhP:'__wxh',wxwP:'__wxw',wxpP:'__wxp',mrP:'__mres',tgP:'__treeimg',chP:'__chr',u1P:'__ui1',u2P:'__ui2',msP:'__moodst',skP:'__stk'};if(x.pid)return [G[x.pid]].filter(Boolean);
   const E={nbp:'__nbg_',nwp:'__nwk_',nsp:'__nsl_',ntp:'__nst_',mop:'__mob_',nzp:'__nsit_',mhp:'__mph_'};if(E[k])return [E[k]+nk];
   if(k==='np')return [0,1,2,3].map(i=>'__nimg_'+nk+'_'+i).concat('__nimg_'+nk);if(k==='mbp')return ['__mbg_'+nk+'_'+v.split(':')[1]];if(k==='zp')return ['__zsp_'+String(+v+1).padStart(2,'0')];
   if(k==='lrp'){const [a2,t]=v.split(':'),L={cupbow:'__lr_cupidbow',dboard:'__lr_dboard',dart:'__lr_dart',pkf:'__lr_pkf',pkb:'__lr_pkb',cups:'__lr_cupid_s',cupg:'__lr_cupid_g',cos:'__lr_cosmos',sky:'__lr_sky',hole:'__lr_hole',card:'__lr_card',pose:'__lr_pose',toy:'__lr_toy',ww:'__lr_ww',wh:'__lr_wh',wwk:'__lr_wwk',hwk:'__lr_hwk'};return [L[a2]||('__lr_'+a2+'_'+t)]}return []}
@@ -4749,7 +4854,8 @@ function artHubRender(){const el=$('#ahS');if(!el)return;AH.pv=[];const bd=el.cl
   el.querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>{AH.f=b.dataset.af;if(AH.f!=='all'){AH.open[cur]=1}artHubRender()});
   el.querySelectorAll('[data-pvi]').forEach(b=>b.onclick=()=>{const row=b.closest('.ahR'),nx=row.nextElementSibling;if(nx&&nx.classList.contains('ahPv')){nx.remove();b.textContent='👁️ 預覽';return}const box=document.createElement('div');box.className='ahPv';row.after(box);b.textContent='🙈 收起';ahPreview(AH.pv[+b.dataset.pvi],box)});
   el.querySelectorAll('[data-ago]').forEach(b=>b.onclick=()=>{const k=b.dataset.ago;AH.open[k]=1;if(/^\d+$/.test(k)&&+k<cur)AH.open.p=1;AH.f='all';artHubRender();setTimeout(()=>{const d=el.querySelector(`details[data-ae="${k}"]`);d&&d.scrollIntoView({behavior:'smooth',block:'start'})},60)});
-  $('#skP')&&($('#skP').onclick=()=>nxCopy(stkPrompt()));$('#chP')&&($('#chP').onclick=()=>nxCopy(chrPrompt()));$('#chI')&&($('#chI').onclick=()=>ahPick(f=>mpImport1(f,{title:'匯入人物設定圖',id:'__chr',cut:false,max:1400,note:'之後用 Gemini 畫其他圖時，把這張一起上傳當參考，臉和比例就會一致。',done:()=>{MP.chr=undefined}})));
+  $('#skP')&&($('#skP').onclick=()=>nxCopy(stkPrompt()));$('#wxhP')&&($('#wxhP').onclick=()=>nxCopy(wxPrompt(true)));$('#wxwP')&&($('#wxwP').onclick=()=>nxCopy(wxPrompt(false)));$('#wxpP')&&($('#wxpP').onclick=()=>nxCopy(wxpPrompt()));
+  $('#wxhI')&&($('#wxhI').onclick=()=>ahPick(f=>mpImport16(f,{title:'匯入天氣小劇場・老公',id:'__wxh',note:'第 1～3 排是貂皮大衣、外套、短袖走路；第 4 排是背心＋扇子走路 2 格、被風吹倒、爬起來。',done:()=>{MP.wxh=undefined}})));$('#wxwI')&&($('#wxwI').onclick=()=>ahPick(f=>mpImport16(f,{title:'匯入天氣小劇場・老婆',id:'__wxw',note:'第 1～3 排是貂皮大衣、外套、短袖短裙走路；第 4 排是背心＋扇子走路 2 格、被風吹倒、爬起來。',done:()=>{MP.wxw=undefined}})));$('#wxpI')&&($('#wxpI').onclick=()=>ahPick(f=>mpImport16(f,{title:'匯入天氣小劇場・道具',id:'__wxp',note:'雪人、雨傘、墨鏡、太陽、雲…會出現在首頁的天氣小劇場。',done:()=>{MP.wxp=undefined}})));$('#chP')&&($('#chP').onclick=()=>nxCopy(chrPrompt()));$('#chI')&&($('#chI').onclick=()=>ahPick(f=>mpImport1(f,{title:'匯入人物設定圖',id:'__chr',cut:false,max:1400,note:'之後用 Gemini 畫其他圖時，把這張一起上傳當參考，臉和比例就會一致。',done:()=>{MP.chr=undefined}})));
   $('#u1P')&&($('#u1P').onclick=()=>nxCopy(uiPrompt(1)));$('#u1I')&&($('#u1I').onclick=()=>ahPick(f=>mpImport16(f,{title:'匯入介面圖示 第 1 張',id:'__ui1',note:'匯入後首頁和全部功能的圖示會換成這套 3D 圖示。',done:()=>{MP.ui1=undefined;setTimeout(()=>{mpSet16(MP,'ui1','__ui1');setTimeout(uiUpgrade,1500)},300)}})));
   $('#u2P')&&($('#u2P').onclick=()=>nxCopy(uiPrompt(2)));$('#u2I')&&($('#u2I').onclick=()=>ahPick(f=>mpImport16(f,{title:'匯入介面圖示 第 2 張',id:'__ui2',note:'匯入後其他按鈕的圖示會換成這套 3D 圖示。',done:()=>{MP.ui2=undefined;setTimeout(()=>{mpSet16(MP,'ui2','__ui2');setTimeout(uiUpgrade,1500)},300)}})));
   $('#msP')&&($('#msP').onclick=()=>nxCopy(moodStkPrompt()));$('#msI')&&($('#msI').onclick=()=>ahPick(f=>mpImport16(f,{title:'匯入兩人專屬心情貼圖',id:'__moodst',note:'第 1、2 排是老公，第 3、4 排是老婆，順序：'+MOODS.map(m=>m[1]).join('、')+'。',done:()=>{MP.mst=undefined}})));
@@ -5907,8 +6013,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.28d';
+const APP_VER='2026.12.28e';
 const CHANGES=[
+  ['2026.12.28e',['🌦️ 首頁新增「一週天氣小劇場」：老公、老婆各走在自己城市的路上，按 ▶️ 一天一天走，依平均溫度換裝（貂皮大衣、外套、短袖、背心＋扇子），下雨撐傘、大太陽戴墨鏡、風大會被吹倒、很冷有雪人','🎨 上傳中心新增天氣小劇場的 3 張 Gemini 圖（老公、老婆、道具）']],
   ['2026.12.28d',['🧩 兩張合併成一張貼圖：照片自動去背或用我的貼圖，拖曳、兩指縮放旋轉，加白邊和文字']],
   ['2026.12.28c',['🪄 貼圖萬用去背：人、寵物、物品、插圖都能自動去背（第一次要下載約 44MB 的去背模型）','✋ 去背後可以手動修邊：用手指擦掉多的、補回被誤刪的，可以復原']],
   ['2026.12.28b',['🗑️「我的貼圖」可以刪除：貼圖面板 → ⭐ 我的貼圖 → 🗑️ 刪除 → 點要刪的貼圖']],
