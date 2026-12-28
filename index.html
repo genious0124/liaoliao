@@ -3659,9 +3659,11 @@ function cityOf(id){const c=uObj(id)?.city;if(c&&c.n){const k=TCITY.find(x=>x[0]
 const nearCity=(la,lo)=>TCITY.map(c=>[c,(c[1]-la)**2+((c[2]-lo)*Math.cos(la*Math.PI/180))**2]).sort((a,b)=>a[1]-b[1])[0][0];
 async function cityAuto(force){let on=true;try{on=localStorage.getItem('city-auto')!=='0'}catch{}if(!on&&!force||!navigator.geolocation)return;
   let st='prompt';try{st=(await navigator.permissions?.query({name:'geolocation'}))?.state||'prompt'}catch{}
-  if(st==='denied')return;if(st!=='granted'&&!force){let asked='';try{asked=localStorage.getItem('city-asked')||''}catch{}if(asked)return}
-  try{localStorage.setItem('city-asked','1')}catch{}
-  navigator.geolocation.getCurrentPosition(p=>{try{foodPos(p.coords)}catch{}const c=nearCity(p.coords.latitude,p.coords.longitude),cur=S.me?.city?.n;if(c[0]!==cur){saveMe({city:{n:c[0],ts:Date.now(),auto:1}}).catch(()=>{});if(force||cur)toast(`📍 你現在在${c[0]}，愛情樹的天空已更新`)}else if(force)toast(`📍 你在${c[0]}`)},()=>{if(force)toast('沒辦法取得位置，可以手動選城市')},{maximumAge:30*60e3,timeout:9000,enableHighAccuracy:false})}
+  if(st==='denied'&&!force)return;
+  /* iPhone 加到主畫面的 App 常常回報「還沒允許」，所以打開自動判斷時照樣試；最多 30 分鐘試一次，避免一直跳詢問 */
+  if(!force){let last=0;try{last=+localStorage.getItem('city-try')||0}catch{}if(Date.now()-last<30*60e3)return}
+  try{localStorage.setItem('city-try',String(Date.now()));localStorage.setItem('city-asked','1')}catch{}
+  navigator.geolocation.getCurrentPosition(p=>{try{foodPos(p.coords)}catch{}const c=nearCity(p.coords.latitude,p.coords.longitude),cur=S.me?.city?.n;if(c[0]!==cur){saveMe({city:{n:c[0],ts:Date.now(),auto:1}}).catch(()=>{});if(force||cur)toast(`📍 你現在在${c[0]}，天氣已更新`);setTimeout(()=>{try{renderWx();wxCap();wxBoth()}catch{}},600)}else if(force)toast(`📍 你在${c[0]}`)},er=>{if(force)toast(er&&er.code===1?'定位權限被關掉了：到手機「設定 → 隱私權 → 定位服務」打開 Safari 網站的定位，或手動選城市':'沒辦法取得位置，可以手動選城市')},{maximumAge:30*60e3,timeout:9000,enableHighAccuracy:false})}
 /* 真實天氣（Open-Meteo，免費、不用金鑰） */
 async function wxGet(c){const k=c[0],now=Date.now(),m=LT.wx[k];if(m&&now-m.ts<20*60e3)return m;
   try{const o=JSON.parse(localStorage.getItem('wx-'+k)||'null');if(o&&now-o.ts<20*60e3){LT.wx[k]=o;return o}}catch{}
@@ -5319,7 +5321,7 @@ function citySheet(){let on=true;try{on=localStorage.getItem('city-auto')!=='0'}
     <label class="cell" style="border-radius:12px"><span class="t">打開 App 時自動判斷城市</span><input type="checkbox" id="cityAutoT" ${on?'checked':''}></label>
     <button class="btn" id="cityNow" type="button">📍 現在用定位判斷</button>
     <div class="cityGrid">${TCITY.map(c=>`<button type="button" data-city="${c[0]}" class="${c[0]===cur?'on':''}">${c[0]}</button>`).join('')}</div><p style="margin:0;color:var(--mute);font-size:12px">關掉 App 後會維持最後所在的城市。</p>`});
-  $('#cityAutoT').onchange=e=>{try{localStorage.setItem('city-auto',e.target.checked?'1':'0')}catch{}};$('#cityNow').onclick=()=>{closeSheet();cityAuto(true)};
+  $('#cityAutoT').onchange=e=>{try{localStorage.setItem('city-auto',e.target.checked?'1':'0')}catch{}if(e.target.checked){closeSheet();cityAuto(true)}};$('#cityNow').onclick=()=>{closeSheet();cityAuto(true)};
   document.querySelectorAll('#sheet [data-city]').forEach(b=>b.onclick=async()=>{try{try{localStorage.setItem('city-auto','0')}catch{}await saveMe({city:{n:b.dataset.city,ts:Date.now()}});closeSheet();toast('📍 城市已改成'+b.dataset.city+'（已關閉自動判斷，要恢復可以再打開）');wxBoth();setTimeout(()=>{try{renderWx();wxCap()}catch{}},300)}catch(e){fail(e)}})}
 function treeSet(){openSheet({title:'愛情樹設定',right:'儲存',body:`<input id="trName" maxlength="12" value="${esc(S.tree.name||'')}" placeholder="幫樹取個名字，例如：小甜樹"><p style="margin:0;color:var(--mute);font-size:13px">每個人每天可以澆一次水，每澆 7 次會長大一次，沒有盡頭，只會越來越茁壯。忘記澆也不會枯萎，只會有點口渴。</p>${tgPanel()}`,
   onRight:async()=>{try{await F.setDoc(F.doc(fs,'users',TREE_ID),{name:$('#trName').value.trim()},{merge:true});toast('已儲存 🌳')}catch(e){fail(e);return false}}});tgBind()}
@@ -6032,8 +6034,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.28k';
+const APP_VER='2026.12.28l';
 const CHANGES=[
+  ['2026.12.28l',['📍 自動判斷城市修正：iPhone 主畫面 App 也會跟著定位換城市，回到 App 時也會重新判斷；打開自動判斷會馬上定位一次']],
   ['2026.12.28k',['▶️ 天氣小劇場：播放一週時一天走約 4 秒']],
   ['2026.12.28j',['🚶 天氣小劇場：平常走路速度調成每秒 30 點']],
   ['2026.12.28i',['☂️ 天氣小劇場：降雨機率 70% 以上才會下雨、撐傘']],
@@ -6162,7 +6165,7 @@ $('#secCell').onclick=()=>secSheet();
 $('#fzCell').onclick=()=>fzSheet();
 
 function enterApp(){
-  if(started)return;started=true;show('sToday');PF.mark('首頁出現');try{const own=S.uid===treePair()[0];['#pfCell','#useCell','#ownH','#ownG'].forEach(q=>$(q)?.classList.toggle('hide',!own))}catch{}loadCi();loadTree();loadNest();setTimeout(pdListen,1500);setTimeout(()=>cityAuto(false),4000);setTimeout(hsLoad,3500);setTimeout(wxBoth,5000);setTimeout(dyRemind,7000);setTimeout(onbMaybe,2500);setTimeout(bkState,3000);setTimeout(artPurgeOld,20000);setTimeout(photoPurge,12000);if(/[?&]dy=1/.test(location.search))setTimeout(()=>dySheet(),1500);whatsNew();setTimeout(checkVersion,8000);beat(true);
+  if(started)return;started=true;show('sToday');PF.mark('首頁出現');try{const own=S.uid===treePair()[0];['#pfCell','#useCell','#ownH','#ownG'].forEach(q=>$(q)?.classList.toggle('hide',!own))}catch{}loadCi();loadTree();loadNest();setTimeout(pdListen,1500);setTimeout(()=>cityAuto(false),4000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cityAuto(false)});setTimeout(hsLoad,3500);setTimeout(wxBoth,5000);setTimeout(dyRemind,7000);setTimeout(onbMaybe,2500);setTimeout(bkState,3000);setTimeout(artPurgeOld,20000);setTimeout(photoPurge,12000);if(/[?&]dy=1/.test(location.search))setTimeout(()=>dySheet(),1500);whatsNew();setTimeout(checkVersion,8000);beat(true);
   loadDq();loadCstk();qLoad();foodLoad();loadEv();loadWheel();loadLedger();if(/[?&]led=1/.test(location.search))setTimeout(()=>{LD.dueOpen=true;ledOpen();history.replaceState(null,'',location.pathname)},1500);
   {const L=S.me?.live;if(L&&L.until>Date.now()&&navigator.geolocation)liveWatchOn(L.until)}setTimeout(loadMemory,2500);
   loadCfg().then(()=>{if(pushOK()&&Notification.permission==='granted')pushSubscribe().catch(()=>{})});
