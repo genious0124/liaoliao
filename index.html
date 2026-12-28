@@ -659,7 +659,7 @@ body.simple #todayScroll>.pad{order:9}
 .tlic.on{outline:2px solid var(--brand)}
 .bub.stk img{width:132px;height:132px;object-fit:contain;display:block}
 .stks img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
-.addstk{display:flex!important;flex-direction:column;align-items:center;justify-content:center;font-size:28px;color:var(--brand);aspect-ratio:1;background:var(--card)!important}
+.addstk{display:flex!important;flex-direction:column;align-items:center;justify-content:center;font-size:28px;color:var(--brand);aspect-ratio:1;background:var(--card)!important}.addstk.on{background:var(--brand)!important;color:#fff}.stkDel{position:relative;animation:stkWig .3s ease-in-out infinite alternate}.stkDel i{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;background:#ff3b30;color:#fff;font-style:normal;font-size:12px;font-weight:800;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.25)}@keyframes stkWig{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
 .addstk small{font-size:12px}
 .cpbtns button{font-size:13px!important}
 .todo{display:block;margin-top:6px;font-size:12.5px;color:var(--brand);background:rgba(232,112,106,.1);border-radius:999px;padding:3px 10px}
@@ -1580,8 +1580,8 @@ function stk(key){
   return `<svg viewBox="0 0 120 120" role="img" aria-label="${label}"><ellipse cx="60" cy="110" rx="34" ry="6" fill="rgba(0,0,0,.13)"/><circle cx="33" cy="42" r="10" fill="${c}"/><circle cx="87" cy="42" r="10" fill="${c}"/><ellipse cx="60" cy="70" rx="41" ry="37" fill="${c}"/><ellipse cx="60" cy="92" rx="30" ry="12" fill="rgba(0,0,0,.06)"/><ellipse cx="45" cy="50" rx="13" ry="7" fill="#fff" opacity=".55"/><ellipse cx="38" cy="78" rx="6" ry="4" fill="#ff7b9c" opacity=".55"/><ellipse cx="82" cy="78" rx="6" ry="4" fill="#ff7b9c" opacity=".55"/>${face(f)}<rect x="${60-w/2}" y="3" width="${w}" height="26" rx="13" fill="#fff" stroke="${K}" stroke-width="2.5"/><text x="60" y="21.5" text-anchor="middle" font-size="15" font-weight="800" fill="${K}" font-family="-apple-system,PingFang TC,sans-serif">${label}</text></svg>`;
 }
 function stkSet(set){document.querySelectorAll('#stabs button').forEach(b=>b.classList.toggle('on',b.dataset.set===set));if(set==='r'){const rec=stkRecent();$('#stkGrid').innerHTML=rec.length?rec.map(x=>x.c?`<button type="button" data-cstk="${esc(x.c)}" data-rsrc="1" aria-label="貼圖"><img src="${safeSrc(x.src)}" alt=""></button>`:`<button type="button" data-stk="${esc(x.k)}" aria-label="貼圖">${stk(x.k)}</button>`).join(''):'<p style="grid-column:1/-1;color:var(--mute);font-size:13px;text-align:center;padding:20px">還沒有最近使用的貼圖</p>';return}
-  if(set==='c'){$('#stkGrid').innerHTML=`<button type="button" data-addstk class="addstk">＋<small>新增</small></button>`+S.cstk.map(x=>`<button type="button" data-cstk="${esc(x.id)}" aria-label="我的貼圖"><img src="${x.src}" alt=""></button>`).join('');return}$('#stkGrid').innerHTML=(set==='y'?YS.map(y=>[y[0],y[1]]):ST.map(x=>[x[0],x[1]])).map(([k,l])=>`<button type="button" data-stk="${k}" aria-label="${l}">${stk(k)}</button>`).join('')}
-$('#stabs').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(b)stkSet(b.dataset.set)});
+  if(set==='c'){const ed=!!S.stkEd;$('#stkGrid').innerHTML=`<button type="button" data-addstk class="addstk">＋<small>新增</small></button>${S.cstk.length?`<button type="button" data-stked class="addstk${ed?' on':''}">${ed?'✅':'🗑️'}<small>${ed?'完成':'刪除'}</small></button>`:''}`+S.cstk.map(x=>`<button type="button" data-cstk="${esc(x.id)}" class="${ed?'stkDel':''}" aria-label="${ed?'刪除這張貼圖':'我的貼圖'}"><img src="${x.src}" alt="">${ed?'<i>✕</i>':''}</button>`).join('');return}$('#stkGrid').innerHTML=(set==='y'?YS.map(y=>[y[0],y[1]]):ST.map(x=>[x[0],x[1]])).map(([k,l])=>`<button type="button" data-stk="${k}" aria-label="${l}">${stk(k)}</button>`).join('')}
+$('#stabs').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(b){S.stkEd=false;stkSet(b.dataset.set)}});
 stkSet('y');
 
 /* ---------- helpers ---------- */
@@ -1824,7 +1824,9 @@ $('#comp').addEventListener('submit',async e=>{e.preventDefault();const t=txt.va
   txt.value='';grow();const room=S.room,fin=await toneGate(t);if(fin===null||S.room!==room)return;send({type:'text',text:fin.slice(0,4000)},fin.slice(0,60))});
 $('#missBtn').onclick=()=>sendMiss();
 $('#stkBtn').onclick=()=>{txt.blur();$('#stks').classList.toggle('hide');toBottom()};
-$('#stkGrid').addEventListener('click',e=>{if(e.target.closest('[data-addstk]'))return cstkSheet();const cb=e.target.closest('[data-cstk]');if(cb){const x=S.cstk.find(z=>z.id===cb.dataset.cstk)||(cb.dataset.rsrc?{id:cb.dataset.cstk,src:stkRecent().find(y=>y.c===cb.dataset.cstk)?.src}:null);if(x&&safeSrc(x.src)){send({type:'sticker',stk:'c',src:x.src},'傳送了一張貼圖');stkRemember({c:x.id,src:x.src})}return}
+$('#stkGrid').addEventListener('click',async e=>{if(e.target.closest('[data-addstk]'))return cstkSheet();if(e.target.closest('[data-stked]')){S.stkEd=!S.stkEd;stkSet('c');return}const cb=e.target.closest('[data-cstk]');
+  if(cb&&S.stkEd&&!cb.dataset.rsrc){const id=cb.dataset.cstk;if(!confirm('要刪除這張貼圖嗎？兩個人的「我的貼圖」都會拿掉（已經傳出去的訊息不受影響）。'))return;cb.style.opacity='.3';try{await F.deleteDoc(F.doc(fs,'users',id));S.cstk=S.cstk.filter(z=>z.id!==id);try{localStorage.setItem('stk-rec',JSON.stringify(stkRecent().filter(y=>y.c!==id)))}catch{}if(!S.cstk.length)S.stkEd=false;stkSet('c');toast('🗑️ 已刪除貼圖')}catch(er){cb.style.opacity='';fail(er)}return}
+  if(cb){const x=S.cstk.find(z=>z.id===cb.dataset.cstk)||(cb.dataset.rsrc?{id:cb.dataset.cstk,src:stkRecent().find(y=>y.c===cb.dataset.cstk)?.src}:null);if(x&&safeSrc(x.src)){send({type:'sticker',stk:'c',src:x.src},'傳送了一張貼圖');stkRemember({c:x.id,src:x.src})}return}
   const b=e.target.closest('[data-stk]');if(!b)return;const k=b.dataset.stk;if(!stk(k))return;send({type:'sticker',stk:k},'傳送了一張貼圖');stkRemember({k})});
 
 /* 長按選單：表情回應、回覆、編輯、公告、記事本、收回 */
@@ -5902,8 +5904,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.28a';
+const APP_VER='2026.12.28b';
 const CHANGES=[
+  ['2026.12.28b',['🗑️「我的貼圖」可以刪除：貼圖面板 → ⭐ 我的貼圖 → 🗑️ 刪除 → 點要刪的貼圖']],
   ['2026.12.28a',['🎨 視覺大整理：最小字放大、清單統一用 emoji、固定淺色','🏠 首頁：「全部功能」改成淡色按鈕和「自訂按鈕」並排，情侶卡天數更大、四顆按鈕排整齊','🌳 小窩：工具列變大、等級和愛情樹合併成可展開小卡、天氣標籤縮小','💬 聊天室右上只留圖示；記事本空白時有「寫第一則記事」大按鈕','⚙️「我的」頁面重新分組','✨ 切換頁面淡入、按鈕按下有回饋','📍 狀態可以自己新增（例如：午睡中、加班中）']],
   ['2026.12.27i',['🤖 情色小窩的 AI 改走專屬通道，只用 Cloudflare、不會送到 Gemini（配合新版 AI 中繼站）']],
   ['2026.12.27h',['🔍 全站搜尋：首頁右上角的放大鏡，聊天、記事本、記帳、行程一次找','⚡ 打開更快、更省流量：App 沒更新時不再重新下載整個檔案；檢查新版本也改成只問有沒有變','🔌 減少一開 App 就連的雲端連線（時光軸、私密相簿改成用到才連）']],
@@ -6283,7 +6286,7 @@ function stkItem(b){if(b.dataset.q){const x=S.qs[b.dataset.q];return x?{src:x.sr
   if(b.dataset.cstk){const x=S.cstk.find(z=>z.id===b.dataset.cstk)||(b.dataset.rsrc?{id:b.dataset.cstk,src:stkRecent().find(y=>y.c===b.dataset.cstk)?.src}:null);return x&&safeSrc(x.src)?{src:x.src,id:x.id}:null}
   if(b.dataset.stk)return stk(b.dataset.stk)?{k:b.dataset.stk}:null;return null}
 function stkSend(it,plain){const f={type:'sticker',stk:it.k||'c'};if(it.src)f.src=it.src;if(STK.anim&&!plain)f.anim=STK.anim;send(f,'傳送了一張貼圖');stkRemember(it.k?{k:it.k}:{c:it.id||('x'+Date.now()),src:it.src})}
-$('#stkGrid').addEventListener('click',e=>{if(e.target.closest('[data-addstk]'))return;if(e.target.closest('[data-qcta]')){e.stopPropagation();return qSetup()}
+$('#stkGrid').addEventListener('click',e=>{if(e.target.closest('[data-addstk]'))return;if(e.target.closest('[data-stked]')||(S.stkEd&&e.target.closest('.stkDel')))return;if(e.target.closest('[data-qcta]')){e.stopPropagation();return qSetup()}
   const lk=e.target.closest('[data-lock]');if(lk){e.stopPropagation();return toast('🔒 '+lk.dataset.lock+' 就能解鎖')}
   const b=e.target.closest('[data-q],[data-gen],[data-cstk],[data-stk]');if(!b)return;e.stopPropagation();const it=stkItem(b);if(!it)return;if(STK.txt)return stkTextEdit(it);stkSend(it)},true);
 function stkSettings(){const sug=localStorage.getItem('stk-sug')!=='0',big=localStorage.getItem('stk-big')==='1';
