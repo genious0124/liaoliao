@@ -3516,6 +3516,14 @@ function wxCap(){const el=$('#wxCap');if(!el)return;const [h,w]=treePair(),ids=[
 function wxImg(u,o,f){const hus=u===treePair()[0],sh=wxSheet(hus?'wxh':'wxw');if(sh?.im?.length===16){const im=sh.im[o*4+f%4];if(imOk(im))return {im,real:1}}
   const e=wearE(u,S.nxc?.e||0);if(S.nwk[e]===undefined)nestAuxLoad(e);const L=S.nwk[e]?.[hus?'h':'w'];const im=L?.[typeof f==='number'?f%4:0];return imOk(im)?{im}:null}
 const wxProp=i=>{const p=wxSheet('wxp'),im=p?.im?.[i];return imOk(im)?im:null};
+/* 量出圖片不透明部分的範圍（0～1），和最下端（傘柄）的位置；結果記起來不重算 */
+const IMBOX=new WeakMap();
+function imBox(im){if(!im)return null;const w0=im.naturalWidth||im.width,h0=im.naturalHeight||im.height;if(!w0||!h0)return null;let b=IMBOX.get(im);if(b)return b;
+  try{const N=96,k=N/Math.max(w0,h0),w=Math.max(1,Math.round(w0*k)),h=Math.max(1,Math.round(h0*k)),cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d',{willReadFrequently:true});c.drawImage(im,0,0,w,h);const p=c.getImageData(0,0,w,h).data;
+    let x0=w,x1=-1,y0=h,y1=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(p[(y*w+x)*4+3]>60){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    if(x1<0)return null;let sx=0,n=0;for(let y=Math.max(y0,y1-Math.max(1,Math.round((y1-y0)*0.04)));y<=y1;y++)for(let x=0;x<w;x++)if(p[(y*w+x)*4+3]>60){sx+=x;n++}
+    b={x0:x0/w,x1:(x1+1)/w,y0:y0/h,y1:(y1+1)/h,hx:(n?sx/n+.5:(x0+x1)/2)/w,hy:(y1+1)/h};IMBOX.set(im,b);return b}catch{return null}}
+const WXEMO={};function wxEmo(e){if(WXEMO[e])return WXEMO[e];const cv=document.createElement('canvas');cv.width=cv.height=128;const c=cv.getContext('2d');c.font='110px serif';c.textAlign='center';c.textBaseline='middle';c.fillText(e,64,70);WXEMO[e]=cv;return cv}
 function wxLoop(){if(WX7.raf)return;const step=()=>{WX7.raf=0;if(!WX7.vis||$('#sToday')?.classList.contains('hide'))return;wxDraw();WX7.raf=requestAnimationFrame(step)};WX7.raf=requestAnimationFrame(step)}
 function wxDraw(){const cv=$('#wxCv');if(!cv)return;const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth||320,H=Math.round(W*0.62);if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px'}
   const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const t=performance.now(),[h,w]=treePair(),ids=[h,w||h],DUR=WX7.dur=Math.round(W*1.2/45*1000);
@@ -3547,10 +3555,12 @@ function wxLane(c,W,H,t,u,city,d,li){const k=d?.k||'cloudy',sky={clear:['#8fd3ff
   if(windy){if(!P.at&&t>P.next)P.at=t;if(P.at){const dt=t-P.at;fall=true;ang=dt<380?(dt/380)**2*1.45:dt<1100?1.45-Math.sin((dt-380)/720*Math.PI)*0.06:dt<1650?1.45*(1-(dt-1100)/550):0;if(dt>=1650){P.at=0;P.next=t+6000+Math.random()*6000;fall=false}}}else P.at=0;
   if(fall){WX7.fallNow=1;x=P.x??x;dist=P.dist??dist}else{P.x=x;P.dist=dist}
   if(!fall)P.fr=Math.floor(dist/9)%4;const pose=P.fr||0;
-  const fr=wxImg(u,o,pose),ch=H*0.62,cw=ch,cx=x,top=gy-ch+2+(!fall&&pose%2?-1.5:0);
+  const fr=wxImg(u,o,pose),fb0=fr?imBox(fr.im):null,ch=H*0.66*Math.min(1,0.8/Math.max(.5,fb0?fb0.y1-fb0.y0:.8)),cw=ch,cx=x,top=gy-ch+2+(!fall&&pose%2?-1.5:0);
   c.fillStyle='#4a3b36';c.globalAlpha=1;
-  /* 雨傘畫在人後面：傘柄對準手的位置，傘面剛好在頭上 */
-  if(wxRain(d)&&!fall){const im=wxProp(1),sz=ch*1.15,hx=cx+dir*cw*0.13,hy=top+ch*0.62;c.save();c.translate(hx,hy);c.rotate(-dir*0.1);if(im)c.drawImage(im,-sz*0.5,-sz*0.97,sz,sz);else{c.font=`${Math.round(sz*0.78)}px serif`;c.textAlign='center';c.textBaseline='alphabetic';c.fillText('☂️',0,sz*0.05)}c.restore()}
+  /* 雨傘畫在人後面：量出人物和雨傘圖的實際輪廓，把傘柄最下端對準手的位置，傘面剛好高過頭 */
+  if(wxRain(d)&&!fall){const um=wxProp(1)||wxEmo('☂️'),ub=imBox(um),fb=fr?imBox(fr.im):null;if(ub){const bx=fb?fb:{x0:.3,x1:.7,y0:.1,y1:1},cw0=(bx.x1-bx.x0)*cw,ctop=top+bx.y0*ch,chh=(bx.y1-bx.y0)*ch,
+      hx=cx+dir*(((bx.x0+bx.x1)/2-.5)*cw+cw0*0.22),hy=ctop+chh*0.6,U=hy-(ctop-chh*0.48),k=U/Math.max(1,(ub.hy-ub.y0)*um.height);
+    c.save();c.translate(hx,hy);c.scale(dir,1);c.rotate(-0.08);c.drawImage(um,-ub.hx*um.width*k,-ub.hy*um.height*k,um.width*k,um.height*k);c.restore()}}
   c.save();c.translate(cx+dir*cw*0.18,gy);if(dir<0)c.scale(-1,1);c.rotate(ang);c.translate(-cw*0.18,-gy);
   if(fr)c.drawImage(fr.im,-cw/2,top,cw,ch);else{c.font=`${Math.round(ch*0.8)}px serif`;c.textAlign='center';c.save();c.scale(-1,1);c.fillText(u===treePair()[0]?'🚶‍♂️':'🚶‍♀️',0,gy-4);c.restore()}
   c.restore();
@@ -6020,8 +6030,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.28f';
+const APP_VER='2026.12.28g';
 const CHANGES=[
+  ['2026.12.28g',['☂️ 天氣小劇場：雨傘會自動量出傘柄和人物的位置，傘柄對準手']],
   ['2026.12.28f',['🌦️ 天氣小劇場：走路變慢、腳步跟著走的距離換；雨傘改成拿在手上、傘面在頭上；被風吹倒改成同一個人往前倒再爬起來，不會換成別張圖']],
   ['2026.12.28e',['🌦️ 首頁新增「一週天氣小劇場」：老公、老婆各走在自己城市的路上，按 ▶️ 一天一天走，依平均溫度換裝（貂皮大衣、外套、短袖、背心＋扇子），下雨撐傘、大太陽戴墨鏡、風大會被吹倒、很冷有雪人','🎨 上傳中心新增天氣小劇場的 3 張 Gemini 圖（老公、老婆、道具）']],
   ['2026.12.28d',['🧩 兩張合併成一張貼圖：照片自動去背或用我的貼圖，拖曳、兩指縮放旋轉，加白邊和文字']],
