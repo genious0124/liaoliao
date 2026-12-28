@@ -3528,7 +3528,7 @@ function imBox(im){if(!im)return null;const w0=im.naturalWidth||im.width,h0=im.n
 const WXEMO={};function wxEmo(e){if(WXEMO[e])return WXEMO[e];const cv=document.createElement('canvas');cv.width=cv.height=128;const c=cv.getContext('2d');c.font='110px serif';c.textAlign='center';c.textBaseline='middle';c.fillText(e,64,70);WXEMO[e]=cv;return cv}
 function wxLoop(){if(WX7.raf)return;const step=()=>{WX7.raf=0;if(!WX7.vis||$('#sToday')?.classList.contains('hide'))return;wxDraw();WX7.raf=requestAnimationFrame(step)};WX7.raf=requestAnimationFrame(step)}
 function wxDraw(){const cv=$('#wxCv');if(!cv)return;const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth||320,H=Math.round(W*0.62);if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px'}
-  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const t=performance.now(),[h,w]=treePair(),ids=[h,w||h],DUR=WX7.dur=5000;
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const t=performance.now(),[h,w]=treePair(),ids=[h,w||h],DUR=WX7.dur=7000;
   if(WX7.play&&WX7.fallNow&&WX7.lastT)WX7.t0+=t-WX7.lastT;WX7.fallNow=0;WX7.lastT=t;
   if(WX7.play){const k=Math.floor((t-WX7.t0)/DUR);if(k!==WX7.day){if(k>=7){WX7.play=false;WX7.day=0;wxBtn()}else{WX7.day=k;wxCap()}}}
   const lh=H/2;ids.forEach((u,li)=>{const c0=cityOf(u),o=WX7.d[c0[0]],d=o?.days?.[WX7.play?WX7.day:0];c.save();c.beginPath();c.rect(0,li*lh,W,lh);c.clip();c.translate(0,li*lh);wxLane(c,W,lh,t,u,c0,d,li);c.restore()});
@@ -6034,8 +6034,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.28m';
+const APP_VER='2026.12.28n';
 const CHANGES=[
+  ['2026.12.28n',['▶️ 天氣小劇場：播放一週時一天走約 7 秒']],
   ['2026.12.28m',['▶️ 天氣小劇場：播放一週時一天走約 5 秒']],
   ['2026.12.28l',['📍 自動判斷城市修正：iPhone 主畫面 App 也會跟著定位換城市，回到 App 時也會重新判斷；打開自動判斷會馬上定位一次']],
   ['2026.12.28k',['▶️ 天氣小劇場：播放一週時一天走約 4 秒']],
