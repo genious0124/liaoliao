@@ -4026,7 +4026,7 @@ async function wxBoth(){const [h,w]=treePair(),cs=[cityOf(h),w?cityOf(w):null].f
 /* ---- 愛情樹全畫面 ---- */
 function treeOpen(){LT.open=true;let el=$('#treeV');if(!el){el=document.createElement('div');el.id='treeV';el.className='treeV hide';document.body.appendChild(el);
     el.innerHTML=`<div class="tvTop"><button type="button" id="tvX" aria-label="關閉">✕</button><b id="tvName"></b><button type="button" id="tvSet" aria-label="設定">⚙️</button></div>
-    <div class="tvCity"><span id="tvL"></span><span id="tvR"></span></div><canvas id="treeCv"></canvas><div class="lvBar" id="lvBar"></div><div class="nkBar" id="nkBar"></div><div class="nkTools" id="nkTools"></div><div class="bingo tgrow hide" id="treeGrow"></div>
+    <div class="tvCity"><span id="tvL"></span><span id="tvR"></span></div><canvas id="treeCv"></canvas><div class="lvBar" id="lvBar"></div><div class="nkBar" id="nkBar"></div><div class="nkTools" id="nkTools"></div><div class="nkDuo" id="nkDuo"></div><div class="bingo tgrow hide" id="treeGrow"></div>
     <div class="tvCard fold" id="tvCardF"><button type="button" class="tvFold" id="tvFold"></button><div class="tvNest" id="tvNest"></div><div class="tvStat" id="tvStat"></div><div class="tvWho" id="tvWho"></div><button type="button" class="btn tvWater" id="tvWater">💧 澆水</button><div class="tvBtns"><button type="button" id="tvDex">📖 動物圖鑑</button><button type="button" id="tvCityB">📍 我的城市</button></div><p class="tvTip">點樹旁邊的動物可以收進圖鑑</p></div>`;
     $('#tvX').onclick=treeClose;{let fo='1';try{fo=localStorage.getItem('tvFold')??'1'}catch{}$('#tvCardF').classList.toggle('fold',fo!=='0');$('#tvFold').onclick=()=>{const c=$('#tvCardF'),f=!c.classList.contains('fold');c.classList.toggle('fold',f);try{localStorage.setItem('tvFold',f?'1':'0')}catch{}treeInfo()}}$('#tvWater').onclick=async()=>{if(S.nxc&&LT.open&&MP.cur!=='hill'){mpGo('hill',{then:()=>$('#tvWater')?.click()});return}const b=$('#tvWater');b.disabled=true;try{await treeWater()}catch(e){fail(e)}treeInfo()};$('#tvDex').onclick=dexSheet;$('#tvSet').onclick=treeSet;$('#tvCityB').onclick=citySheet;
     $('#treeCv').addEventListener('click',e=>{const r=e.target.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(MP.edit)return;if(nestTap(x,y))return;let best=null,bd=900;for(const a of ($('#treeCv')._anims||[])){if(a.px==null)continue;const d=(a.px-x)**2+(a.py-12-y)**2;if(d<bd){bd=d;best=a}}if(best)zooTap(best);else if(S.nxc)mpWalkTap(x,y)})}
@@ -4199,9 +4199,15 @@ function starStep(c,W,H,t,night){if(!night||!lvBoth()){LV.star=null;return}const
 /* 即時同在：寫入自己的狀態 */
 function lvSet(o){F.setDoc(F.doc(fs,'users','lv_'+S.uid),{at:Date.now(),...o},{merge:true}).catch(()=>{})}
 /* 小窩下方的工具列：狀態、紀念牆、音效 */
+/* 🧠 默契大考驗＋💬 每日一問：放在小窩首頁，不用展開就看得到 */
+function nkDuo(){const el=$('#nkDuo');if(!el)return;let n=S.nxc;try{n=n||nxCalc()}catch{}const pid=partnerId(),a=n?mqAns(S.uid,n.tk).length:0,b=!!(n&&pid&&mqAns(pid,n.tk).length>=5);
+  const mt=a>=5&&b?'今天已揭曉 ✨':a>=5?'你答完了，等對方 ⏳':a?`答到第 ${a} 題 ✏️`:b?'對方答完了，換你！':'今天 5 題還沒答';
+  const dq=S.dq||{},mine=dq.a&&dq.a[S.uid],o=dq.a?dqOther():null,dt=mine&&o?'都回答了，點開看 💕':mine?'等另一半回答…':o?'對方答了，換你！':'點這裡回答';
+  el.innerHTML=`<button type="button" id="ndMq" class="${a<5?'need':''}"><b>🧠 默契大考驗</b><span>${mt}</span></button><button type="button" id="ndDq" class="${mine?'':'need'}"><b>💬 每日一問${S.dqStreak>1?` 🔥${S.dqStreak}`:''}</b><span>${esc(dq.q||'今天的問題載入中…')}</span><small>${dt}</small></button>`;
+  $('#ndMq').onclick=()=>mqSheet();$('#ndDq').onclick=()=>dqSheet()}
 function nkTools(){const el=$('#nkTools');if(!el)return;const snd=ND.on.bgm?'🎵 音效＋音樂':ND.on.fx?'🔊 音效':'🔇 安靜';
   const myst=stOf(S.uid);el.innerHTML=`<button type="button" id="ntSt">${myst?esc(myst.e+' '+myst.n):'📍 狀態'}<small>${myst?'點一下更改':'告訴對方你在幹嘛'}</small></button><button type="button" id="ntWl">🏆 紀念牆<small>我們的回憶</small></button><button type="button" id="ntS">${snd}<small>點一下切換</small></button>`;
-  $('#ntSt').onclick=stSheet;$('#ntWl').onclick=wallSheet;$('#ntS').onclick=()=>{const o=ND.on;if(!o.fx&&!o.bgm)o.fx=true;else if(o.fx&&!o.bgm)o.bgm=true;else{o.fx=false;o.bgm=false}try{localStorage.setItem('nsnd',JSON.stringify(o))}catch{}ndCtx();if(o.fx)ndSfx('cast');toast(o.bgm?'🎵 開啟音效和輕音樂':o.fx?'🔊 開啟小窩音效':'🔇 關閉聲音');nkTools()};mpTools(el)}
+  nkDuo();$('#ntSt').onclick=stSheet;$('#ntWl').onclick=wallSheet;$('#ntS').onclick=()=>{const o=ND.on;if(!o.fx&&!o.bgm)o.fx=true;else if(o.fx&&!o.bgm)o.bgm=true;else{o.fx=false;o.bgm=false}try{localStorage.setItem('nsnd',JSON.stringify(o))}catch{}ndCtx();if(o.fx)ndSfx('cast');toast(o.bgm?'🎵 開啟音效和輕音樂':o.fx?'🔊 開啟小窩音效':'🔇 關閉聲音');nkTools()};mpTools(el)}
 /* ---------- 🔊 小窩音效（全部用程式合成，不用下載音檔）：鳥叫、雨聲、蟲鳴、輕音樂 ---------- */
 const ND={ctx:null,on:{fx:false,bgm:false},next:0,ni:0,rain:null};try{const v=JSON.parse(localStorage.getItem('nsnd')||'{}');ND.on.fx=!!v.fx;ND.on.bgm=!!v.bgm}catch{}
 function ndCtx(){if(!ND.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{ND.ctx=new A()}catch{return null}}if(ND.ctx.state==='suspended')ND.ctx.resume().catch(()=>{});return ND.ctx}
@@ -5305,7 +5311,7 @@ function mqDay(t){const born=S.nest.born||dayStart(Date.now()),dn=Math.max(0,Mat
 const mqAns=(u,k)=>{const a=(S.nx[u]?.mq||{})[k];return Array.isArray(a)?a:[]};
 let MQS=null;
 function mqSheet(){openSheet({title:'🧠 默契大考驗',left:'關閉',body:`<div id="mqS"></div>`});MQS={k:ciKey(Date.now()),t:Date.now()};mqRender()}
-function mqRender(){const el=$('#mqS');if(!el||!MQS)return;const k=MQS.k,qs=mqDay(MQS.t),pid=partnerId(),mine=mqAns(S.uid,k),his=pid?mqAns(pid,k):[],pn=pid?uName(pid):'對方';
+function mqRender(){try{nkDuo()}catch{}const el=$('#mqS');if(!el||!MQS)return;const k=MQS.k,qs=mqDay(MQS.t),pid=partnerId(),mine=mqAns(S.uid,k),his=pid?mqAns(pid,k):[],pn=pid?uName(pid):'對方';
   const i=mine.length;
   if(i<5){const [q,o]=MQ[qs[i]];el.innerHTML=`<div class="mqTop"><span>第 ${i+1} / 5 題</span><i class="nxBar"><em style="width:${i*20}%"></em></i></div><p class="mqQ">${esc(q)}</p><div class="mqO">${o.map((x,j)=>`<button type="button" data-o="${j}">${esc(x)}</button>`).join('')}</div><small class="mqTip">選你自己的答案，${esc(pn)}也會答同一題，兩個人都答完才一起揭曉。</small>`;
     el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const x=nxMe();x.mq=x.mq||{};const a=[...mqAns(S.uid,k),+b.dataset.o];x.mq[k]=a;
@@ -5890,7 +5896,7 @@ async function dqStreakLoad(){const day=mdayNo();let n=0;
   S.dqStreakPast=n;dqStreakCalc()}
 function dqStreakCalc(){const both=Object.values(S.dq.a||{}).filter(x=>x&&x.t).length>=2;S.dqStreak=(S.dqStreakPast||0)+(both?1:0);renderDq()}
 function dqOther(){return Object.entries(S.dq.a).filter(([u,x])=>u!==S.uid&&x&&x.t).sort((a,b)=>(b[1].ts||0)-(a[1].ts||0))[0]}
-function renderDq(){const el=$('#dqCard');if(!el)return;const mine=S.dq.a[S.uid],o=dqOther();
+function renderDq(){try{nkDuo()}catch{}const el=$('#dqCard');if(!el)return;const mine=S.dq.a[S.uid],o=dqOther();
   const st=mine&&o?'兩個人都回答了，點開看看 💕':mine?'你已經回答了，等另一半回答…':o?`${esc(uName(o[0]))}已經回答了，換你囉！`:'點這裡回答';
   el.innerHTML=`<button type="button" class="dq" data-dq><small>💬 每日一問${S.dqStreak>1?`・🔥 連續 ${S.dqStreak} 天`:''}</small><b>${esc(S.dq.q||'')}</b><span>${st}</span></button>`}
 function dqSheet(){const mine=S.dq.a[S.uid],o=dqOther();
@@ -6042,8 +6048,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.29a';
+const APP_VER='2026.12.29b';
 const CHANGES=[
+  ['2026.12.29b',['💬 情色小窩打字時，畫面會縮到鍵盤上方，人物和對話泡泡都看得到；輸入框上方有小對話框','🧠 默契大考驗和 💬 每日一問放到小窩首頁（狀態按鈕下面），不用展開就能點']],
   ['2026.12.29a',['💬 情色小窩對話不再一下就消失：對方的話會一直留在頭上（變淡）直到下一句；沒看的會在「💬 聊天 (數字)」顯示；點泡泡看全部對話']],
   ['2026.12.28q',['💬 情色小窩可以聊天了：下方「💬 聊天」打字送出，話會冒在自己角色頭上，對方在房間裡就即時看到；🕘 看這次的對話']],
   ['2026.12.28p',['⬇️ 聊天和照片瀏覽裡的照片、影片可以下載：點開照片 → 下方「⬇️ 下載」，iPhone 選「儲存影像」就會存進相簿']],
@@ -7006,6 +7013,7 @@ setInterval(()=>{try{if(S.listMode||!S.roomsReady||!S.uid)return;const lst=$('#s
 .treeV canvas{flex:none!important;height:56dvh;min-height:320px}
 .treeV .tvCard{margin-top:8px}
 .nkTools{margin:6px 12px 0;display:flex;gap:6px}
+.nkDuo{margin:8px 12px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.nkDuo:empty{display:none}.nkDuo button{align-content:start;background:var(--card);border-radius:16px;padding:10px 12px;text-align:start;display:grid;gap:2px;min-width:0;box-shadow:0 3px 0 rgba(232,112,106,.14)}.nkDuo b{font-size:14px;color:var(--brand)}.nkDuo span{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.nkDuo small{font-size:12px;color:var(--mute)}.nkDuo .need{box-shadow:0 0 0 2px var(--brand) inset,0 3px 0 rgba(232,112,106,.14)}
 .nkTools button{flex:1;background:var(--card);border-radius:16px;padding:11px 6px;font-size:14px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:1px;box-shadow:0 3px 0 rgba(232,112,106,.14)}
 .nkTools button small{display:none}
 .nkTools button.hot{background:#ff5c8a;color:#fff;animation:micP .6s infinite}
