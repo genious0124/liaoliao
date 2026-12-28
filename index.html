@@ -131,6 +131,7 @@ body.lrOn .toast{z-index:9600!important}
 .cell:active{transform:scale(.99)}
 .stG .stc{position:relative}.stG .stc i{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);font-style:normal;font-size:12px;display:grid;place-items:center}
 .stAdd{display:grid;grid-template-columns:64px 1fr auto;gap:8px;margin-top:10px}.stAdd input{border:1px solid var(--sep);border-radius:12px;padding:10px;font-size:16px;background:var(--card);text-align:center}.stAdd input#stN{text-align:left}.stAdd button{background:var(--brand);color:#fff;border-radius:12px;padding:0 14px;font-weight:700}
+.seBox{display:grid;place-items:center;background:repeating-conic-gradient(#e9e9e9 0 25%,#fff 0 50%) 0 0/18px 18px;border-radius:16px;padding:8px;margin-bottom:10px}.seBox canvas{max-width:100%;max-height:52vh;touch-action:none;display:block}.seBar{display:flex;gap:8px;margin:6px 0}.seBar button{flex:1;padding:10px 4px;border-radius:12px;background:var(--fill);font-weight:700;font-size:15px}.seBar button.on{background:var(--brand);color:#fff}
 </style>
 <section class="screen hide" id="sToday">
   <div class="scroll" id="todayScroll">
@@ -5862,10 +5863,10 @@ function cutWhite(c,N){const d=c.getImageData(0,0,N,N),p=d.data,seen=new Uint8Ar
   c.putImageData(d,0,0)}
 async function saveCstk(src){const id='__s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await F.setDoc(F.doc(fs,'users',id),{cstk:true,src,by:S.uid,ts:Date.now()});toast('貼圖已加入「我的貼圖」⭐')}
 function cstkSheet(){
-  openSheet({title:'新增貼圖',left:'關閉',body:`<p style="font-weight:600;margin:0">📷 用照片做</p><div class="mgrid" style="grid-template-columns:repeat(4,1fr)"><button type="button" data-cs="auto"><span>🪄</span>自動去背</button><button type="button" data-cs="circle"><span>⚪</span>圓形</button><button type="button" data-cs="round"><span>⬜</span>圓角方形</button><button type="button" data-cs="cut"><span>✂️</span>去白底</button></div>
+  openSheet({title:'新增貼圖',left:'關閉',body:`<p style="font-weight:600;margin:0">📷 用照片做</p><div class="mgrid" style="grid-template-columns:repeat(4,1fr)"><button type="button" data-cs="auto"><span>🪄</span>萬用去背</button><button type="button" data-cs="circle"><span>⚪</span>圓形</button><button type="button" data-cs="round"><span>⬜</span>圓角方形</button><button type="button" data-cs="cut"><span>✂️</span>去白底</button></div>
   <p style="font-weight:600;margin:8px 0 0">🤖 請 AI 畫（黃色圓臉風格）</p><input id="csT" maxlength="60" placeholder="例如：害羞臉紅、比讚、睡覺流口水"><button class="btn" id="csAi" type="button">開始畫（約 10～20 秒）</button><div id="csOut" style="display:grid;justify-items:center;gap:8px"></div>`});
   $('#sheet .body').addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(!b)return;const i=document.createElement('input');i.type='file';i.accept='image/*';
-    i.onchange=async()=>{const f=i.files[0];if(!f)return;const u=URL.createObjectURL(f);if(b.dataset.cs==='auto')return photoStk(u);try{const s=await makeStk(u,b.dataset.cs);closeSheet();await saveCstk(s)}catch(er){toast(friendly(er))}finally{URL.revokeObjectURL(u)}};i.click()});
+    i.onchange=async()=>{const f=i.files[0];if(!f)return;const u=URL.createObjectURL(f);if(b.dataset.cs==='auto'||b.dataset.cs==='cut'){closeSheet();setTimeout(()=>photoStk(u,b.dataset.cs),330);return}try{const s=await makeStk(u,b.dataset.cs);closeSheet();await saveCstk(s)}catch(er){toast(friendly(er))}finally{URL.revokeObjectURL(u)}};i.click()});
   $('#csAi').onclick=async()=>{const d=$('#csT').value.trim();if(!d)return toast('請描述想要的貼圖');if(!aiOn())return toast('要先開啟 AI（我的 → AI 設定）');
     const btn=$('#csAi');btn.disabled=true;btn.textContent='AI 正在畫…';
     try{const j=await wk('sticker',{text:d});const s=await makeStk('data:image/jpeg;base64,'+j.image,'cut');
@@ -5904,8 +5905,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.28b';
+const APP_VER='2026.12.28c';
 const CHANGES=[
+  ['2026.12.28c',['🪄 貼圖萬用去背：人、寵物、物品、插圖都能自動去背（第一次要下載約 44MB 的去背模型）','✋ 去背後可以手動修邊：用手指擦掉多的、補回被誤刪的，可以復原']],
   ['2026.12.28b',['🗑️「我的貼圖」可以刪除：貼圖面板 → ⭐ 我的貼圖 → 🗑️ 刪除 → 點要刪的貼圖']],
   ['2026.12.28a',['🎨 視覺大整理：最小字放大、清單統一用 emoji、固定淺色','🏠 首頁：「全部功能」改成淡色按鈕和「自訂按鈕」並排，情侶卡天數更大、四顆按鈕排整齊','🌳 小窩：工具列變大、等級和愛情樹合併成可展開小卡、天氣標籤縮小','💬 聊天室右上只留圖示；記事本空白時有「寫第一則記事」大按鈕','⚙️「我的」頁面重新分組','✨ 切換頁面淡入、按鈕按下有回饋','📍 狀態可以自己新增（例如：午睡中、加班中）']],
   ['2026.12.27i',['🤖 情色小窩的 AI 改走專屬通道，只用 Cloudflare、不會送到 Gemini（配合新版 AI 中繼站）']],
@@ -6317,32 +6319,81 @@ let SEG=null;
 async function segLoad(){if(SEG)return SEG;const v='0.10.14',m=await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${v}/vision_bundle.mjs`);
   const fr=await m.FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${v}/wasm`);
   SEG=await m.ImageSegmenter.createFromOptions(fr,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite'},runningMode:'IMAGE',outputCategoryMask:true,outputConfidenceMasks:false});return SEG}
-async function cutPerson(src){const img=await loadImg(src),s=Math.min(1,720/Math.max(img.naturalWidth,img.naturalHeight)),W=Math.round(img.naturalWidth*s),H=Math.round(img.naturalHeight*s);
-  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.drawImage(img,0,0,W,H);
-  const seg=await segLoad(),r=seg.segment(cv),mk=r.categoryMask,a=mk.getAsUint8Array(),mw=mk.width,mh=mk.height;const d=c.getImageData(0,0,W,H),p=d.data;let x0=W,y0=H,x1=0,y1=0;
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=a[Math.min(mh-1,(y*mh/H)|0)*mw+Math.min(mw-1,(x*mw/W)|0)];if(!v)p[(y*W+x)*4+3]=0;else{if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
-  try{mk.close()}catch{}if(x1<=x0||y1<=y0)throw new Error('找不到人物，換一個方式試試');c.putImageData(d,0,0);
-  const N=320,m=14,bw=x1-x0+1,bh=y1-y0+1,sc=Math.min((N-2*m)/bw,(N-2*m)/bh),dw=bw*sc,dh=bh*sc,dx=(N-dw)/2,dy=(N-dh)/2;
-  const cut=document.createElement('canvas');cut.width=cut.height=N;cut.getContext('2d').drawImage(cv,x0,y0,bw,bh,dx,dy,dw,dh);
+/* 🪄 萬用去背：先用 RMBG-1.4（人、寵物、物品、插圖都可以，在手機上跑、免費），失敗再用只認人的 MediaPipe */
+let RM=null;
+function rmLoad(msg){if(RM)return RM;RM=(async()=>{const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js');T.env.allowLocalModels=false;
+  const pc=p=>{try{if(p.status==='progress'&&/\.onnx$/.test(p.file||''))msg?.(`第一次要下載去背模型（約 44MB）… ${Math.round(p.progress||0)}%`)}catch{}};
+  const model=await T.AutoModel.from_pretrained('briaai/RMBG-1.4',{config:{model_type:'custom'},dtype:'q8',progress_callback:pc});
+  const proc=await T.AutoProcessor.from_pretrained('briaai/RMBG-1.4',{config:{do_normalize:true,do_pad:false,do_rescale:true,do_resize:true,image_mean:[0.5,0.5,0.5],feature_extractor_type:'ImageFeatureExtractor',image_std:[1,1,1],resample:2,rescale_factor:0.00392156862745098,size:{width:1024,height:1024}}});
+  return {T,model,proc}})();RM.catch(()=>{RM=null});return RM}
+/* 把圖縮到最長邊 720，回傳 {cv:原圖, a:透明度遮罩(0~255), W, H} */
+async function segPrep(src){const img=await loadImg(src),s=Math.min(1,720/Math.max(img.naturalWidth,img.naturalHeight)),W=Math.round(img.naturalWidth*s),H=Math.round(img.naturalHeight*s);
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(img,0,0,W,H);return {cv,W,H}}
+async function segAny(src,msg){const g=await segPrep(src);
+  try{const {T,model,proc}=await Promise.race([rmLoad(msg),new Promise((_,no)=>setTimeout(()=>no(new Error('去背模型下載太久')),120000))]);msg?.('萬用去背處理中…');
+    const im=await T.RawImage.fromURL(g.cv.toDataURL('image/jpeg',.92)),{pixel_values}=await proc(im),{output}=await model({input:pixel_values});
+    const mk=await T.RawImage.fromTensor(output[0].mul(255).to('uint8')).resize(g.W,g.H),a=new Uint8ClampedArray(g.W*g.H),ch=mk.channels||1;
+    for(let i=0;i<a.length;i++)a[i]=mk.data[i*ch];let on=0;for(let i=0;i<a.length;i+=7)if(a[i]>128)on++;if(on<a.length/7*0.003)throw new Error('找不到主體');return {...g,a,how:'any'}}
+  catch(e){console.warn('rmbg',e);msg?.('改用人像去背…');const seg=await segLoad(),r=seg.segment(g.cv),mk=r.categoryMask,u=mk.getAsUint8Array(),mw=mk.width,mh=mk.height,a=new Uint8ClampedArray(g.W*g.H);let on=0;
+    for(let y=0;y<g.H;y++)for(let x=0;x<g.W;x++){const v=u[Math.min(mh-1,(y*mh/g.H)|0)*mw+Math.min(mw-1,(x*mw/g.W)|0)];if(v){a[y*g.W+x]=255;on++}}try{mk.close()}catch{}if(!on)throw new Error('找不到主體，換一個方式試試');return {...g,a,how:'person'}}}
+/* 去白底也變成遮罩，才能手動修邊 */
+async function segWhite(src){const g=await segPrep(src),c=g.cv.getContext('2d'),N=g.W*g.H,p=c.getImageData(0,0,g.W,g.H).data,a=new Uint8ClampedArray(N).fill(255),seen=new Uint8Array(N),q=[];const white=i=>p[i*4]>232&&p[i*4+1]>232&&p[i*4+2]>232;
+  for(let x=0;x<g.W;x++)q.push(x,(g.H-1)*g.W+x);for(let y=0;y<g.H;y++)q.push(y*g.W,y*g.W+g.W-1);
+  while(q.length){const i=q.pop();if(seen[i]||!white(i))continue;seen[i]=1;a[i]=0;const x=i%g.W,y=(i/g.W)|0;if(x>0)q.push(i-1);if(x<g.W-1)q.push(i+1);if(y>0)q.push(i-g.W);if(y<g.H-1)q.push(i+g.W)}return {...g,a,how:'white'}}
+/* 遮罩套到原圖 → 去背後的 canvas */
+function segApply(g){const o=document.createElement('canvas');o.width=g.W;o.height=g.H;const c=o.getContext('2d');c.drawImage(g.cv,0,0);const d=c.getImageData(0,0,g.W,g.H),p=d.data;for(let i=0;i<g.a.length;i++)p[i*4+3]=Math.min(p[i*4+3],g.a[i]);c.putImageData(d,0,0);return o}
+/* 做成貼圖：裁到主體、縮成 320、可選白邊＋陰影 */
+function segSticker(g,outline=true){const cv=segApply(g);let x0=g.W,y0=g.H,x1=0,y1=0;for(let y=0;y<g.H;y++)for(let x=0;x<g.W;x++)if(g.a[y*g.W+x]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<=x0||y1<=y0)throw new Error('全部都擦掉了，按「復原」再試試');const N=320,m=outline?14:6,bw=x1-x0+1,bh=y1-y0+1,sc=Math.min((N-2*m)/bw,(N-2*m)/bh),dw=bw*sc,dh=bh*sc,dx=(N-dw)/2,dy=(N-dh)/2;
+  const cut=document.createElement('canvas');cut.width=cut.height=N;cut.getContext('2d').drawImage(cv,x0,y0,bw,bh,dx,dy,dw,dh);if(!outline)return cut.toDataURL('image/png');
   const wh=document.createElement('canvas');wh.width=wh.height=N;const wc=wh.getContext('2d');wc.drawImage(cut,0,0);wc.globalCompositeOperation='source-in';wc.fillStyle='#fff';wc.fillRect(0,0,N,N);
   const o=document.createElement('canvas');o.width=o.height=N;const oc=o.getContext('2d');oc.shadowColor='rgba(0,0,0,.25)';oc.shadowBlur=6;for(let i=0;i<16;i++){const t=i/16*Math.PI*2;oc.drawImage(wh,Math.cos(t)*7,Math.sin(t)*7)}oc.shadowBlur=0;oc.drawImage(cut,0,0);return o.toDataURL('image/png')}
-async function photoStk(src){const o={shape:'auto',t:'',col:'#e8706a',font:'b',pos:'b',size:'m'};let base='',out='';
-  openSheet({title:'✂️ 照片做成貼圖',left:'取消',body:`<div style="display:grid;justify-items:center"><img id="psImg" alt="" style="width:180px;height:180px;object-fit:contain;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:16px"><small id="psMsg" style="color:var(--mute)">處理中…</small></div>
-    <div class="tech" id="psSh">${[['auto','🪄 自動去背'],['circle','⚪ 圓形'],['round','⬜ 圓角'],['cut','✂️ 去白底']].map(([k,l])=>`<button type="button" data-s="${k}" class="txo${k===o.shape?' on':''}">${l}</button>`).join('')}</div>
-    <input id="psT" maxlength="24" placeholder="加一句話（可以不加）">
+async function cutPerson(src){return segSticker(await segAny(src),true)}
+/* ✋ 手動修邊：用手指擦掉多的、補回被誤刪的 */
+function segEdit(g,done,cancel){const a0=g.a.slice();let mode='e',size=1,undo=[];const SZ=[[10,'細'],[20,'中'],[36,'粗']];
+  openSheet({title:'✋ 手動修邊',left:'取消',right:'完成',body:`<div class="seBox"><canvas id="seCv"></canvas></div>
+    <div class="seBar"><button type="button" data-sm="e" class="on">🧽 擦掉</button><button type="button" data-sm="r">🖌️ 補回</button><button type="button" id="seU">↩️ 復原</button></div>
+    <div class="seBar">${SZ.map(([,l],i)=>`<button type="button" data-ss="${i}" class="${i===size?'on':''}">${l}</button>`).join('')}<button type="button" id="seR">🔄 重來</button></div>
+    <small style="color:var(--mute);display:block;text-align:center">淡淡的地方是已經去掉的部分；用「補回」塗它就會回來</small>`,
+    onRight:()=>{done(g)}});
+  {const lb=$('#sheet [data-x]');if(lb){lb.removeAttribute('data-x');lb.onclick=()=>{g.a.set(a0);closeSheet();if(cancel)setTimeout(cancel,330)}}}
+  const cv=$('#seCv'),c=cv.getContext('2d');cv.width=g.W;cv.height=g.H;const src=g.cv.getContext('2d').getImageData(0,0,g.W,g.H).data,view=c.createImageData(g.W,g.H),vp=view.data;
+  const paint=(x0=0,y0=0,x1=g.W,y1=g.H)=>{for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*g.W+x,k=i*4,al=g.a[i];vp[k]=src[k];vp[k+1]=src[k+1];vp[k+2]=src[k+2];vp[k+3]=Math.max(al,46)}c.putImageData(view,0,0,x0,y0,x1-x0,y1-y0)};
+  paint();
+  const dot=(x,y)=>{const r=SZ[size][0]*g.W/Math.max(1,cv.clientWidth),x0=Math.max(0,Math.floor(x-r)),x1=Math.min(g.W,Math.ceil(x+r)),y0=Math.max(0,Math.floor(y-r)),y1=Math.min(g.H,Math.ceil(y+r));
+    for(let yy=y0;yy<y1;yy++)for(let xx=x0;xx<x1;xx++){const d=Math.hypot(xx-x,yy-y);if(d>r)continue;const f=d<r*0.7?1:1-(d-r*0.7)/(r*0.3),i=yy*g.W+xx;g.a[i]=mode==='e'?Math.min(g.a[i],Math.round(255*(1-f))):Math.max(g.a[i],Math.round(255*f))}paint(x0,y0,x1,y1)};
+  let last=null;const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*g.W/r.width,(e.clientY-r.top)*g.H/r.height]};
+  cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture?.(e.pointerId);undo.push(g.a.slice());if(undo.length>20)undo.shift();last=pos(e);dot(...last)};
+  cv.onpointermove=e=>{if(!last)return;const p=pos(e),dx=p[0]-last[0],dy=p[1]-last[1],st=Math.max(1,Math.ceil(Math.hypot(dx,dy)/3));for(let k=1;k<=st;k++)dot(last[0]+dx*k/st,last[1]+dy*k/st);last=p};
+  cv.onpointerup=cv.onpointercancel=()=>{last=null};
+  document.querySelectorAll('[data-sm]').forEach(b=>b.onclick=()=>{mode=b.dataset.sm;document.querySelectorAll('[data-sm]').forEach(x=>x.classList.toggle('on',x===b))});
+  document.querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>{size=+b.dataset.ss;document.querySelectorAll('[data-ss]').forEach(x=>x.classList.toggle('on',x===b))});
+  $('#seU').onclick=()=>{const u=undo.pop();if(u){g.a.set(u);paint()}else toast('沒有可以復原的了')};
+  $('#seR').onclick=()=>{undo.push(g.a.slice());g.a.set(a0);paint()}}
+async function photoStk(src,sh){const o={shape:sh||'auto',t:'',col:'#e8706a',font:'b',pos:'b',size:'m'};let base='',out='',seg=null;
+  const body=()=>`<div style="display:grid;justify-items:center"><img id="psImg" alt="" style="width:180px;height:180px;object-fit:contain;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:16px"><small id="psMsg" style="color:var(--mute);text-align:center">處理中…</small><button type="button" class="txo hide" id="psEd" style="margin-top:6px;background:var(--brand);color:#fff;font-weight:700">✋ 手動修邊</button></div>
+    <div class="tech" id="psSh">${[['auto','🪄 萬用去背'],['circle','⚪ 圓形'],['round','⬜ 圓角'],['cut','✂️ 去白底']].map(([k,l])=>`<button type="button" data-s="${k}" class="txo${k===o.shape?' on':''}">${l}</button>`).join('')}</div>
+    <input id="psT" maxlength="24" placeholder="加一句話（可以不加）" value="${esc(o.t)}">
     <div class="tech" id="psCol">${['#e8706a','#e53935','#ff8a00','#f5b800','#43a047','#2e9be6','#7e57c2','#333'].map(c=>`<button type="button" data-c="${c}" style="background:${c}" class="${c===o.col?'on':''}"></button>`).join('')}</div>
-    <div style="display:flex;gap:8px"><button class="btn" style="flex:1" type="button" id="psSend">💌 傳送並收藏</button><button class="del" style="flex:1;color:var(--brand)" type="button" id="psSave">⭐ 只收藏</button></div>`});
-  const show=async()=>{try{out=await bakeText(base,o);$('#psImg').src=out}catch{}};
-  const shape=async()=>{$('#psMsg').textContent=o.shape==='auto'?'自動去背中…（第一次要下載去背工具，約 5～10 秒）':'處理中…';
-    try{base=o.shape==='auto'?await cutPerson(src):await makeStk(src,o.shape);$('#psMsg').textContent=o.shape==='auto'?'已自動去背、加白邊':''}
-    catch(e){console.warn(e);if(o.shape==='auto'){o.shape='round';$('#psSh').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.s==='round'));base=await makeStk(src,'round');$('#psMsg').textContent='這張找不到人物或去背工具載入失敗，先改用圓角'}else{toast(friendly(e));return}}
+    <div style="display:flex;gap:8px"><button class="btn" style="flex:1" type="button" id="psSend">💌 傳送並收藏</button><button class="del" style="flex:1;color:var(--brand)" type="button" id="psSave">⭐ 只收藏</button></div>`;
+  const msg=t=>{const m=$('#psMsg');if(m)m.textContent=t};
+  const show=async()=>{try{out=await bakeText(base,o);if($('#psImg'))$('#psImg').src=out}catch{}};
+  const fin=async()=>{base=segSticker(seg,o.shape==='auto');$('#psEd')?.classList.remove('hide');await show()};
+  const shape=async()=>{seg=null;$('#psEd')?.classList.add('hide');msg(o.shape==='auto'?'萬用去背中…（第一次要下載去背工具，可能要 10～30 秒）':'處理中…');
+    try{if(o.shape==='auto'){seg=await segAny(src,msg);await fin();msg(seg.how==='person'?'已用人像去背（萬用去背沒成功）・可以手動修邊':'已自動去背、加白邊・不滿意可以手動修邊');return}
+      if(o.shape==='cut'){seg=await segWhite(src);await fin();msg('已去白底・可以手動修邊');return}
+      base=await makeStk(src,o.shape);msg('')}
+    catch(e){console.warn(e);if(o.shape==='auto'){o.shape='round';$('#psSh')?.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.s==='round'));base=await makeStk(src,'round');msg('這張去背失敗（可能是網路或找不到主體），先改用圓角')}else{toast(friendly(e));return}}
     await show()};
-  $('#psSh').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;o.shape=b.dataset.s;$('#psSh').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));shape()};
-  $('#psCol').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;o.col=b.dataset.c;$('#psCol').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));show()};
-  let tm;$('#psT').oninput=e=>{o.t=e.target.value;clearTimeout(tm);tm=setTimeout(show,150)};
-  $('#psSend').onclick=async()=>{if(!out)return;const s=out;closeSheet();stkSend({src:s,id:'p'+Date.now().toString(36)});try{await saveCstk(s)}catch{}};
-  $('#psSave').onclick=async()=>{if(!out)return;const s=out;closeSheet();try{await saveCstk(s)}catch(er){fail(er)}};
-  shape()}
+  const bind=()=>{
+    $('#psSh').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;o.shape=b.dataset.s;$('#psSh').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));shape()};
+    $('#psCol').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;o.col=b.dataset.c;$('#psCol').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));show()};
+    let tm;$('#psT').oninput=e=>{o.t=e.target.value;clearTimeout(tm);tm=setTimeout(show,150)};
+    $('#psEd').onclick=()=>{if(!seg)return;segEdit(seg,g=>{seg=g;setTimeout(async()=>{open();try{await fin();msg('已套用手動修邊')}catch(er){toast(friendly(er))}},330)},()=>{open();fin()})};
+    $('#psSend').onclick=async()=>{if(!out)return;const s=out;closeSheet();stkSend({src:s,id:'p'+Date.now().toString(36)});try{await saveCstk(s)}catch{}};
+    $('#psSave').onclick=async()=>{if(!out)return;const s=out;closeSheet();try{await saveCstk(s)}catch(er){fail(er)}}};
+  const open=()=>{openSheet({title:'✂️ 照片做成貼圖',left:'取消',body:body()});bind();if(out){$('#psImg').src=out}if(seg)$('#psEd').classList.remove('hide')};
+  open();shape()}
 function photoStkFromMsg(m){const im=document.querySelector(`[data-mid="${CSS.escape(m.id)}"] img[data-pid]`);if(!im?.src)return toast('照片還沒載入完成，請稍後再試');photoStk(im.src)}
 
 /* 💬 打字推薦貼圖 */
