@@ -6048,8 +6048,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.29c';
+const APP_VER='2026.12.29d';
 const CHANGES=[
+  ['2026.12.29d',['🪄 萬用去背後預設不再加白色外框；想要外框可以按「⚪ 白色外框：開」，會記住你的選擇']],
   ['2026.12.29c',['🏩 情色小窩打開聊天時，房間不再被放大：對話框改成疊在房間圖片下緣；打字時房間大小不變，整個往上推到鍵盤上方']],
   ['2026.12.29b',['💬 情色小窩打字時，畫面會縮到鍵盤上方，人物和對話泡泡都看得到；輸入框上方有小對話框','🧠 默契大考驗和 💬 每日一問放到小窩首頁（狀態按鈕下面），不用展開就能點']],
   ['2026.12.29a',['💬 情色小窩對話不再一下就消失：對方的話會一直留在頭上（變淡）直到下一句；沒看的會在「💬 聊天 (數字)」顯示；點泡泡看全部對話']],
@@ -6508,7 +6509,9 @@ function segSticker(g,outline=true){const cv=segApply(g);let x0=g.W,y0=g.H,x1=0,
   const cut=document.createElement('canvas');cut.width=cut.height=N;cut.getContext('2d').drawImage(cv,x0,y0,bw,bh,dx,dy,dw,dh);if(!outline)return cut.toDataURL('image/png');
   const wh=document.createElement('canvas');wh.width=wh.height=N;const wc=wh.getContext('2d');wc.drawImage(cut,0,0);wc.globalCompositeOperation='source-in';wc.fillStyle='#fff';wc.fillRect(0,0,N,N);
   const o=document.createElement('canvas');o.width=o.height=N;const oc=o.getContext('2d');oc.shadowColor='rgba(0,0,0,.25)';oc.shadowBlur=6;for(let i=0;i<16;i++){const t=i/16*Math.PI*2;oc.drawImage(wh,Math.cos(t)*7,Math.sin(t)*7)}oc.shadowBlur=0;oc.drawImage(cut,0,0);return o.toDataURL('image/png')}
-async function cutPerson(src){return segSticker(await segAny(src),true)}
+/* 去背後要不要加白色外框：預設不加，在「照片做成貼圖」裡可以切換，會記住 */
+const stkOL=()=>{try{return localStorage.getItem('stkOL')==='1'}catch{return false}};
+async function cutPerson(src){return segSticker(await segAny(src),stkOL())}
 /* 🧩 兩張合併：照片自動去背或用「我的貼圖」，拖曳、兩指縮放旋轉，再加白邊和文字 */
 function stkMerge(){const L=[],o={t:'',col:'#e8706a',font:'b',pos:'b',size:'m',ol:true};let sel=0;
   const pickSheet=n=>{openSheet({title:`🧩 選第 ${n} 張`,left:'取消',body:`<button class="btn" type="button" id="mgPh">📷 用照片（自動去背）</button>${S.cstk.length?`<p style="font-weight:700;margin:14px 0 6px">或從「我的貼圖」選</p><div class="mgPick">${S.cstk.map(x=>`<button type="button" data-mgc="${esc(x.id)}"><img src="${x.src}" alt=""></button>`).join('')}</div>`:''}${n===2?'<p style="color:var(--mute);font-size:13px;margin-top:10px">第 1 張已經選好了 ✅</p>':''}`});
@@ -6571,16 +6574,17 @@ function segEdit(g,done,cancel){const a0=g.a.slice();let mode='e',size=1,undo=[]
   $('#seU').onclick=()=>{const u=undo.pop();if(u){g.a.set(u);paint()}else toast('沒有可以復原的了')};
   $('#seR').onclick=()=>{undo.push(g.a.slice());g.a.set(a0);paint()}}
 async function photoStk(src,sh){const o={shape:sh||'auto',t:'',col:'#e8706a',font:'b',pos:'b',size:'m'};let base='',out='',seg=null;
-  const body=()=>`<div style="display:grid;justify-items:center"><img id="psImg" alt="" style="width:180px;height:180px;object-fit:contain;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:16px"><small id="psMsg" style="color:var(--mute);text-align:center">處理中…</small><button type="button" class="txo hide" id="psEd" style="margin-top:6px;background:var(--brand);color:#fff;font-weight:700">✋ 手動修邊</button></div>
+  const body=()=>`<div style="display:grid;justify-items:center"><img id="psImg" alt="" style="width:180px;height:180px;object-fit:contain;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:16px"><small id="psMsg" style="color:var(--mute);text-align:center">處理中…</small><button type="button" class="txo hide" id="psEd" style="margin-top:6px;background:var(--brand);color:#fff;font-weight:700">✋ 手動修邊</button><button type="button" class="txo hide" id="psOL" style="margin-top:6px"></button></div>
     <div class="tech" id="psSh">${[['auto','🪄 萬用去背'],['circle','⚪ 圓形'],['round','⬜ 圓角'],['cut','✂️ 去白底']].map(([k,l])=>`<button type="button" data-s="${k}" class="txo${k===o.shape?' on':''}">${l}</button>`).join('')}</div>
     <input id="psT" maxlength="24" placeholder="加一句話（可以不加）" value="${esc(o.t)}">
     <div class="tech" id="psCol">${['#e8706a','#e53935','#ff8a00','#f5b800','#43a047','#2e9be6','#7e57c2','#333'].map(c=>`<button type="button" data-c="${c}" style="background:${c}" class="${c===o.col?'on':''}"></button>`).join('')}</div>
     <div style="display:flex;gap:8px"><button class="btn" style="flex:1" type="button" id="psSend">💌 傳送並收藏</button><button class="del" style="flex:1;color:var(--brand)" type="button" id="psSave">⭐ 只收藏</button></div>`;
   const msg=t=>{const m=$('#psMsg');if(m)m.textContent=t};
   const show=async()=>{try{out=await bakeText(base,o);if($('#psImg'))$('#psImg').src=out}catch{}};
-  const fin=async()=>{base=segSticker(seg,o.shape==='auto');$('#psEd')?.classList.remove('hide');await show()};
-  const shape=async()=>{seg=null;$('#psEd')?.classList.add('hide');msg(o.shape==='auto'?'萬用去背中…（第一次要下載去背工具，可能要 10～30 秒）':'處理中…');
-    try{if(o.shape==='auto'){seg=await segAny(src,msg);await fin();msg(seg.how==='person'?'已用人像去背（萬用去背沒成功）・可以手動修邊':'已自動去背、加白邊・不滿意可以手動修邊');return}
+  const olTx=()=>{const b=$('#psOL');if(b){b.textContent=stkOL()?'⚪ 白色外框：開':'⚪ 白色外框：關';b.classList.toggle('on',stkOL())}};
+  const fin=async()=>{base=segSticker(seg,o.shape==='auto'&&stkOL());$('#psEd')?.classList.remove('hide');if(o.shape==='auto'){$('#psOL')?.classList.remove('hide');olTx()}await show()};
+  const shape=async()=>{seg=null;$('#psEd')?.classList.add('hide');$('#psOL')?.classList.add('hide');msg(o.shape==='auto'?'萬用去背中…（第一次要下載去背工具，可能要 10～30 秒）':'處理中…');
+    try{if(o.shape==='auto'){seg=await segAny(src,msg);await fin();msg(seg.how==='person'?'已用人像去背（萬用去背沒成功）・可以手動修邊':'已自動去背・不滿意可以手動修邊');return}
       if(o.shape==='cut'){seg=await segWhite(src);await fin();msg('已去白底・可以手動修邊');return}
       base=await makeStk(src,o.shape);msg('')}
     catch(e){console.warn(e);if(o.shape==='auto'){o.shape='round';$('#psSh')?.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.s==='round'));base=await makeStk(src,'round');msg('這張去背失敗（可能是網路或找不到主體），先改用圓角')}else{toast(friendly(e));return}}
@@ -6589,10 +6593,11 @@ async function photoStk(src,sh){const o={shape:sh||'auto',t:'',col:'#e8706a',fon
     $('#psSh').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;o.shape=b.dataset.s;$('#psSh').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));shape()};
     $('#psCol').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;o.col=b.dataset.c;$('#psCol').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));show()};
     let tm;$('#psT').oninput=e=>{o.t=e.target.value;clearTimeout(tm);tm=setTimeout(show,150)};
+    $('#psOL').onclick=async()=>{try{localStorage.setItem('stkOL',stkOL()?'0':'1')}catch{}if(seg)await fin()};
     $('#psEd').onclick=()=>{if(!seg)return;segEdit(seg,g=>{seg=g;setTimeout(async()=>{open();try{await fin();msg('已套用手動修邊')}catch(er){toast(friendly(er))}},330)},()=>{open();fin()})};
     $('#psSend').onclick=async()=>{if(!out)return;const s=out;closeSheet();stkSend({src:s,id:'p'+Date.now().toString(36)});try{await saveCstk(s)}catch{}};
     $('#psSave').onclick=async()=>{if(!out)return;const s=out;closeSheet();try{await saveCstk(s)}catch(er){fail(er)}}};
-  const open=()=>{openSheet({title:'✂️ 照片做成貼圖',left:'取消',body:body()});bind();if(out){$('#psImg').src=out}if(seg)$('#psEd').classList.remove('hide')};
+  const open=()=>{openSheet({title:'✂️ 照片做成貼圖',left:'取消',body:body()});bind();if(out){$('#psImg').src=out}if(seg){$('#psEd').classList.remove('hide');if(o.shape==='auto'){$('#psOL').classList.remove('hide');olTx()}}};
   open();shape()}
 function photoStkFromMsg(m){const im=document.querySelector(`[data-mid="${CSS.escape(m.id)}"] img[data-pid]`);if(!im?.src)return toast('照片還沒載入完成，請稍後再試');photoStk(im.src)}
 
