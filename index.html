@@ -3130,8 +3130,8 @@ function liveBubble(m){const L=uObj(m.uid)?.live,now=Date.now(),on=L&&L.until>no
   return `<div class="bub loc live" role="button" tabindex="0" data-livemap="${esc(m.uid)}">${mapHtml(+L.lat,+L.lng,L.dir==='r'?'r':'l',m.uid)}<span class="lt">🧭 ${esc(uName(m.uid))}的即時位置・${ago?ago+' 分鐘前更新':'剛剛更新'}・還剩 ${left} 分鐘・點開看地圖</span></div>${m.uid===S.uid?'<button type="button" class="sttb" data-livestop style="margin-top:4px">停止分享</button>':''}`}
 /* 照片塗鴉 */
 const DRAW_COLORS=['#e8706a','#ffffff','#111111','#ffcc00','#34c759','#0a84ff'];
-function drawEditor(src){const ov=document.createElement('div');ov.className='drw';
-  ov.innerHTML=`<div class="drwtop"><button type="button" data-dx>取消</button><span><button type="button" data-du>↩︎ 復原</button><button type="button" data-dt>Aa 文字</button></span><button type="button" data-ds class="go">傳送</button></div><div class="drwc"><canvas></canvas></div><div class="drwbar">${DRAW_COLORS.map((c,i)=>`<button type="button" data-dc="${c}" class="${i?'':'on'}" style="background:${c}"></button>`).join('')}<input type="range" min="3" max="24" value="7" data-dw></div><p class="drwtip" hidden></p>`;
+function drawEditor(src,onSend,sendTx){const ov=document.createElement('div');ov.className='drw';
+  ov.innerHTML=`<div class="drwtop"><button type="button" data-dx>取消</button><span><button type="button" data-du>↩︎ 復原</button><button type="button" data-dt>Aa 文字</button></span><button type="button" data-ds class="go">${sendTx||'傳送'}</button></div><div class="drwc"><canvas></canvas></div><div class="drwbar">${DRAW_COLORS.map((c,i)=>`<button type="button" data-dc="${c}" class="${i?'':'on'}" style="background:${c}"></button>`).join('')}<input type="range" min="3" max="24" value="7" data-dw></div><p class="drwtip" hidden></p>`;
   document.body.appendChild(ov);const cv=ov.querySelector('canvas'),c=cv.getContext('2d');let img,color=DRAW_COLORS[0],w=7,ops=[],cur=null,pendText=null;
   const redraw=()=>{c.drawImage(img,0,0,cv.width,cv.height);for(const o of ops){if(o.t==='p'){c.strokeStyle=o.c;c.lineWidth=o.w;c.lineCap=c.lineJoin='round';c.beginPath();o.pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}else{c.font=`bold ${o.s}px "PingFang TC",sans-serif`;c.textAlign='center';c.lineWidth=o.s/6;c.strokeStyle=o.c==='#ffffff'?'#000':'#fff';c.strokeText(o.text,o.x,o.y);c.fillStyle=o.c;c.fillText(o.text,o.x,o.y)}}};
   loadImg(src).then(im=>{img=im;const sc=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));cv.width=Math.round(im.naturalWidth*sc);cv.height=Math.round(im.naturalHeight*sc);redraw()}).catch(()=>{toast('這張照片無法編輯');ov.remove()});
@@ -3145,7 +3145,7 @@ function drawEditor(src){const ov=document.createElement('div');ov.className='dr
     if(b.hasAttribute('data-du')){ops.pop();redraw()}
     if(b.hasAttribute('data-dx'))ov.remove();
     if(b.hasAttribute('data-dt')){const t=prompt('要寫什麼字？');if(t&&t.trim()){pendText=t.trim().slice(0,40);const tip=ov.querySelector('.drwtip');tip.textContent='點一下照片，選擇文字要放的位置';tip.hidden=false}}
-    if(b.hasAttribute('data-ds')){b.disabled=true;cv.toBlob(async bl=>{ov.remove();if(bl)await upload([new File([bl],'draw.jpg',{type:'image/jpeg'})],true)},'image/jpeg',.9)}});
+    if(b.hasAttribute('data-ds')){b.disabled=true;cv.toBlob(async bl=>{ov.remove();if(!bl)return;if(onSend)return onSend(bl);await upload([new File([bl],'draw.jpg',{type:'image/jpeg'})],true)},'image/jpeg',.9)}});
   ov.querySelector('[data-dw]').oninput=e=>{w=+e.target.value}}
 function drawPick(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(f)drawEditor(URL.createObjectURL(f))};i.click()}
 /* 貼圖：最近使用 */
@@ -4672,7 +4672,7 @@ async function lrSaveVault(src){const img=await loadImg(src);let k=Math.min(1,12
 function lrSprites(){return treePair().map((u,i)=>{if(!u)return null;const e0=S.nxc?.e||0,sd=i?'w':'h',a=S.nwk[wearE(u,e0)]?.[sd]?.[0],b=S.nwk[e0]?.[sd]?.[0];return imOk(a)?a:imOk(b)?b:nestFallback(u)})}
 async function lrGo(){const sw=document.createElement('div');sw.style.cssText='position:fixed;inset:0;z-index:9300;pointer-events:none;background:radial-gradient(circle,#000 0,#2a0040 35%,rgba(255,60,170,.35) 60%,transparent 75%);transform:scale(.05) rotate(0);transition:transform .9s ease-in,opacity .3s';document.body.appendChild(sw);requestAnimationFrame(()=>sw.style.transform='scale(3.2) rotate(600deg)');
   try{const m=await import('./loveroom.js?v='+APP_VER);await wait(700);const room=S.rooms[0]?.id;
-    await m.openLove({F,fs,uid:S.uid,partner:partnerId()||treePair().find(u=>u!==S.uid),name:u=>uName(u)||'對方',toast,pair:treePair(),vault:()=>vtOpen(),doc1:(k,id)=>mpDoc1(MP,k,id),sheet16:(k,id)=>mpSet16(MP,k,id),sprites:lrSprites,push:()=>{if(room)pushOthers(room,'💌 你有一則秘密訊息',false,'vault')},saveVault:lrSaveVault,unlocked:()=>vtUnlocked(),touch:()=>{VT.at=Date.now()},ai:aiUrl()?async t=>{/* 情色小窩用專屬的 lr：只走 Cloudflare，不送 Gemini；舊版中繼站不認得 lr 時退回 ask */const go=async task=>{const r=await fetch(aiUrl(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,text:t,history:''})});const j=await r.json().catch(()=>({}));return {r,j}};let {r,j}=await go('lr');if(r.status===400&&/bad task/.test(j.error||''))({r,j}=await go('ask'));if(!r.ok||!j.text)throw new Error(j.error||'AI 失敗');return j.text}:null,media:{on:()=>mediaOn(),put:b=>mPut(b,null,true),get:(u,k,mime)=>mBlob(u,k,mime)},onClose:()=>{LRP.t=0},track:useHit,seen:useSeen})}
+    await m.openLove({F,fs,uid:S.uid,partner:partnerId()||treePair().find(u=>u!==S.uid),name:u=>uName(u)||'對方',toast,pair:treePair(),vault:()=>vtOpen(),doc1:(k,id)=>mpDoc1(MP,k,id),sheet16:(k,id)=>mpSet16(MP,k,id),sprites:lrSprites,push:()=>{if(room)pushOthers(room,'💌 你有一則秘密訊息',false,'vault')},saveVault:lrSaveVault,unlocked:()=>vtUnlocked(),touch:()=>{VT.at=Date.now()},ai:aiUrl()?async t=>{/* 情色小窩用專屬的 lr：只走 Cloudflare，不送 Gemini；舊版中繼站不認得 lr 時退回 ask */const go=async task=>{const r=await fetch(aiUrl(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,text:t,history:''})});const j=await r.json().catch(()=>({}));return {r,j}};let {r,j}=await go('lr');if(r.status===400&&/bad task/.test(j.error||''))({r,j}=await go('ask'));if(!r.ok||!j.text)throw new Error(j.error||'AI 失敗');return j.text}:null,media:{on:()=>mediaOn(),put:b=>mPut(b,null,true),get:(u,k,mime)=>mBlob(u,k,mime)},edit:(src,cb)=>{drawEditor(src,cb,'💥 傳送');const d=[...document.querySelectorAll('.drw')].pop();if(d)d.style.zIndex='9000'},onClose:()=>{LRP.t=0},track:useHit,seen:useSeen})}
   catch(e){console.warn(e);toast('情色小窩載入失敗，請確認網路')}finally{sw.style.opacity='0';setTimeout(()=>sw.remove(),400)}}
 function mpBed(W,H,i){const G=MP.slpG;if(G)return {x:G.hx+G.dx*i,y:G.hy+G.dy*i,bs:G.L,a:G.a};return {x:W*(0.13+i*0.1),y:H*0.78}}
 function mpStep(u,i,t,W,H,by,hx,bx,bw,sleepT,sleepy){let o=NWS[u];const m=MP.cur;
@@ -6066,8 +6066,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.29h';
+const APP_VER='2026.12.30a';
 const CHANGES=[
+  ['2026.12.30a',['📷 情色小窩聊天可以傳照片：先塗鴉、寫字再送出，照片會在兩邊全螢幕 5 秒，再化成煙火消失；看完雲端就刪掉']],
   ['2026.12.29h',['🔍 聊天室和照片瀏覽的照片可以放大縮小：兩指縮放、點兩下放大／還原，放大後可以拖曳']],
   ['2026.12.29g',['🛟 修正「🎯 點掉這塊」閃退：iPhone 改用不吃記憶體的智慧選取，可以選範圍小／中／大']],
   ['2026.12.29f',['🛟 修正萬用去背在 iPhone 閃退：改用省記憶體的方式跑；萬一還是閃退，下次打開會自動換成更省的模式']],
