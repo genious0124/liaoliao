@@ -1223,7 +1223,7 @@ body.ledOn .ov{z-index:31}
 .viewer{position:fixed;inset:0;z-index:10;background:#000;display:flex;flex-direction:column;color:#fff}
 .viewer .navrow{padding-top:var(--sat);height:calc(44px + var(--sat))}
 .viewer .nb{color:#fff}
-.viewer img,.viewer video{flex:1;min-height:0;width:100%;object-fit:contain}
+.viewer img,.viewer video{flex:1;min-height:0;width:100%;object-fit:contain}.viewer{overflow:hidden}#vImg{touch-action:none;transform-origin:50% 50%;will-change:transform;position:relative;z-index:0}.viewer .navrow,.viewer .foot{position:relative;z-index:1;background:#000}
 .viewer .foot{display:flex;justify-content:space-between;align-items:center;padding:10px 16px calc(10px + var(--sab))}
 .viewer .foot span{font-size:13px;opacity:.8}
 .toast{position:fixed;left:50%;top:calc(var(--sat) + 10px);transform:translateX(-50%);z-index:40;background:var(--card);color:var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.2);padding:10px 18px;border-radius:99px;font-size:15px;max-width:90vw;text-align:center}</style>
@@ -2057,7 +2057,7 @@ function renderAlbum(){
   if(S.phMore)el.insertAdjacentHTML('beforeend',`<button type="button" class="older" id="phMoreB" style="grid-column:1/-1">⬇ 載入更早的照片</button>`);
   $('#phMoreB')?.addEventListener('click',()=>{S.plim=(S.plim||60)+60;subHistory(S.room);toast('載入中…')})}
 $('#album').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)openViewer(+b.dataset.i)});
-function openViewer(i){const p=S.photos[i];if(!p)return;S.vi=i;const vv=$('#vVid'),vd=isVid(p);vv.pause?.();$('#vImg').classList.toggle('hide',vd);vv.classList.toggle('hide',!vd);if(vd){if(p.vk){vv.removeAttribute('src');vv.poster=p.src||'';toast('影片載入中…');vidUrl(p).then(u=>{if(S.vi===i&&u){vv.src=u;vv.play().catch(()=>{})}}).catch(e=>toast(e?.message||'影片載入失敗'))}else{vv.removeAttribute('poster');vv.src=photoSrc(p)}$('#vImg').removeAttribute('src')}else{vv.removeAttribute('src');$('#vImg').src=p.m?photoUrl(p):photoSrc(p);if(p.big||p.m)photoFull(p).then(s=>{if(S.vi===i&&s)$('#vImg').src=s})}$('#vInfo').textContent=`${uName(p.uid)}・${dl(p.ts||0)}`;$('#vFav').textContent=p.fav?'❤️ 已收藏':'🤍 收藏';$('#vCount').textContent=`${S.photos.length-i} / ${S.photos.length}`;$('#vDel').style.visibility=p.uid===S.uid?'visible':'hidden';$('#viewer').classList.remove('hide')}
+function openViewer(i){const p=S.photos[i];if(!p)return;S.vi=i;try{vzReset()}catch{}const vv=$('#vVid'),vd=isVid(p);vv.pause?.();$('#vImg').classList.toggle('hide',vd);vv.classList.toggle('hide',!vd);if(vd){if(p.vk){vv.removeAttribute('src');vv.poster=p.src||'';toast('影片載入中…');vidUrl(p).then(u=>{if(S.vi===i&&u){vv.src=u;vv.play().catch(()=>{})}}).catch(e=>toast(e?.message||'影片載入失敗'))}else{vv.removeAttribute('poster');vv.src=photoSrc(p)}$('#vImg').removeAttribute('src')}else{vv.removeAttribute('src');$('#vImg').src=p.m?photoUrl(p):photoSrc(p);if(p.big||p.m)photoFull(p).then(s=>{if(S.vi===i&&s)$('#vImg').src=s})}$('#vInfo').textContent=`${uName(p.uid)}・${dl(p.ts||0)}`;$('#vFav').textContent=p.fav?'❤️ 已收藏':'🤍 收藏';$('#vCount').textContent=`${S.photos.length-i} / ${S.photos.length}`;$('#vDel').style.visibility=p.uid===S.uid?'visible':'hidden';$('#viewer').classList.remove('hide')}
 $('#vFav').onclick=async()=>{const p=S.photos[S.vi];if(!p)return;const v=!p.fav;p.fav=v;$('#vFav').textContent=v?'❤️ 已收藏':'🤍 收藏';renderAlbum();toast(v?'❤️ 已收藏，這張不會被自動刪除':'已取消收藏，超過 5 天會自動刪除');if(v)mKeep(p);try{await F.updateDoc(F.doc(fs,'rooms',S.room,'photos',p.id),{fav:v})}catch(e){fail(e)}};
 /* ⬇️ 下載照片／影片：iPhone 會跳出分享選單，選「儲存影像／儲存影片」就會存進相簿；電腦直接下載 */
 $('#vDl').onclick=async()=>{const p=S.photos[S.vi];if(!p)return;const b=$('#vDl');b.disabled=true;const old=b.textContent;b.textContent='⏳ 準備中…';
@@ -2071,8 +2071,26 @@ $('#vDraw').onclick=()=>{const p=S.photos[S.vi];if(!p||isVid(p))return toast('�
 $('#vClose').onclick=()=>{$('#vVid').pause?.();$('#viewer').classList.add('hide');S.vi=-1};
 $('#vPrev').onclick=()=>openViewer((S.vi+1)%S.photos.length);
 $('#vNext').onclick=()=>openViewer((S.vi-1+S.photos.length)%S.photos.length);
-let vx=null;$('#vImg').addEventListener('touchstart',e=>vx=e.touches[0].clientX,{passive:true});
-$('#vImg').addEventListener('touchend',e=>{if(vx===null)return;const d=e.changedTouches[0].clientX-vx;if(d>60)$('#vPrev').click();if(d<-60)$('#vNext').click();vx=null});
+/* 🔍 照片放大縮小：兩指縮放、放大後一指拖曳、點兩下放大／還原；沒放大時左右滑換張 */
+const VZ={s:1,x:0,y:0};const vzSet=(an)=>{const im=$('#vImg');im.style.transition=an?'transform .22s':'none';im.style.transform=VZ.s===1&&!VZ.x&&!VZ.y?'':`translate(${VZ.x}px,${VZ.y}px) scale(${VZ.s})`};
+const vzReset=()=>{VZ.s=1;VZ.x=VZ.y=0;vzSet(false)};
+const vzClamp=()=>{const im=$('#vImg'),w=im.clientWidth,h=im.clientHeight;let iw=w,ih=h;if(im.naturalWidth){const r=Math.min(w/im.naturalWidth,h/im.naturalHeight);iw=im.naturalWidth*r;ih=im.naturalHeight*r}
+  const mx=Math.max(0,(iw*VZ.s-w)/2),my=Math.max(0,(ih*VZ.s-h)/2);VZ.x=Math.max(-mx,Math.min(mx,VZ.x));VZ.y=Math.max(-my,Math.min(my,VZ.y))};
+{const im=$('#vImg');let t0=null,lastTap=0,moved=false;
+  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),mid=t=>{const r=im.getBoundingClientRect();return [(t[0].clientX+t[1].clientX)/2-r.left-r.width/2,(t[0].clientY+t[1].clientY)/2-r.top-r.height/2]};
+  im.addEventListener('touchstart',e=>{moved=false;const t=e.touches;if(t.length===2){const m=mid(t);t0={k:'p',d:dist(t),s:VZ.s,x:VZ.x,y:VZ.y,mx:m[0],my:m[1]}}else if(t.length===1)t0={k:'1',sx:t[0].clientX,sy:t[0].clientY,x:VZ.x,y:VZ.y}},{passive:true});
+  im.addEventListener('touchmove',e=>{if(!t0)return;const t=e.touches;
+    if(t0.k==='p'&&t.length===2){e.preventDefault();moved=true;/* 一般邊界交給 vzClamp，這裡只限制 1～5 倍 */const ns=Math.max(1,Math.min(5,t0.s*dist(t)/t0.d)),m=mid(t),k=ns/t0.s;
+      /* 以兩指中間為中心縮放 */VZ.s=ns;VZ.x=m[0]-(t0.mx-t0.x)*k;VZ.y=m[1]-(t0.my-t0.y)*k;vzClamp();vzSet(false)}
+    else if(t0.k==='1'&&t.length===1){const dx=t[0].clientX-t0.sx,dy=t[0].clientY-t0.sy;if(Math.abs(dx)+Math.abs(dy)>8)moved=true;if(VZ.s>1){e.preventDefault();VZ.x=t0.x+dx;VZ.y=t0.y+dy;vzClamp();vzSet(false)}}},{passive:false});
+  im.addEventListener('touchend',e=>{if(!t0)return;if(e.touches.length===1&&t0.k==='p'){const t=e.touches;t0={k:'1',sx:t[0].clientX,sy:t[0].clientY,x:VZ.x,y:VZ.y};moved=true;return}if(e.touches.length)return;
+    const c=e.changedTouches[0];if(t0.k==='1'&&VZ.s===1&&moved){const d=c.clientX-t0.sx;if(Math.abs(d)>60&&Math.abs(d)>Math.abs(c.clientY-t0.sy)){d>0?$('#vPrev').click():$('#vNext').click()}}
+    if(t0.k==='1'&&!moved){const now=Date.now();if(now-lastTap<300){/* 點兩下 */if(VZ.s>1){VZ.s=1;VZ.x=VZ.y=0}else{const r=im.getBoundingClientRect(),px=c.clientX-r.left-r.width/2,py=c.clientY-r.top-r.height/2;VZ.s=2.5;VZ.x=-px*1.5;VZ.y=-py*1.5;vzClamp()}vzSet(true);lastTap=0}else lastTap=now}
+    if(VZ.s<1.03){VZ.s=1;VZ.x=VZ.y=0;vzSet(true)}t0=null},{passive:true});
+  /* 電腦：滾輪縮放、拖曳 */
+  im.addEventListener('wheel',e=>{e.preventDefault();VZ.s=Math.max(1,Math.min(5,VZ.s*(e.deltaY<0?1.15:1/1.15)));if(VZ.s===1)VZ.x=VZ.y=0;vzClamp();vzSet(false)},{passive:false});
+  im.addEventListener('dblclick',e=>{if(e.sourceCapabilities?.firesTouchEvents)return;VZ.s=VZ.s>1?1:2.5;VZ.x=VZ.y=0;vzSet(true)});
+  let md=null;im.addEventListener('mousedown',e=>{if(VZ.s>1){md={sx:e.clientX,sy:e.clientY,x:VZ.x,y:VZ.y};e.preventDefault()}});addEventListener('mousemove',e=>{if(!md)return;VZ.x=md.x+e.clientX-md.sx;VZ.y=md.y+e.clientY-md.sy;vzClamp();vzSet(false)});addEventListener('mouseup',()=>md=null)}
 $('#vDel').onclick=()=>{const p=S.photos[S.vi];if(!p)return;openSheet({title:'刪除照片',body:'<p>確定要刪除這張照片嗎？聊天中的這張照片也會一起消失。</p><button class="del" data-ok>刪除照片</button>',onRight:()=>{const room=S.room;$('#vClose').click();S.photos=S.photos.filter(x=>x.id!==p.id);try{renderChat();renderAlbum()}catch{}toast('已刪除');F.deleteDoc(F.doc(fs,'rooms',room,'photos',p.id)).then(()=>{if(p.big)F.deleteDoc(F.doc(fs,'rooms',room,'photos',p.id+'_f')).catch(()=>{});if(p.vk&&(p.vroom||room)===room)vidDelParts(p)}).catch(fail)}})};
 
 
@@ -6048,8 +6066,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.29g';
+const APP_VER='2026.12.29h';
 const CHANGES=[
+  ['2026.12.29h',['🔍 聊天室和照片瀏覽的照片可以放大縮小：兩指縮放、點兩下放大／還原，放大後可以拖曳']],
   ['2026.12.29g',['🛟 修正「🎯 點掉這塊」閃退：iPhone 改用不吃記憶體的智慧選取，可以選範圍小／中／大']],
   ['2026.12.29f',['🛟 修正萬用去背在 iPhone 閃退：改用省記憶體的方式跑；萬一還是閃退，下次打開會自動換成更省的模式']],
   ['2026.12.29e',['🎯 手動修邊新增「點掉這塊／點回這塊」：點一下不要的地方，AI 會找出那一整塊一起去掉']],
