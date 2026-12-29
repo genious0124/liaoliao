@@ -6048,8 +6048,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.29d';
+const APP_VER='2026.12.29e';
 const CHANGES=[
+  ['2026.12.29e',['🎯 手動修邊新增「點掉這塊／點回這塊」：點一下不要的地方，AI 會找出那一整塊一起去掉']],
   ['2026.12.29d',['🪄 萬用去背後預設不再加白色外框；想要外框可以按「⚪ 白色外框：開」，會記住你的選擇']],
   ['2026.12.29c',['🏩 情色小窩打開聊天時，房間不再被放大：對話框改成疊在房間圖片下緣；打字時房間大小不變，整個往上推到鍵盤上方']],
   ['2026.12.29b',['💬 情色小窩打字時，畫面會縮到鍵盤上方，人物和對話泡泡都看得到；輸入框上方有小對話框','🧠 默契大考驗和 💬 每日一問放到小窩首頁（狀態按鈕下面），不用展開就能點']],
@@ -6553,11 +6554,25 @@ function stkMerge(){const L=[],o={t:'',col:'#e8706a',font:'b',pos:'b',size:'m',o
     ui()};
   pickSheet(1)}
 /* ✋ 手動修邊：用手指擦掉多的、補回被誤刪的 */
+/* 🎯 點一下指定區域：用 SlimSAM（Segment Anything，免費、在手機上跑）找出點到的那一塊；模型載不到就改用「顏色相近」魔術棒 */
+let SAM=null;
+function samLoad(msg){if(SAM)return SAM;SAM=(async()=>{const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js');T.env.allowLocalModels=false;
+  const pc=p=>{try{if(p.status==='progress'&&/\.onnx$/.test(p.file||''))msg?.(`第一次要下載 AI 區域模型（約 15MB）… ${Math.round(p.progress||0)}%`)}catch{}};
+  const model=await T.SamModel.from_pretrained('Xenova/slimsam-77-uniform',{dtype:'q8',progress_callback:pc}),proc=await T.AutoProcessor.from_pretrained('Xenova/slimsam-77-uniform');return {T,model,proc}})();SAM.catch(()=>{SAM=null});return SAM}
+async function samMask(g,x,y,msg){const {T,model,proc}=await Promise.race([samLoad(msg),new Promise((_,no)=>setTimeout(()=>no(new Error('AI 區域模型下載太久')),90000))]);
+  if(!g._sam){msg?.('AI 正在看這張圖…');const im=await T.RawImage.fromURL(g.cv.toDataURL('image/jpeg',.92)),ii=await proc(im);g._sam={ii,emb:await model.get_image_embeddings(ii)}}
+  const {ii,emb}=g._sam,rs=ii.reshaped_input_sizes[0],pts=new T.Tensor('float32',[x/g.W*rs[1],y/g.H*rs[0]],[1,1,1,2]),lab=new T.Tensor('int64',[1n],[1,1,1]);
+  const out=await model({...emb,input_points:pts,input_labels:lab}),ms=await proc.post_process_masks(out.pred_masks,ii.original_sizes,ii.reshaped_input_sizes),sc=out.iou_scores.data;
+  let best=0;for(let k=1;k<sc.length;k++)if(sc[k]>sc[best])best=k;const m=ms[0],N=g.W*g.H,d=m.data,r=new Uint8Array(N);for(let i=0;i<N;i++)r[i]=d[best*N+i]?1:0;return r}
+/* 魔術棒：從點到的地方往外找顏色相近、連在一起的區域 */
+function segWand(g,x,y,tol=36){const W=g.W,H=g.H,N=W*H,p=g.cv.getContext('2d').getImageData(0,0,W,H).data,r=new Uint8Array(N),s0=(Math.round(y)*W+Math.round(x))*4,R=p[s0],G=p[s0+1],B=p[s0+2],q=[Math.round(y)*W+Math.round(x)],t2=tol*tol*3;
+  while(q.length){const i=q.pop();if(r[i])continue;const k=i*4,dr=p[k]-R,dg=p[k+1]-G,db=p[k+2]-B;if(dr*dr+dg*dg+db*db>t2)continue;r[i]=1;const xx=i%W;if(xx>0)q.push(i-1);if(xx<W-1)q.push(i+1);if(i>=W)q.push(i-W);if(i<N-W)q.push(i+W)}return r}
 function segEdit(g,done,cancel){const a0=g.a.slice();let mode='e',size=1,undo=[];const SZ=[[10,'細'],[20,'中'],[36,'粗']];
   openSheet({title:'✋ 手動修邊',left:'取消',right:'完成',body:`<div class="seBox"><canvas id="seCv"></canvas></div>
+    <div class="seBar"><button type="button" data-sm="te">🎯 點掉這塊</button><button type="button" data-sm="tr">🎯 點回這塊</button></div>
     <div class="seBar"><button type="button" data-sm="e" class="on">🧽 擦掉</button><button type="button" data-sm="r">🖌️ 補回</button><button type="button" id="seU">↩️ 復原</button></div>
     <div class="seBar">${SZ.map(([,l],i)=>`<button type="button" data-ss="${i}" class="${i===size?'on':''}">${l}</button>`).join('')}<button type="button" id="seR">🔄 重來</button></div>
-    <small style="color:var(--mute);display:block;text-align:center">淡淡的地方是已經去掉的部分；用「補回」塗它就會回來</small>`,
+    <small id="seMsg" style="color:var(--mute);display:block;text-align:center">「🎯 點掉這塊」：點一下不要的地方，AI 會把那一整塊都去掉。淡淡的地方是已經去掉的部分</small>`,
     onRight:()=>{done(g)}});
   {const lb=$('#sheet [data-x]');if(lb){lb.removeAttribute('data-x');lb.onclick=()=>{g.a.set(a0);closeSheet();if(cancel)setTimeout(cancel,330)}}}
   const cv=$('#seCv'),c=cv.getContext('2d');cv.width=g.W;cv.height=g.H;const src=g.cv.getContext('2d').getImageData(0,0,g.W,g.H).data,view=c.createImageData(g.W,g.H),vp=view.data;
@@ -6566,7 +6581,10 @@ function segEdit(g,done,cancel){const a0=g.a.slice();let mode='e',size=1,undo=[]
   const dot=(x,y)=>{const r=SZ[size][0]*g.W/Math.max(1,cv.clientWidth),x0=Math.max(0,Math.floor(x-r)),x1=Math.min(g.W,Math.ceil(x+r)),y0=Math.max(0,Math.floor(y-r)),y1=Math.min(g.H,Math.ceil(y+r));
     for(let yy=y0;yy<y1;yy++)for(let xx=x0;xx<x1;xx++){const d=Math.hypot(xx-x,yy-y);if(d>r)continue;const f=d<r*0.7?1:1-(d-r*0.7)/(r*0.3),i=yy*g.W+xx;g.a[i]=mode==='e'?Math.min(g.a[i],Math.round(255*(1-f))):Math.max(g.a[i],Math.round(255*f))}paint(x0,y0,x1,y1)};
   let last=null;const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*g.W/r.width,(e.clientY-r.top)*g.H/r.height]};
-  cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture?.(e.pointerId);undo.push(g.a.slice());if(undo.length>20)undo.shift();last=pos(e);dot(...last)};
+  let busy=false;const sMsg=t=>{const m=$('#seMsg');if(m)m.textContent=t};
+  const tapArea=async(x,y)=>{if(busy)return;busy=true;const er=mode==='te';let r=null,how='AI';try{r=await samMask(g,x,y,sMsg)}catch(e){console.warn('sam',e);r=segWand(g,x,y);how='顏色相近'}
+    let n=0;for(let i=0;i<r.length;i++)if(r[i]){g.a[i]=er?0:255;n++}paint();busy=false;sMsg(n?`${how}已${er?'去掉':'補回'}點到的那一塊・不對可以按「↩️ 復原」`:'這裡找不到可以處理的區域，換個地方點點看')};
+  cv.onpointerdown=e=>{e.preventDefault();if(mode==='te'||mode==='tr'){if(busy)return;undo.push(g.a.slice());if(undo.length>20)undo.shift();const p=pos(e);tapArea(p[0],p[1]);return}cv.setPointerCapture?.(e.pointerId);undo.push(g.a.slice());if(undo.length>20)undo.shift();last=pos(e);dot(...last)};
   cv.onpointermove=e=>{if(!last)return;const p=pos(e),dx=p[0]-last[0],dy=p[1]-last[1],st=Math.max(1,Math.ceil(Math.hypot(dx,dy)/3));for(let k=1;k<=st;k++)dot(last[0]+dx*k/st,last[1]+dy*k/st);last=p};
   cv.onpointerup=cv.onpointercancel=()=>{last=null};
   document.querySelectorAll('[data-sm]').forEach(b=>b.onclick=()=>{mode=b.dataset.sm;document.querySelectorAll('[data-sm]').forEach(x=>x.classList.toggle('on',x===b))});
