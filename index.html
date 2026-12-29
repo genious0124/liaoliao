@@ -6048,8 +6048,9 @@ function photoSheet(){
     :`<p>目前照片存在資料庫裡，會壓縮成比較小的檔案；影片會分段存在資料庫（每支最多約 25MB，大的會先壓縮）。免費空間 1GB，大約可以存 1,500 張照片，影片比較佔空間。</p><p>開啟 Cloudflare R2 後：照片保留原圖畫質、可以傳影片、免費空間 10GB。</p><p style="color:var(--mute);font-size:14px">設定方法請看「功能使用說明 → 照片與影片」。注意：Cloudflare 開啟 R2 時會要求先綁定信用卡，10GB 以內不會收費。</p>`});
 }
 /* ---------- 功能使用說明＋更新紀錄（每次更新功能時，一起更新這裡） ---------- */
-const APP_VER='2026.12.29e';
+const APP_VER='2026.12.29f';
 const CHANGES=[
+  ['2026.12.29f',['🛟 修正萬用去背在 iPhone 閃退：改用省記憶體的方式跑；萬一還是閃退，下次打開會自動換成更省的模式']],
   ['2026.12.29e',['🎯 手動修邊新增「點掉這塊／點回這塊」：點一下不要的地方，AI 會找出那一整塊一起去掉']],
   ['2026.12.29d',['🪄 萬用去背後預設不再加白色外框；想要外框可以按「⚪ 白色外框：開」，會記住你的選擇']],
   ['2026.12.29c',['🏩 情色小窩打開聊天時，房間不再被放大：對話框改成疊在房間圖片下緣；打字時房間大小不變，整個往上推到鍵盤上方']],
@@ -6482,21 +6483,29 @@ async function segLoad(){if(SEG)return SEG;const v='0.10.14',m=await import(`htt
   const fr=await m.FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${v}/wasm`);
   SEG=await m.ImageSegmenter.createFromOptions(fr,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite'},runningMode:'IMAGE',outputCategoryMask:true,outputConfidenceMasks:false});return SEG}
 /* 🪄 萬用去背：先用 RMBG-1.4（人、寵物、物品、插圖都可以，在手機上跑、免費），失敗再用只認人的 MediaPipe */
+/* 閃退保護：iPhone 記憶體不夠時 Safari 會直接把 App 關掉。跑模型前先記一筆，跑完刪掉；
+   下次打開還看得到這筆＝上次閃退了 → 自動改用省記憶體模式（圖縮小、單執行緒），再閃退就不用這個模型 */
+const SEGK={rm:'segCrashRm',sam:'segCrashSam'};
+const segCrash=k=>{try{return +localStorage.getItem(SEGK[k])||0}catch{return 0}};
+const segRun=(k,on)=>{try{on?localStorage.setItem('segRun_'+k,String(Date.now())):localStorage.removeItem('segRun_'+k)}catch{}};
+(()=>{try{let hit=0;for(const k of ['rm','sam']){if(localStorage.getItem('segRun_'+k)){localStorage.removeItem('segRun_'+k);localStorage.setItem(SEGK[k],String(segCrash(k)+1));hit=1}}
+  if(hit)setTimeout(()=>toast('上次去背時記憶體不夠，App 被關掉了。已改用省記憶體模式，再試一次就好 🙏'),2500)}catch{}})();
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let RM=null;
-function rmLoad(msg){if(RM)return RM;RM=(async()=>{const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js');T.env.allowLocalModels=false;
+function rmLoad(msg){if(RM)return RM;RM=(async()=>{const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js');T.env.allowLocalModels=false;try{T.env.backends.onnx.wasm.numThreads=1;T.env.backends.onnx.wasm.proxy=false}catch{}
   const pc=p=>{try{if(p.status==='progress'&&/\.onnx$/.test(p.file||''))msg?.(`第一次要下載去背模型（約 44MB）… ${Math.round(p.progress||0)}%`)}catch{}};
   const model=await T.AutoModel.from_pretrained('briaai/RMBG-1.4',{config:{model_type:'custom'},dtype:'q8',progress_callback:pc});
-  const proc=await T.AutoProcessor.from_pretrained('briaai/RMBG-1.4',{config:{do_normalize:true,do_pad:false,do_rescale:true,do_resize:true,image_mean:[0.5,0.5,0.5],feature_extractor_type:'ImageFeatureExtractor',image_std:[1,1,1],resample:2,rescale_factor:0.00392156862745098,size:{width:1024,height:1024}}});
+  const proc=await T.AutoProcessor.from_pretrained('briaai/RMBG-1.4',{config:{do_normalize:true,do_pad:false,do_rescale:true,do_resize:true,image_mean:[0.5,0.5,0.5],feature_extractor_type:'ImageFeatureExtractor',image_std:[1,1,1],resample:2,rescale_factor:0.00392156862745098,size:(()=>{const z=segCrash('rm')?384:isIOS?512:1024;return {width:z,height:z}})()}});
   return {T,model,proc}})();RM.catch(()=>{RM=null});return RM}
 /* 把圖縮到最長邊 720，回傳 {cv:原圖, a:透明度遮罩(0~255), W, H} */
 async function segPrep(src){const img=await loadImg(src),s=Math.min(1,720/Math.max(img.naturalWidth,img.naturalHeight)),W=Math.round(img.naturalWidth*s),H=Math.round(img.naturalHeight*s);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(img,0,0,W,H);return {cv,W,H}}
 async function segAny(src,msg){const g=await segPrep(src);
-  try{const {T,model,proc}=await Promise.race([rmLoad(msg),new Promise((_,no)=>setTimeout(()=>no(new Error('去背模型下載太久')),120000))]);msg?.('萬用去背處理中…');
-    const im=await T.RawImage.fromURL(g.cv.toDataURL('image/jpeg',.92)),{pixel_values}=await proc(im),{output}=await model({input:pixel_values});
+  try{if(segCrash('rm')>=2)throw new Error('這支手機跑萬用去背會閃退，改用人像去背');const {T,model,proc}=await Promise.race([rmLoad(msg),new Promise((_,no)=>setTimeout(()=>no(new Error('去背模型下載太久')),120000))]);msg?.('萬用去背處理中…');
+    segRun('rm',1);const im=await T.RawImage.fromURL(g.cv.toDataURL('image/jpeg',.92)),{pixel_values}=await proc(im),{output}=await model({input:pixel_values});segRun('rm',0);try{pixel_values.dispose?.()}catch{}
     const mk=await T.RawImage.fromTensor(output[0].mul(255).to('uint8')).resize(g.W,g.H),a=new Uint8ClampedArray(g.W*g.H),ch=mk.channels||1;
-    for(let i=0;i<a.length;i++)a[i]=mk.data[i*ch];let on=0;for(let i=0;i<a.length;i+=7)if(a[i]>128)on++;if(on<a.length/7*0.003)throw new Error('找不到主體');return {...g,a,how:'any'}}
-  catch(e){console.warn('rmbg',e);msg?.('改用人像去背…');const seg=await segLoad(),r=seg.segment(g.cv),mk=r.categoryMask,u=mk.getAsUint8Array(),mw=mk.width,mh=mk.height,a=new Uint8ClampedArray(g.W*g.H);let on=0;
+    try{output.dispose?.()}catch{}for(let i=0;i<a.length;i++)a[i]=mk.data[i*ch];let on=0;for(let i=0;i<a.length;i+=7)if(a[i]>128)on++;if(on<a.length/7*0.003)throw new Error('找不到主體');return {...g,a,how:'any'}}
+  catch(e){segRun('rm',0);console.warn('rmbg',e);msg?.('改用人像去背…');const seg=await segLoad(),r=seg.segment(g.cv),mk=r.categoryMask,u=mk.getAsUint8Array(),mw=mk.width,mh=mk.height,a=new Uint8ClampedArray(g.W*g.H);let on=0;
     for(let y=0;y<g.H;y++)for(let x=0;x<g.W;x++){const v=u[Math.min(mh-1,(y*mh/g.H)|0)*mw+Math.min(mw-1,(x*mw/g.W)|0)];if(v){a[y*g.W+x]=255;on++}}try{mk.close()}catch{}if(!on)throw new Error('找不到主體，換一個方式試試');return {...g,a,how:'person'}}}
 /* 去白底也變成遮罩，才能手動修邊 */
 async function segWhite(src){const g=await segPrep(src),c=g.cv.getContext('2d'),N=g.W*g.H,p=c.getImageData(0,0,g.W,g.H).data,a=new Uint8ClampedArray(N).fill(255),seen=new Uint8Array(N),q=[];const white=i=>p[i*4]>232&&p[i*4+1]>232&&p[i*4+2]>232;
@@ -6556,13 +6565,13 @@ function stkMerge(){const L=[],o={t:'',col:'#e8706a',font:'b',pos:'b',size:'m',o
 /* ✋ 手動修邊：用手指擦掉多的、補回被誤刪的 */
 /* 🎯 點一下指定區域：用 SlimSAM（Segment Anything，免費、在手機上跑）找出點到的那一塊；模型載不到就改用「顏色相近」魔術棒 */
 let SAM=null;
-function samLoad(msg){if(SAM)return SAM;SAM=(async()=>{const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js');T.env.allowLocalModels=false;
+function samLoad(msg){if(SAM)return SAM;SAM=(async()=>{const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js');T.env.allowLocalModels=false;try{T.env.backends.onnx.wasm.numThreads=1;T.env.backends.onnx.wasm.proxy=false}catch{}
   const pc=p=>{try{if(p.status==='progress'&&/\.onnx$/.test(p.file||''))msg?.(`第一次要下載 AI 區域模型（約 15MB）… ${Math.round(p.progress||0)}%`)}catch{}};
   const model=await T.SamModel.from_pretrained('Xenova/slimsam-77-uniform',{dtype:'q8',progress_callback:pc}),proc=await T.AutoProcessor.from_pretrained('Xenova/slimsam-77-uniform');return {T,model,proc}})();SAM.catch(()=>{SAM=null});return SAM}
-async function samMask(g,x,y,msg){const {T,model,proc}=await Promise.race([samLoad(msg),new Promise((_,no)=>setTimeout(()=>no(new Error('AI 區域模型下載太久')),90000))]);
-  if(!g._sam){msg?.('AI 正在看這張圖…');const im=await T.RawImage.fromURL(g.cv.toDataURL('image/jpeg',.92)),ii=await proc(im);g._sam={ii,emb:await model.get_image_embeddings(ii)}}
+async function samMask(g,x,y,msg){if(segCrash('sam'))throw new Error('這支手機跑 AI 區域會閃退，改用顏色相近');const {T,model,proc}=await Promise.race([samLoad(msg),new Promise((_,no)=>setTimeout(()=>no(new Error('AI 區域模型下載太久')),90000))]);
+  if(!g._sam){msg?.('AI 正在看這張圖…');segRun('sam',1);try{const im=await T.RawImage.fromURL(g.cv.toDataURL('image/jpeg',.92)),ii=await proc(im);g._sam={ii,emb:await model.get_image_embeddings(ii)}}finally{segRun('sam',0)}}
   const {ii,emb}=g._sam,rs=ii.reshaped_input_sizes[0],pts=new T.Tensor('float32',[x/g.W*rs[1],y/g.H*rs[0]],[1,1,1,2]),lab=new T.Tensor('int64',[1n],[1,1,1]);
-  const out=await model({...emb,input_points:pts,input_labels:lab}),ms=await proc.post_process_masks(out.pred_masks,ii.original_sizes,ii.reshaped_input_sizes),sc=out.iou_scores.data;
+  segRun('sam',1);let out;try{out=await model({...emb,input_points:pts,input_labels:lab})}finally{segRun('sam',0)}const ms=await proc.post_process_masks(out.pred_masks,ii.original_sizes,ii.reshaped_input_sizes),sc=out.iou_scores.data;
   let best=0;for(let k=1;k<sc.length;k++)if(sc[k]>sc[best])best=k;const m=ms[0],N=g.W*g.H,d=m.data,r=new Uint8Array(N);for(let i=0;i<N;i++)r[i]=d[best*N+i]?1:0;return r}
 /* 魔術棒：從點到的地方往外找顏色相近、連在一起的區域 */
 function segWand(g,x,y,tol=36){const W=g.W,H=g.H,N=W*H,p=g.cv.getContext('2d').getImageData(0,0,W,H).data,r=new Uint8Array(N),s0=(Math.round(y)*W+Math.round(x))*4,R=p[s0],G=p[s0+1],B=p[s0+2],q=[Math.round(y)*W+Math.round(x)],t2=tol*tol*3;
