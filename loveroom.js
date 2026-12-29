@@ -19,7 +19,7 @@ const SPOTS = [
   { k: 'cab', n: '情趣飛鏢', ic: '🎯', x: .34, y: .32, poses: [] },
   { k: 'shelf', n: '書櫃・淫水成河', ic: '📚', x: .62, y: .3, poses: [] },
   { k: 'light', n: '氣氛燈', ic: '💡', x: .5, y: .1, poses: [12, 10] },
-  { k: 'exit', n: '黑洞出口', ic: '🌀', x: .08, y: .9, poses: [] },
+  { k: 'exit', n: '黑洞出口', ic: '🌀', x: .09, y: .09, poses: [] },
 ];
 export const POSES = ['依偎在床上', '躺著聊天', '枕頭大戰', '公主抱', '一起泡澡（泡泡遮住身體）', '坐在對方腿上', '在鏡子前自拍', '舉杯乾杯', '互餵草莓', '緊緊擁抱', '親額頭', '幫對方按摩肩膀', '貼身慢舞', '從背後擁抱', '牽手看夜景', '相擁入睡'];
 export const WEAR_W = [['蕾絲睡衣', '👙'], ['絲質吊帶睡裙', '👗'], ['兔女郎', '🐰'], ['女僕裝', '🎀'], ['護士服', '💉'], ['空姐制服', '✈️'], ['開衩旗袍', '🏮'], ['浴衣', '👘'], ['比基尼', '🩱'], ['貓耳睡衣', '🐱'], ['男友襯衫', '👔'], ['黑色馬甲', '🖤'], ['啦啦隊服', '📣'], ['聖誕裝', '🎄'], ['天使睡衣', '😇'], ['小惡魔裝', '😈']];
@@ -323,9 +323,9 @@ export async function openLove(X) {
   if (pt) {
     subs.push(F.onSnapshot(dref('dy_lrs_' + pt), d => { U.pt = { ...blankU(), ...((d.exists() && d.data().x) || {}) }; D = view(me, pt, U.me, U.pt); notify(); ui(); if (!seen0) { seen0 = true; setTimeout(firstLook, 700) } }, () => { }));
     subs.push(F.onSnapshot(dref('dy_lrl_' + pt), d => { const v = d.exists() ? d.data().x : null; const old = LV.pt; LV.pt = v || {}; sayIn(v, old); if (v && seen0) { if (v.poke && v.poke.ts > Date.now() - 30000 && (!old.poke || old.poke.ts !== v.poke.ts)) poke(v.poke.u, v.poke.part, true); if (v.show && v.show.ts > Date.now() - 60000 && (!old.show || old.show.ts !== v.show.ts)) { try { localStorage.setItem('lrShowSeen_' + me, String(v.show.ts)) } catch { } showRunway(v.show.who, v.show.i, true, v.show.st || 0, v.show.ts) } if (v.menu && v.menu.ts > Date.now() - 60000 && (!old.menu || old.menu.ts !== v.menu.ts)) { X.toast(v.menu.t); if (!panel && v.menu.open) setTimeout(() => gMenu(), 600) } if (v.pk && v.pk.ts > Date.now() - 60000 && (!old.pk || old.pk.ts !== v.pk.ts)) pkRemote(v.pk.i); if (v.dart && v.dart.ts > Date.now() - 60000 && (!old.dart || old.dart.ts !== v.dart.ts)) X.toast(`🎯 ${X.name(pt)}射中了「${v.dart.n}」`); if (v.msg && v.msg.ts > Date.now() - 30000 && (!old.msg || old.msg.ts !== v.msg.ts)) X.toast(v.msg.t) } if (v && v.roll && v.roll.ts > Date.now() - 60000 && (!old.roll || old.roll.ts !== v.roll.ts) && seen0) rollFx(v.roll); ui() }, () => { }));
-    subs.push(F.onSnapshot(dref('dy_lrph_' + pt), d => { const v = d.exists() ? d.data().x : null; if (v && (v.img || v.vu) && v.ts > Date.now() - 120000 && v.ts !== picSeen) { picSeen = v.ts; const vid = !!v.vu; HIST.push({ u: pt, t: vid ? '🎬 傳了一段影片' : '📷 傳了一張照片', ts: Date.now() }); miniFill(); beep(660, .08); beep(990, .1);
+    subs.push(F.onSnapshot(dref('dy_lrph_' + pt), d => { const v = d.exists() ? d.data().x : null; if (v && (v.img || v.vu) && v.ts > Date.now() - (v.vu ? 600000 : 120000) && v.ts !== picSeen) { picSeen = v.ts; const vid = !!v.vu; HIST.push({ u: pt, t: vid ? '🎬 傳了一段影片' : '📷 傳了一張照片', ts: Date.now() }); miniFill(); beep(660, .08); beep(990, .1);
       /* 看完就從雲端刪掉，不留紀錄（影片本體在媒體空間，加密存放、6 天後自動刪） */ const rm = () => F.deleteDoc(dref('dy_lrph_' + pt)).catch(() => { });
-      if (vid) { X.toast('🎬 影片載入中…'); X.media.get(v.vu, v.vk, v.mime || 'video/mp4').then(b => { picShow(URL.createObjectURL(b), pt, true); rm() }).catch(() => X.toast('影片下載失敗，請確認網路')) } else { picShow(v.img, pt); setTimeout(rm, 6500) } } }, () => { }));
+      if (vid) vidGet(v, rm); else { picShow(v.img, pt); setTimeout(rm, 6500) } } }, () => { }));
     subs.push(F.onSnapshot(dref('dy_lrw_' + pt), d => { WS.pt = (d.exists() && d.data().x) || {}; ui(); matchNote() }, () => { }));
   } else { seen0 = true }
   F.getDoc(dref('dy_lrw_' + me)).then(d => { WS.me = (d.exists() && d.data().x) || {}; ui() }).catch(() => { });
@@ -354,7 +354,7 @@ export async function openLove(X) {
   const aiLeft = ty => AI && AI.day === today() ? (AI[ty] || []).filter(q => !(U.me.aiUsed || {})[q]) : [];
   const theme = () => { const t = THEMES.find(t => t.k === D.theme) || THEMES[0]; return t.meet && !meetDay() ? THEMES[0] : t };
   const meetDay = () => { const d = dayDiff(D.meet && D.meet.date); return d === 0 || d === -1 };
-  const spotsOf = () => { const lay = layDraft || D.lay || {}; return SPOTS.map(s => ({ ...s, ...(lay[theme().k] || {})[s.k] || {} })) };
+  const spotsOf = () => { const lay = layDraft || D.lay || {}; return SPOTS.map(s => { const sv = (lay[theme().k] || {})[s.k]; /* 黑洞改放左上角：以前存的位置不算，之後自己拖過的才算 */ return { ...s, ...(sv && (s.k !== 'exit' || sv.v === 2) ? sv : {}) } }) };
   function ui() {
     const t = theme(); $('#lrT').textContent = '情色小窩・' + t.n;
     const dd = dayDiff(D.meet && D.meet.date); $('#lrMeet').textContent = dd == null || dd < -1 ? '💞 設定見面日' : dd > 0 ? `💞 見面倒數 ${dd} 天` : dd === 0 ? '💞 今天見面！' : '💞 見面之夜';
@@ -408,7 +408,7 @@ export async function openLove(X) {
   /* ---------- 點設施 ---------- */
   let drag = null;
   cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, sp = spotsOf(); if (!edit && SB.some(b => e.clientX - r.left > b.x && e.clientX - r.left < b.x + b.w && e.clientY - r.top > b.y && e.clientY - r.top < b.y + b.h + 10)) { $('#lrSayH').click(); return } if (!edit) { const px = e.clientX - r.left, py = e.clientY - r.top, ch = CH.find(o => px > o.x - o.sz * .3 && px < o.x + o.sz * .3 && py > o.y - o.sz * .95 && py < o.y); if (ch) { const rel = (ch.y - py) / ch.sz, tp = (TAPS[ch.u] || []).filter(v => Date.now() - v < 1500); tp.push(Date.now()); TAPS[ch.u] = tp; if (panel) closeP(); poke(ch.u, tp.length >= 4 ? 'tickle' : rel > .62 ? 'head' : 'hand'); if (tp.length >= 4) TAPS[ch.u] = []; return } } const hit = sp.map(s => [s, Math.hypot((s.x - x) * r.width, (s.y - y) * r.height)]).sort((a, b) => a[1] - b[1])[0]; if (!hit || hit[1] > r.width * .12) { if (panel) closeP(); else if (D.cur && D.cur.ts) curOff = D.cur.ts; return } if (edit) { drag = hit[0].k; layDraft = layDraft || JSON.parse(JSON.stringify(D.lay || {})); cv.setPointerCapture(e.pointerId); return } use(hit[0]) });
-  cv.addEventListener('pointermove', e => { if (!drag) return; const r = cv.getBoundingClientRect(), x = Math.max(.03, Math.min(.97, (e.clientX - r.left) / r.width)), y = Math.max(.05, Math.min(.97, (e.clientY - r.top) / r.height)), k = theme().k; layDraft[k] = { ...(layDraft[k] || {}), [drag]: { x, y } } });
+  cv.addEventListener('pointermove', e => { if (!drag) return; const r = cv.getBoundingClientRect(), x = Math.max(.03, Math.min(.97, (e.clientX - r.left) / r.width)), y = Math.max(.05, Math.min(.97, (e.clientY - r.top) / r.height)), k = theme().k; layDraft[k] = { ...(layDraft[k] || {}), [drag]: { x, y, v: 2 } } });
   cv.addEventListener('pointerup', () => { if (drag) { drag = null; const l = layDraft; setS('lay', l).then(() => { layDraft = null }) } });
   $('#lrEd').onclick = () => { edit = !edit; V.classList.toggle('lrEdit', edit); $('#lrEd').textContent = edit ? '✅ 存好' : '🛠️'; X.toast(edit ? '拖曳圖示對準家具；🔍 可以放大縮小房間' : '位置已儲存'); };
   const zb = d => { const bi = (() => { const bg = X.doc1('lrbg_' + theme().k, '__lr_bg_' + theme().k); return bg && bg.s ? img(bg.s) : null })(), cur = zoomOf() || (bi && bbox(bi).full ? 1 : 1.45), z = Math.round(Math.max(1, Math.min(2.5, cur + d)) * 100) / 100; setS('zoom', { ...(D.zoom || {}), [theme().k]: z }); X.toast('房間縮放 ' + Math.round(z * 100) + '%') };
@@ -873,7 +873,7 @@ export async function openLove(X) {
       const tx = Math.max(bx + 14, Math.min(bx + bw - 14, px)); c.beginPath(); c.moveTo(tx - 7, by + bh - 1); c.lineTo(tx + 7, by + bh - 1); c.lineTo(tx, by + bh + 9); c.closePath(); c.fill();
       c.fillStyle = mine ? '#fff' : '#3a1030'; c.textAlign = 'center'; c.textBaseline = 'middle'; lines.forEach((l, i) => c.fillText(l, bx + bw / 2, by + 6 + lh * (i + .5))); c.restore() } }
   const nm2 = u => u === me ? '我' : X.name(u), hm = ts => { const d = new Date(ts); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') };
-  function miniFill() { const L = $('#lrMini'); if (!L) return; const xs = HIST.slice(-12); L.innerHTML = xs.length ? xs.map(x => `<div class="${x.u === me ? 'm' : ''}">${esc(x.t)}<small>${hm(x.ts)}</small></div>`).join('') : '<small style="opacity:.7">說句話吧，對方在房間就會即時看到 💗</small>'; L.scrollTop = L.scrollHeight }
+  function miniFill() { const L = $('#lrMini'); if (!L) return; const xs = HIST.slice(-12); L.innerHTML = xs.length ? xs.map((x, i) => `<div class="${x.u === me ? 'm' : ''}"${x.retry ? ` data-rt="${HIST.length - xs.length + i}" style="text-decoration:underline;cursor:pointer"` : ''}>${esc(x.t)}<small>${hm(x.ts)}</small></div>`).join('') : '<small style="opacity:.7">說句話吧，對方在房間就會即時看到 💗</small>'; L.scrollTop = L.scrollHeight; L.onclick = e => { const d = e.target.closest('[data-rt]'); if (!d) return; const h = HIST[+d.dataset.rt]; if (!h || !h.retry) return; const v = h.retry; h.retry = null; h.t = '🎬 重新下載影片中…'; miniFill(); vidGet(v, () => F.deleteDoc(dref('dy_lrph_' + pt)).catch(() => { })) } }
   /* 打字時鍵盤會蓋住畫面：整個小窩縮到鍵盤上方，人物和泡泡都看得到 */
   /* 打字時鍵盤會蓋住畫面：房間大小不變，整個往上推，讓房間下緣（人物＋對話框）剛好在鍵盤上方 */
   let H0 = innerHeight; const vvFit = () => { const vv = window.visualViewport; if (!vv) return; const kb = Math.max(H0, innerHeight) - vv.height > 120 && document.activeElement && document.activeElement.id === 'lrSay';
@@ -897,6 +897,10 @@ export async function openLove(X) {
       sayStat('🎬 影片上傳中…'); const a = await X.media.put(b), ts = Date.now(), mime = (b.type || 'video/mp4').split(';')[0];
       await F.setDoc(dref('dy_lrph_' + me), { x: { vu: a.url, vk: a.k, mime, ts }, ts }); sayStat(''); HIST.push({ u: me, t: '🎬 傳了一段影片', ts }); miniFill(); picShow(URL.createObjectURL(b), me, true); if (!ptOn()) X.toast(`${X.name(pt)}現在不在小窩，2 分鐘內進來還看得到`) }
     catch (e) { console.warn(e); sayStat(''); X.toast('影片傳送失敗：' + (e && e.message || '請確認網路')) } }
+  /* 剛上傳的影片，雲端要 1 分鐘左右才會傳到各地機房（南竿、台中可能連到不同機房），所以下載失敗會多等幾次 */
+  async function vidGet(v, rm) { sayStat('🎬 對方傳了影片，下載中…'); for (const w of [0, 15000, 25000, 30000]) { if (w) { sayStat('🎬 影片還在雲端路上，再等一下…'); await new Promise(r => setTimeout(r, w)) } if (!document.body.contains(V)) return;
+      try { const b = await X.media.get(v.vu, v.vk, v.mime || 'video/mp4'); sayStat(''); picShow(URL.createObjectURL(b), pt, true); rm(); return } catch (e) { console.warn('vid get', e) } }
+    sayStat(''); HIST.push({ u: pt, t: '🎬 影片沒下載成功，點這裡再試一次', ts: Date.now(), retry: v }); miniFill(); X.toast('影片下載失敗，點小對話框那一行可以再試一次') }
   function sayStat(t) { const i = $('#lrSay'); if (i) i.placeholder = t || '說句話，會冒在你的角色頭上…' }
   function picShow(src, from, vid) { const ov = document.createElement('div'); ov.className = 'lrPicOv'; const wt = (from === me ? '你傳出的' : esc(X.name(from)) + ' 傳來的') + (vid ? '影片' : '照片');
     ov.innerHTML = (vid ? `<video playsinline muted autoplay></video><button type="button" class="lrPicS">🔇 點一下開聲音</button>` : `<img alt="">`) + `<canvas></canvas><div class="lrPicT">${wt}・<span>${vid ? '▶' : 5}</span></div>`; V.appendChild(ov);
